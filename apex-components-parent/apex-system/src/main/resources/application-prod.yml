@@ -116,6 +116,10 @@ spring:
           # 数据库凭据由部署环境注入；默认空值为安全兜底，启动时校验不通过即失败。
           username: ${DB_MASTER_USERNAME:}
           password: ${DB_MASTER_PASSWORD:}
+          # MySQL 驱动（BE-074 修复）：原实现仅靠 druid.db-type 推断，Druid 在
+          # 多驱动共存/驱动类型推断失败时抛 `unknown jdbc driver :`（冒号后为空），
+          # 导致服务无法启动。dev 档已有该配置，prod 漏配；此处显式声明与 dev 对齐。
+          driver-class-name: ${DB_DRIVER_CLASS_NAME:com.mysql.cj.jdbc.Driver}
           # 连接池实现：Alibaba Druid。
           type: com.alibaba.druid.pool.DruidDataSource
           druid:
@@ -183,6 +187,8 @@ spring:
           # 数据库凭据由部署环境注入；默认空值为安全兜底，启动时校验不通过即失败。
           username: ${DB_SLAVE_USERNAME:}
           password: ${DB_SLAVE_PASSWORD:}
+          # MySQL 驱动（BE-074 修复，理由同 master）。
+          driver-class-name: ${DB_DRIVER_CLASS_NAME:com.mysql.cj.jdbc.Driver}
           # 连接池实现：Alibaba Druid（与 master 一致）。
           type: com.alibaba.druid.pool.DruidDataSource
           druid:
@@ -261,9 +267,16 @@ spring:
   # ----------------------------------------------------------
   autoconfigure:
     exclude:
+      # ⚠️ YAML 列表在 profile 间是**整体覆盖**而非合并：本列表会覆盖
+      # apex-system 组件库 application.yml 与运行模块 application.yml 中的同名排除项。
+      # 因此每次新增排除都必须把其他档位需要的项一并列入。
       # 排除 Zipkin 自动配置，使用自定义 trace.zipkin-url 上报。
       # 与 dev 环境保持一致。
       - org.springframework.boot.actuate.autoconfigure.tracing.zipkin.ZipkinAutoConfiguration
+      # R2DBC（BE-074 第 10 项）：本服务生产走 JDBC + MyBatis-Plus，
+      # pom 中 r2dbc 仅测试期使用；不排除会因缺 spring.r2dbc.url 阻断启动。
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcAutoConfiguration
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcTransactionManagerAutoConfiguration
 
   # ----------------------------------------------------------
   #  1.8 Profile 分组声明

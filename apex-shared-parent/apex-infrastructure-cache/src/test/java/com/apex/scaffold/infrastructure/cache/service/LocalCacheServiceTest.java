@@ -22,7 +22,7 @@ class LocalCacheServiceTest {
     @Test
     void readsIgnoreExpiredEntryAndBatchReplacementUsesDefaultLifetime() {
         CaffeineCacheManager manager = new CaffeineCacheManager();
-        LocalCacheService service = new LocalCacheService(manager, new ObjectMapper());
+        LocalCacheService service = new LocalCacheService(fixedProvider(manager), new ObjectMapper());
 
         assertThat(service.set("key", "expired", Duration.ofSeconds(-1)).block())
                 .isTrue();
@@ -41,7 +41,7 @@ class LocalCacheServiceTest {
     void singleWriteReplacesExpiryAndDeleteAndClearRemoveEntries() {
         CaffeineCacheManager manager = new CaffeineCacheManager();
         manager.setAsyncCacheMode(true);
-        LocalCacheService service = new LocalCacheService(manager, new ObjectMapper());
+        LocalCacheService service = new LocalCacheService(fixedProvider(manager), new ObjectMapper());
 
         assertThat(service.set("key", 1, Duration.ofSeconds(-1)).block()).isTrue();
         assertThat(service.set("key", 2, Duration.ofMinutes(1)).block()).isTrue();
@@ -57,7 +57,7 @@ class LocalCacheServiceTest {
     void customTtlEntriesCountTowardNativeCacheCapacity() {
         CaffeineCacheManager manager = new CaffeineCacheManager();
         manager.setCaffeine(Caffeine.newBuilder().maximumSize(1).executor(Runnable::run));
-        LocalCacheService service = new LocalCacheService(manager, new ObjectMapper());
+        LocalCacheService service = new LocalCacheService(fixedProvider(manager), new ObjectMapper());
 
         assertThat(service.set("first", "value", Duration.ofMinutes(1)).block()).isTrue();
         assertThat(service.set("second", "value", Duration.ofMinutes(1)).block())
@@ -68,5 +68,40 @@ class LocalCacheServiceTest {
         assertThat(cache.getNativeCache().estimatedSize()).isEqualTo(1);
         assertThat(service.getBatch(List.of("first", "second"), String.class).block())
                 .containsExactly("value");
+    }
+
+    /**
+     * 测试辅助：把固定 Caffeine 管理器包装为 ObjectProvider。
+     *
+     * <p>生产代码使用构造器注入 {@code ObjectProvider<CaffeineCacheManager>}，
+     * 以便缓存能力关闭时仍可装配（BE-074）；测试直接持有可用实例，
+     * 故在此包装，避免生产代码为测试额外保留兼容构造器。
+     *
+     * @param manager 固定返回的管理器
+     * @return 始终返回该实例的 provider
+     */
+    private static org.springframework.beans.factory.ObjectProvider<CaffeineCacheManager> fixedProvider(
+            CaffeineCacheManager manager) {
+        return new org.springframework.beans.factory.ObjectProvider<>() {
+            @Override
+            public CaffeineCacheManager getObject() {
+                return manager;
+            }
+
+            @Override
+            public CaffeineCacheManager getObject(Object... args) {
+                return manager;
+            }
+
+            @Override
+            public CaffeineCacheManager getIfAvailable() {
+                return manager;
+            }
+
+            @Override
+            public CaffeineCacheManager getIfUnique() {
+                return manager;
+            }
+        };
     }
 }

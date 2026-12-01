@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -44,16 +45,45 @@ import reactor.core.publisher.Mono;
  * @see CaffeineCacheManager
  */
 @Slf4j
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+        prefix = "apex.features", name = "cache", havingValue = "true", matchIfMissing = true)
 @Service
-@RequiredArgsConstructor
+@lombok.RequiredArgsConstructor
 public class LocalCacheService {
 
     /** 默认缓存名称 */
     private static final String DEFAULT_CACHE_NAME = "localCache";
 
-    private final CaffeineCacheManager cacheManager;
+    /**
+     * Caffeine 缓存管理器提供者（BE-074）。
+     *
+     * <p>原实现为 {@code private final CaffeineCacheManager cacheManager} 强依赖。
+     * 该 bean 仅在缓存能力启用时存在（basic 档若关闭 cache 即无此 bean），
+     * 强依赖会导致整个上下文启动失败。改为 {@link ObjectProvider} 延迟获取：
+     * 无缓存时各方法按「无缓存」语义降级（读返回 null、写/清空为空操作）。
+     */
+    private final ObjectProvider<CaffeineCacheManager> cacheManagerProvider;
 
     private final ObjectMapper objectMapper;
+
+    /**
+     * 解析当前缓存管理器。
+     *
+     * @return 已启用的管理器；缓存能力关闭时返回 {@code null}
+     */
+    private CaffeineCacheManager cacheManager() {
+        return cacheManagerProvider.getIfAvailable();
+    }
+
+    /**
+     * 取默认缓存实例。
+     *
+     * @return 缓存实例；缓存能力关闭时返回 {@code null}（调用方须容忍 null）
+     */
+    private org.springframework.cache.Cache localCache() {
+        CaffeineCacheManager manager = cacheManager();
+        return manager == null ? null : manager.getCache(DEFAULT_CACHE_NAME);
+    }
 
     /**
      * 转换缓存原始值为目标类型：优先类型安全的强制转换，回退到 JSON 反序列化。
@@ -94,7 +124,7 @@ public class LocalCacheService {
             return Mono.empty();
         }
         try {
-            org.springframework.cache.Cache cache = cacheManager.getCache(DEFAULT_CACHE_NAME);
+            org.springframework.cache.Cache cache = localCache();
             if (cache == null) {
                 return Mono.empty();
             }
@@ -124,7 +154,7 @@ public class LocalCacheService {
             return Mono.just(false);
         }
         try {
-            org.springframework.cache.Cache cache = cacheManager.getCache(DEFAULT_CACHE_NAME);
+            org.springframework.cache.Cache cache = localCache();
             if (cache == null) {
                 return Mono.just(false);
             }
@@ -149,7 +179,7 @@ public class LocalCacheService {
             return Mono.just(0L);
         }
         try {
-            org.springframework.cache.Cache cache = cacheManager.getCache(DEFAULT_CACHE_NAME);
+            org.springframework.cache.Cache cache = localCache();
             if (cache == null) {
                 return Mono.just(0L);
             }
@@ -182,7 +212,7 @@ public class LocalCacheService {
             return Mono.just(Collections.emptyList());
         }
         try {
-            org.springframework.cache.Cache cache = cacheManager.getCache(DEFAULT_CACHE_NAME);
+            org.springframework.cache.Cache cache = localCache();
             if (cache == null) {
                 return Mono.just(Collections.emptyList());
             }
@@ -219,7 +249,7 @@ public class LocalCacheService {
             return Mono.just(false);
         }
         try {
-            org.springframework.cache.Cache cache = cacheManager.getCache(DEFAULT_CACHE_NAME);
+            org.springframework.cache.Cache cache = localCache();
             if (cache == null) {
                 return Mono.just(false);
             }
@@ -244,7 +274,10 @@ public class LocalCacheService {
      */
     public Mono<Void> clear() {
         try {
-            cacheManager.getCache(DEFAULT_CACHE_NAME).clear();
+            org.springframework.cache.Cache cache = localCache();
+            if (cache != null) {
+                cache.clear();
+            }
             log.debug("本地缓存已清空");
         } catch (Exception e) {
             log.warn("清空本地缓存失败", e);

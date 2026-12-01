@@ -644,7 +644,11 @@ class JwtAuthenticationFilterTest {
 
             when(tokenBlacklistService.isBlacklisted(VALID_TOKEN)).thenReturn(Mono.just(false));
             when(tokenVerifier.parse(VALID_TOKEN)).thenReturn(centerClaims);
-            when(userRepository.findById(500L)).thenReturn(Mono.just(account));
+            when(userRepository.findById(500L)).thenReturn(Mono.deferContextual(ctx -> {
+                assertThat(ctx.<String>get(com.apex.scaffold.common.context.TenantContext.REACTOR_CONTEXT_KEY))
+                        .isEqualTo("default");
+                return Mono.just(account);
+            }));
             when(roleRepository.findByUserId(500L)).thenReturn(Mono.just(java.util.List.of(adminRole)));
             when(chain.filter(any(ServerWebExchange.class)))
                     .thenAnswer(invocation ->
@@ -674,6 +678,22 @@ class JwtAuthenticationFilterTest {
             assertThat(exchange.getAttributes().get("tenantId")).isEqualTo("default");
             verify(userRepository).findById(500L);
             verify(roleRepository).findByUserId(500L);
+        }
+
+        @Test
+        @DisplayName("认证中心令牌缺失租户时返回401且不查询账户")
+        void filter_withCenterTokenMissingTenant_shouldNotLoadAccount() {
+            Claims claims = centerClaims(500L, null);
+            when(tokenBlacklistService.isBlacklisted(VALID_TOKEN)).thenReturn(Mono.just(false));
+            when(tokenVerifier.parse(VALID_TOKEN)).thenReturn(claims);
+            ServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/api/v1/user/profile")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)
+                    .build());
+
+            StepVerifier.create(filter.filter(exchange, chain)).verifyComplete();
+
+            assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatusCode.valueOf(401));
+            verifyNoInteractions(userRepository, chain);
         }
 
         @Test

@@ -2,6 +2,7 @@ package com.apex.scaffold.interfaces.router;
 
 import static org.springframework.web.reactive.function.server.RequestPredicates.contentType;
 
+import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.interfaces.handler.ConfigHandler;
 import com.apex.scaffold.interfaces.handler.DictHandler;
 import io.swagger.v3.oas.annotations.Operation;
@@ -477,7 +478,8 @@ public class ConfigRouter {
     public RouterFunction<ServerResponse> adminConfigRoutes(ConfigHandler handler) {
         return RouterFunctions.route()
                 .path("/admin-api/v1/configs", routes -> routes.GET("", handler::list)
-                        .GET("/{id}", handler::detail)
+                        .GET("/{id}", request -> handler.detail(request)
+                                .onErrorResume(BusinessException.class, handler::handleDetailError))
                         .POST("", contentType(MediaType.APPLICATION_JSON), handler::create)
                         .PUT("/{id}", contentType(MediaType.APPLICATION_JSON), handler::update)
                         .DELETE("/{id}", handler::delete)

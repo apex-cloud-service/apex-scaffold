@@ -61,7 +61,13 @@ public class MaskingSecurityConfig {
                 .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
                 .logout(ServerHttpSecurity.LogoutSpec::disable)
                 .securityContextRepository(NoOpServerSecurityContextRepository.getInstance())
-                .authorizeExchange(auth -> auth.pathMatchers("/actuator/health")
+                // 健康探针必须匿名可读：K8s liveness/readiness 与容器 HEALTHCHECK
+                // 不携带凭证，仅放行 /actuator/health 会让 liveness/readiness 返回 401，
+                // 导致 Pod 永远无法 Ready（BE-073 S4 缺陷 A，2026-11-29 实跑发现）。
+                .authorizeExchange(auth -> auth.pathMatchers(
+                                "/actuator/health",
+                                "/actuator/health/**",
+                                "/actuator/info")
                         .permitAll()
                         .anyExchange()
                         .authenticated())

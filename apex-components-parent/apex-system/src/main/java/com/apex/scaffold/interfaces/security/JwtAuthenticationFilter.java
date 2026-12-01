@@ -454,6 +454,9 @@ public class JwtAuthenticationFilter implements WebFilter {
             ServerWebExchange exchange, WebFilterChain chain, Claims claims, Long accountId) {
         String tokenTenant = claims.get("tenantId", String.class);
         String username = claims.get("username", String.class);
+        if (tokenTenant == null || tokenTenant.isBlank()) {
+            return handleError(exchange, ResultCode.UNAUTHORIZED);
+        }
         return loadCenterAccountAuthorities(exchange, accountId, tokenTenant, username)
                 .map(java.util.Optional::of)
                 .defaultIfEmpty(java.util.Optional.empty())
@@ -490,11 +493,7 @@ public class JwtAuthenticationFilter implements WebFilter {
                 log.warn("拒绝已禁用用户访问（认证中心令牌）, accountId: {}, username: {}", accountId, username);
                 return Mono.empty();
             }
-            if (tokenTenant != null
-                    && !tokenTenant.isBlank()
-                    && user.getTenantId() != null
-                    && !user.getTenantId().isBlank()
-                    && !tokenTenant.equals(user.getTenantId())) {
+            if (!tokenTenant.equals(user.getTenantId())) {
                 log.warn(
                         "认证中心令牌租户不匹配, accountId: {}, tokenTenant: {}, userTenant: {}",
                         accountId,
@@ -505,7 +504,8 @@ public class JwtAuthenticationFilter implements WebFilter {
             // 供下游 LoggingFilter 写入 MDC（与 C 端 userId 属性对齐）
             exchange.getAttributes().put("userId", String.valueOf(accountId));
             return materializeUserContext(exchange, user);
-        });
+        }).transformDeferred(mono -> com.apex.scaffold.common.context.TenantContext.withTenant(mono))
+                .contextWrite(com.apex.scaffold.common.context.TenantContext.withTenant(tokenTenant));
     }
 
     /**

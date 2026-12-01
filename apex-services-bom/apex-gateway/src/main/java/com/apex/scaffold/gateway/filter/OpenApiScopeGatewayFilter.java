@@ -63,7 +63,7 @@ public class OpenApiScopeGatewayFilter implements GlobalFilter, Ordered {
     /** 注入下游的能力标记头（服务侧据此做能力订阅二次校验，D4 纵深防御） */
     public static final String CAPABILITY_HEADER = "X-Open-Api-Capability";
 
-    /** 路由元数据键（{@code spring.cloud.gateway.routes[].metadata.open-api}） */
+    /** 路由元数据键（{@code spring.cloud.gateway.server.webflux.routes[].metadata.open-api}） */
     public static final String METADATA_KEY = "open-api";
 
     private static final String OPEN_API_PREFIX = "/open-api/";

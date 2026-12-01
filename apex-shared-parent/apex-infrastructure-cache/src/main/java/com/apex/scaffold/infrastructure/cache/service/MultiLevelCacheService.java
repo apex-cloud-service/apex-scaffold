@@ -70,6 +70,8 @@ import reactor.core.publisher.Mono;
  * @see RedissonClient
  */
 @Slf4j
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+        prefix = "apex.features", name = "cache", havingValue = "true", matchIfMissing = true)
 @Service
 public class MultiLevelCacheService {
 

@@ -4,6 +4,7 @@ import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.SimpleMailMessage;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -29,8 +30,38 @@ import org.springframework.stereotype.Service;
 @Service
 public class MailService {
 
-    /** JavaMail 发送器（由 Spring Boot 自动配置提供） */
-    private final JavaMailSender mailSender;
+    /**
+     * JavaMail 发送器提供者。
+     *
+     * <p>BE-074 修复：原实现以 {@code private final JavaMailSender mailSender} 强依赖注入，
+     * 而 {@code JavaMailSender} 仅在宿主配置了 {@code spring.mail.host} 时才由
+     * {@code MailSenderAutoConfiguration} 提供。任何装配本共享库但未启用邮件能力
+     * （如 system-service、file-service）的宿主服务都会因缺少该 bean 而**整个上下文启动失败**。
+     *
+     * <p>改为 {@link ObjectProvider} 延迟获取：
+     * <ul>
+     *   <li>宿主未配置邮件时，本 bean 仍可正常注册，应用正常启动；</li>
+     *   <li>真正调用发送方法时才要求发送器可用，缺失则抛出明确异常（fail-closed 语义保留在调用点）；</li>
+     *   <li>既有调用方（如 auth 的 {@code MfaServiceImpl} 直接注入 {@code MailService}）签名不变。</li>
+     * </ul>
+     */
+    private final ObjectProvider<JavaMailSender> mailSenderProvider;
+
+    /**
+     * 解析当前可用的邮件发送器。
+     *
+     * @return JavaMail 发送器
+     * @throws IllegalStateException 宿主未配置邮件能力（缺少 {@code spring.mail.host}）
+     */
+    private JavaMailSender requireMailSender() {
+        JavaMailSender sender = mailSenderProvider.getIfAvailable();
+        if (sender == null) {
+            throw new IllegalStateException(
+                    "邮件发送器不可用：宿主未配置 spring.mail.host，邮件能力未启用。"
+                            + "如仅需启动服务而不发信，可忽略本异常；如确需发信请补齐 mail 配置。");
+        }
+        return sender;
+    }
 
     /**
      * 发送简单文本邮件。
@@ -44,7 +75,7 @@ public class MailService {
         message.setTo(to);
         message.setSubject(subject);
         message.setText(text);
-        mailSender.send(message);
+        requireMailSender().send(message);
         log.debug("简单邮件已发送: to={}, subject={}", to, subject);
     }
 
@@ -59,12 +90,13 @@ public class MailService {
      */
     public void sendHtml(String to, String subject, String html) {
         try {
-            MimeMessage message = mailSender.createMimeMessage();
+            JavaMailSender sender = requireMailSender();
+            MimeMessage message = sender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(html, true);
-            mailSender.send(message);
+            sender.send(message);
             log.debug("HTML 邮件已发送: to={}, subject={}", to, subject);
         } catch (jakarta.mail.MessagingException e) {
             throw new IllegalStateException("HTML 邮件构造失败: " + e.getMessage(), e);

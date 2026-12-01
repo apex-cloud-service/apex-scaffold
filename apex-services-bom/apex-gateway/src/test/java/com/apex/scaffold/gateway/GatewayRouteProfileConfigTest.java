@@ -26,7 +26,7 @@ import org.springframework.core.io.Resource;
 /**
  * 网关路由与开放能力配置契约测试。
  *
- * <p>背景：网关的 {@code spring.cloud.gateway.routes} 是 YAML 列表，列表不逐元素合并。
+ * <p>背景：网关的 {@code spring.cloud.gateway.server.webflux.routes} 是 YAML 列表，列表不逐元素合并。
  * {@code application-prod.yml} 与 {@code config/nacos/apex-gateway.yaml} 各自重定义了整张路由表，
  * 因此仅在 {@code application.yml} 中声明站内信路由，在启用 prod profile 或 Nacos 配置时会被整表覆盖而丢失。
  *
@@ -555,7 +555,7 @@ class GatewayRouteProfileConfigTest {
             throw new IllegalStateException("无法加载网关配置：" + resource, exception);
         }
         return Binder.get(environment)
-                .bind("spring.cloud.gateway.routes", Bindable.listOf(RouteDefinition.class))
+                .bind("spring.cloud.gateway.server.webflux.routes", Bindable.listOf(RouteDefinition.class))
                 .orElseGet(List::of);
     }
 

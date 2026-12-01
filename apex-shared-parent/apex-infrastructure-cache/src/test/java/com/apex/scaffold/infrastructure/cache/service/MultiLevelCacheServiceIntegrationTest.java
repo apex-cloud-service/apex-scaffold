@@ -1,6 +1,7 @@
 package com.apex.scaffold.infrastructure.cache.service;
 
 import static org.mockito.ArgumentMatchers.any;
+import org.springframework.cache.caffeine.CaffeineCacheManager;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
@@ -62,7 +63,7 @@ class MultiLevelCacheServiceIntegrationTest {
         ObjectMapper objectMapper = new ObjectMapper();
         org.springframework.cache.caffeine.CaffeineCacheManager cacheManager =
                 new org.springframework.cache.caffeine.CaffeineCacheManager();
-        LocalCacheService localCacheService = new LocalCacheService(cacheManager, objectMapper);
+        LocalCacheService localCacheService = new LocalCacheService(fixedProvider(cacheManager), objectMapper);
         CacheProperties cacheProperties = new CacheProperties();
         SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
 
@@ -143,5 +144,40 @@ class MultiLevelCacheServiceIntegrationTest {
                 .expectNext(value)
                 .verifyComplete();
         verify(redissonClient, times(2)).getBucket(eq(key), any());
+    }
+
+    /**
+     * 测试辅助：把固定 Caffeine 管理器包装为 ObjectProvider。
+     *
+     * <p>生产代码使用构造器注入 {@code ObjectProvider<CaffeineCacheManager>}，
+     * 以便缓存能力关闭时仍可装配（BE-074）；测试直接持有可用实例，
+     * 故在此包装，避免生产代码为测试额外保留兼容构造器。
+     *
+     * @param manager 固定返回的管理器
+     * @return 始终返回该实例的 provider
+     */
+    private static org.springframework.beans.factory.ObjectProvider<CaffeineCacheManager> fixedProvider(
+            CaffeineCacheManager manager) {
+        return new org.springframework.beans.factory.ObjectProvider<>() {
+            @Override
+            public CaffeineCacheManager getObject() {
+                return manager;
+            }
+
+            @Override
+            public CaffeineCacheManager getObject(Object... args) {
+                return manager;
+            }
+
+            @Override
+            public CaffeineCacheManager getIfAvailable() {
+                return manager;
+            }
+
+            @Override
+            public CaffeineCacheManager getIfUnique() {
+                return manager;
+            }
+        };
     }
 }

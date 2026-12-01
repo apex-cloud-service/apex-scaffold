@@ -78,7 +78,7 @@ class TenantSqlRewriteDialectTest {
         assertThat(handler.ignoreTable("sys_role")).isFalse();
         assertThat(handler.ignoreTable("sys_role_permission")).isFalse();
         assertThat(handler.ignoreTable("sys_tenant_config")).isFalse();
-        assertThat(handler.ignoreTable("off_message")).isFalse();
+        assertThat(handler.ignoreTable("biz_credit_account")).isFalse();
         assertThat(handler.ignoreTable("iot_device")).isFalse();
         assertThat(handler.ignoreTable("int_connector_config")).isFalse();
     }
