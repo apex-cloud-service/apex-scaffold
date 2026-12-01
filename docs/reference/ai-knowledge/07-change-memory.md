@@ -271,3 +271,4 @@ memory: 07-change-memory.md#153
 memory: 07-change-memory.md#154
 | 155 | 2026-12-01 | 代码/迁移/文档 | BE-078 日期时间兼容改造 | 未提交 | 详见 docs/records/2026-12-01-be078-datetime-migration.md | 限独立工作区，保留旧字段和已应用 Flyway 历史 |
 | 156 | 2026-12-01 | 代码/迁移/文档 | BE-078 续办：并入 V92 收缩轨、OAuth2 开关默认 false、新增 SystemV92ConvergenceIntegrationTest、门禁脚本终态入口（V92 后 system 19 列→0） | 未提交 | 详见 docs/records/2026-12-01-be078-datetime-migration.md | 真实网关 login/refresh/日志/监控/overview 200；办公日历未验收 |
+| 157 | 2026-12-01 | 文档/结论 | BE-075 复核：redisson-spring-boot-starter 自动装配提供 RedissonClient/ReactiveStringRedisTemplate，cache=false 不会缺 Bean；该组不应加 cache 守卫，否则基础档关掉 JWT 黑名单/防重放锁等安全能力。真正需降级替身的只有 CacheService/CacheConsistencyPort（已由 NoOp 实现覆盖） | 本条提交 | docs/tasks/project-tasks.md BE-075 备注；626f1ea0 | 仅登记结论与文档，未改代码 |
