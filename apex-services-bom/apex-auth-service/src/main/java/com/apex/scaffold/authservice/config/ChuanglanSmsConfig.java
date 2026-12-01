@@ -207,7 +207,8 @@ public class ChuanglanSmsConfig {
      */
     @Bean
     public com.apex.scaffold.infrastructure.mail.MailService authServiceMailService(
-            org.springframework.mail.javamail.JavaMailSender mailSender) {
-        return new com.apex.scaffold.infrastructure.mail.MailService(mailSender);
+            org.springframework.beans.factory.ObjectProvider<org.springframework.mail.javamail.JavaMailSender>
+                    mailSenderProvider) {
+        return new com.apex.scaffold.infrastructure.mail.MailService(mailSenderProvider);
     }
 }
