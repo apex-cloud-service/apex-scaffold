@@ -89,3 +89,20 @@ APEX_DT_DB_HOST=<host:port> APEX_DT_DB_USER=<user> APEX_DT_DB_PASSWORD='<passwor
 | 不存在的库 | exit 3（查询失败显式报错，不静默中止） |
 
 真实双库迁移由 `SystemV92ConvergenceIntegrationTest`（MySQL 9 + PostgreSQL 15，V91→V92 与空库直达、checksum 前缀不变、重复 migrate 零动作）覆盖。
+
+## 8. 被删对象的新归属（业务方核对用）
+
+下表证明 V92 删除的表并非「功能丢失」，而是数据所有权已迁至独立服务库。核对时逐行确认目标库的对应表已存在且有数据。
+
+| 被删对象（apex_system） | 新归属库 | 权威建表脚本 |
+| --- | --- | --- |
+| `wf_workflow_definition`、`wf_process_instance`、`wf_task`、`wf_task_history`、`wf_rollback_history`、`wf_approval_record` | `apex_workflow` | `apex-workflow-service` 的 `V1__init_workflow_schema.sql`（MySQL/PG 成对） |
+| `office_platform_app`、`office_identity_binding`、`office_organization_mapping`、`office_sync_task`、`office_message`、`office_approval_process`、`office_calendar_event`、`office_document_info` | `apex_office` | `apex-office-service` 的 `V1__init_office_schema.sql` |
+| `off_message`、`off_message_template`、`off_message_recipient`、`off_department`、`off_employee`、`off_sync_history` | `apex_office` | `apex-office-service` 的 `V2__create_off_msg_org.sql`（MySQL）/ PG 侧由 `V42__add_office_platform_tables.sql` 创建后由 V92 删除 |
+| `oauth2_authorization`、`oauth2_registered_client`、`oauth2_authorization_consent`、`oauth2_scope_permission`、`oauth2_audit_log`、`oauth2_client_secret_history` | `apex_auth` | `apex-auth-service` 的 `V53__create_oauth2_authorization_tables.sql` 等 |
+| `biometric_auth`、`device_trust`、`ip_access_control`、`mfa_config` | `apex_auth` | `apex-auth-service` 的 `V50`/`V62` 等 |
+| `oauth2_authorization_backup_v` | 无（历史迁移从未创建） | `DROP IF EXISTS` 无副作用 |
+| 视图 `v_token_health` | 无（依赖已删表） | 随表一并删除 |
+
+> 代码侧也已核对：`apex-system` 模块内以上表仅剩 `oauth2_registered_client` / `oauth2_authorization_consent` 两处 `@TableName` 映射，均位于默认关闭的 OAuth2 端点组内，正常请求不可达。
+
