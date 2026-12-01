@@ -107,3 +107,11 @@ R5 对 `preflight-mysql-v92.sh`、`smoke-office-calendar.sh` 与两份补验收�
 
 **脚本演练（隔离 MySQL 8.0.46）**：`datetime_system --expect applied` exit 0（无复制连接，正确跳过）；`v91_fixture --expect pending` exit 0 且逐表打印 6 张旧表行数；`v91_fixture --expect applied` exit 1（4 项阻断：版本、旧表、视图、TIMESTAMP 列）；不存在的库 exit 3（查询失败显式报错）。`SystemV92ConvergenceIntegrationTest` 扩清单后复跑 **4/4 通过**。
 
+## 合入后补齐复核（2026-12-01）
+
+业主指示立即提交并推送至 dev/test/master，故本批改动为「先合入、后复核」。复核结果：
+
+- **已修**：`CacheServiceImpl`/`CacheConsistencyService` 加 `apex.features.cache` 条件后，system 模块 12 处服务仍强依赖这两个 Bean，而 `application-basic.yml` 明确 `features.cache=false`，会导致基础档启动失败。新增 `NoOpCacheService`、`NoOpCacheConsistencyService`（仅 cache=false 装配）与 `CacheDisabledFallbackTest`（2/2 通过），语义等同无缓存。
+- **已核**：`MailService` 改 `ObjectProvider` 后，全仓仅 `ChuanglanSmsConfig` 一处构造点，已在 `009dafc9` 对齐；`4eeda335..HEAD` 对 `db/migration/**` 只有新增（V66/V92/V11），无 `M`/`D`，历史迁移未被改写；`DocumentTenant.requireCurrent()` 缺失或非法租户即 FORBIDDEN（fail-closed）；K8s 为默认拒绝 NetworkPolicy + `runAsNonRoot/allowPrivilegeEscalation=false`，无放宽；`.env.example` 仅新增注释与 `CONTAINER_ENGINE/DEPLOY_RUNTIME`，无真实密钥（提交中的 `KEYSTORE_PASSWORD="integration-only"` 为集成测试自签口令）。
+- **前端**：合并后重跑全量 E2E **21/21 通过**（覆盖 auth 与 open-app 两处冲突文件所在页面）；`auth`/`open-app` 页无 `oauth2Clients`/`importSummary` 等残留；`vue-tsc` 与 605 项单测通过。
+
