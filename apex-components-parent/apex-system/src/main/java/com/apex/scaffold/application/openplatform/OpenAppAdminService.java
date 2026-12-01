@@ -94,11 +94,42 @@ public class OpenAppAdminService {
             OpenAppRegistryGateway authRegistry,
             UserRepository userRepository,
             @org.springframework.beans.factory.annotation.Value("${apex.open-app.registry:auth}") String registry) {
+        this(
+                clientManagementService,
+                clientRepository,
+                scopeRegistry,
+                objectMapper,
+                authRegistry,
+                userRepository,
+                registry,
+                true);
+    }
+
+    /**
+     * 内部构造器：区分配置注入与程序化装配，前者才校验 registry 可用性。
+     *
+     * @param fromConfiguration 是否来自 Spring 配置注入
+     */
+    private OpenAppAdminService(
+            OAuth2ClientManagementService management,
+            OAuth2RegisteredClientRepository repository,
+            OpenPlatformScopeRegistry scopeRegistry,
+            ObjectMapper objectMapper,
+            OpenAppRegistryGateway authRegistry,
+            UserRepository userRepository,
+            String registry,
+            boolean fromConfiguration) {
         if (!REGISTRY_AUTH.equals(registry) && !REGISTRY_LOCAL.equals(registry)) {
             throw new IllegalArgumentException("apex.open-app.registry must be auth or local");
         }
-        this.clientManagementService = clientManagementService;
-        this.clientRepository = clientRepository;
+        // system V92 已删除 oauth2_registered_client：生产配置（@Value 注入）不允许再选 local，
+        // 否则运行期只会得到 SQL 异常。forTesting 的程序化装配不走该断言。
+        if (fromConfiguration && REGISTRY_LOCAL.equals(registry)) {
+            throw new IllegalStateException(
+                    "apex.open-app.registry=local 在 system V92 之后不可用（oauth2_registered_client 已删除），请使用 auth 单源");
+        }
+        this.clientManagementService = management;
+        this.clientRepository = repository;
         this.scopeRegistry = scopeRegistry;
         this.objectMapper = objectMapper;
         this.authRegistry = authRegistry;
@@ -120,7 +151,7 @@ public class OpenAppAdminService {
             OAuth2RegisteredClientRepository repository,
             OpenPlatformScopeRegistry scopes,
             ObjectMapper mapper) {
-        return new OpenAppAdminService(management, repository, scopes, mapper, null, null, "local");
+        return new OpenAppAdminService(management, repository, scopes, mapper, null, null, "local", false);
     }
 
     /**
