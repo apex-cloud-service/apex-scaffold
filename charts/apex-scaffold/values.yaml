@@ -1,0 +1,272 @@
+# ============================================================
+# Apex Scaffold Helm values（BE-073 S5）
+# ============================================================
+# 用法：
+#   helm template apex charts/apex-scaffold -f charts/apex-scaffold/values-dev.yaml
+#   helm install apex charts/apex-scaffold -n apex-scaffold --create-namespace \
+#        -f charts/apex-scaffold/values-prod.yaml
+#
+# 约束：
+#   · image.tag 禁止使用 latest（CI 与 check-helm-values.sh 会拒绝）；
+#     请用 Git SHA、语义化版本或镜像 digest。
+#   · 敏感信息不写入 values；统一经 externalSecret 引用的 Secret 名称注入。
+# ============================================================
+
+nameOverride: ""
+namespace: apex-scaffold
+# 是否由 chart 创建 Namespace（已存在时由 helm install --create-namespace 或运维预建，
+# 此处设 false 可避免与既有 Namespace 冲突）；默认 true 以便单命令部署。
+namespaceCreate: true
+
+# 全局镜像仓库与标签（各服务可单独覆盖）
+image:
+  registry: docker.io/apexscaffold
+  # tag 必须显式给定且不能为 latest；由 --set image.tag=<sha> 或环境 values 覆盖
+  tag: "1.3.1"
+  pullPolicy: IfNotPresent
+
+# 镜像拉取凭证（私有仓库时启用）
+imagePullSecrets: []
+
+# 密钥：默认引用已存在的 Secret（由 external-secrets / Vault / 流水线下发）
+secret:
+  name: apex-secrets
+  # 是否由本 chart 创建 Secret 模板（仅演示；生产设为 false）
+  create: false
+
+# ServiceAccount
+serviceAccount:
+  name: apex-workload
+  create: true
+
+# 安全上下文（S4 基线，默认全部服务继承）
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+
+# 服务清单：仅需在此增删条目即可新增/移除服务，模板自动渲染
+services:
+  apex-aggregation-service:
+    enabled: true
+    port: 8098
+    replicas: 2
+    # 额外环境变量（与 Deployment 内的显式 list 合并）
+    env: {}
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "200m"
+      limits:
+        memory: "512Mi"
+        cpu: "500m"
+
+  apex-auth-service:
+    enabled: true
+    port: 8081
+    replicas: 2
+    # 额外环境变量（与 Deployment 内的显式 list 合并）
+    env: {}
+    resources:
+      requests:
+        memory: "768Mi"
+        cpu: "500m"
+      limits:
+        memory: "1536Mi"
+        cpu: "1500m"
+
+  apex-file-service:
+    enabled: true
+    port: 8085
+    replicas: 2
+    # 额外环境变量（与 Deployment 内的显式 list 合并）
+    env: {}
+    resources:
+      requests:
+        memory: "768Mi"
+        cpu: "500m"
+      limits:
+        memory: "1536Mi"
+        cpu: "1500m"
+
+  apex-gateway:
+    enabled: true
+    port: 8080
+    replicas: 2
+    # 额外环境变量（与 Deployment 内的显式 list 合并）
+    env: {}
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "500m"
+      limits:
+        memory: "1Gi"
+        cpu: "1000m"
+
+  apex-integration-service:
+    enabled: true
+    port: 8094
+    managementPort: 8097
+    replicas: 2
+    # 额外环境变量（与 Deployment 内的显式 list 合并）
+    env: {}
+    resources:
+      requests:
+        memory: "768Mi"
+        cpu: "500m"
+      limits:
+        memory: "1536Mi"
+        cpu: "1500m"
+
+  apex-job-service:
+    enabled: true
+    port: 8095
+    replicas: 2
+    # 额外环境变量（与 Deployment 内的显式 list 合并）
+    env: {}
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "200m"
+      limits:
+        memory: "512Mi"
+        cpu: "500m"
+
+  apex-knowledge-service:
+    enabled: true
+    port: 8100
+    replicas: 2
+    # 额外环境变量（与 Deployment 内的显式 list 合并）
+    env: {}
+    resources:
+      requests:
+        memory: "512Mi"
+        cpu: "300m"
+      limits:
+        memory: "1Gi"
+        cpu: "1000m"
+
+  apex-masking-service:
+    enabled: true
+    port: 8096
+    replicas: 2
+    # 额外环境变量（与 Deployment 内的显式 list 合并）
+    env: {}
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "200m"
+      limits:
+        memory: "512Mi"
+        cpu: "500m"
+
+  apex-office-service:
+    enabled: true
+    port: 8084
+    replicas: 2
+    # 额外环境变量（与 Deployment 内的显式 list 合并）
+    env: {}
+    resources:
+      requests:
+        memory: "768Mi"
+        cpu: "500m"
+      limits:
+        memory: "1536Mi"
+        cpu: "1500m"
+
+  apex-system-service:
+    enabled: true
+    port: 8082
+    managementPort: 8083
+    replicas: 2
+    # 额外环境变量（与 Deployment 内的显式 list 合并）
+    env: {}
+    resources:
+      requests:
+        memory: "768Mi"
+        cpu: "500m"
+      limits:
+        memory: "1536Mi"
+        cpu: "1500m"
+
+  apex-workflow-service:
+    enabled: true
+    port: 8093
+    replicas: 2
+    # 额外环境变量（与 Deployment 内的显式 list 合并）
+    env: {}
+    resources:
+      requests:
+        memory: "768Mi"
+        cpu: "500m"
+      limits:
+        memory: "1536Mi"
+        cpu: "1500m"
+
+# Ingress（网关统一入口）
+ingress:
+  enabled: true
+  className: nginx
+  host: apex-scaffold.example.com
+  tlsSecretName: apex-tls-secret
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+# 弹性与可用性
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  # 扩缩容行为策略（与 k8s/deployment.yaml 对齐）
+  # 扩容侧快速响应（stabilization=0，允许翻倍）；缩容侧保留 300s 稳定窗口
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# NetworkPolicy（S4 基线）
+networkPolicy:
+  enabled: true
+
+# metrics-server（HPA 硬前置，2026-11-30 补）
+#   K8s 本身不实现 metrics.k8s.io；缺 metrics-server 时 autoscaling/v2 的
+#   Resource 指标 HPA 永远停在 minReplicas。默认随 chart 渲染（与
+#   k8s/metrics-server.yaml 同源），已有集群级安装时设 enabled=false 避免冲突。
+metricsServer:
+  enabled: true
+  image:
+    repository: registry.k8s.io/metrics-server/metrics-server
+    tag: v0.7.2
+    pullPolicy: IfNotPresent
+  # kubelet 证书自签且 CN/IP 不匹配，集群内互信场景需豁免 TLS 校验
+  kubeletInsecureTls: true
+  metricResolution: 15s

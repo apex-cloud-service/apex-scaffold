@@ -93,7 +93,8 @@ apex:
 server:
   # 系统服务端口（迁移方案 Phase 6 / §13 微服务拓扑）
   # （差异）单体为 8080，本服务独立端口 8082，经网关统一暴露
-  port: 8082
+  # BE-073 S3：SERVER_PORT 优先生效（容器/云环境动态端口），未设置时沿用原默认 8082
+  port: ${SERVER_PORT:8082}
   # ✅ 优雅停机：收到停机信号后停止接收新请求，等待在途请求完成
   shutdown: graceful
   # ✅ HTTP/2 支持（Netty 原生支持，需 TLS 或 h2c）
@@ -174,21 +175,52 @@ spring:
           max-active: ${REDIS_POOL_MAX_ACTIVE:16}
           max-idle: ${REDIS_POOL_MAX_IDLE:8}
           min-idle: ${REDIS_POOL_MIN_IDLE:2}
+  # ---------- 自动装配排除（BE-074 修复） ----------
+  # 本服务持久层为 JDBC + MyBatis-Plus；pom 中的 spring-boot-starter-data-r2dbc
+  # 仅供测试期 R2dbcTestConfig 使用，生产不需要响应式数据源。
+  # 不排除时 R2dbcAutoConfiguration 会因缺少 spring.r2dbc.url 直接抛
+  #   `Failed to configure a ConnectionFactory: 'url' attribute is not specified`
+  # 并阻断整个应用启动。此处显式排除，未移除依赖（测试仍需）。
+  autoconfigure:
+    exclude:
+      # ⚠️ 列表在 profile 间整体覆盖而非合并：各 application-<profile>.yml
+      # 若也声明 exclude，必须把本档需要的项列全（见 application-basic.yml）。
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcAutoConfiguration
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcTransactionManagerAutoConfiguration
+
   # ---------- 数据源（独立库 apex_system，由旧库 apex_data 更名而来） ----------
   # （差异）单体统一库 apex_data；Phase 6 系统收敛后使用独立库 apex_system。
+  #
+  # BE-074 修复：持久层经 apex-infrastructure-persistence 引入
+  #   dynamic-datasource-spring-boot3-starter，该 starter 只识别
+  #   spring.datasource.dynamic.datasource.* 结构；此前的扁平
+  #   spring.datasource.{url,username,password} 写法在 basic 档下未被其消费，
+  #   启动即报 `dynamic-datasource can not find primary datasource`。
+  # 现改为与组件库 prod/dev 档一致的 dynamic 结构，主数据源命名 master
+  # （与 @DS("master")/primary 约定一致），并保留 DB_HOST/DB_PORT 等既有变量兼容。
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:apex_system}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: ${DB_USERNAME:root}
-    # 🔒 生产必须通过 DB_PASSWORD 注入，默认值仅用于本地开发
-    password: ${DB_PASSWORD:root}
-    hikari:
-      maximum-pool-size: ${DB_MAX_POOL_SIZE:20}
-      minimum-idle: ${DB_MIN_IDLE:5}
-      connection-timeout: 30000
-      idle-timeout: 600000
-      max-lifetime: 1800000
-      pool-name: ApexSystemHikariPool
+    dynamic:
+      # 默认数据源；未显式 @DS 指定时使用。
+      primary: master
+      # strict=false：未命中指定数据源时回退 primary，避免运行期抛错。
+      strict: false
+      datasource:
+        master:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:apex_system}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+          username: ${DB_USERNAME:root}
+          # 🔒 生产必须通过 DB_PASSWORD 注入，默认值仅用于本地开发
+          password: ${DB_PASSWORD:root}
+          # 连接池实现：Alibaba Druid（与组件库 prod/dev 档一致）
+          type: com.alibaba.druid.pool.DruidDataSource
+          druid:
+            db-type: mysql
+            initial-size: ${DB_MIN_IDLE:5}
+            min-idle: ${DB_MIN_IDLE:5}
+            max-active: ${DB_MAX_POOL_SIZE:20}
+            max-wait: 3000
+            validation-query: SELECT 1
+            test-while-idle: true
   # ---------- 数据库版本迁移（Flyway） ----------
   # 迁移脚本随 apex-interfaces 一并打包（classpath:db/migration/mysql，
   # 即 sys_user / RBAC / 菜单 / 字典 / 配置 / 任务 / 租户 / OAuth2 等系统域表）。
@@ -199,6 +231,15 @@ spring:
     out-of-order: true
   # ---------- 注册中心与配置中心（Nacos） ----------
   # 💡 启动早期加载由 bootstrap.yml 负责，此处为应用装配期配置。
+  #
+  # BE-074 修复（第 9 项）：此处三个 enabled 原默认 true，而 bootstrap.yml 同键默认
+  # false，且 application.yml 加载在后、会覆盖 bootstrap.yml —— 结果是「本地/未部署
+  # Nacos 的环境」也强行向 127.0.0.1:8848 注册，启动报
+  #   NacosServiceRegistry register failed ... connection refused
+  # 并阻断就绪。故将本处默认值与 bootstrap.yml 对齐为 false：
+  # 需要 Nacos 的部署（podman-compose / 生产）已显式注入 true，行为不变。
+  # namespace 同步由 public 改为与 bootstrap.yml 一致的 ${NACOS_NAMESPACE:dev} 默认，
+  # 避免「注册到 public、读取 dev」的错位。
   cloud:
     nacos:
       # ===== 配置中心 =====
@@ -208,14 +249,14 @@ spring:
         group: DEFAULT_GROUP
         file-extension: yml
         refresh-enabled: true
-        enabled: ${NACOS_CONFIG_ENABLED:true}
+        enabled: ${NACOS_CONFIG_ENABLED:false}
       # ===== 服务注册与发现 =====
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
-        namespace: ${NACOS_NAMESPACE:public}
+        namespace: ${NACOS_NAMESPACE:dev}
         group: DEFAULT_GROUP
-        enabled: ${NACOS_DISCOVERY_ENABLED:true}
-        register-enabled: ${NACOS_REGISTER_ENABLED:true}
+        enabled: ${NACOS_DISCOVERY_ENABLED:false}
+        register-enabled: ${NACOS_REGISTER_ENABLED:false}
         service: ${spring.application.name}
         weight: 1
     # ---------- Sentinel 限流熔断（控制台通信） ----------
@@ -241,6 +282,13 @@ jwt:
 # ============================================================
 # ✅ Keycloak OAuth2/OIDC 认证：支持 OIDC 登录、社交登录、SAML、MFA 等高级认证方式
 # 💡 使用 @ConditionalOnProperty("keycloak.enabled") 控制集成开关，默认关闭
+# ⚠️ realm 语义（2026-11-30 实测）：`keycloak.realm` 同时用于
+#    ① KeycloakBuilder 的 **realm-scoped password grant** 换取 Admin token；
+#    ② KeycloakUserSyncService 拉取用户的 `realm/{realm}/users` 目标 realm。
+#    因此 admin-username / admin-password 必须是 **该 realm 内**能 password-grant 的本地管理员，
+#    并在 realm-management 客户端上被授予 realm-admin（或至少 view-users）角色。
+#    常见错误：沿用 master realm 的 admin 账号 + realm=apex → token 端点返回 401 invalid_grant，
+#    keycloak.enabled=true 后 system-service 的 Keycloak Admin Client 初始化即失败。
 keycloak:
   enabled: ${KEYCLOAK_ENABLED:false}
   server-url: ${KEYCLOAK_SERVER_URL:http://localhost:8180}
@@ -394,8 +442,30 @@ resilience4j:
 # ============================================================
 # 消息中间件（RocketMQ）
 # ============================================================
+# ============================================================
+# RocketMQ（BE-074 修复）
+# ============================================================
+# 原实现 name-server 默认回退 127.0.0.1:9876，而 rocketmq-spring-boot-starter 的
+# RocketMQAutoConfiguration 以
+#   @ConditionalOnProperty(prefix="rocketmq", value="name-server", matchIfMissing=true)
+# 装配：属性**存在**即装配客户端并立即连接。默认回退值使「未部署 RocketMQ」的
+# 环境也强行连 127.0.0.1:9876，抛 RemotingConnectException 阻断启动。
+#
+# 正确处理：
+#   · 显式提供 ROCKETMQ_NAMESERVER / ROCKETMQ_NAMESRV_ADDR 时才启用 MQ；
+#   · 两者皆空时 name-server 展开为空串，@ConditionalOnProperty 判定为不匹配，
+#     RocketMQAutoConfiguration 不装配，业务侧的 @ConditionalOnBean(RocketMQTemplate)
+#     守卫（MessageOutboxDispatcher / NotificationPublisher）随之跳过，事件走本地分发。
+#   · 保留 Consumer/Producer 的业务开关不变，不引入新开关名。
+#
+# 实测结论（2026-11-29，Spring Boot 3.5.15 实证）：
+#   @ConditionalOnProperty(prefix="rocketmq", value="name-server", matchIfMissing=true)
+#   对「属性缺失」「属性为空串」「属性有值」三种情况**均判定为匹配**，
+#   因此仅靠改默认值为空串**无法**阻止 RocketMQAutoConfiguration 装配。
+# 真正生效的手段是在未部署 RocketMQ 的档位显式排除该类：
+#   见 application-basic.yml 的 spring.autoconfigure.exclude 说明。
 rocketmq:
-  name-server: ${ROCKETMQ_NAMESERVER:${ROCKETMQ_NAMESRV_ADDR:127.0.0.1:9876}}
+  name-server: ${ROCKETMQ_NAMESERVER:${ROCKETMQ_NAMESRV_ADDR:}}
   producer:
     group: ${ROCKETMQ_PRODUCER_GROUP:apex-producer-group}
     send-message-timeout: ${ROCKETMQ_SEND_TIMEOUT:30000}
@@ -404,7 +474,7 @@ rocketmq:
     retry-times-when-send-async-failed: 2
     max-message-size: 4194304
   consumer:
-    enabled: ${ROCKETMQ_CONSUMER_ENABLED:true}
+    enabled: ${ROCKETMQ_CONSUMER_ENABLED:false}
 
 # ============================================================
 # 消息消费幂等（MqConsumerService 读取）

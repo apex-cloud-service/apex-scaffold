@@ -414,16 +414,51 @@ cmd_image() {
 }
 
 # ------------------------------------------------------------
-# 函数: resolve_container_cli <podman>
+# 函数: resolve_engine <显式值>
+# 用途: 解析容器引擎名（podman|docker）。
+# 优先级: 显式参数 > CONTAINER_ENGINE 环境变量 > 自动探测（podman 优先，其次 docker）> 报错。
+#       不静默回退：两者都缺失时明确失败并给出安装提示。
+# 侧效: 通过 REPLY 返回引擎名（bash 3 兼容，不依赖 nameref）。
+# ------------------------------------------------------------
+resolve_engine() {
+  local explicit="${1:-}"
+  local engine="${explicit:-${CONTAINER_ENGINE:-}}"
+  if [[ -z "${engine}" ]]; then
+    if command -v podman >/dev/null 2>&1; then
+      engine=podman
+    elif command -v docker >/dev/null 2>&1; then
+      engine=docker
+    else
+      log_error "未检测到容器引擎：请安装 podman 或 docker，或用 CONTAINER_ENGINE 显式指定"
+      exit 1
+    fi
+  fi
+  case "${engine}" in
+    podman|docker) ;;
+    *)
+      log_error "不支持的容器引擎: ${engine}（支持 podman / docker）"
+      exit 1
+      ;;
+  esac
+  REPLY="${engine}"
+}
+
+# ------------------------------------------------------------
+# 函数: resolve_container_cli [显式引擎]
 # 用途: 解析容器引擎到全局数组 CONTAINER_CMD（后续统一 "${CONTAINER_CMD[@]}" 调用），
 #       缺失即失败并提示安装（不静默回退引擎）。
 # 侧效: 写全局 CONTAINER_CMD。
 # ------------------------------------------------------------
 CONTAINER_CMD=()
 resolve_container_cli() {
-  [[ "${1:-podman}" == "podman" ]] || { log_error "镜像操作仅支持 Podman"; exit 1; }
-  require_command podman "Podman"
-  CONTAINER_CMD=(podman)
+  resolve_engine "${1:-}"
+  local engine="${REPLY}"
+  if [[ "${engine}" == "podman" ]]; then
+    require_command podman "Podman"
+  else
+    require_command docker "Docker"
+  fi
+  CONTAINER_CMD=("${engine}")
 }
 
 # ------------------------------------------------------------
@@ -579,10 +614,13 @@ cmd_deploy() {
   shift
   case "${runtime}" in
     java-jar) deploy_jar "$@" ;;
-    podman-compose) deploy_compose podman "$@" ;;
+    podman-compose|docker-compose|podman|docker)
+      # 裸容器优先（BE-073）：podman/docker 视为对应 compose 编排；
+      # 实际引擎由 resolve_compose_cli 按参数 + CONTAINER_ENGINE/DEPLOY_RUNTIME 解析。
+      deploy_compose "${runtime}" "$@" ;;
     k8s) deploy_k8s "$@" ;;
     *)
-      log_error "未知部署运行时: ${runtime}（支持 java-jar / podman-compose / k8s）"
+      log_error "未知部署运行时: ${runtime}（支持 java-jar / podman-compose / docker-compose / podman / docker / k8s）"
       deploy_usage
       exit 1
       ;;
@@ -601,8 +639,14 @@ deploy_usage() {
                   格式: deploy java-jar <动作> [模块] [dev|it|prod] [basic|standard|enterprise]
                   （委托 scripts/deploy/service/app.sh；模块默认 apex-gateway）
   podman-compose  precheck|infra|up|down|status|health [参数透传]
+  docker-compose  同上（docker compose v2 插件优先，回退独立 docker-compose）
+  podman          podman-compose 的别名
+  docker          docker-compose 的别名
   k8s             precheck|apply|check-canary|status|health|down [--canary] [--pdb] [--yes] [--allow-placeholder]
                   （Secret 占位值 fail-closed；down 删除含 Secret，需 --yes）
+
+  编排器选择：显式运行时 > DEPLOY_RUNTIME > CONTAINER_ENGINE > 自动探测（podman 优先，其次 docker）
+  配置示例：CONTAINER_ENGINE=docker DEPLOY_RUNTIME=docker-compose ./apex.sh deploy docker-compose up
 EOF
 }
 
@@ -718,17 +762,40 @@ jar_health() {
 }
 
 # ------------------------------------------------------------
-# 函数: resolve_compose_cli <podman>
-# 用途: 解析 Compose 引擎到全局数组 COMPOSE_CMD。
-#   podman: podman-compose 单命令；
+# 函数: resolve_compose_cli [显式编排器]
+# 用途: 解析 Compose 编排器到全局数组 COMPOSE_CMD。
+#   podman-compose  → podman-compose
+#   docker-compose  → docker compose（v2 插件优先），回退独立 docker-compose 二进制
+# 支持值: podman-compose | docker-compose（亦接受 podman/docker 作为等价别名）
 # 侧效: 写全局 COMPOSE_CMD。
+# 说明: 缺 CLI 即失败并提示安装，不静默降级到另一引擎。
 # ------------------------------------------------------------
 COMPOSE_CMD=()
 resolve_compose_cli() {
-  [[ "${1:-podman}" == "podman" ]] || { log_error "部署编排仅支持 podman-compose"; exit 1; }
-  require_command podman "Podman"
-  require_command podman-compose "podman-compose"
-  COMPOSE_CMD=(podman-compose)
+  local requested="${1:-}"
+  case "${requested}" in
+    ""|podman|podman-compose) requested="podman-compose" ;;
+    docker|docker-compose)    requested="docker-compose" ;;
+    *)
+      log_error "不支持的编排器: ${requested}（支持 podman-compose / docker-compose）"
+      exit 1
+      ;;
+  esac
+  if [[ "${requested}" == "podman-compose" ]]; then
+    require_command podman "Podman"
+    require_command podman-compose "podman-compose"
+    COMPOSE_CMD=(podman-compose)
+  else
+    require_command docker "Docker"
+    if docker compose version >/dev/null 2>&1; then
+      COMPOSE_CMD=(docker compose)
+    elif command -v docker-compose >/dev/null 2>&1; then
+      COMPOSE_CMD=(docker-compose)
+    else
+      log_error "未找到 Docker Compose：请安装 docker compose 插件或独立 docker-compose 二进制"
+      exit 1
+    fi
+  fi
 }
 
 # ------------------------------------------------------------
@@ -745,20 +812,33 @@ deploy_compose() {
   fi
   shift
   resolve_compose_cli "${engine}"
+  # 实际编排器名（用于文案与分派）：podman-compose 或 docker-compose
+  local orchestrator="podman-compose"
+  [[ "${COMPOSE_CMD[0]}" == "docker" ]] && orchestrator="docker-compose"
+  # 容器引擎可执行名（precheck 探测与镜像拉取共用）
+  local cli="podman"
+  [[ "${orchestrator}" == "docker-compose" ]] && cli="docker"
   case "${action}" in
     precheck)
-      print_header "部署前置检查（${engine}-compose）"
-      podman info >/dev/null 2>&1 || { log_error "podman 服务不可达（先 podman machine start）"; exit 1; }
-      log_success "容器守护进程可达"
+      print_header "部署前置检查（${orchestrator}）"
+      if ! "${cli}" info >/dev/null 2>&1; then
+        if [[ "${cli}" == "podman" ]]; then
+          log_error "podman 服务不可达（先 podman machine start）"
+        else
+          log_error "docker 服务不可达（先启动 Docker Desktop / dockerd）"
+        fi
+        exit 1
+      fi
+      log_success "容器守护进程可达（${cli}）"
       precheck_common
-      log_success "前置检查通过；可继续: apex.sh deploy ${engine}-compose infra → apex.sh deploy ${engine}-compose up"
+      log_success "前置检查通过；可继续: apex.sh deploy ${orchestrator} infra → apex.sh deploy ${orchestrator} up"
       ;;
     infra)
-      log_info "拉取基础设施镜像（pull-infra-images.sh，失败自动重试）"
-      bash "${PROJECT_ROOT}/scripts/deploy/podman/pull-infra-images.sh"
-      log_info "启动基础设施栈（podman-compose.infra.yml）"
+      log_info "拉取基础设施镜像（pull-infra-images.sh，失败自动重试；引擎=${cli}）"
+      CONTAINER_ENGINE="${cli}" bash "${PROJECT_ROOT}/scripts/deploy/podman/pull-infra-images.sh"
+      log_info "启动基础设施栈（podman-compose.infra.yml，编排器=${orchestrator}）"
       "${COMPOSE_CMD[@]}" -f "${COMPOSE_INFRA}" up -d
-      log_success "基础设施栈（${engine}）已启动；主栈执行: apex.sh deploy ${engine}-compose up"
+      log_success "基础设施栈（${orchestrator}）已启动；主栈执行: apex.sh deploy ${orchestrator} up"
       ;;
     up|down|status)
       case "${action}" in

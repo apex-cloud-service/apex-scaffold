@@ -21,14 +21,41 @@
 # ============================================================
 # 1. 档位功能矩阵（features.*）
 # ============================================================
+# ============================================================
+# Spring 自动装配排除（BE-074 修复）
+# ============================================================
+# 本档已声明「基础版不引入 RocketMQ」（见下方 apex.mq.*），但
+# rocketmq-spring-boot-starter 的 RocketMQAutoConfiguration 以
+#   @ConditionalOnProperty(prefix="rocketmq", value="name-server", matchIfMissing=true)
+# 装配；经实证（Spring Boot 3.5.15）对「属性缺失 / 空串 / 有值」三种情形**均装配**，
+# 客户端会在启动期连接 nameserver，未部署时抛
+#   RemotingConnectException: connect to null failed
+# 并阻断应用启动。故必须在无 MQ 的档位显式排除该类（依赖保留，Enterprise 档仍需）。
+# ============================================================
+spring:
+  autoconfigure:
+    exclude:
+      # 注意：YAML 列表在不同 profile 间是**整体覆盖**而非合并。
+      # 因此每个 profile 都必须列全本档需要的排除项，否则会丢失主配置的排除。
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcAutoConfiguration
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcTransactionManagerAutoConfiguration
+      - org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration
+
 apex:
   features:
     # ✅ JWT 认证：所有档位必备
     jwt-auth: true
     # ❌ RBAC 权限：基础版不提供
     rbac: false
-    # ❌ 多级缓存：基础版仅 Caffeine 单机缓存（见公共层 apex.cache.local）
-    cache: false
+    # ✅ 本地缓存（Caffeine 单机）：基础版保留，语义为「不启用多级（Redis）缓存」。
+    # BE-074 修复：原值 false 会连带关闭 MultiLevelCacheConfig 的 Caffeine 装配，
+    # 而共享缓存库的 LocalCacheService / CacheConsistencyService / MultiLevelCacheService
+    # / CacheServiceImpl 均以 @Service 无条件装配并强依赖 CacheManager，
+    # 缺少该 bean 即导致整个上下文启动失败（实测 ApplicationFailed）。
+    # 该注释原文即写明「基础版仅 Caffeine 单机缓存」，开关语义应为「不用 Redis 多级」，
+    # 而非「不提供任何缓存」。此处修正为 true，使 Caffeine 生效、Redis 多级仍按
+    # apex.cache.* 的 Redis 配置独立决定。
+    cache: true
     # ❌ 消息队列：基础版不引入 RocketMQ
     message-queue: false
     # ❌ 监控告警：基础版仅保留 Actuator 基础端点（见下方 management）

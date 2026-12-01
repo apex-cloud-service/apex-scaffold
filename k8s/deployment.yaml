@@ -1,4 +1,15 @@
 # ============================================================
+# 镜像 tag 策略（BE-073 S5）
+# ============================================================
+# 本清单使用与 pom 对齐的显式版本 tag（1.3.1），**不使用 latest**：
+#   · latest 无法回滚到确定版本，也无法在故障时定位构建来源；
+#   · 生产发布请用 CI 产出的 Git SHA tag 覆盖，或改用 Helm chart：
+#     helm install apex charts/apex-scaffold -f charts/apex-scaffold/values-prod.yaml \
+#       --set image.tag=$(git rev-parse --short HEAD)
+#   · scripts/governance/check-helm-chart.sh 会拒绝 :latest 残留。
+# ============================================================
+
+# ============================================================
 # Apex Scaffold Kubernetes 部署配置（多服务清单）
 # ============================================================
 # 使用方式:
@@ -24,9 +35,30 @@ metadata:
   name: apex-scaffold
   labels:
     app: apex-scaffold
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
 
 ---
-# Secret - 敏感信息（生产必须修改；应用读取 DB_MASTER_* / DB_SLAVE_* / REDIS_* / JWT_SECRET）
+# ServiceAccount（BE-073 S4）
+# 所有工作负载共用最小权限账号；不自动挂载 API token（应用无需访问 K8s API）。
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: apex-workload
+  namespace: apex-scaffold
+automountServiceAccountToken: false
+
+---
+# ============================================================
+# Secret 模板（仅用于本地/演示集群）
+# ============================================================
+# 【重要】生产环境**不得**直接应用本 Secret：
+#   1. 本文件的 stringData 全部为占位值（changeme-* / change-this-*），
+#      `apex.sh deploy k8s precheck` 会扫描并默认拒绝部署（--allow-placeholder 仅限演示）；
+#   2. 生产应改用 external-secrets / Vault / 云 Secrets Manager 注入同名 Secret
+#      `apex-secrets`（或通过 `kubectl create secret generic` 由流水线下发），
+#      各 Deployment 已统一以 envFrom.secretRef 引用该名称，无需改动清单；
+#   3. 密钥轮换只需更新 Secret 对象并滚动重启，不必重打包镜像。
 apiVersion: v1
 kind: Secret
 metadata:
@@ -106,11 +138,25 @@ spec:
       labels:
         app: apex-gateway
         track: stable
+        app.kubernetes.io/part-of: apex-scaffold
     spec:
+      serviceAccountName: apex-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: apex-gateway
-          image: apex-gateway:latest
+          image: apex-gateway:1.3.1
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
           ports:
             - containerPort: 8080
               name: http
@@ -201,11 +247,25 @@ spec:
     metadata:
       labels:
         app: apex-auth-service
+        app.kubernetes.io/part-of: apex-scaffold
     spec:
+      serviceAccountName: apex-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: apex-auth-service
-          image: apex-auth-service:latest
+          image: apex-auth-service:1.3.1
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
           ports:
             - containerPort: 8081
               name: http
@@ -284,11 +344,25 @@ spec:
     metadata:
       labels:
         app: apex-system-service
+        app.kubernetes.io/part-of: apex-scaffold
     spec:
+      serviceAccountName: apex-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: apex-system-service
-          image: apex-system-service:latest
+          image: apex-system-service:1.3.1
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
           ports:
             - containerPort: 8082
               name: http
@@ -374,11 +448,25 @@ spec:
     metadata:
       labels:
         app: apex-workflow-service
+        app.kubernetes.io/part-of: apex-scaffold
     spec:
+      serviceAccountName: apex-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: apex-workflow-service
-          image: apex-workflow-service:latest
+          image: apex-workflow-service:1.3.1
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
           ports:
             - containerPort: 8093
               name: http
@@ -459,11 +547,25 @@ spec:
     metadata:
       labels:
         app: apex-office-service
+        app.kubernetes.io/part-of: apex-scaffold
     spec:
+      serviceAccountName: apex-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: apex-office-service
-          image: apex-office-service:latest
+          image: apex-office-service:1.3.1
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
           ports:
             - containerPort: 8084
               name: http
@@ -542,11 +644,25 @@ spec:
     metadata:
       labels:
         app: apex-file-service
+        app.kubernetes.io/part-of: apex-scaffold
     spec:
+      serviceAccountName: apex-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: apex-file-service
-          image: apex-file-service:latest
+          image: apex-file-service:1.3.1
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
           ports:
             - containerPort: 8085
               name: http
@@ -625,11 +741,25 @@ spec:
     metadata:
       labels:
         app: apex-integration-service
+        app.kubernetes.io/part-of: apex-scaffold
     spec:
+      serviceAccountName: apex-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: apex-integration-service
-          image: apex-integration-service:latest
+          image: apex-integration-service:1.3.1
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
           ports:
             - containerPort: 8094
               name: http
@@ -717,11 +847,25 @@ spec:
     metadata:
       labels:
         app: apex-aggregation-service
+        app.kubernetes.io/part-of: apex-scaffold
     spec:
+      serviceAccountName: apex-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: apex-aggregation-service
-          image: apex-aggregation-service:latest
+          image: apex-aggregation-service:1.3.1
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
           ports:
             - containerPort: 8098
               name: http
@@ -781,6 +925,357 @@ spec:
 
 ---
 # ============================================================
+# apex-knowledge-service（知识库：8100，独立 apex_knowledge 库，可选模块）
+# ============================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apex-knowledge-service
+  namespace: apex-scaffold
+  labels:
+    app: apex-knowledge-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apex-knowledge-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: apex-knowledge-service
+        track: stable
+        app.kubernetes.io/part-of: apex-scaffold
+    spec:
+      serviceAccountName: apex-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: apex-knowledge-service
+          image: apex-knowledge-service:1.3.1
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - containerPort: 8100
+              name: http
+          envFrom:
+            - secretRef:
+                name: apex-secrets
+          env:
+            - name: DB_NAME
+              value: apex_knowledge
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://mysql-service:3306/apex_knowledge?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+            - name: JAVA_OPTS
+              value: "-XX:+UseG1GC -XX:MaxRAMPercentage=70 -Dfile.encoding=UTF-8"
+          startupProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8100
+            periodSeconds: 10
+            failureThreshold: 40
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8100
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8100
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: logs
+              mountPath: /app/logs
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "300m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+      volumes:
+        - name: logs
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: apex-knowledge-service
+  namespace: apex-scaffold
+spec:
+  type: ClusterIP
+  selector:
+    app: apex-knowledge-service
+  ports:
+    - name: http
+      port: 8100
+      targetPort: 8100
+
+---
+# ============================================================
+# apex-masking-service（数据脱敏：8096，无数据库）
+# ============================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apex-masking-service
+  namespace: apex-scaffold
+  labels:
+    app: apex-masking-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apex-masking-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: apex-masking-service
+        track: stable
+        app.kubernetes.io/part-of: apex-scaffold
+    spec:
+      serviceAccountName: apex-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: apex-masking-service
+          image: apex-masking-service:1.3.1
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - containerPort: 8096
+              name: http
+          envFrom:
+            - secretRef:
+                name: apex-secrets
+          env:
+            # 脱敏服务启动即校验这三项（MaskingProperties 为 @NotBlank），缺一即拒绝启动
+            - name: MASKING_JWT_ISSUER
+              value: apex-auth
+            - name: MASKING_JWT_JWK_SET_URI
+              value: http://apex-auth-service:8081/.well-known/jwks.json
+            - name: MASKING_JWT_AUDIENCE
+              value: apex-masking
+            - name: MASKING_ALLOWED_TENANT
+              value: default
+            - name: JAVA_OPTS
+              value: "-XX:+UseG1GC -XX:MaxRAMPercentage=70 -Dfile.encoding=UTF-8"
+          startupProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8096
+            periodSeconds: 10
+            failureThreshold: 20
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8096
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8096
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: logs
+              mountPath: /app/logs
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+      volumes:
+        - name: logs
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: apex-masking-service
+  namespace: apex-scaffold
+spec:
+  type: ClusterIP
+  selector:
+    app: apex-masking-service
+  ports:
+    - name: http
+      port: 8096
+      targetPort: 8096
+
+---
+# ============================================================
+# apex-job-service（任务代理：8095，无数据库，反向代理到 system）
+# ============================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apex-job-service
+  namespace: apex-scaffold
+  labels:
+    app: apex-job-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apex-job-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: apex-job-service
+        track: stable
+        app.kubernetes.io/part-of: apex-scaffold
+    spec:
+      serviceAccountName: apex-workload
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: apex-job-service
+          image: apex-job-service:1.3.1
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - containerPort: 8095
+              name: http
+          envFrom:
+            - secretRef:
+                name: apex-secrets
+          env:
+            - name: APEX_JOB_SYSTEM_URL
+              value: http://apex-system-service:8082
+            - name: JAVA_OPTS
+              value: "-XX:+UseG1GC -XX:MaxRAMPercentage=70 -Dfile.encoding=UTF-8"
+          startupProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8095
+            periodSeconds: 10
+            failureThreshold: 20
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8095
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8095
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: logs
+              mountPath: /app/logs
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+      volumes:
+        - name: logs
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: apex-job-service
+  namespace: apex-scaffold
+spec:
+  type: ClusterIP
+  selector:
+    app: apex-job-service
+  ports:
+    - name: http
+      port: 8095
+      targetPort: 8095
+
+---
+# ============================================================
 # Ingress（网关统一入口，需集群已安装 Ingress Controller）
 # ============================================================
 apiVersion: networking.k8s.io/v1
@@ -837,3 +1332,431 @@ spec:
         target:
           type: Utilization
           averageUtilization: 80
+  behavior:
+    # 扩容：负载上升时快速响应，允许一次翻倍（默认策略偏保守，突发流量下扩容滞后）
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    # 缩容：保留默认 300s 稳定窗口，避免指标抖动导致副本反复增减
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max
+---
+# ============================================================
+# 其余服务 HPA（BE-073 S4 全覆盖）
+# ============================================================
+# 网关 HPA 见上方（CPU 70% / 内存 80%，min2/max10）。
+# 下面为各业务服务配置较保守的弹性范围：默认 min2 保证高可用，
+# max 视服务定位从 4（工具类）到 8（核心业务）不等。
+# 说明：阈值取保守值，未经压测标定；上线前应按真实 QPS/延迟曲线调整。
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apex-auth-service-hpa
+  namespace: apex-scaffold
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apex-auth-service
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    # 扩容：负载上升时快速响应，允许一次翻倍（默认策略偏保守，突发流量下扩容滞后）
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    # 缩容：保留默认 300s 稳定窗口，避免指标抖动导致副本反复增减
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apex-system-service-hpa
+  namespace: apex-scaffold
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apex-system-service
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    # 扩容：负载上升时快速响应，允许一次翻倍（默认策略偏保守，突发流量下扩容滞后）
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    # 缩容：保留默认 300s 稳定窗口，避免指标抖动导致副本反复增减
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apex-workflow-service-hpa
+  namespace: apex-scaffold
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apex-workflow-service
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    # 扩容：负载上升时快速响应，允许一次翻倍（默认策略偏保守，突发流量下扩容滞后）
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    # 缩容：保留默认 300s 稳定窗口，避免指标抖动导致副本反复增减
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apex-office-service-hpa
+  namespace: apex-scaffold
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apex-office-service
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    # 扩容：负载上升时快速响应，允许一次翻倍（默认策略偏保守，突发流量下扩容滞后）
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    # 缩容：保留默认 300s 稳定窗口，避免指标抖动导致副本反复增减
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apex-file-service-hpa
+  namespace: apex-scaffold
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apex-file-service
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    # 扩容：负载上升时快速响应，允许一次翻倍（默认策略偏保守，突发流量下扩容滞后）
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    # 缩容：保留默认 300s 稳定窗口，避免指标抖动导致副本反复增减
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apex-integration-service-hpa
+  namespace: apex-scaffold
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apex-integration-service
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    # 扩容：负载上升时快速响应，允许一次翻倍（默认策略偏保守，突发流量下扩容滞后）
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    # 缩容：保留默认 300s 稳定窗口，避免指标抖动导致副本反复增减
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apex-aggregation-service-hpa
+  namespace: apex-scaffold
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apex-aggregation-service
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    # 扩容：负载上升时快速响应，允许一次翻倍（默认策略偏保守，突发流量下扩容滞后）
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    # 缩容：保留默认 300s 稳定窗口，避免指标抖动导致副本反复增减
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apex-knowledge-service-hpa
+  namespace: apex-scaffold
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apex-knowledge-service
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    # 扩容：负载上升时快速响应，允许一次翻倍（默认策略偏保守，突发流量下扩容滞后）
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    # 缩容：保留默认 300s 稳定窗口，避免指标抖动导致副本反复增减
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apex-masking-service-hpa
+  namespace: apex-scaffold
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apex-masking-service
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    # 扩容：负载上升时快速响应，允许一次翻倍（默认策略偏保守，突发流量下扩容滞后）
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    # 缩容：保留默认 300s 稳定窗口，避免指标抖动导致副本反复增减
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apex-job-service-hpa
+  namespace: apex-scaffold
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apex-job-service
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    # 扩容：负载上升时快速响应，允许一次翻倍（默认策略偏保守，突发流量下扩容滞后）
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+      selectPolicy: Max
+    # 缩容：保留默认 300s 稳定窗口，避免指标抖动导致副本反复增减
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60
+      selectPolicy: Max

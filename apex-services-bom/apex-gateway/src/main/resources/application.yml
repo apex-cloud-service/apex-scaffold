@@ -20,7 +20,8 @@
 server:
   # 统一端口：遵循迁移方案 §5.1 的部署单元规划（apex-gateway:8080）
   # 保留 GATEWAY_PORT 环境变量覆盖能力，便于本地/多实例调试
-  port: ${GATEWAY_PORT:8080}
+  # BE-073 S3：SERVER_PORT 优先（容器/云环境动态端口），其次沿用 GATEWAY_PORT，最后默认 8080
+  port: ${SERVER_PORT:${GATEWAY_PORT:8080}}
   shutdown: graceful
   netty:
     connection-timeout: 5s
@@ -84,242 +85,244 @@ spring:
         capacity: ${LB_CACHE_CAPACITY:1000}
 
     gateway:
-      # 关闭默认的 X-Forwarded-* 重写，交给入口负载均衡处理
-      x-forwarded:
-        enabled: true
-        for-enabled: true
-        host-enabled: true
-        port-enabled: true
-        proto-enabled: true
+      server:
+        webflux:
+          # 关闭默认的 X-Forwarded-* 重写，交给入口负载均衡处理
+          x-forwarded:
+            enabled: true
+            for-enabled: true
+            host-enabled: true
+            port-enabled: true
+            proto-enabled: true
 
-      httpclient:
-        connect-timeout: 3000
-        response-timeout: 30s
-        pool:
-          type: elastic
-          max-idle-time: 30s
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 30s
+            pool:
+              type: elastic
+              max-idle-time: 30s
 
-      # ==================== 路由规则 ====================
-      # 💡 未显式切流的路径统一兜底到单体，保证 Phase 1 行为不变
-      routes:
-        # ---- 认证域（Phase 2 已切换为 apex-auth-service，路径契约见方案 §5.2） ----
-        # 💡 auth-service 承载 /auth/v1/**、/auth/v2/**（密码找回）、/oauth2/**、/.well-known/**，
-        #    以及认证中心管理面：/api/v1/mfa/**、/api/mfa/**、/api/ip-access-control/**、
-        #    /api/v1/auth/configs/**、/api/v1/auth/audit-logs/**（MfaRouter、AuthCenterRouterConfig、
-        #    AuthConfigRouter、AuditLogRouter）。
-        # ⚠️ /admin-api/v1/auth/**、/admin-api/v1/sso/** 由 system 承载（AuthConfigRouter、SsoAdminRouter），
-        #    不得加入本路由，否则会在 auth-service 404。
-        # 💡 其余 /api/v1/auth/**（Keycloak OIDC 登录等）仍由 system-domain 兜底。
-        - id: auth-service
-          uri: ${ROUTE_AUTH_URI:lb://apex-auth-service}
-          predicates:
-            - Path=/auth/v1/**,/auth/v2/**,/oauth2/**,/.well-known/**,/api/v1/mfa/**,/api/mfa/**,/api/ip-access-control/**,/api/v1/auth/configs/**,/api/v1/auth/audit-logs/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: authService
-                fallbackUri: forward:/__gateway/fallback
+          # ==================== 路由规则 ====================
+          # 💡 未显式切流的路径统一兜底到单体，保证 Phase 1 行为不变
+          routes:
+            # ---- 认证域（Phase 2 已切换为 apex-auth-service，路径契约见方案 §5.2） ----
+            # 💡 auth-service 承载 /auth/v1/**、/auth/v2/**（密码找回）、/oauth2/**、/.well-known/**，
+            #    以及认证中心管理面：/api/v1/mfa/**、/api/mfa/**、/api/ip-access-control/**、
+            #    /api/v1/auth/configs/**、/api/v1/auth/audit-logs/**（MfaRouter、AuthCenterRouterConfig、
+            #    AuthConfigRouter、AuditLogRouter）。
+            # ⚠️ /admin-api/v1/auth/**、/admin-api/v1/sso/** 由 system 承载（AuthConfigRouter、SsoAdminRouter），
+            #    不得加入本路由，否则会在 auth-service 404。
+            # 💡 其余 /api/v1/auth/**（Keycloak OIDC 登录等）仍由 system-domain 兜底。
+            - id: auth-service
+              uri: ${ROUTE_AUTH_URI:lb://apex-auth-service}
+              predicates:
+                - Path=/auth/v1/**,/auth/v2/**,/oauth2/**,/.well-known/**,/api/v1/mfa/**,/api/mfa/**,/api/ip-access-control/**,/api/v1/auth/configs/**,/api/v1/auth/audit-logs/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: authService
+                    fallbackUri: forward:/__gateway/fallback
 
-        # ---- 工作流域（Phase 3 已切换为 apex-workflow-service） ----
-        # 💡 可用 ROUTE_WORKFLOW_URI 环境变量临时指回单体地址以一键回滚。
-        - id: workflow-domain
-          uri: ${ROUTE_WORKFLOW_URI:lb://apex-workflow-service}
-          predicates:
-            - Path=/api/v1/workflows/**,/api/v2/workflow-definitions/**,/api/workflow/**,/admin-api/v1/workflows/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: workflowService
-                fallbackUri: forward:/__gateway/fallback
+            # ---- 工作流域（Phase 3 已切换为 apex-workflow-service） ----
+            # 💡 可用 ROUTE_WORKFLOW_URI 环境变量临时指回单体地址以一键回滚。
+            - id: workflow-domain
+              uri: ${ROUTE_WORKFLOW_URI:lb://apex-workflow-service}
+              predicates:
+                - Path=/api/v1/workflows/**,/api/v2/workflow-definitions/**,/api/workflow/**,/admin-api/v1/workflows/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: workflowService
+                    fallbackUri: forward:/__gateway/fallback
 
-        # ---- 办公域（Phase 5 已切换为 apex-office-service） ----
-        # 💡 可用 ROUTE_OFFICE_URI 环境变量临时指回单体地址以一键回滚。
-        # 消息/WS 两条路由兜底与 office 主路由同为 lb://（SCG WebsocketRoutingFilter
-        # 按 Upgrade: websocket 请求头将 http 目标转换为 ws 代理，lb:// 对握手成立）。
-        # 关闭 Nacos 的直连部署须显式注入 ROUTE_OFFICE_MESSAGE_URI / ROUTE_OFFICE_WS_URI，
-        # 且两者必须指向同一单实例（本地票据与连接注册表不跨实例共享）。
-        # 多实例部署须提供粘性路由及跨实例通知；仅 HTTP 补偿不能修复跨实例票据握手失败。
-        - id: office-message-websocket
-          uri: ${ROUTE_OFFICE_WS_URI:lb://apex-office-service}
-          predicates:
-            - Path=/api/v1/messages/ws
-            - Header=Upgrade, (?i)websocket
-        - id: office-message-http
-          uri: ${ROUTE_OFFICE_MESSAGE_URI:lb://apex-office-service}
-          predicates:
-            - Path=/api/v1/messages,/api/v1/messages/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: officeService
-                fallbackUri: forward:/__gateway/fallback
-        - id: office-domain
-          uri: ${ROUTE_OFFICE_URI:lb://apex-office-service}
-          predicates:
-            - Path=/api/v1/office/**,/api/v2/office/**,/api/office/**,/api/v1/messages/**,/admin-api/v1/office/**,/admin-api/v1/org/**,/admin-api/v1/message-templates,/admin-api/v1/message-templates/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: officeService
-                fallbackUri: forward:/__gateway/fallback
+            # ---- 办公域（Phase 5 已切换为 apex-office-service） ----
+            # 💡 可用 ROUTE_OFFICE_URI 环境变量临时指回单体地址以一键回滚。
+            # 消息/WS 两条路由兜底与 office 主路由同为 lb://（SCG WebsocketRoutingFilter
+            # 按 Upgrade: websocket 请求头将 http 目标转换为 ws 代理，lb:// 对握手成立）。
+            # 关闭 Nacos 的直连部署须显式注入 ROUTE_OFFICE_MESSAGE_URI / ROUTE_OFFICE_WS_URI，
+            # 且两者必须指向同一单实例（本地票据与连接注册表不跨实例共享）。
+            # 多实例部署须提供粘性路由及跨实例通知；仅 HTTP 补偿不能修复跨实例票据握手失败。
+            - id: office-message-websocket
+              uri: ${ROUTE_OFFICE_WS_URI:lb://apex-office-service}
+              predicates:
+                - Path=/api/v1/messages/ws
+                - Header=Upgrade, (?i)websocket
+            - id: office-message-http
+              uri: ${ROUTE_OFFICE_MESSAGE_URI:lb://apex-office-service}
+              predicates:
+                - Path=/api/v1/messages,/api/v1/messages/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: officeService
+                    fallbackUri: forward:/__gateway/fallback
+            - id: office-domain
+              uri: ${ROUTE_OFFICE_URI:lb://apex-office-service}
+              predicates:
+                - Path=/api/v1/office/**,/api/v2/office/**,/api/office/**,/api/v1/messages/**,/admin-api/v1/office/**,/admin-api/v1/org/**,/admin-api/v1/message-templates,/admin-api/v1/message-templates/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: officeService
+                    fallbackUri: forward:/__gateway/fallback
 
-        # ---- 只读查询聚合（S4-c/S4-d 统一待办门面，无本地存储） ----
-        # 💡 无状态只读转发，舱壁与超时降级在聚合服务内部完成。
-        - id: aggregation-domain
-          uri: ${ROUTE_AGGREGATION_URI:lb://apex-aggregation-service}
-          predicates:
-            - Path=/api/v2/todo
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: aggregationService
-                fallbackUri: forward:/__gateway/fallback
+            # ---- 只读查询聚合（S4-c/S4-d 统一待办门面，无本地存储） ----
+            # 💡 无状态只读转发，舱壁与超时降级在聚合服务内部完成。
+            - id: aggregation-domain
+              uri: ${ROUTE_AGGREGATION_URI:lb://apex-aggregation-service}
+              predicates:
+                - Path=/api/v2/todo
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: aggregationService
+                    fallbackUri: forward:/__gateway/fallback
 
-        # ---- 文件域（Phase 4 切换为 apex-file-service） ----
-        - id: file-domain
-          uri: ${ROUTE_FILE_URI:lb://apex-file-service}
-          predicates:
-            - Path=/api/v1/file/**,/api/v1/files/**,/api/v1/documents/**,/admin-api/v1/documents/**,/admin-api/v1/charts/**,/api/v2/files/**,/api/v2/file-shares/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: fileService
-                fallbackUri: forward:/__gateway/fallback
+            # ---- 文件域（Phase 4 切换为 apex-file-service） ----
+            - id: file-domain
+              uri: ${ROUTE_FILE_URI:lb://apex-file-service}
+              predicates:
+                - Path=/api/v1/file/**,/api/v1/files/**,/api/v1/documents/**,/admin-api/v1/documents/**,/admin-api/v1/charts/**,/api/v2/files/**,/api/v2/file-shares/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: fileService
+                    fallbackUri: forward:/__gateway/fallback
 
-        # 独立轻量服务未注册 Nacos，使用固定受信地址；JWT 验签沿用全局链，权限由下游复验。
-        - id: job-domain
-          uri: ${ROUTE_JOB_URI:http://127.0.0.1:8095}
-          predicates:
-            - Path=/admin-api/v1/jobs,/admin-api/v1/jobs/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: jobService
-                fallbackUri: forward:/__gateway/fallback
-        - id: masking-domain
-          uri: ${ROUTE_MASKING_URI:http://127.0.0.1:8096}
-          predicates:
-            - Path=/api/v1/masking/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: maskingService
-                fallbackUri: forward:/__gateway/fallback
+            # 独立轻量服务未注册 Nacos，使用固定受信地址；JWT 验签沿用全局链，权限由下游复验。
+            - id: job-domain
+              uri: ${ROUTE_JOB_URI:http://127.0.0.1:8095}
+              predicates:
+                - Path=/admin-api/v1/jobs,/admin-api/v1/jobs/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: jobService
+                    fallbackUri: forward:/__gateway/fallback
+            - id: masking-domain
+              uri: ${ROUTE_MASKING_URI:http://127.0.0.1:8096}
+              predicates:
+                - Path=/api/v1/masking/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: maskingService
+                    fallbackUri: forward:/__gateway/fallback
 
-        # ---- 知识库（可选运行模块）：空间/文档管理（admin-api）与检索/问答（api）。
-        # 💡 未注册 Nacos，使用 ROUTE_KNOWLEDGE_URI 固定地址兜底，口径与 job/masking 一致。
-        #    /api/v1/kb/chat/ask 为 SSE 流式端点，响应超时豁免与全局 SSE 口径一致。
-        - id: knowledge-domain
-          uri: ${ROUTE_KNOWLEDGE_URI:http://127.0.0.1:8100}
-          predicates:
-            - Path=/api/v1/kb/**,/admin-api/v1/kb/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: knowledgeService
-                fallbackUri: forward:/__gateway/fallback
+            # ---- 知识库（可选运行模块）：空间/文档管理（admin-api）与检索/问答（api）。
+            # 💡 未注册 Nacos，使用 ROUTE_KNOWLEDGE_URI 固定地址兜底，口径与 job/masking 一致。
+            #    /api/v1/kb/chat/ask 为 SSE 流式端点，响应超时豁免与全局 SSE 口径一致。
+            - id: knowledge-domain
+              uri: ${ROUTE_KNOWLEDGE_URI:http://127.0.0.1:8100}
+              predicates:
+                - Path=/api/v1/kb/**,/admin-api/v1/kb/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: knowledgeService
+                    fallbackUri: forward:/__gateway/fallback
 
-        # ---- 开放平台路由组（/open-api/**，D2）：scope 断言 + 租户能力门禁见 OpenApiScopeGatewayFilter ----
-        # metadata.open-api：capability=租户订阅能力（D4）；read/write-scopes=对应 HTTP 方法族的 scope 断言（any-of）。
-        - id: open-api-file
-          uri: ${ROUTE_FILE_URI:lb://apex-file-service}
-          predicates:
-            - Path=/open-api/file/**
-          metadata:
-            open-api:
-              capability: file-storage
-              read-scopes: ["open:file:read"]
-              write-scopes: ["open:file:write"]
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: fileService
-                fallbackUri: forward:/__gateway/fallback
-        - id: open-api-workflow
-          uri: ${ROUTE_WORKFLOW_URI:lb://apex-workflow-service}
-          predicates:
-            - Path=/open-api/workflow/**
-          metadata:
-            open-api:
-              capability: workflow
-              read-scopes: ["open:workflow:read"]
-              write-scopes: ["open:workflow:write"]
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: workflowService
-                fallbackUri: forward:/__gateway/fallback
-        - id: open-api-system
-          uri: ${ROUTE_SYSTEM_URI:lb://apex-system-service}
-          predicates:
-            - Path=/open-api/users,/open-api/users/**,/open-api/user/**
-          metadata:
-            open-api:
-              capability: user-org
-              read-scopes: ["open:user:read"]
-              write-scopes: []
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: systemService
-                fallbackUri: forward:/__gateway/fallback
-        - id: open-api-office
-          uri: ${ROUTE_OFFICE_URI:lb://apex-office-service}
-          predicates:
-            - Path=/open-api/messages/**
-          metadata:
-            open-api:
-              capability: office-message
-              read-scopes: []
-              write-scopes: ["open:message:send"]
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: officeService
-                fallbackUri: forward:/__gateway/fallback
+            # ---- 开放平台路由组（/open-api/**，D2）：scope 断言 + 租户能力门禁见 OpenApiScopeGatewayFilter ----
+            # metadata.open-api：capability=租户订阅能力（D4）；read/write-scopes=对应 HTTP 方法族的 scope 断言（any-of）。
+            - id: open-api-file
+              uri: ${ROUTE_FILE_URI:lb://apex-file-service}
+              predicates:
+                - Path=/open-api/file/**
+              metadata:
+                open-api:
+                  capability: file-storage
+                  read-scopes: ["open:file:read"]
+                  write-scopes: ["open:file:write"]
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: fileService
+                    fallbackUri: forward:/__gateway/fallback
+            - id: open-api-workflow
+              uri: ${ROUTE_WORKFLOW_URI:lb://apex-workflow-service}
+              predicates:
+                - Path=/open-api/workflow/**
+              metadata:
+                open-api:
+                  capability: workflow
+                  read-scopes: ["open:workflow:read"]
+                  write-scopes: ["open:workflow:write"]
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: workflowService
+                    fallbackUri: forward:/__gateway/fallback
+            - id: open-api-system
+              uri: ${ROUTE_SYSTEM_URI:lb://apex-system-service}
+              predicates:
+                - Path=/open-api/users,/open-api/users/**,/open-api/user/**
+              metadata:
+                open-api:
+                  capability: user-org
+                  read-scopes: ["open:user:read"]
+                  write-scopes: []
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: systemService
+                    fallbackUri: forward:/__gateway/fallback
+            - id: open-api-office
+              uri: ${ROUTE_OFFICE_URI:lb://apex-office-service}
+              predicates:
+                - Path=/open-api/messages/**
+              metadata:
+                open-api:
+                  capability: office-message
+                  read-scopes: []
+                  write-scopes: ["open:message:send"]
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: officeService
+                    fallbackUri: forward:/__gateway/fallback
 
-        # ---- 集成中心与物联网设备（apex-integration-service） ----
-        # 💡 可用 ROUTE_INTEGRATION_URI 环境变量临时指回其它实例以实现一键回滚。
-        # ⚠️ /internal/v1/** 为集群内部端点（MQTT 认证钩子、命令下行、聚合统计），
-        #    不在此路由组内；网关 JwtSignatureFilter 对 /internal/** 强制 403。
-        - id: integration-domain
-          uri: ${ROUTE_INTEGRATION_URI:lb://apex-integration-service}
-          predicates:
-            - Path=/integration/v1/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: integrationService
-                fallbackUri: forward:/__gateway/fallback
+            # ---- 集成中心与物联网设备（apex-integration-service） ----
+            # 💡 可用 ROUTE_INTEGRATION_URI 环境变量临时指回其它实例以实现一键回滚。
+            # ⚠️ /internal/v1/** 为集群内部端点（MQTT 认证钩子、命令下行、聚合统计），
+            #    不在此路由组内；网关 JwtSignatureFilter 对 /internal/** 强制 403。
+            - id: integration-domain
+              uri: ${ROUTE_INTEGRATION_URI:lb://apex-integration-service}
+              predicates:
+                - Path=/integration/v1/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: integrationService
+                    fallbackUri: forward:/__gateway/fallback
 
-        # ---- 兜底：系统管理与其余全部接口（Phase 6 收敛为 apex-system-service） ----
-        # 💡 可用 ROUTE_SYSTEM_URI 环境变量临时指回单体地址（http://127.0.0.1:8080）
-        #    以实现一键回滚。
-        # 💡 /api/v2/** 逐前缀显式列出（不用通配，避免误放行未来新增的 v2 端点）：
-        #    operations（运维健康）、platform（平台租户）、tenant-packages（租户套餐）、
-        #    capabilities / capability-usage（能力目录与计量）、overview（数据总览）。
-        # 通知 SSE 长连接：长驻响应不得挂 HTTP 熔断（与 office-message-websocket 同理），
-        # 否则慢调用判定（2s）会把长连接计为慢调用、逐步熔断 system-domain 整域。
-        - id: notification-stream
-          uri: ${ROUTE_SYSTEM_URI:lb://apex-system-service}
-          predicates:
-            - Path=/api/v1/notifications/stream
-          metadata:
-            # SSE 长连接绕过全局 30s 响应超时；上限与站内信 WS 寿命对齐（1h，到期由服务端关闭）
-            response-timeout: 3600000
-        - id: system-domain
-          uri: ${ROUTE_SYSTEM_URI:lb://apex-system-service}
-          predicates:
-            - Path=/api/v1/**,/api/v2/operations/**,/api/v2/platform/**,/api/v2/tenant-packages/**,/api/v2/capabilities/**,/api/v2/capability-usage/**,/api/v2/overview/**,/admin-api/v1/**,/health,/actuator/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: systemService
-                fallbackUri: forward:/__gateway/fallback
+            # ---- 兜底：系统管理与其余全部接口（Phase 6 收敛为 apex-system-service） ----
+            # 💡 可用 ROUTE_SYSTEM_URI 环境变量临时指回单体地址（http://127.0.0.1:8080）
+            #    以实现一键回滚。
+            # 💡 /api/v2/** 逐前缀显式列出（不用通配，避免误放行未来新增的 v2 端点）：
+            #    operations（运维健康）、platform（平台租户）、tenant-packages（租户套餐）、
+            #    capabilities / capability-usage（能力目录与计量）、overview（数据总览）。
+            # 通知 SSE 长连接：长驻响应不得挂 HTTP 熔断（与 office-message-websocket 同理），
+            # 否则慢调用判定（2s）会把长连接计为慢调用、逐步熔断 system-domain 整域。
+            - id: notification-stream
+              uri: ${ROUTE_SYSTEM_URI:lb://apex-system-service}
+              predicates:
+                - Path=/api/v1/notifications/stream
+              metadata:
+                # SSE 长连接绕过全局 30s 响应超时；上限与站内信 WS 寿命对齐（1h，到期由服务端关闭）
+                response-timeout: 3600000
+            - id: system-domain
+              uri: ${ROUTE_SYSTEM_URI:lb://apex-system-service}
+              predicates:
+                - Path=/api/v1/**,/api/v2/operations/**,/api/v2/platform/**,/api/v2/tenant-packages/**,/api/v2/capabilities/**,/api/v2/capability-usage/**,/api/v2/overview/**,/admin-api/v1/**,/health,/actuator/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: systemService
+                    fallbackUri: forward:/__gateway/fallback
 
-      default-filters:
-        # 避免 CORS 头重复（网关与下游同时返回时）
-        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+          default-filters:
+            # 避免 CORS 头重复（网关与下游同时返回时）
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
 
 # ==================== 熔断阈值（Resilience4j 实例） ====================
 # 各路由 CircuitBreaker 过滤器使用的命名实例（authService/workflowService/...）

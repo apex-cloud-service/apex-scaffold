@@ -1,0 +1,17 @@
+apiVersion: v2
+name: apex-scaffold
+description: Apex Scaffold 微服务全栈（11 个可部署服务 + 网关）
+type: application
+version: 1.3.1
+appVersion: "1.3.1"
+keywords:
+  - apex
+  - microservice
+  - webflux
+maintainers:
+  - name: Apex Team
+# 说明：本 chart 只做「部署参数化」，不承载业务配置。
+# 业务配置仍由各服务 application-*.yml + 环境变量 + Nacos 决定，
+# chart 仅负责副本数、镜像 tag、资源、安全上下文与网络策略。
+annotations:
+  be073/stage: "S5"

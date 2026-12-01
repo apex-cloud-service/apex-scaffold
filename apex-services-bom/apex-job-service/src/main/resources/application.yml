@@ -1,5 +1,6 @@
 server:
-  port: ${APEX_JOB_PORT:8095}
+  # BE-073 S3：SERVER_PORT 优先（容器/云环境动态端口），其次沿用 APEX_JOB_PORT，最后默认 8095
+  port: ${SERVER_PORT:${APEX_JOB_PORT:8095}}
 spring:
   application:
     name: apex-job-service
@@ -14,6 +15,11 @@ management:
   endpoint:
     health:
       # 探针只需整体状态，不暴露组件明细。
+      # BE-073 S4 缺陷 A：启用 liveness/readiness 探针端点（未启用时
+      # /actuator/health/liveness|readiness 返回 404，容器 HEALTHCHECK 与
+      # K8s 探针均无法就绪）。
+      probes:
+        enabled: true
       show-details: never
 apex:
   job:

@@ -138,3 +138,106 @@ md 总数 772（README 38）· 被索引引用 374 · 孤岛 527
 bash scripts/governance/check-doc-layout.sh            # 明细
 bash scripts/governance/check-doc-layout.sh --strict   # CI
 ```
+
+## 9. `check-service-data-ownership.sh`（服务数据所有权自检，BE-073 S1 新增）
+
+| 项 | 说明 |
+| --- | --- |
+| 目的 | 守住「一个可部署服务 = 一个数据库 = 一条 Flyway 迁移链」 |
+| 检查 1 | 每个服务能定位到 Flyway 迁移目录（壳模块或所属组件库）；有数据源却无迁移目录即告警 |
+| 检查 2 | 各服务在 `application*.yml` 中声明的库名（jdbc URL 的 `/dbname`） |
+| 检查 3 | 跨服务同名表检测：同一表名出现在两个服务迁移链即报告（白名单：`sys_domain_event_outbox`、`undo_log`、`flyway_schema_history`） |
+| 已知盲区 | 仅扫 `apex-services-bom`；表名取自 `CREATE TABLE` 字面量，动态建表不识别；只判断「是否被定义」不判断「是否在使用」 |
+| 判定口径 | 按**迁移文件定义**判定，不反映 `V92` 等收敛迁移执行后的库终态；真库执行收敛迁移后应复跑归零 |
+| 阻断 | 默认警告（exit 0），`--strict` 有问题 exit 1 |
+
+```bash
+bash scripts/governance/check-service-data-ownership.sh
+bash scripts/governance/check-service-data-ownership.sh --strict
+```
+
+## 10. `check-helm-chart.sh`（Helm chart 静态校验，BE-073 S5 新增）
+
+| 项 | 说明 |
+| --- | --- |
+| 目的 | 在无 helm 二进制的环境也能守住 chart 的关键约束 |
+| 检查 1 | `Chart.yaml` 必备字段（apiVersion=v2/name/version/appVersion） |
+| 检查 2 | 所有 `values*.yaml` 可被 YAML 解析 |
+| 检查 3-4 | `image.tag` 不得为空或 `latest`；`image.registry` 不得为空（回滚可追溯性） |
+| 检查 5 | `templates/*` 引用的 `.Values.<顶层键>` 在 `values.yaml` 中存在 |
+| 检查 6 | `k8s/` 原生清单不得残留 `:latest` 镜像引用 |
+| 检查 6.5 | 原生 k8s 清单**跨文件引用一致性**（`helm-structure-check.py --join`）：Deployment↔Service↔PDB↔HPA↔Ingress 的 selector/端口引用必须自洽 |
+| 检查 7 | **环境装有 helm 时**追加 `helm lint` 与 `helm template`（三套 values）+ **渲染产物结构与跨资源校验** + **`image.tag=latest` 必须被拒绝**；**未装时明确输出「未验证」**，不以静态检查冒充语义渲染 |
+| 阻断 | 默认警告（exit 0），`--strict` 有问题 exit 1 |
+
+```bash
+bash scripts/governance/check-helm-chart.sh
+bash scripts/governance/check-helm-chart.sh --strict
+# helm 可用时的完整验收：
+helm lint charts/apex-scaffold
+helm template apex charts/apex-scaffold -f charts/apex-scaffold/values-prod.yaml
+```
+
+### `helm-structure-check.py`（配套校验器）
+
+两层校验：
+
+| 层 | 内容 |
+| --- | --- |
+| A 单资源 | 必需字段；**apiVersion ↔ kind 合法性**（防用已移除 API）；Deployment 的 selector / pod+container securityContext / 三类探针 / 镜像 tag 非 latest / `part-of` 标签 / 容器端口声明；各资源的 selector 非空 |
+| B **跨资源引用** | Deployment selector 能匹配自身 pod labels；Service selector 能选中 Pod、`targetPort` 落在容器端口集合（含命名端口）；HPA `scaleTargetRef` 指向存在的 Deployment 且 `max >= min >= 1`、有 metrics；PDB selector 能选中 Pod；Ingress 后端 Service 与端口存在 |
+
+用法：
+
+```bash
+# 单文件作用域（helm 渲染产物，每个文件自包含）
+python3 scripts/governance/helm-structure-check.py render-prod.yaml prod
+
+# 跨文件联合作用域（原生清单：Deployment 与 PDB/NetworkPolicy 分文件）
+python3 scripts/governance/helm-structure-check.py --join \
+  k8s/deployment.yaml deploy \
+  k8s/pod-disruption-budget.yaml pdb \
+  k8s/network-policy.yaml np
+```
+
+**为什么不按单文件校验原生清单**：原生清单把 Deployment 与 PDB 拆开，单文件作用域下
+PDB 的 selector 找不到 Pod，会产生假阳性（本仓实测 11 项）。
+
+**边界（重要）**：本脚本**不替代** kubeconform 的完整 JSON Schema 校验。
+其 schema 源（`github.com/yannh/kubernetes-json-schema`）需经 github raw 下载，
+本机网络下 github raw / goproxy.cn / npm / gitee 四渠道均不可达（2026-11-29 逐一实测），
+故以「项目安全基线 + 跨资源引用」替代。有网络环境请补跑：`kubeconform -strict -summary <渲染文件>`。
+
+## 11. `check-k8s-cluster.sh`（真实集群校验，BE-073 S4 新增）
+
+| 项 | 说明 |
+| --- | --- |
+| 目的 | 把「清单能否被 K8s 接受」从静态推断升级为 **apiserver 实证** |
+| 检查 1 | 集群可达性；**不可达时明确输出「未验证」并退出 0**，不冒充通过 |
+| 检查 2 | 目标 namespace 是否已存在（服务端 dry-run 不会创建 Namespace 本身） |
+| 检查 3 | helm 渲染产物 `kubectl apply --dry-run=server`（走 apiserver 校验 + 准入，比客户端严格），逐条统计成功/被拒数 |
+| 检查 4 | 原生 `k8s/` 清单服务端 dry-run |
+| 与 `check-helm-chart.sh` 分工 | 后者离线静态校验（无集群可跑）；本脚本需真实集群。**两者互补**，任一不可用须标注未验证 |
+| 前置 | `kubectl` 已配可用 context；本地可用 `orb start k8s` / `kind create cluster` / `minikube start` |
+
+```bash
+bash scripts/governance/check-k8s-cluster.sh                    # 完整（含 namespace 检查）
+bash scripts/governance/check-k8s-cluster.sh --dry-run-only     # 只做 dry-run
+bash scripts/governance/check-k8s-cluster.sh --namespace foo    # 指定 namespace
+```
+
+### 实测记录（2026-11-29，OrbStack 内置 K8s v1.36.5）
+
+| 验证 | 结果 |
+| --- | --- |
+| Pod 状态 | `1/1 Running`，`Ready=True`，`restartCount=0` |
+| 容器身份 | `uid=10001(appuser) gid=10001(appgroup)`（与 K8s `runAsUser` 对齐） |
+| 日志目录 | `/app/logs` 可写（UID 对齐的闭环证据） |
+| 探针（Pod 内 wget） | `/actuator/health`→UP（含 liveness/readiness groups）、`/liveness`→UP、`/readiness`→UP |
+| securityContext 生效 | `runAsUser=10001`、`fsGroup=10001`、`seccomp=RuntimeDefault`、`capabilities.drop=["ALL"]` |
+| PDB | `ALLOWED DISRUPTIONS=1`（2 副本，minAvailable=1） |
+| 滚动更新 | 全程 ready pod 数未降到 0，最终 `successfully rolled out` |
+| 服务端 dry-run | helm 渲染 50/50 资源被 apiserver 接受；原生清单 3 文件通过 |
+
+**注意**：该实测仅覆盖单服务（`apex-masking-service`，无 DB 依赖）。
+需要数据库的服务全栈部署需先起 MySQL/Redis 等基础设施，未在本次范围内。

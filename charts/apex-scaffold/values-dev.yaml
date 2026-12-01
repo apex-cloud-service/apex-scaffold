@@ -1,0 +1,35 @@
+# 开发环境覆盖（BE-073 S5）
+# 单副本、小资源、禁用 HPA/PDB/NetworkPolicy，便于本地 Podman/Kind 调试
+image:
+  registry: docker.io/apexscaffold
+  tag: "1.3.1"
+
+namespace: apex-scaffold-dev
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 1
+  targetCPUUtilizationPercentage: 90
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+networkPolicy:
+  enabled: false
+
+ingress:
+  enabled: false
+  className: nginx
+  host: apex-dev.example.com
+  tlsSecretName: ""
+  annotations: {}
+
+# 说明（Helm 深合并陷阱）：
+#   不要在此处重复定义 services.<name>，否则会整体覆盖 values.yaml 中该服务的
+#   port / managementPort / resources 等定义（Helm 对 map 是逐键深合并，
+#   但 list 与缺失键不会回填，容易出现「只有 replicas 没有 port」的残缺服务）。
+#   需要调整单服务副本时用命令行：
+#     helm template apex charts/apex-scaffold -f values-dev.yaml \
+#       --set services.apex-gateway.replicas=1

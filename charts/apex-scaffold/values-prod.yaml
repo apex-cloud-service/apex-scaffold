@@ -1,0 +1,39 @@
+# 生产环境覆盖（BE-073 S5）
+# 强制高可用：HPA/PDB/NetworkPolicy 全开，镜像 tag 必须由流水线注入 Git SHA。
+image:
+  registry: docker.io/apexscaffold
+  # 生产禁止 latest：流水线以 --set image.tag=<git-sha> 覆盖本占位值
+  tag: "1.3.1"
+  pullPolicy: IfNotPresent
+
+namespace: apex-scaffold
+
+secret:
+  name: apex-secrets
+  create: false
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
+
+ingress:
+  enabled: true
+  className: nginx
+  host: apex.example.com
+  tlsSecretName: apex-tls-secret
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "20m"
+
+# 说明：生产副本数由 autoscaling.minReplicas 统一控制（HPA 会接管 replicas）；
+#   如需为个别服务设不同上限，请在本文件追加后由 values.schema 校验，
+#   或使用 --set services.<name>.replicas=<n>。不要在此重复定义整个服务块。

@@ -4,16 +4,42 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `deployment.yaml` | Namespace、Secret、八个服务 Deployment/Service、稳定 Ingress 与 HPA。网关稳定 Pod 和 Service 使用 `track: stable`。 |
+| `deployment.yaml` | Namespace、Secret、11 个服务 Deployment/Service、稳定 Ingress、ServiceAccount 与 HPA（含 `behavior`）。网关稳定 Pod 和 Service 使用 `track: stable`。 |
+| `pod-disruption-budget.yaml` | 11 个服务的 PDB（`minAvailable: 1`），保证滚动/驱逐期间不断流。 |
+| `network-policy.yaml` | 默认拒绝 + 网关入站 + 工作负载互通 + DNS/中间件（3306/6379/8848/9876）egress 白名单。 |
+| `metrics-server.yaml` | **HPA 硬前置**：`metrics.k8s.io` 聚合 API + APIService。缺它则所有基于 CPU/内存的 HPA 永远停在 minReplicas。 |
 | `canary-deployment.yaml` | 只部署金丝雀 Deployment 与隔离 Service，不创建任何流量入口。 |
 | `canary-ingress.yaml` | 与稳定 Ingress 同 host/path/class 的 Nginx Canary 入口，初始权重固定为 0。 |
-| `pod-disruption-budget.yaml` | 稳定网关副本 PDB，仅在显式 `--pdb` 时应用。 |
+
+## 前置组件：metrics-server（必装）
+
+`k8s/` 的 11 个 HPA 全部基于 `autoscaling/v2` 的 `Resource` 指标，而 K8s 本身**不实现** `metrics.k8s.io`。不装 metrics-server 时 HPA 控制器报
+`unable to fetch metrics from resource metrics API`，HPA 永远停在 `minReplicas`（不会报错崩，但也不扩缩——这是最容易被忽视的静默失效）。
+
+```bash
+kubectl apply -f k8s/metrics-server.yaml
+# 验证（约 15s 采集窗口后）：
+kubectl get apiservice v1beta1.metrics.k8s.io    # Available 应为 True
+kubectl top nodes && kubectl top pods -A
+```
+
+清单已内置两处必要参数（**勿删**）：
+
+- `--kubelet-insecure-tls`：kubelet 证书自签且 CN/IP 不匹配，直连会 x509 失败。
+- `--cert-dir=/tmp/certs`：根文件系统只读（PSS restricted），默认在 CWD 建证书目录会
+  `mkdir apiserver.local.config: read-only file system` 直接 panic。
+- `containerPort: 443`（而非 10250）：容器实际 `Serving securely on [::]:443`，10250 是 kubelet 端口；写成 10250 会让命名端口探针连错地址、Pod 反复重启。
+
+Helm 用户由 `charts/apex-scaffold` 的 `metricsServer.enabled`（默认 `true`）渲染同源
+`templates/metrics-server.yaml`；集群已单独安装时设 `--set metricsServer.enabled=false` 避免冲突。
 
 全部操作从仓库根目录执行。生产先更换 `deployment.yaml` 中模板 Secret 和镜像引用。`apex.sh` 基础 `apply` 对已存在集群做 fail-closed 检查：如果发现旧 `app=apex-gateway` selector 拓扑，会停止而不是直接应用 selector 更新。新环境可直接运行：
 
 ```bash
 ./apex-tools-parent/apex-tools-build/bin/apex.sh deploy k8s precheck
 ./apex-tools-parent/apex-tools-build/bin/apex.sh deploy k8s apply --pdb
+# HPA 生效前置（首次部署必须）：
+kubectl apply -f k8s/metrics-server.yaml
 ```
 
 ## 旧稳定拓扑的分阶段迁移

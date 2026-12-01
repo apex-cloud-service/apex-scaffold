@@ -38,7 +38,11 @@ spring:
       # ==================== 服务发现 ====================
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
-        namespace: ${NACOS_NAMESPACE:dev}
+        # BE-074 修复（缺陷⑪）：原默认 dev，但 Nacos 默认只存在 public namespace。
+        # 注册到不存在的 namespace 时 Nacos **静默丢弃**（日志仍打印 register finished，
+        # 但 /v2/ns/instance/list 的 hosts 为空），导致网关 lb:// 找不到实例。
+        # 改为与 Nacos 默认及 compose/k8s 的 NACOS_NAMESPACE=public 对齐。
+        namespace: ${NACOS_NAMESPACE:public}
         group: DEFAULT_GROUP
         # 默认关闭注册：避免本地未部署 Nacos 时启动失败；
         # 微服务拓扑环境通过 NACOS_DISCOVERY_ENABLED=true / NACOS_REGISTER_ENABLED=true 开启

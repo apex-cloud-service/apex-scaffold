@@ -1,0 +1,147 @@
+# ============================================================
+# NetworkPolicy（BE-073 S4 云原生安全基线）
+# ============================================================
+# 目标：默认拒绝 + 显式放行。即使集群未启用 CNI 策略执行，
+#   本文件也作为「期望的安全拓扑」入档，便于审计与后续启用。
+#
+# 放行矩阵（与 podman-compose 的 apex-network 语义一致）：
+#   ingress-controller → gateway:8080
+#   同 namespace 内 apex-workload → 各服务业务端口 / 管理端口
+#   各服务 → mysql / redis / nacos / rocketmq（基础设施）
+#   egress：DNS（53）+ 上述内部依赖；默认拒绝其余出站
+#
+# 说明：生产如使用 Service Mesh 或已有统一策略，可整体替换本文件，
+#   但须保留「默认拒绝」与「不暴露管理端口到 namespace 外」两条约束。
+# ============================================================
+
+# ---------- 默认拒绝所有入站与出站 ----------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: apex-default-deny
+  namespace: apex-scaffold
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+
+---
+# ---------- 网关：允许 Ingress Controller 访问 8080 ----------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: apex-gateway-allow-ingress
+  namespace: apex-scaffold
+spec:
+  podSelector:
+    matchLabels:
+      app: apex-gateway
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080
+    # 同 namespace 内部的直连（健康检查 / 调试）也放行
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: apex-scaffold
+      ports:
+        - protocol: TCP
+          port: 8080
+
+---
+# ---------- 工作负载：允许同 namespace 访问业务端口 ----------
+# 覆盖 11 个服务的业务端口；管理端口（8097 等）仅允许同 namespace，
+# 不允许 namespace 外部直接访问。
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: apex-workload-allow-intra
+  namespace: apex-scaffold
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: apex-scaffold
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: apex-scaffold
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 8081
+        - protocol: TCP
+          port: 8082
+        - protocol: TCP
+          port: 8083
+        - protocol: TCP
+          port: 8084
+        - protocol: TCP
+          port: 8085
+        - protocol: TCP
+          port: 8093
+        - protocol: TCP
+          port: 8094
+        - protocol: TCP
+          port: 8095
+        - protocol: TCP
+          port: 8096
+        - protocol: TCP
+          port: 8097
+        - protocol: TCP
+          port: 8098
+        - protocol: TCP
+          port: 8100
+
+---
+# ---------- 出站：DNS + 基础设施 + 同 namespace ----------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: apex-workload-allow-egress
+  namespace: apex-scaffold
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: apex-scaffold
+  policyTypes:
+    - Egress
+  egress:
+    # DNS
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # 同 namespace 服务互调
+    - to:
+        - podSelector: {}
+    # 基础设施（mysql / redis / nacos / rocketmq 等，按端口放行）
+    - ports:
+        - protocol: TCP
+          port: 3306    # mysql
+        - protocol: TCP
+          port: 6379    # redis
+        - protocol: TCP
+          port: 8848    # nacos
+        - protocol: TCP
+          port: 9848    # nacos gRPC
+        - protocol: TCP
+          port: 9876    # rocketmq namesrv
+        - protocol: TCP
+          port: 10911   # rocketmq broker
+        - protocol: TCP
+          port: 7700    # meilisearch
+        - protocol: TCP
+          port: 1883    # mqtt

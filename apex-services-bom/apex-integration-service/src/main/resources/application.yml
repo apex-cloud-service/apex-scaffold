@@ -59,7 +59,8 @@ apex:
 
 server:
   # 集成服务端口（批次 E4：业务 8094）
-  port: 8094
+  # BE-073 S3：SERVER_PORT 优先生效（容器/云环境动态端口），未设置时沿用原默认 8094
+  port: ${SERVER_PORT:8094}
 
 spring:
   application:

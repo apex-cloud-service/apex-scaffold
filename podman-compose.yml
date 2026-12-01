@@ -724,19 +724,34 @@ services:
 
   seata-tc:
     profiles: [seata]
-    image: docker.io/apache/seata-server:2.2.0
+    # 派生镜像：官方 2.2.0 **不带 MySQL JDBC 驱动**，db 模式必须把驱动放进
+    # /seata-server/libs/（classpath=/seata-server/resources:/seata-server/classes:/seata-server/libs/*，
+    # -Dloader.path 只用于错误文案）。构建定义见 config/seata/Dockerfile（BE-074 缺陷⑭）。
+    build:
+      context: ./config/seata
+      dockerfile: Dockerfile
+    image: apex/seata-server:2.2.0-mysql
     environment:
       SEATA_IP: ${SEATA_ADVERTISE_HOST:-seata-tc}
       SEATA_PORT: "8091"
       STORE_MODE: db
+      SEATA_DB_URL: ${SEATA_DB_URL:-jdbc:mysql://mysql:3306/seata?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+      SEATA_DB_USERNAME: ${SEATA_DB_USERNAME:-root}
+      SEATA_DB_PASSWORD: ${SEATA_DB_PASSWORD:-${MYSQL_ROOT_PASSWORD:-apex-root}}
     volumes:
       - type: bind
-        source: ${SEATA_SERVER_CONFIG_FILE:-./config/seata/application.yml}
+        source: ${SEATA_SERVER_CONFIG_FILE:-./config/seata/server.yml}
         target: /seata-server/resources/application.yml
         read_only: true
         bind:
           create_host_path: false
       - seata-logs:/seata-server/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      # 建表脚本必须先应用（db 模式缺表会启动失败，BE-074 缺陷⑮）
+      seata-db-init:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:${SEATA_RPC_PORT:-8091}:8091"
       - "127.0.0.1:${SEATA_CONSOLE_PORT:-7091}:7091"
@@ -748,6 +763,29 @@ services:
       retries: 12
       start_period: 60s
     restart: unless-stopped
+    networks: [apex-network]
+
+  # 一次性建表容器：Seata 官方镜像**不含** db 模式下四张表的 SQL，
+  # 缺表会导致 TC 启动失败（BE-074 缺陷⑮）。本容器把仓库内脚本应用到 seata 库后退出。
+  seata-db-init:
+    profiles: [seata]
+    image: docker.io/library/mysql:9.0
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_PWD: ${MYSQL_ROOT_PASSWORD:-apex-root}
+    volumes:
+      - ./config/seata/mysql-schema.sql:/schema.sql:ro
+    entrypoint:
+      - bash
+      - -c
+      - >
+        mysql -h mysql -uroot < /schema.sql &&
+        echo "[seata-db-init] schema applied" &&
+        mysql -h mysql -uroot -N -e
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='seata';"
+    restart: "no"
     networks: [apex-network]
 
   # ---------------- Nacos（服务发现 + 配置中心） ----------------

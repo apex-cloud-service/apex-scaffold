@@ -44,7 +44,8 @@ aggregation:
     jwt-secret: ${AGGREGATION_JWT_SECRET:}
 
 server:
-  port: 8098
+  # BE-073 S3：SERVER_PORT 优先生效（容器/云环境动态端口），未设置时沿用原默认 8098
+  port: ${SERVER_PORT:8098}
 
 spring:
   application:
@@ -77,6 +78,11 @@ management:
   endpoint:
     health:
       show-details: when-authorized
+      # BE-073 S4 缺陷 A：启用 liveness/readiness 探针端点（未启用时
+      # /actuator/health/liveness|readiness 返回 404，容器 HEALTHCHECK 与
+      # K8s 探针均无法就绪）。
+      probes:
+        enabled: true
   metrics:
     tags:
       application: ${spring.application.name}

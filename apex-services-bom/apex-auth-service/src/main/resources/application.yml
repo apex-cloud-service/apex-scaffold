@@ -46,7 +46,8 @@ chuanglan:
     ssl-enabled: ${CL_SMS_SSL:true}
 
 server:
-  port: 8081
+  # BE-073 S3：SERVER_PORT 优先生效（容器/云环境动态端口），未设置时沿用原默认 8081
+  port: ${SERVER_PORT:8081}
 
 spring:
   application:

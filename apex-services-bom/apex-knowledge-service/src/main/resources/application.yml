@@ -1,5 +1,6 @@
 server:
-  port: ${KNOWLEDGE_PORT:8100}
+  # BE-073 S3：SERVER_PORT 优先（容器/云环境动态端口），其次沿用 KNOWLEDGE_PORT，最后默认 8100
+  port: ${SERVER_PORT:${KNOWLEDGE_PORT:8100}}
   error:
     include-message: never
     include-binding-errors: never
@@ -47,6 +48,11 @@ management:
     health:
       show-details: never
 
+      # BE-073 S4 缺陷 A：启用 liveness/readiness 探针端点（未启用时
+      # /actuator/health/liveness|readiness 返回 404，容器 HEALTHCHECK 与
+      # K8s 探针均无法就绪）。
+      probes:
+        enabled: true
 apex:
   database:
     type: ${APEX_DATABASE_TYPE:mysql}

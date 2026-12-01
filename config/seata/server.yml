@@ -1,0 +1,96 @@
+# ============================================================
+# Seata Server（TC）配置 — apex-scaffold 本地/联调
+# ============================================================
+# 用途
+#   podman-compose.yml 的 seata-tc 服务通过 bind mount 挂载本文件：
+#     ./config/seata/server.yml → /seata-server/resources/application.yml
+#   该挂载设置了 `create_host_path: false`，**文件缺失时 compose up 会直接失败**
+#   （2026-11-30 实测：仓库此前没有 config/seata/ 目录，导致 `--profile seata` 无法启动，
+#    属 BE-074 第 13 项缺陷，本文件为补齐）。
+#
+# 关键结构约定（勿改成 kebab-case）
+#   · 本文件以 apache/seata-server:2.2.0 镜像内 resources/application.yml 为基线改写。
+#   · `seata.security.secretKey` / `tokenValidityInMilliseconds` 被
+#     jjwtTokenUtils 以 **精确占位符** `@Value("${seata.security.secretKey}")` 读取，
+#     Spring 宽松绑定不生效；写成 `secret-key` 会直接 `Could not resolve placeholder`
+#     导致 TC 启动失败（2026-11-30 实测，BE-074 第 16 项缺陷）。必须保持 camelCase。
+#   · `seata.security.ignore.urls` 缺省会连 `/health`、控制台静态资源一起被 JWT 拦截，
+#     因此保留基线值。
+#
+# 存储模式
+#   compose 通过 `STORE_MODE: db`（环境变量）指定 DB 模式；此处 store.mode 也写 db 保持一致。
+#   DB 模式下 TC 需要 global_table / branch_table / lock_table / distributed_lock 四张表，
+#   建表脚本见本目录 mysql-schema.sql，需预先在 SEATA 库执行。
+#   **镜像不自带 MySQL JDBC 驱动**：db 模式必须把驱动放进 `/seata-server/libs/`
+#   （classpath 是 `/seata-server/resources:/seata-server/classes:/seata-server/libs/*`；
+#    `-Dloader.path/jdbc/` 只用于错误文案，不参与类加载）。派生镜像在构建时安装驱动，见本目录 Dockerfile。
+#
+# 安全提示
+#   本文件仅用于本地/联调；生产应改用 Nacos/Consul 配置中心，并注入真实库凭据与私钥。
+# ============================================================
+
+server:
+  port: 7091
+
+spring:
+  application:
+    name: seata-server
+
+logging:
+  config: classpath:logback-spring.xml
+  file:
+    path: ${log.home:${user.home}/logs/seata}
+
+console:
+  user:
+    username: ${SEATA_CONSOLE_USERNAME:seata}
+    password: ${SEATA_CONSOLE_PASSWORD:seata}
+
+seata:
+  # 配置中心：本地用 file（读取本文件），生产可切 nacos
+  config:
+    type: file
+
+  # 注册中心：本地用 file；生产切 nacos 与业务服务共用
+  registry:
+    type: file
+    preferred-networks:
+      - 10.
+      - 192.
+      - 172.
+
+  # 存储：db 模式（与 compose 的 STORE_MODE=db 对齐）
+  store:
+    mode: db
+    db:
+      datasource: druid
+      db-type: mysql
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: ${SEATA_DB_URL:jdbc:mysql://mysql:3306/seata?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+      user: ${SEATA_DB_USERNAME:root}
+      password: ${SEATA_DB_PASSWORD:apex-root}
+      min-conn: 5
+      max-conn: 30
+      global-table: global_table
+      branch-table: branch_table
+      lock-table: lock_table
+      distributed-lock-table: distributed_lock
+      query-limit: 100
+      max-wait: 5000
+
+  # 事务分组：需与业务侧 apex.seata.transaction-service-group 对应
+  server:
+    service-port: ${SEATA_SERVER_PORT:8091}
+  service:
+    vgroup-mapping:
+      apex_tx_group: default
+    enable-degrade: false
+    disable-global-transaction: false
+
+  # 服务端安全（保持基线 camelCase，勿改 kebab-case）
+  security:
+    secretKey: ${SEATA_SECURITY_SECRET_KEY:SeataSecretKey0c382ef121d778043159209298fd40bf3850a017}
+    tokenValidityInMilliseconds: 1800000
+    csrf-ignore-urls: /metadata/v1/**
+    ignore:
+      urls: /,/**/*.css,/**/*.js,/**/*.html,/**/*.map,/**/*.svg,/**/*.png,/**/*.jpeg,/**/*.ico,/api/v1/auth/login,/version.json,/health,/error,/vgroup/v1/**

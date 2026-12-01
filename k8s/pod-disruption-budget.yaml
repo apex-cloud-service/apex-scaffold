@@ -19,3 +19,140 @@ spec:
     matchLabels:
       app: apex-gateway
       track: stable
+
+# ============================================================
+# 其余服务的 PodDisruptionBudget（BE-073 S4 全覆盖）
+# ============================================================
+# 每个无状态服务至少保留 1 个副本，避免节点维护时整服务不可用。
+# 网关的 PDB 见上方（额外绑定 track: stable 以隔离金丝雀）。
+# masking / job / knowledge 为本次补齐的部署，同样纳入预算。
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apex-auth-service-pdb
+  namespace: apex-scaffold
+  labels:
+    app: apex-auth-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: apex-auth-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apex-system-service-pdb
+  namespace: apex-scaffold
+  labels:
+    app: apex-system-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: apex-system-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apex-workflow-service-pdb
+  namespace: apex-scaffold
+  labels:
+    app: apex-workflow-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: apex-workflow-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apex-office-service-pdb
+  namespace: apex-scaffold
+  labels:
+    app: apex-office-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: apex-office-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apex-file-service-pdb
+  namespace: apex-scaffold
+  labels:
+    app: apex-file-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: apex-file-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apex-integration-service-pdb
+  namespace: apex-scaffold
+  labels:
+    app: apex-integration-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: apex-integration-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apex-aggregation-service-pdb
+  namespace: apex-scaffold
+  labels:
+    app: apex-aggregation-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: apex-aggregation-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apex-knowledge-service-pdb
+  namespace: apex-scaffold
+  labels:
+    app: apex-knowledge-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: apex-knowledge-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apex-masking-service-pdb
+  namespace: apex-scaffold
+  labels:
+    app: apex-masking-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: apex-masking-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apex-job-service-pdb
+  namespace: apex-scaffold
+  labels:
+    app: apex-job-service
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: apex-job-service

@@ -1,0 +1,222 @@
+# ============================================================
+# metrics-server（HPA 的必需前置组件）
+# ============================================================
+# 为什么放在仓库里
+#   k8s/ 与 charts/ 的 11 个 HPA 全部基于 `autoscaling/v2` 的 `Resource` 指标
+#   （cpu / memory）。K8s 本身**不实现** `metrics.k8s.io` API，HPA 控制器会报
+#     unable to fetch metrics from resource metrics API
+#   导致 HPA 永远停在 minReplicas。因此 metrics-server 不是"可选监控"，而是
+#   **HPA 能否工作的硬前置**，必须随清单一起受控交付，而不是让部署者去外部安装
+#   （2026-11-30 实测：安装 v0.7.2 后 HPA 才走通 1→5→2→1 扩缩容曲线）。
+#
+# 版本
+#   registry.k8s.io/metrics-server/metrics-server:v0.7.2（与验证时一致）
+#
+# 关键参数（勿删）
+#   --kubelet-insecure-tls
+#     kubelet 服务端证书默认是自签且 CN 与 IP 不匹配，metrics-server 与之直连会
+#     x509 校验失败；本集群内互信场景需显式豁免。
+#   --kubelet-preferred-address-types=InternalIP
+#     优先用节点 IP 直连 kubelet（10250），避免依赖可解析的 Node 主机名。
+#
+# 使用
+#   kubectl apply -f k8s/metrics-server.yaml
+#   验证：kubectl top nodes && kubectl -n kube-system get apiservice v1beta1.metrics.k8s.io
+#
+# Helm 用户
+#   charts/apex-scaffold 通过 values.metricsServer.enabled=true（默认 true）渲染
+#   等价模板 templates/metrics-server.yaml；二者保持同源，改动需同步。
+# ============================================================
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: metrics-server
+  namespace: kube-system
+  labels:
+    k8s-app: metrics-server
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: system:aggregated-metrics-reader
+  labels:
+    rbac.authorization.k8s.io/aggregate-to-view: "true"
+    rbac.authorization.k8s.io/aggregate-to-edit: "true"
+    rbac.authorization.k8s.io/aggregate-to-admin: "true"
+rules:
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods", "nodes"]
+    verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: metrics-server:system:auth-delegator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:auth-delegator
+subjects:
+  - kind: ServiceAccount
+    name: metrics-server
+    namespace: kube-system
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: metrics-server-auth-reader
+  namespace: kube-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: extension-apiserver-authentication-reader
+subjects:
+  - kind: ServiceAccount
+    name: metrics-server
+    namespace: kube-system
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: system:metrics-server
+rules:
+  - apiGroups: [""]
+    resources: ["nodes/metrics"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["pods", "nodes"]
+    verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: system:metrics-server
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:metrics-server
+subjects:
+  - kind: ServiceAccount
+    name: metrics-server
+    namespace: kube-system
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: metrics-server
+  namespace: kube-system
+  labels:
+    k8s-app: metrics-server
+spec:
+  selector:
+    k8s-app: metrics-server
+  ports:
+    - name: https
+      port: 443
+      protocol: TCP
+      targetPort: https
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metrics-server
+  namespace: kube-system
+  labels:
+    k8s-app: metrics-server
+spec:
+  # 单副本即可满足 HPA 指标需求；多副本会重复采集且无收益。
+  replicas: 1
+  selector:
+    matchLabels:
+      k8s-app: metrics-server
+  template:
+    metadata:
+      labels:
+        k8s-app: metrics-server
+    spec:
+      serviceAccountName: metrics-server
+      priorityClassName: system-cluster-critical
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+        - name: metrics-server
+          image: registry.k8s.io/metrics-server/metrics-server:v0.7.2
+          imagePullPolicy: IfNotPresent
+          args:
+            - --kubelet-insecure-tls
+            - --kubelet-preferred-address-types=InternalIP
+            - --metric-resolution=15s
+            # 根文件系统只读（PSS restricted）。metrics-server 默认在 CWD 下
+            # mkdir apiserver.local.config 写自签证书，会因 read-only fs 直接 panic；
+            # 显式把证书目录指到可写的 emptyDir /tmp。
+            - --cert-dir=/tmp/certs
+          ports:
+            - name: https
+              # 容器实际监听 443（日志 "Serving securely on [::]:443"）；
+              # 10250 是 kubelet 端口，不是本容器端口，写错会让命名端口探针连错地址。
+              containerPort: 443
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: https
+              scheme: HTTPS
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 200Mi
+            limits:
+              cpu: 200m
+              memory: 300Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+
+---
+# APIService 把 metrics.k8s.io 聚合进主 apiserver；缺它则 `kubectl top` 报
+# "the server is currently unable to handle the request"，HPA 也读不到 Pod 指标。
+apiVersion: apiregistration.k8s.io/v1
+kind: APIService
+metadata:
+  name: v1beta1.metrics.k8s.io
+  labels:
+    k8s-app: metrics-server
+spec:
+  # 指标端点无对外暴露需求；集群内自签证书对 apiserver 采集足够。
+  insecureSkipTLSVerify: true
+  group: metrics.k8s.io
+  groupPriorityMinimum: 100
+  version: v1beta1
+  versionPriority: 100
+  service:
+    name: metrics-server
+    namespace: kube-system

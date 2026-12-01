@@ -168,16 +168,71 @@ ARG SERVICE_MODULE=apex-gateway
 ARG MODULE_PATH=apex-services-bom/${SERVICE_MODULE}
 # 是否内置 SkyWalking 探针（与 builder 阶段同名参数保持一致，用于运行时降级判断）
 ARG BUNDLE_SKYWALKING_AGENT=true
-# 业务端口（网关示例 8080；其余服务见 §5.1 端口规划）
-ARG SERVICE_PORT=8080
-# 管理端口（Actuator / Prometheus；网关复用业务端口，其余服务独立管理端口）
-ARG MANAGEMENT_PORT=8080
-# 健康检查端口：就绪探针目标（默认 8080）
-ARG HEALTHCHECK_PORT=8080
-ENV HEALTHCHECK_PORT="${HEALTHCHECK_PORT}"
+# ------------------------------------------------------------
+# 端口（BE-073 S3 修复缺陷 B）
+# ------------------------------------------------------------
+# 背景：原实现三个端口的 ARG 默认值统一为 8080，与各服务 application.yml 中的
+#   实际端口（auth 8081 / system 8082+管理8083 / office 8084 / file 8085 /
+#   workflow 8093 / integration 8094+管理8097 / aggregation 8098 / masking 8096 /
+#   knowledge 8100 / job 8095）不一致，导致镜像 EXPOSE 与 HEALTHCHECK 指向错误端口，
+#   K8s 探针在部分服务上必然失败（2026-11-29 实跑发现）。
+#
+# 修复方式：按 SERVICE_MODULE 查表得出该服务的默认端口；仍允许 compose/k8s 通过
+#   显式 --build-arg SERVICE_PORT / MANAGEMENT_PORT / HEALTHCHECK_PORT 覆盖，
+#   以便动态端口场景（如 SERVER_PORT 注入）与镜像元数据保持一致。
+# ------------------------------------------------------------
+ARG SERVICE_PORT=
+ARG MANAGEMENT_PORT=
+ARG HEALTHCHECK_PORT=
+
+# 按模块名映射默认端口（业务端口 / 管理端口）；未列出的模块回退 8080。
+RUN set -eu; \
+    case "${SERVICE_MODULE}" in \
+      apex-gateway)               sp=8080; mp=8080 ;; \
+      apex-auth-service)          sp=8081; mp=8081 ;; \
+      apex-system-service)        sp=8082; mp=8083 ;; \
+      apex-office-service)        sp=8084; mp=8084 ;; \
+      apex-file-service)          sp=8085; mp=8085 ;; \
+      apex-workflow-service)      sp=8093; mp=8093 ;; \
+      apex-integration-service)   sp=8094; mp=8097 ;; \
+      apex-job-service)           sp=8095; mp=8095 ;; \
+      apex-masking-service)       sp=8096; mp=8096 ;; \
+      apex-aggregation-service)   sp=8098; mp=8098 ;; \
+      apex-knowledge-service)     sp=8100; mp=8100 ;; \
+      *)                          sp=8080; mp=8080 ;; \
+    esac; \
+    effective_service="${SERVICE_PORT:-$sp}"; \
+    effective_mgmt="${MANAGEMENT_PORT:-$mp}"; \
+    effective_health="${HEALTHCHECK_PORT:-$effective_service}"; \
+    mkdir -p /app; \
+    printf 'SERVICE_PORT=%s\nMANAGEMENT_PORT=%s\nHEALTHCHECK_PORT=%s\n' \
+      "$effective_service" "$effective_mgmt" "$effective_health" > /app/ports.env; \
+    chmod 0644 /app/ports.env; \
+    cat /app/ports.env
+
+# EXPOSE 只接受字面量/ARG，且**不支持端口区间**：写成 `EXPOSE 8080-8100` 时
+# `docker load` 会报 `invalid port '8080-8100'`（2026-11-29 实测）。
+# 这里逐个列出本仓实际使用的端口；具体生效端口以 /app/ports.env 与容器内
+# 实际监听为准（docker inspect / 容器内 netstat 可核对）。
+# 端口清单：网关 8080、auth 8081、system 8082/8083、office 8084、file 8085、
+# workflow 8093、integration 8094/8097、job 8095、masking 8096、
+# aggregation 8098、knowledge 8100。
+EXPOSE 8080 8081 8082 8083 8084 8085 8093 8094 8095 8096 8097 8098 8100
 
 # 创建非 root 用户
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+# ------------------------------------------------------------------
+# 显式指定 UID/GID = 10001（BE-073 S4）。
+# 原因：Alpine 的 `adduser -S` 按系统账号区间分配（实测 appuser=100 / appgroup=101），
+#   而 K8s 清单统一以 runAsUser/runAsGroup/fsGroup=10001 约束。
+#   两侧不一致会导致容器内 /app/logs 不可写、Pod CrashLoop。
+#   此处固定 UID/GID，使镜像与 k8s/deployment.yaml、charts/values.yaml 强一致，
+#   且不受 Alpine 系统账号区间变动影响。
+# ------------------------------------------------------------------
+ARG APP_UID=10001
+ARG APP_GID=10001
+RUN addgroup -g "${APP_GID}" -S appgroup \
+    && adduser -u "${APP_UID}" -S appuser -G appgroup \
+    && id appuser
 
 WORKDIR /app
 
@@ -222,11 +277,14 @@ ENV APEX_BUILD_VERSION="${BUILD_VERSION}"
 ENV APEX_SERVICE_MODULE="${SERVICE_MODULE}"
 
 # 业务端口 + 管理端口（Actuator / Prometheus）
-EXPOSE ${SERVICE_PORT} ${MANAGEMENT_PORT}
 
 # 健康检查：依据 readiness HTTP 状态标记健康；重启策略由编排器配置。
+# 健康检查端口取自构建期解析的 /app/ports.env（BE-073 S3 缺陷 B 修复），
+# 避免镜像 EXPOSE/HEALTHCHECK 与各服务真实端口不一致。
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:${HEALTHCHECK_PORT}/actuator/health/readiness > /dev/null || exit 1
+  CMD . /app/ports.env 2>/dev/null; \
+      PORT="${HEALTHCHECK_PORT:-${SERVICE_PORT:-8080}}"; \
+      wget -qO- "http://127.0.0.1:${PORT}/actuator/health/readiness" > /dev/null || exit 1
 
 USER appuser
 
@@ -234,4 +292,4 @@ USER appuser
 # 若镜像构建时 BUNDLE_SKYWALKING_AGENT=false（未内置探针），默认自动降级为不加载，
 # 避免“默认 true + 探针缺失”导致容器启动即退出。
 ENV BUNDLE_SKYWALKING_AGENT="${BUNDLE_SKYWALKING_AGENT}"
-ENTRYPOINT ["sh", "-c", "AGENT_OPTS=''; if [ \"${SW_AGENT_ENABLED:-true}\" = \"true\" ]; then if [ ! -r \"${SW_AGENT_JAR}\" ] || [ ! -s \"${SW_AGENT_JAR}\" ]; then if [ \"${BUNDLE_SKYWALKING_AGENT:-true}\" = \"false\" ]; then echo 'SkyWalking Agent not bundled (BUNDLE_SKYWALKING_AGENT=false), running without agent' >&2; else echo 'SkyWalking Agent is enabled but its JAR is missing, unreadable or empty' >&2; exit 1; fi; else AGENT_OPTS=\"-javaagent:${SW_AGENT_JAR}\"; fi; fi; exec java $AGENT_OPTS $JAVA_OPTS -jar /app/app.jar"]
+ENTRYPOINT ["sh", "-c", ". /app/ports.env 2>/dev/null; AGENT_OPTS=''; if [ \"${SW_AGENT_ENABLED:-true}\" = \"true\" ]; then if [ ! -r \"${SW_AGENT_JAR}\" ] || [ ! -s \"${SW_AGENT_JAR}\" ]; then if [ \"${BUNDLE_SKYWALKING_AGENT:-true}\" = \"false\" ]; then echo 'SkyWalking Agent not bundled (BUNDLE_SKYWALKING_AGENT=false), running without agent' >&2; else echo 'SkyWalking Agent is enabled but its JAR is missing, unreadable or empty' >&2; exit 1; fi; else AGENT_OPTS=\"-javaagent:${SW_AGENT_JAR}\"; fi; fi; exec java $AGENT_OPTS $JAVA_OPTS -jar /app/app.jar"]
