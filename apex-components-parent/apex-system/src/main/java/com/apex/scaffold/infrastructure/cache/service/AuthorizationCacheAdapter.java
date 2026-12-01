@@ -14,6 +14,8 @@ import reactor.core.publisher.Mono;
  */
 @Component
 @RequiredArgsConstructor
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+        prefix = "apex.features", name = "cache", havingValue = "true", matchIfMissing = true)
 public class AuthorizationCacheAdapter implements AuthorizationCache {
     private final MultiLevelCacheService cache;
 
