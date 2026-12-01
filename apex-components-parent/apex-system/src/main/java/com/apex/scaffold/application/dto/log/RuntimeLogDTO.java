@@ -1,5 +1,6 @@
 package com.apex.scaffold.application.dto.log;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -38,7 +39,7 @@ public class RuntimeLogDTO {
     /**
      * 时间戳
      */
-    @Schema(description = "日志时间戳，格式 yyyy-MM-dd HH:mm:ss.SSS", example = "2026-09-26 10:00:00.123")
+    @Schema(deprecated = true, description = "日志时间戳，格式 yyyy-MM-dd HH:mm:ss.SSS", example = "2026-09-26 10:00:00.123")
     private String timestamp;
 
     /**
@@ -88,4 +89,15 @@ public class RuntimeLogDTO {
      */
     @Schema(description = "请求ID（链路追踪标识）", example = "a1b2c3d4e5f6")
     private String traceId;
+
+    /**
+     * 返回用于展示的本地日期时间，不改变旧字段的值和格式。
+     *
+     * @return ISO 本地日期时间，缺失时返回 null
+     */
+    @JsonProperty("datetime")
+    @Schema(name = "datetime", description = "日志本地日期时间（毫秒，无时区）", example = "2026-09-26T10:00:00.123")
+    public String datetime() {
+        return timestamp == null ? null : timestamp.replace(' ', 'T');
+    }
 }

@@ -337,7 +337,8 @@ public class SessionHandler {
      * <p><b>返回数据包含：</b>
      * <ul>
      *   <li><b>totalOnlineUsers</b>：当前在线用户总数</li>
-     *   <li><b>timestamp</b>：统计时间戳</li>
+     *   <li><b>datetime</b>：ISO 本地统计时间（无时区）</li>
+     *   <li><b>timestamp</b>：旧版兼容统计时间</li>
      * </ul>
      *
      * <p><b>使用场景：</b>
@@ -376,7 +377,9 @@ public class SessionHandler {
                 .flatMap(count -> {
                     var statistics = new java.util.HashMap<String, Object>();
                     statistics.put("totalOnlineUsers", count);
-                    statistics.put("timestamp", java.time.LocalDateTime.now());
+                    var now = java.time.LocalDateTime.now();
+                    statistics.put("datetime", now.format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+                    statistics.put("timestamp", now);
                     return buildSuccess(statistics);
                 })
                 .onErrorResume(this::handleError);

@@ -33,10 +33,14 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 public class AuthConfigRouter {
 
     /**
-     * 注册〈后台认证授权配置〉管理路由，涵盖 JWT、会话、安全策略、权限同步与 OAuth2 客户端端点。
+     * 注册〈后台认证授权配置〉管理路由，涵盖 JWT、会话、安全策略、权限同步与登录日志。
      *
      * <p>端点数量多且 OpenAPI 元数据以内联 Builder 声明，方法长度超过 PMD 阈值，
      * 因此抑制 {@code MethodTooLongRule}，保持单一路由声明便于与配置项逐项核对。
+     *
+     * <p>OAuth2 客户端别名端点（读 {@code oauth2_registered_client}）已从本 Bean 拆出，
+     * 由 {@link #legacyOauth2ClientAliasRoutes} 单独注册并受
+     * {@code apex.features.system-oauth2-endpoints} 控制；本 Bean 不受该开关影响。
      *
      * @param handler 认证配置处理器
      * @return 认证配置管理路由函数，挂载于 {@code /admin-api/v1/auth/config}
@@ -77,11 +81,6 @@ public class AuthConfigRouter {
                 method = RequestMethod.POST,
                 beanClass = AuthConfigHandler.class,
                 beanMethod = "syncPermissions"),
-        @RouterOperation(
-                path = "/admin-api/v1/auth/config/oauth2/clients",
-                method = RequestMethod.GET,
-                beanClass = AuthConfigHandler.class,
-                beanMethod = "listOauth2Clients"),
         @RouterOperation(
                 path = "/admin-api/v1/auth/config/sessions",
                 method = RequestMethod.GET,
@@ -158,25 +157,6 @@ public class AuthConfigRouter {
                         .summary("同步权限码")
                         .tag("后台-认证授权配置")
                         .response(responseBuilder().responseCode("200").description("同步成功")))
-                .GET("/admin-api/v1/auth/config/oauth2/clients", handler::listOauth2Clients, ops -> ops.operationId(
-                                "listOAuth2ClientsAlias")
-                        .summary("查询 OAuth2 客户端列表")
-                        .tag("后台-认证授权配置")
-                        .parameter(parameterBuilder()
-                                .name("page")
-                                .description("页码")
-                                .in(ParameterIn.QUERY)
-                                .example("1"))
-                        .parameter(parameterBuilder()
-                                .name("size")
-                                .description("每页数量")
-                                .in(ParameterIn.QUERY)
-                                .example("20"))
-                        .parameter(parameterBuilder()
-                                .name("clientId")
-                                .description("客户端 ID")
-                                .in(ParameterIn.QUERY))
-                        .response(responseBuilder().responseCode("200").description("查询成功")))
                 .GET("/admin-api/v1/auth/config/sessions", handler::listOnlineSessions, ops -> ops.operationId(
                                 "listOnlineSessionsAlias")
                         .summary("查询在线会话列表")
@@ -236,6 +216,36 @@ public class AuthConfigRouter {
                                 .content(Builder.contentBuilder().mediaType(MediaType.APPLICATION_JSON_VALUE)))
                         .response(responseBuilder().responseCode("200").description("测试成功，返回生成的 Token 及验证结果"))
                         .response(responseBuilder().responseCode("400").description("测试失败，配置错误或参数无效")))
+                .build();
+    }
+
+    /**
+     * 注册〈OAuth2 客户端别名〉只读路由。
+     *
+     * <p>该端点读取 {@code oauth2_registered_client}，该表已由 system V92 收敛删除，
+     * 故单独成 Bean 并与 {@code apex.features.system-oauth2-endpoints} 同开关（默认不注册）；
+     * 其余认证配置端点不受影响。新代码请使用 {@code /api/v1/open-apps}。
+     *
+     * @param handler 认证配置处理器
+     * @return 别名路由函数
+     */
+    @Bean
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+            prefix = "apex.features",
+            name = "system-oauth2-endpoints",
+            havingValue = "true",
+            matchIfMissing = false)
+    @RouterOperation(
+            path = "/admin-api/v1/auth/config/oauth2/clients",
+            method = RequestMethod.GET,
+            beanClass = AuthConfigHandler.class,
+            beanMethod = "listOauth2Clients")
+    public RouterFunction<ServerResponse> legacyOauth2ClientAliasRoutes(AuthConfigHandler handler) {
+        return SpringdocRouteBuilder.route()
+                .GET("/admin-api/v1/auth/config/oauth2/clients", handler::listOauth2Clients, ops -> ops.operationId(
+                                "listOAuth2ClientsAlias")
+                        .summary("查询 OAuth2 客户端列表（旧别名，V92 后默认下线）")
+                        .tag("后台-认证授权配置"))
                 .build();
     }
 }

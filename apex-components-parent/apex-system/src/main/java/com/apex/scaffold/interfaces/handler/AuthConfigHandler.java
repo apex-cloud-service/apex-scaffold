@@ -47,7 +47,7 @@ import reactor.core.publisher.Mono;
  *   <li>GET /admin-api/v1/auth/config/security - 查询安全策略</li>
  *   <li>PUT /admin-api/v1/auth/config/security - 更新安全策略</li>
  *   <li>POST /admin-api/v1/auth/config/permissions/sync - 同步权限码</li>
- *   <li>GET /admin-api/v1/auth/config/oauth2/clients - OAuth2 客户端列表(别名)</li>
+ *   <li>GET /admin-api/v1/auth/config/oauth2/clients - OAuth2 客户端列表(别名；随 system V92 默认下线)</li>
  *   <li>GET /admin-api/v1/auth/config/sessions - 在线会话列表(别名)</li>
  *   <li>POST /admin-api/v1/auth/config/sessions/kickout - 踢出会话(别名)</li>
  *   <li>GET /admin-api/v1/auth/config/login-logs - 登录日志列表(别名)</li>

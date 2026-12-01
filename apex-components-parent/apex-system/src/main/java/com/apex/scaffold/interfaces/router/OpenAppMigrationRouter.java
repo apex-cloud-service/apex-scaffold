@@ -33,12 +33,21 @@ public class OpenAppMigrationRouter {
     /**
      * 注册存量开放应用迁移路由
      *
+     * <p>导出/导入源行为 {@code oauth2_registered_client}，该表已由 system V92 收敛删除；
+     * 默认 {@code apex.open-app.registry=auth}，本路由仅在临时恢复
+     * {@code apex.features.system-oauth2-endpoints=true} 时可用。
+     *
      * <p>注册 {@code GET /admin-api/v1/open-apps/migration/export} 与
      * {@code POST /admin-api/v1/open-apps/migration/import}，委托 {@code OpenAppMigrationHandler} 处理。
      *
      * @param handler 迁移处理器
      * @return 路由函数
      */
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+            prefix = "apex.features",
+            name = "system-oauth2-endpoints",
+            havingValue = "true",
+            matchIfMissing = false)
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/open-apps/migration/export",
