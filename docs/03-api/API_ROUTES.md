@@ -392,6 +392,10 @@
 | GET | `/admin-api/v1/logs/business` | `LogRouter` | `UnifiedBusinessLogHandler.queryLogs` | 查询日志 |
 | GET | `/admin-api/v1/logs/business/count` | `LogRouter` | `UnifiedBusinessLogHandler.countLogs` | 统计日志数量 |
 
+OAuth2 客户端管理端点（`/admin-api/v1/auth/config/oauth2/clients` 与 `/admin-api/v1/oauth2/clients[/{id}]`）随 system V92 退役：`apex.features.system-oauth2-endpoints` 默认 `false`，旧路由与客户端管理路由均不注册；第三方应用改由 `/api/v1/open-apps`（`OpenAppAdminRouter`）维护，授权服务器端点归认证中心 `/oauth2/**`。
+
+日志列表响应新增 ISO 本地时间 `datetime`（无时区），运行时日志保留毫秒；旧 `timestamp` 的格式不变，查询仍接受 `yyyy-MM-dd HH:mm:ss`。在线会话统计 `GET /auth/v1/sessions/statistics` 同时返回 `datetime` 与旧 `timestamp`。以下五类管理监控快照新增 UTC ISO `datetime`，既有采样 `timestamp` 仍为 epoch 毫秒。
+
 ### 2.14 在线用户和监控
 
 | 方法 | 路径 | Router | Handler 方法 | 说明 |

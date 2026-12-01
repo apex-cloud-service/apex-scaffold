@@ -1,10 +1,14 @@
 # 📚 Apex Scaffold 文档中心
 
+- [BE-078 日期时间改造记录](records/2026-12-01-be078-datetime-migration.md) — 变更、验证与发布边界。
+
 欢迎来到 Apex Scaffold 文档中心！这里汇集了系统架构、开发指南、API 接口、运维部署等全方位的技术文档。
 
 ---
 
 ## 本次联调
+
+- [BE-078 日期时间接口与 MySQL 列迁移](./specs/2026-12-01-be078-datetime-migration.md) — 数据库时区和 HTTP 兼容方案。
 
 - [2026-11-17 后端联调修复方案](./specs/2026-11-17-integration-contract-repair.md) — BE-036，权限快照兼容、菜单范围、审批租户上下文及回归边界。
 - [2026-11-18 前后端全量联调方案](./specs/2026-11-18-fullstack-integration.md) — FE-029 / BE-043，Podman Compose 联调环境、全量 API 对照与缺陷闭环。

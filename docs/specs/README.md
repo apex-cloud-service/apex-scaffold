@@ -6,6 +6,8 @@
 
 > 规则：涉及模块坐标、parent 继承、运行模块清单、数据库迁移、网关路由的改动，必须先在此出方案，评审通过后再动代码。
 >
+- [BE-078 日期时间接口与 MySQL 列迁移](2026-12-01-be078-datetime-migration.md) — auth 正向迁移、API 兼容和双库演练。
+
 > 历史方案仍在既有目录：`docs/08-project-management/plans/`（迁移方案、整改方案）与 `docs/02-architecture/`，不搬迁。
 
 ## 联调修复方案

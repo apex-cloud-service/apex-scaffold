@@ -225,3 +225,6 @@ memory: 07-change-memory.md#130
 memory: 07-change-memory.md#131
 | 132 | 2026-11-28 | 代码/配置 | BE-072 Sentinel 动态种子对齐与模板遮蔽修正（BE-071 观察项落地）：①config/sentinel/sentinel-rules.json（SentinelDynamicRulesLoader 默认种子，dynamic-rules 默认开启）由退役短路径命名（/auth/login 等 12 流控+4 降级）重写为与静态基线一致的真路径规则；②执行中发现真缺陷：PATH_VARIABLE_TEMPLATES 仍残留 9 个退役域模板，且占位符通配语义使 /api/v1/user/info、/api/v1/user/list 请求一律归一化为 /api/v1/user/{userId} 资源——两条静态规则自模板存在起不可命中；裁剪模板清单至唯一存活模板并移除被遮蔽两条，initFlowRules 8→6（auth 5 + user 1），三份 JSON（flow/degrade/seed）同步 6/2；③fixture 按真实语义固化（含遮蔽行为断言），SentinelResourceUtilTest 同步（首轮全量失败点） | 本条提交 | mvnd -pl :apex-system -am test 1810/0/0 BUILD SUCCESS；check-doc-links 4097/0、verify-docs --strict 0 项、spotless:check EXIT=0、git diff --check clean；执行记录 docs/records/2026-11-28-be072-sentinel-seed-and-templates.md；44_v2 图计数同步重渲染 | 运行时行为中性（被遮蔽规则从未生效）；Loader/SentinelConfig @PostConstruct 顺序无显式约束已留观察项 |
 memory: 07-change-memory.md#132
+
+| 155 | 2026-12-01 | 代码/迁移/文档 | BE-078 日期时间兼容改造 | 未提交 | 详见 docs/records/2026-12-01-be078-datetime-migration.md | 限独立工作区，保留旧字段和已应用 Flyway 历史 |
+| 156 | 2026-12-01 | 代码/迁移/文档 | BE-078 续办：并入 V92 收缩轨、OAuth2 开关默认 false、新增 SystemV92ConvergenceIntegrationTest、门禁脚本终态入口（V92 后 system 19 列→0） | 未提交 | 详见 docs/records/2026-12-01-be078-datetime-migration.md | 真实网关 login/refresh/日志/监控/overview 200；办公日历未验收 |
