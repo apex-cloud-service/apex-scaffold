@@ -27,6 +27,7 @@ public interface DocumentInfoAssembler {
      * @return 文档信息响应DTO
      */
     @Mapping(target = "documentType", source = "documentType", qualifiedByName = "documentTypeToString")
+    @Mapping(target = "tenantId", expression = "java(legacyTenantId(documentInfo))")
     DocumentInfoResponse toResponse(DocumentInfo documentInfo);
 
     /**
@@ -46,5 +47,24 @@ public interface DocumentInfoAssembler {
     @Named("documentTypeToString")
     default String documentTypeToString(com.apex.scaffold.office.domain.document.DocumentType documentType) {
         return documentType != null ? documentType.name() : null;
+    }
+
+    /**
+     * 保持历史响应的数值类型；非规范十进制编码不做有损转换。
+     *
+     * @param documentInfo 已按可信租户查询的文档
+     * @return 原有数值或可无损表示的编码；否则为空
+     */
+    default Long legacyTenantId(DocumentInfo documentInfo) {
+        if (documentInfo.getTenantId() != null) {
+            return documentInfo.getTenantId();
+        }
+        String code = documentInfo.getTenantCode();
+        try {
+            long value = Long.parseLong(code);
+            return value > 0 && Long.toString(value).equals(code) ? value : null;
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 }

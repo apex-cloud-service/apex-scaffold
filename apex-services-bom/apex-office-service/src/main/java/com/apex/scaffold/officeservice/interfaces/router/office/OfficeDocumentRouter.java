@@ -95,9 +95,9 @@ public class OfficeDocumentRouter {
     public RouterFunction<ServerResponse> officeDocumentRoutes() {
         return RouterFunctions.route(POST(BASE_PATH).and(accept(MediaType.APPLICATION_JSON)), handler::createDocument)
                 .andRoute(POST(BASE_PATH + "/upload").and(accept(MediaType.APPLICATION_JSON)), handler::uploadFile)
-                .andRoute(GET(BASE_PATH + "/{documentId}"), handler::getDocumentDetail)
                 .andRoute(GET(BASE_PATH + "/folder"), handler::getDocumentsInFolder)
                 .andRoute(GET(BASE_PATH + "/my"), handler::getMyDocuments)
+                .andRoute(GET(BASE_PATH + "/{documentId}"), handler::getDocumentDetail)
                 .andRoute(GET(BASE_PATH + "/{documentId}/download"), handler::downloadDocument)
                 .andRoute(DELETE(BASE_PATH + "/{documentId}"), handler::deleteDocument)
                 .andRoute(PUT(BASE_PATH + "/{documentId}/move"), handler::moveDocument)

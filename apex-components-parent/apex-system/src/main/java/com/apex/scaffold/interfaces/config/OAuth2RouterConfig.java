@@ -60,10 +60,12 @@ public class OAuth2RouterConfig {
     /**
      * 注册〈OAuth2 协议端点〉路由（统一认证收口 A5：弃用期）
      *
-     * <p>OAuth2 授权服务器已收口到认证中心（RS256 + 聚合 JWKS），本组端点进入弃用周期：
-     * {@code apex.features.system-oauth2-endpoints=false} 即下线；存量客户端迁移完成后
-     * 默认值将翻转为 false 并移除。注意：system 侧 {@code /oauth2/jwks} 空壳端点
-     * （无密钥材料、误导第三方）已随收口直接移除，不再保留过渡实现。
+     * <p>OAuth2 授权服务器已收口到认证中心（RS256 + 聚合 JWKS）。业主 2026-11-29 确认
+     * {@code apex-auth-service} 的 {@code oauth2_authorization} 体系为唯一权威实现，
+     * 本组端点据此进入下线阶段：{@code apex.features.system-oauth2-endpoints} 默认值
+     * 已由 {@code true} 翻转为 {@code false}（原计划「存量客户端迁移完成后翻转」的触发条件达成）。
+     * 如需短期兼容，可在目标环境显式设置该开关为 {@code true} 临时恢复。
+     * 注意：system 侧 {@code /oauth2/jwks} 空壳端点（无密钥材料、误导第三方）已随收口直接移除。
      *
      * <p>注册发现文档、授权、令牌、撤销、内省与授权同意等端点，分别委托 {@link OAuth2DiscoveryHandler}
      * 与 {@link OAuth2AuthorizationHandler} 处理。
@@ -75,7 +77,7 @@ public class OAuth2RouterConfig {
             prefix = "apex.features",
             name = "system-oauth2-endpoints",
             havingValue = "true",
-            matchIfMissing = true)
+            matchIfMissing = false)
     @RouterOperations({
         @RouterOperation(
                 path = "/.well-known/oauth-authorization-server",
@@ -139,7 +141,7 @@ public class OAuth2RouterConfig {
             prefix = "apex.features",
             name = "system-oauth2-endpoints",
             havingValue = "true",
-            matchIfMissing = true)
+            matchIfMissing = false)
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/oauth2/clients",

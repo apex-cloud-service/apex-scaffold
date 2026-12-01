@@ -1,6 +1,7 @@
 package com.apex.scaffold.office.application;
 
-import com.apex.scaffold.common.context.TenantContext;
+import com.apex.scaffold.common.exception.BusinessException;
+import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.office.domain.document.*;
 import com.apex.scaffold.office.domain.port.DocumentPort;
 import java.time.LocalDateTime;
@@ -65,14 +66,22 @@ public class OfficeDocumentService {
             String ownerName) {
         log.info("创建文档 - platform: {}, folderId: {}, title: {}, type: {}", platform, folderId, title, documentType);
 
-        DocumentPort client = getDocumentClient(platform);
-        String type = convertDocumentType(documentType);
-
-        return client.createDocument(folderId, title, type)
-                .flatMap(platformDocumentId -> client.getDocumentDetail(platformDocumentId)
-                        .map(detail -> buildDocumentInfo(
-                                platform, platformDocumentId, detail, documentType, ownerId, ownerName, folderId)))
-                .flatMap(documentInfoRepository::save)
+        return DocumentTenant.requireCurrent()
+                .flatMap(tenantCode -> {
+                    DocumentPort client = getDocumentClient(platform);
+                    return client.createDocument(folderId, title, convertDocumentType(documentType))
+                            .flatMap(platformDocumentId -> client.getDocumentDetail(platformDocumentId)
+                                    .map(detail -> buildDocumentInfo(
+                                            tenantCode,
+                                            platform,
+                                            platformDocumentId,
+                                            detail,
+                                            documentType,
+                                            ownerId,
+                                            ownerName,
+                                            folderId)))
+                            .flatMap(documentInfoRepository::save);
+                })
                 .doOnSuccess(doc -> log.info(
                         "文档创建成功 - documentId: {}, platformDocumentId: {}", doc.getId(), doc.getPlatformDocumentId()))
                 .doOnError(error -> log.error("文档创建失败 - title: {}", title, error));
@@ -89,9 +98,7 @@ public class OfficeDocumentService {
     public Mono<DocumentInfo> getDocumentDetail(Long documentId) {
         log.info("查询文档详情 - documentId: {}", documentId);
 
-        return documentInfoRepository
-                .findById(documentId)
-                .switchIfEmpty(Mono.error(new RuntimeException("文档不存在: " + documentId)))
+        return findDocument(documentId)
                 .flatMap(doc -> {
                     DocumentPort client = getDocumentClient(doc.getPlatform());
                     return client.getDocumentDetail(doc.getPlatformDocumentId()).map(detail -> {
@@ -116,9 +123,7 @@ public class OfficeDocumentService {
     public Mono<Boolean> updateDocumentTitle(Long documentId, String newTitle) {
         log.info("更新文档标题 - documentId: {}, newTitle: {}", documentId, newTitle);
 
-        return documentInfoRepository
-                .findById(documentId)
-                .switchIfEmpty(Mono.error(new RuntimeException("文档不存在: " + documentId)))
+        return findDocument(documentId)
                 .flatMap(doc -> {
                     DocumentPort client = getDocumentClient(doc.getPlatform());
                     return client.updateDocumentTitle(doc.getPlatformDocumentId(), newTitle)
@@ -146,9 +151,7 @@ public class OfficeDocumentService {
     public Mono<Boolean> moveDocument(Long documentId, String targetFolderId) {
         log.info("移动文档 - documentId: {}, targetFolderId: {}", documentId, targetFolderId);
 
-        return documentInfoRepository
-                .findById(documentId)
-                .switchIfEmpty(Mono.error(new RuntimeException("文档不存在: " + documentId)))
+        return findDocument(documentId)
                 .flatMap(doc -> {
                     DocumentPort client = getDocumentClient(doc.getPlatform());
                     return client.moveDocument(doc.getPlatformDocumentId(), targetFolderId)
@@ -177,14 +180,13 @@ public class OfficeDocumentService {
     public Mono<DocumentInfo> copyDocument(Long documentId, String targetFolderId, String newTitle) {
         log.info("复制文档 - documentId: {}, targetFolderId: {}, newTitle: {}", documentId, targetFolderId, newTitle);
 
-        return documentInfoRepository
-                .findById(documentId)
-                .switchIfEmpty(Mono.error(new RuntimeException("文档不存在: " + documentId)))
+        return findDocument(documentId)
                 .flatMap(doc -> {
                     DocumentPort client = getDocumentClient(doc.getPlatform());
                     return client.copyDocument(doc.getPlatformDocumentId(), targetFolderId, newTitle)
                             .flatMap(newPlatformDocId -> client.getDocumentDetail(newPlatformDocId)
                                     .map(detail -> buildDocumentInfo(
+                                            doc.getTenantCode(),
                                             doc.getPlatform(),
                                             newPlatformDocId,
                                             detail,
@@ -209,9 +211,7 @@ public class OfficeDocumentService {
     public Mono<Boolean> deleteDocument(Long documentId) {
         log.info("删除文档 - documentId: {}", documentId);
 
-        return documentInfoRepository
-                .findById(documentId)
-                .switchIfEmpty(Mono.error(new RuntimeException("文档不存在: " + documentId)))
+        return findDocument(documentId)
                 .flatMap(doc -> {
                     DocumentPort client = getDocumentClient(doc.getPlatform());
                     return client.deleteDocument(doc.getPlatformDocumentId()).flatMap(success -> {
@@ -238,9 +238,7 @@ public class OfficeDocumentService {
     public Mono<String> shareDocument(Long documentId, String shareType, Long expireTime) {
         log.info("分享文档 - documentId: {}, shareType: {}, expireTime: {}", documentId, shareType, expireTime);
 
-        return documentInfoRepository
-                .findById(documentId)
-                .switchIfEmpty(Mono.error(new RuntimeException("文档不存在: " + documentId)))
+        return findDocument(documentId)
                 .flatMap(doc -> {
                     DocumentPort client = getDocumentClient(doc.getPlatform());
                     return client.shareDocument(doc.getPlatformDocumentId(), shareType, expireTime);
@@ -261,9 +259,7 @@ public class OfficeDocumentService {
     public Mono<String> downloadDocument(Long documentId, String exportFormat) {
         log.info("下载文档 - documentId: {}, exportFormat: {}", documentId, exportFormat);
 
-        return documentInfoRepository
-                .findById(documentId)
-                .switchIfEmpty(Mono.error(new RuntimeException("文档不存在: " + documentId)))
+        return findDocument(documentId)
                 .flatMap(doc -> {
                     DocumentPort client = getDocumentClient(doc.getPlatform());
                     return client.downloadDocument(doc.getPlatformDocumentId(), exportFormat);
@@ -289,13 +285,22 @@ public class OfficeDocumentService {
             String platform, String folderId, String fileName, String fileContent, String ownerId, String ownerName) {
         log.info("上传文件 - platform: {}, folderId: {}, fileName: {}", platform, folderId, fileName);
 
-        DocumentPort client = getDocumentClient(platform);
-
-        return client.uploadFile(folderId, fileName, fileContent)
-                .flatMap(platformDocumentId -> client.getDocumentDetail(platformDocumentId)
-                        .map(detail -> buildDocumentInfo(
-                                platform, platformDocumentId, detail, DocumentType.FILE, ownerId, ownerName, folderId)))
-                .flatMap(documentInfoRepository::save)
+        return DocumentTenant.requireCurrent()
+                .flatMap(tenantCode -> {
+                    DocumentPort client = getDocumentClient(platform);
+                    return client.uploadFile(folderId, fileName, fileContent)
+                            .flatMap(platformDocumentId -> client.getDocumentDetail(platformDocumentId)
+                                    .map(detail -> buildDocumentInfo(
+                                            tenantCode,
+                                            platform,
+                                            platformDocumentId,
+                                            detail,
+                                            DocumentType.FILE,
+                                            ownerId,
+                                            ownerName,
+                                            folderId)))
+                            .flatMap(documentInfoRepository::save);
+                })
                 .doOnSuccess(doc -> log.info(
                         "文件上传成功 - documentId: {}, platformDocumentId: {}", doc.getId(), doc.getPlatformDocumentId()))
                 .doOnError(error -> log.error("文件上传失败 - fileName: {}", fileName, error));
@@ -363,15 +368,21 @@ public class OfficeDocumentService {
     public Mono<Boolean> archiveDocument(Long documentId) {
         log.info("归档文档 - documentId: {}", documentId);
 
-        return documentInfoRepository
-                .findById(documentId)
-                .switchIfEmpty(Mono.error(new RuntimeException("文档不存在: " + documentId)))
+        return findDocument(documentId)
                 .flatMap(doc -> {
                     doc.archive();
                     return documentInfoRepository.update(doc).thenReturn(true);
                 })
                 .doOnSuccess(success -> log.info("文档归档成功 - documentId: {}", documentId))
                 .doOnError(error -> log.error("文档归档失败 - documentId: {}", documentId, error));
+    }
+
+    private Mono<DocumentInfo> findDocument(Long documentId) {
+        return DocumentTenant.requireCurrent()
+                .flatMap(tenantCode -> documentInfoRepository
+                        .findById(documentId)
+                        .filter(document -> tenantCode.equals(document.getTenantCode())))
+                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND)));
     }
 
     /**
@@ -401,6 +412,7 @@ public class OfficeDocumentService {
      * @return 文档信息
      */
     private DocumentInfo buildDocumentInfo(
+            String tenantCode,
             String platform,
             String platformDocumentId,
             Map<String, Object> detail,
@@ -408,12 +420,8 @@ public class OfficeDocumentService {
             String ownerId,
             String ownerName,
             String parentFolderId) {
-        Long tenantId = TenantContext.currentTenantId()
-                .map(Long::parseLong)
-                .orElseThrow(() -> new IllegalStateException("租户ID未设置"));
-
         return DocumentInfo.builder()
-                .tenantId(tenantId)
+                .tenantCode(tenantCode)
                 .platform(platform)
                 .platformDocumentId(platformDocumentId)
                 .documentType(documentType)

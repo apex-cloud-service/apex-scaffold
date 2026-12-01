@@ -2,18 +2,42 @@ package com.apex.scaffold.officeservice.db.migration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.apex.scaffold.common.context.TenantContext;
+import com.apex.scaffold.office.application.OfficeDocumentService;
+import com.apex.scaffold.office.domain.document.DocumentInfo;
+import com.apex.scaffold.office.domain.document.DocumentType;
+import com.apex.scaffold.office.infrastructure.config.AuditFieldFillHandler;
+import com.apex.scaffold.office.infrastructure.config.OfficeMybatisPlusConfig;
+import com.apex.scaffold.office.infrastructure.converter.DocumentInfoConverter;
+import com.apex.scaffold.office.infrastructure.mapper.DocumentInfoMapper;
+import com.apex.scaffold.office.infrastructure.repository.DocumentInfoRepositoryImpl;
+import com.apex.scaffold.officeservice.interfaces.assembler.office.DocumentInfoAssembler;
+import com.apex.scaffold.officeservice.interfaces.handler.office.OfficeDocumentHandler;
+import com.apex.scaffold.officeservice.interfaces.router.office.OfficeDocumentRouter;
+import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
+import com.baomidou.mybatisplus.core.toolkit.GlobalConfigUtils;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import javax.sql.DataSource;
+import org.apache.ibatis.mapping.Environment;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mapstruct.factory.Mappers;
+import org.springframework.test.web.reactive.server.WebTestClient;
 import org.testcontainers.containers.JdbcDatabaseContainer;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
+import reactor.test.StepVerifier;
 
 /**
- * 办公域双库迁移真实回归（V1–V10）。
+ * 办公域双库迁移真实回归（V1–V11）。
  *
  * <p>在真实 MySQL 9 / PostgreSQL 15 容器上执行 {@code apex-office-service} 的完整迁移链，
  * 重点覆盖 2026-11-12 引入的审批撤销编排表：
@@ -62,6 +86,179 @@ class OfficeDualDatabaseMigrationIntegrationTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"mysql", "postgresql"})
+    void preservesUnresolvedLegacyDocumentsOnUpgrade(String vendor) throws Exception {
+        try (JdbcDatabaseContainer<?> container = vendor.equals("mysql")
+                ? new MySQLContainer<>("mysql:9.0").withUsername("root")
+                : new PostgreSQLContainer<>("postgres:15")) {
+            container.withDatabaseName("apex_office_upgrade");
+            container.start();
+            Flyway v10 = Flyway.configure()
+                    .dataSource(container.getJdbcUrl(), container.getUsername(), container.getPassword())
+                    .locations("classpath:db/migration/" + vendor)
+                    .target("10")
+                    .cleanDisabled(true)
+                    .load();
+            v10.migrate();
+            try (Connection connection = v10.getConfiguration().getDataSource().getConnection();
+                    Statement statement = connection.createStatement()) {
+                statement.executeUpdate("INSERT INTO office_document_info (tenant_id, platform, platform_document_id, "
+                        + "document_type, title, owner_id, owner_name) VALUES (41, 'feishu', 'legacy-doc', 'DOC', "
+                        + "'Legacy', 'owner', 'Owner')");
+            }
+            Flyway latest = Flyway.configure()
+                    .dataSource(container.getJdbcUrl(), container.getUsername(), container.getPassword())
+                    .locations("classpath:db/migration/" + vendor)
+                    .cleanDisabled(true)
+                    .load();
+            assertThat(latest.migrate().migrationsExecuted).isEqualTo(1);
+            latest.validate();
+            try (Connection connection =
+                            latest.getConfiguration().getDataSource().getConnection();
+                    Statement statement = connection.createStatement()) {
+                try (ResultSet row = statement.executeQuery("SELECT tenant_id, tenant_code FROM office_document_info "
+                        + "WHERE platform_document_id = 'legacy-doc'")) {
+                    assertThat(row.next()).isTrue();
+                    assertThat(row.getLong("tenant_id")).isEqualTo(41);
+                    assertThat(row.getString("tenant_code")).isNull();
+                }
+                assertThat(scopedCount(connection, "41", "legacy-doc")).isZero();
+                assertThat(scopedCount(connection, "041", "legacy-doc")).isZero();
+                // Synthetic fixture with a known owner; no equivalent data repair is part of V11.
+                assertThat(statement.executeUpdate("UPDATE office_document_info SET tenant_code = '041' "
+                                + "WHERE platform_document_id = 'legacy-doc' AND tenant_code IS NULL"))
+                        .isEqualTo(1);
+                assertThat(scopedCount(connection, "041", "legacy-doc")).isEqualTo(1);
+                assertThat(scopedCount(connection, "41", "legacy-doc")).isZero();
+            }
+        }
+    }
+
+    private static void verifyDocumentTenants(Connection connection, boolean mysql) throws Exception {
+        String table = "office_document_info";
+        for (String index : java.util.List.of(
+                "tenant", "platform_doc", "owner", "parent", "title", "archived", "create_time", "tenant_code")) {
+            assertThat(hasIndex(connection, table, "idx_office_document_" + index, mysql))
+                    .isTrue();
+        }
+        try (PreparedStatement statement = connection.prepareStatement("INSERT INTO office_document_info "
+                + "(tenant_code, platform, platform_document_id, document_type, title, owner_id, owner_name, "
+                + "parent_folder_id) VALUES (?, 'feishu', 'same-doc', 'DOC', 'Scoped', 'owner', 'Owner', 'folder')")) {
+            for (String tenant : java.util.List.of("default", "Acme", "acme", "41", "041")) {
+                statement.setString(1, tenant);
+                assertThat(statement.executeUpdate()).isEqualTo(1);
+            }
+        }
+        for (String tenant : java.util.List.of("default", "Acme", "acme", "41", "041")) {
+            assertThat(scopedCount(connection, tenant, "same-doc")).isEqualTo(1);
+        }
+        assertThat(scopedCount(connection, "ACME", "same-doc")).isZero();
+        assertThat(scopedCount(connection, "41 ", "same-doc")).isZero();
+    }
+
+    private static void verifyRepositoryTenants(DataSource dataSource) {
+        MybatisConfiguration configuration = new MybatisConfiguration();
+        configuration.setEnvironment(new Environment("office-it", new JdbcTransactionFactory(), dataSource));
+        configuration.setMapUnderscoreToCamelCase(true);
+        configuration.addInterceptor(new OfficeMybatisPlusConfig().mybatisPlusInterceptor());
+        GlobalConfigUtils.setGlobalConfig(
+                configuration, GlobalConfigUtils.defaults().setMetaObjectHandler(new AuditFieldFillHandler()));
+        configuration.addMapper(DocumentInfoMapper.class);
+        try (SqlSession session =
+                new MybatisSqlSessionFactoryBuilder().build(configuration).openSession(true)) {
+            var repository = new DocumentInfoRepositoryImpl(
+                    session.getMapper(DocumentInfoMapper.class), Mappers.getMapper(DocumentInfoConverter.class));
+            var tenant = TenantContext.withTenant("default");
+            var otherTenant = TenantContext.withTenant("Acme");
+            DocumentInfo document = DocumentInfo.builder()
+                    .tenantCode("default")
+                    .platform("feishu")
+                    .platformDocumentId("repo-doc")
+                    .documentType(DocumentType.DOC)
+                    .title("Original")
+                    .ownerId("repo-owner")
+                    .ownerName("Owner")
+                    .parentFolderId("repo-folder")
+                    .versionNumber(0)
+                    .deleted(false)
+                    .build();
+            var saved = repository.save(document).contextWrite(tenant).block(java.time.Duration.ofSeconds(5));
+            assertThat(saved).isNotNull();
+            assertThat(saved.getId()).isPositive();
+            assertThat(saved.getTenantId()).isNull();
+            var handler = new OfficeDocumentHandler(
+                    new OfficeDocumentService(repository, java.util.Map.of()),
+                    Mappers.getMapper(DocumentInfoAssembler.class),
+                    new RequestHandlerUtil(null));
+            var routes = new OfficeDocumentRouter(handler).officeDocumentRoutes();
+            var client = WebTestClient.bindToRouterFunction(routes)
+                    .webFilter((exchange, chain) -> chain.filter(exchange).contextWrite(tenant))
+                    .build();
+            client.get()
+                    .uri("/api/office/documents/my?ownerId=repo-owner")
+                    .exchange()
+                    .expectStatus()
+                    .isOk()
+                    .expectBody()
+                    .jsonPath("$.data.length()")
+                    .isEqualTo(1)
+                    .jsonPath("$.data[0].tenantCode")
+                    .isEqualTo("default")
+                    .jsonPath("$.data[0].tenantId")
+                    .doesNotExist();
+            client.get()
+                    .uri("/api/office/documents/folder?folderId=repo-folder")
+                    .exchange()
+                    .expectStatus()
+                    .isOk()
+                    .expectBody()
+                    .jsonPath("$.data[0].tenantCode")
+                    .isEqualTo("default");
+
+            StepVerifier.create(repository.findById(saved.getId()).contextWrite(otherTenant))
+                    .verifyComplete();
+            StepVerifier.create(repository.deleteById(saved.getId()).contextWrite(otherTenant))
+                    .expectNext(false)
+                    .verifyComplete();
+            saved.setTenantCode("Acme");
+            saved.setTitle("Must not be persisted");
+            StepVerifier.create(repository.update(saved).contextWrite(otherTenant))
+                    .expectError(com.apex.scaffold.common.exception.BusinessException.class)
+                    .verify();
+            StepVerifier.create(repository.findById(saved.getId()).contextWrite(tenant))
+                    .assertNext(row -> {
+                        assertThat(row.getTenantCode()).isEqualTo("default");
+                        assertThat(row.getTitle()).isEqualTo("Original");
+                    })
+                    .verifyComplete();
+
+            saved.setTenantCode("default");
+            saved.setTitle("Updated");
+            StepVerifier.create(repository.update(saved).contextWrite(tenant))
+                    .assertNext(
+                            updated -> assertThat(updated.getVersionNumber()).isEqualTo(1))
+                    .verifyComplete();
+            StepVerifier.create(repository.deleteById(saved.getId()).contextWrite(tenant))
+                    .expectNext(true)
+                    .verifyComplete();
+            StepVerifier.create(repository.findById(saved.getId()).contextWrite(tenant))
+                    .verifyComplete();
+        }
+    }
+
+    private static int scopedCount(Connection connection, String tenant, String document) throws Exception {
+        try (PreparedStatement query = connection.prepareStatement("SELECT COUNT(*) FROM office_document_info "
+                + "WHERE tenant_code = ? AND platform_document_id = ? AND owner_id = 'owner' AND deleted = 0")) {
+            query.setString(1, tenant);
+            query.setString(2, document);
+            try (ResultSet rows = query.executeQuery()) {
+                rows.next();
+                return rows.getInt(1);
+            }
+        }
+    }
+
     private static void verifyMigrations(String vendor, JdbcDatabaseContainer<?> container) throws Exception {
         boolean mysql = vendor.equals("mysql");
         Flyway flyway = Flyway.configure()
@@ -73,11 +270,13 @@ class OfficeDualDatabaseMigrationIntegrationTest {
                 .load();
 
         int executed = flyway.migrate().migrationsExecuted;
-        assertThat(executed).as("%s 迁移版本数应覆盖 V1–V10", vendor).isGreaterThanOrEqualTo(10);
+        assertThat(executed).as("%s 迁移版本数应覆盖 V1–V11", vendor).isGreaterThanOrEqualTo(11);
         flyway.validate();
         assertThat(flyway.info().pending()).isEmpty();
 
+        verifyRepositoryTenants(flyway.getConfiguration().getDataSource());
         try (Connection connection = flyway.getConfiguration().getDataSource().getConnection()) {
+            verifyDocumentTenants(connection, mysql);
             assertThat(tableExists(connection, CANCEL_TABLE)).as("V9 应创建撤销编排表").isTrue();
             assertThat(hasUniqueKey(connection, CANCEL_TABLE, "uk_off_approval_cancel_operation", mysql))
                     .as("幂等键唯一约束应真实存在")

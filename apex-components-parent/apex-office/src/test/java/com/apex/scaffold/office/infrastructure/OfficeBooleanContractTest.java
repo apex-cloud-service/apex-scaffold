@@ -41,11 +41,11 @@ class OfficeBooleanContractTest {
         boolean expected = Boolean.TRUE.equals(value);
         DocumentInfoPO po = documents.toPO(
                 DocumentInfo.builder().isFolder(value).isArchived(value).build());
-        assertThat(po.getIsFolder()).isEqualTo(expected);
-        assertThat(po.getIsArchived()).isEqualTo(expected);
+        assertThat(po.getIsFolder()).isEqualTo((short) (expected ? 1 : 0));
+        assertThat(po.getIsArchived()).isEqualTo((short) (expected ? 1 : 0));
         DocumentInfoPO legacy = new DocumentInfoPO();
-        legacy.setIsFolder(value);
-        legacy.setIsArchived(value);
+        legacy.setIsFolder(value == null ? null : (short) (expected ? 1 : 0));
+        legacy.setIsArchived(value == null ? null : (short) (expected ? 1 : 0));
         DocumentInfo restored = documents.toEntity(legacy);
         assertThat(restored.getIsFolder()).isEqualTo(expected);
         assertThat(restored.getIsArchived()).isEqualTo(expected);

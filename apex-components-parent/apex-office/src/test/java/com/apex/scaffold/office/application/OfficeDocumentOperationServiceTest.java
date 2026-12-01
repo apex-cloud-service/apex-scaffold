@@ -4,11 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 import com.apex.scaffold.common.context.TenantContext;
+import com.apex.scaffold.common.exception.BusinessException;
+import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.office.domain.document.DocumentInfoRepository;
 import com.apex.scaffold.office.domain.document.DocumentType;
 import com.apex.scaffold.office.domain.port.DocumentPort;
 import java.util.Map;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -28,16 +29,13 @@ class OfficeDocumentOperationServiceTest {
     @InjectMocks
     private OfficeDocumentService service;
 
-    @AfterEach
-    void clearTenant() {
-        TenantContext.clear();
-    }
-
     @Test
     void getDocumentDetail_missingDocumentErrors() {
         when(repository.findById(1L)).thenReturn(Mono.empty());
-        StepVerifier.create(service.getDocumentDetail(1L))
-                .expectError(RuntimeException.class)
+        StepVerifier.create(service.getDocumentDetail(1L).contextWrite(TenantContext.withTenant("41")))
+                .expectErrorSatisfies(error -> assertThat(error)
+                        .isInstanceOfSatisfying(BusinessException.class, failure -> assertThat(failure.getCode())
+                                .isEqualTo(ResultCode.NOT_FOUND.getCode())))
                 .verify();
     }
 
@@ -48,9 +46,10 @@ class OfficeDocumentOperationServiceTest {
         when(client.createDocument(any(), any(), any())).thenReturn(Mono.just("folder-1"));
         when(client.getDocumentDetail("folder-1")).thenReturn(Mono.just(Map.of("title", "folder")));
         when(repository.save(any())).thenAnswer(call -> Mono.just(call.getArgument(0)));
-        TenantContext.setTenantId("41");
-        StepVerifier.create(service.createDocument("feishu", "root", "folder", DocumentType.FOLDER, "owner", "Owner"))
+        StepVerifier.create(service.createDocument("feishu", "root", "folder", DocumentType.FOLDER, "owner", "Owner")
+                        .contextWrite(TenantContext.withTenant("41")))
                 .assertNext(document -> {
+                    assertThat(document.getTenantCode()).isEqualTo("41");
                     assertThat(document.getIsFolder()).isTrue();
                     assertThat(document.getIsArchived()).isFalse();
                 })

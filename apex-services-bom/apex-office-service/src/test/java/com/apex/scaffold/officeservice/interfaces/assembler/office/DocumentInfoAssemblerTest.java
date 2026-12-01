@@ -69,4 +69,22 @@ class DocumentInfoAssemblerTest {
     void toResponseNull() {
         assertThat(assembler.toResponse(null)).isNull();
     }
+
+    @Test
+    void tenantCodeIsExactAndLegacyIdentifierRemainsNumericOrNull() {
+        var stringTenant = assembler.toResponse(
+                DocumentInfo.builder().tenantCode("default").build());
+        var numericTenant =
+                assembler.toResponse(DocumentInfo.builder().tenantCode("41").build());
+        var paddedTenant =
+                assembler.toResponse(DocumentInfo.builder().tenantCode("041").build());
+        var legacyTenant = assembler.toResponse(
+                DocumentInfo.builder().tenantCode("041").tenantId(41L).build());
+        assertThat(stringTenant.getTenantCode()).isEqualTo("default");
+        assertThat(stringTenant.getTenantId()).isNull();
+        assertThat(numericTenant.getTenantId()).isEqualTo(41L);
+        assertThat(paddedTenant.getTenantCode()).isEqualTo("041");
+        assertThat(paddedTenant.getTenantId()).isNull();
+        assertThat(legacyTenant.getTenantId()).isEqualTo(41L);
+    }
 }

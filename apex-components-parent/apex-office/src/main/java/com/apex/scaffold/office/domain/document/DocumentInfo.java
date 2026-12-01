@@ -35,6 +35,9 @@ public class DocumentInfo {
     /** 租户ID */
     private Long tenantId;
 
+    /** 已核验的租户编码；旧记录未经绑定时为空。 */
+    private String tenantCode;
+
     /** 办公平台类型（feishu/dingtalk/wecom） */
     private String platform;
 

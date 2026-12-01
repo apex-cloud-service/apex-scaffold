@@ -36,6 +36,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.core.io.Resource;
+import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.reactive.function.server.HandlerFunction;
 import org.springframework.web.reactive.function.server.RequestPredicate;
 import org.springframework.web.reactive.function.server.RouterFunction;
@@ -70,6 +71,43 @@ import reactor.core.publisher.Mono;
  */
 @DisplayName("办公服务全接口路由回归测试")
 class OfficeRouterRegressionTest {
+
+    @Test
+    @DisplayName("办公文档静态查询路由优先于文档详情")
+    void documentListRoutesDoNotMatchDocumentDetail() {
+        OfficeDocumentHandler handler = Mockito.mock(OfficeDocumentHandler.class);
+        Mockito.when(handler.getMyDocuments(Mockito.any()))
+                .thenReturn(ServerResponse.ok().bodyValue("mine"));
+        Mockito.when(handler.getDocumentsInFolder(Mockito.any()))
+                .thenReturn(ServerResponse.ok().bodyValue("folder"));
+        Mockito.when(handler.getDocumentDetail(Mockito.any()))
+                .thenReturn(ServerResponse.ok().bodyValue("detail"));
+        WebTestClient client = WebTestClient.bindToRouterFunction(
+                        new OfficeDocumentRouter(handler).officeDocumentRoutes())
+                .build();
+
+        client.get()
+                .uri("/api/office/documents/my?ownerId=1")
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody(String.class)
+                .isEqualTo("mine");
+        client.get()
+                .uri("/api/office/documents/folder")
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody(String.class)
+                .isEqualTo("folder");
+        client.get()
+                .uri("/api/office/documents/123")
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody(String.class)
+                .isEqualTo("detail");
+    }
 
     /** HTTP 方法与路径提取表达式。 */
     private static final Pattern METHOD_PATTERN = Pattern.compile("\\b(GET|POST|PUT|DELETE|PATCH)\\b");

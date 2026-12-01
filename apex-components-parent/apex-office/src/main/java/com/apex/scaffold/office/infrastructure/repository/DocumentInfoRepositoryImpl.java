@@ -1,168 +1,134 @@
 package com.apex.scaffold.office.infrastructure.repository;
 
+import com.apex.scaffold.common.exception.BusinessException;
+import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.common.scheduler.BlockingIoSchedulers;
+import com.apex.scaffold.office.application.DocumentTenant;
 import com.apex.scaffold.office.domain.document.DocumentInfo;
 import com.apex.scaffold.office.domain.document.DocumentInfoRepository;
 import com.apex.scaffold.office.infrastructure.converter.DocumentInfoConverter;
 import com.apex.scaffold.office.infrastructure.mapper.DocumentInfoMapper;
 import com.apex.scaffold.office.infrastructure.po.DocumentInfoPO;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
-/**
- * 文档信息仓储实现
- *
- * <p>实现DocumentInfoRepository接口，负责文档信息的持久化操作。
- * 使用BlockingIoSchedulers隔离JDBC阻塞操作，保证响应式编程的非阻塞特性。
- *
- * @author Apex Scaffold
- * @since 1.0.0
- */
-@Slf4j
+/** 文档持久化；Office 无租户 SQL 插件，所有访问显式使用可信租户编码。 */
 @Repository
 @RequiredArgsConstructor
 public class DocumentInfoRepositoryImpl implements DocumentInfoRepository {
 
     private final DocumentInfoMapper mapper;
     private final DocumentInfoConverter converter;
-    private final BlockingIoSchedulers blockingIoSchedulers;
 
     @Override
     public Mono<DocumentInfo> save(DocumentInfo documentInfo) {
-        return Mono.fromCallable(() -> {
-                    DocumentInfoPO po = converter.toPO(documentInfo);
-                    mapper.insert(po);
-                    return converter.toEntity(po);
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
-                .doOnSuccess(savedDoc -> log.debug("文档信息保存成功 - id: {}", savedDoc.getId()))
-                .doOnError(error -> log.error("文档信息保存失败", error));
+        return scoped(tenantCode -> insert(documentInfo, tenantCode));
     }
 
     @Override
     public Mono<DocumentInfo> findById(Long id) {
-        return Mono.fromCallable(() -> {
-                    DocumentInfoPO po = mapper.selectById(id);
-                    return po != null ? converter.toEntity(po) : null;
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
-                .doOnSuccess(doc -> log.debug("根据ID查询文档信息 - id: {}, found: {}", id, doc != null))
-                .doOnError(error -> log.error("根据ID查询文档信息失败 - id: {}", id, error));
+        return scoped(tenantCode -> {
+            DocumentInfoPO po = mapper.selectOne(Wrappers.lambdaQuery(DocumentInfoPO.class)
+                    .eq(DocumentInfoPO::getTenantCode, tenantCode)
+                    .eq(DocumentInfoPO::getId, id));
+            return po == null ? null : converter.toEntity(po);
+        });
     }
 
     @Override
     public Mono<DocumentInfo> findByPlatformAndDocumentId(String platform, String platformDocumentId) {
-        return Mono.fromCallable(() -> {
-                    DocumentInfoPO po = mapper.selectByPlatformAndDocumentId(platform, platformDocumentId);
-                    return po != null ? converter.toEntity(po) : null;
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
-                .doOnSuccess(doc -> log.debug(
-                        "根据平台和文档ID查询 - platform: {}, documentId: {}, found: {}",
-                        platform,
-                        platformDocumentId,
-                        doc != null))
-                .doOnError(error ->
-                        log.error("根据平台和文档ID查询失败 - platform: {}, documentId: {}", platform, platformDocumentId, error));
+        return scoped(tenantCode -> {
+            DocumentInfoPO po = mapper.selectByPlatformAndDocumentId(tenantCode, platform, platformDocumentId);
+            return po == null ? null : converter.toEntity(po);
+        });
     }
 
     @Override
     public Mono<List<DocumentInfo>> findByOwner(String ownerId) {
-        return Mono.fromCallable(() -> {
-                    List<DocumentInfoPO> poList = mapper.selectByOwner(ownerId);
-                    return poList.stream().map(converter::toEntity).collect(Collectors.toList());
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
-                .doOnSuccess(list -> log.debug("根据所有者查询文档信息 - ownerId: {}, count: {}", ownerId, list.size()))
-                .doOnError(error -> log.error("根据所有者查询文档信息失败 - ownerId: {}", ownerId, error));
+        return scoped(tenantCode -> toEntities(mapper.selectByOwner(tenantCode, ownerId)));
     }
 
     @Override
     public Mono<List<DocumentInfo>> findByParentFolder(String parentFolderId) {
-        return Mono.fromCallable(() -> {
-                    List<DocumentInfoPO> poList = mapper.selectByParentFolder(parentFolderId);
-                    return poList.stream().map(converter::toEntity).collect(Collectors.toList());
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
-                .doOnSuccess(
-                        list -> log.debug("根据父文件夹查询文档信息 - parentFolderId: {}, count: {}", parentFolderId, list.size()))
-                .doOnError(error -> log.error("根据父文件夹查询文档信息失败 - parentFolderId: {}", parentFolderId, error));
+        return scoped(tenantCode -> toEntities(mapper.selectByParentFolder(tenantCode, parentFolderId)));
     }
 
     @Override
     public Mono<List<DocumentInfo>> searchByTitle(String titleKeyword) {
-        return Mono.fromCallable(() -> {
-                    List<DocumentInfoPO> poList = mapper.searchByTitle(titleKeyword);
-                    return poList.stream().map(converter::toEntity).collect(Collectors.toList());
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
-                .doOnSuccess(list -> log.debug("根据标题关键字查询文档信息 - keyword: {}, count: {}", titleKeyword, list.size()))
-                .doOnError(error -> log.error("根据标题关键字查询文档信息失败 - keyword: {}", titleKeyword, error));
+        return scoped(tenantCode -> toEntities(mapper.searchByTitle(tenantCode, titleKeyword)));
     }
 
     @Override
     public Mono<List<DocumentInfo>> findByCollaborator(String collaboratorId) {
-        return Mono.fromCallable(() -> {
-                    List<DocumentInfoPO> poList = mapper.selectByCollaborator(collaboratorId);
-                    return poList.stream().map(converter::toEntity).collect(Collectors.toList());
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
-                .doOnSuccess(
-                        list -> log.debug("根据协作者查询文档信息 - collaboratorId: {}, count: {}", collaboratorId, list.size()))
-                .doOnError(error -> log.error("根据协作者查询文档信息失败 - collaboratorId: {}", collaboratorId, error));
+        return scoped(tenantCode -> toEntities(mapper.selectByCollaborator(tenantCode, collaboratorId)));
     }
 
     @Override
     public Mono<List<DocumentInfo>> findArchivedDocuments(String ownerId) {
-        return Mono.fromCallable(() -> {
-                    List<DocumentInfoPO> poList = mapper.selectArchivedDocuments(ownerId);
-                    return poList.stream().map(converter::toEntity).collect(Collectors.toList());
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
-                .doOnSuccess(list -> log.debug("查询已归档文档 - ownerId: {}, count: {}", ownerId, list.size()))
-                .doOnError(error -> log.error("查询已归档文档失败 - ownerId: {}", ownerId, error));
+        return scoped(tenantCode -> toEntities(mapper.selectArchivedDocuments(tenantCode, ownerId)));
     }
 
     @Override
     public Mono<DocumentInfo> update(DocumentInfo documentInfo) {
-        return Mono.fromCallable(() -> {
-                    DocumentInfoPO po = converter.toPO(documentInfo);
-                    // 显式刷新 update_time：填充器仅填 null，PO 带回旧值时会写入旧时间。
-                    po.setUpdateTime(LocalDateTime.now());
-                    mapper.updateById(po);
-                    return converter.toEntity(po);
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
-                .doOnSuccess(updatedDoc -> log.debug("文档信息更新成功 - id: {}", updatedDoc.getId()))
-                .doOnError(error -> log.error("文档信息更新失败 - id: {}", documentInfo.getId(), error));
+        return scoped(tenantCode -> {
+            requireOwner(documentInfo, tenantCode);
+            DocumentInfoPO po = converter.toPO(documentInfo);
+            po.setUpdateTime(LocalDateTime.now());
+            if (mapper.update(
+                            po,
+                            Wrappers.lambdaUpdate(DocumentInfoPO.class)
+                                    .eq(DocumentInfoPO::getTenantCode, tenantCode)
+                                    .eq(DocumentInfoPO::getId, po.getId()))
+                    != 1) {
+                throw new BusinessException(ResultCode.NOT_FOUND);
+            }
+            return converter.toEntity(po);
+        });
     }
 
     @Override
     public Mono<Boolean> deleteById(Long id) {
-        return Mono.fromCallable(() -> mapper.deleteById(id) > 0)
-                .subscribeOn(blockingIoSchedulers.jdbc())
-                .doOnSuccess(deleted -> log.debug("文档信息删除 - id: {}, deleted: {}", id, deleted))
-                .doOnError(error -> log.error("文档信息删除失败 - id: {}", id, error));
+        return scoped(tenantCode -> mapper.delete(Wrappers.lambdaQuery(DocumentInfoPO.class)
+                        .eq(DocumentInfoPO::getTenantCode, tenantCode)
+                        .eq(DocumentInfoPO::getId, id))
+                > 0);
     }
 
     @Override
     public Mono<Integer> batchSave(List<DocumentInfo> documentInfoList) {
-        return Mono.fromCallable(() -> {
-                    int count = 0;
-                    for (DocumentInfo documentInfo : documentInfoList) {
-                        DocumentInfoPO po = converter.toPO(documentInfo);
-                        mapper.insert(po);
-                        count++;
-                    }
-                    return count;
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
-                .doOnSuccess(count -> log.debug("批量保存文档信息成功 - count: {}", count))
-                .doOnError(error -> log.error("批量保存文档信息失败", error));
+        return scoped(tenantCode -> {
+            documentInfoList.forEach(document -> requireOwner(document, tenantCode));
+            documentInfoList.forEach(document -> insert(document, tenantCode));
+            return documentInfoList.size();
+        });
+    }
+
+    private DocumentInfo insert(DocumentInfo document, String tenantCode) {
+        requireOwner(document, tenantCode);
+        DocumentInfoPO po = converter.toPO(document);
+        po.setTenantId(null);
+        mapper.insert(po);
+        return converter.toEntity(po);
+    }
+
+    private static void requireOwner(DocumentInfo document, String tenantCode) {
+        if (!tenantCode.equals(document.getTenantCode())) {
+            throw new BusinessException(ResultCode.FORBIDDEN);
+        }
+    }
+
+    private <T> Mono<T> scoped(Function<String, T> operation) {
+        return DocumentTenant.requireCurrent()
+                .flatMap(tenantCode ->
+                        Mono.fromCallable(() -> operation.apply(tenantCode)).subscribeOn(BlockingIoSchedulers.jdbc()));
+    }
+
+    private List<DocumentInfo> toEntities(List<DocumentInfoPO> rows) {
+        return rows.stream().map(converter::toEntity).toList();
     }
 }

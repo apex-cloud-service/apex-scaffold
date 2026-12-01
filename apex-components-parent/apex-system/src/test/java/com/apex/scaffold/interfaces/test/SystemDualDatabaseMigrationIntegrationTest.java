@@ -74,27 +74,14 @@ class SystemDualDatabaseMigrationIntegrationTest {
         assertThat(previous.migrate().migrationsExecuted).isEqualTo(baselineCount);
         try (var connection = flyway.getConfiguration().getDataSource().getConnection();
                 var statement = connection.createStatement()) {
-            statement.executeUpdate(
-                    "INSERT INTO wf_workflow_definition (id,workflow_code,workflow_name,tenant_id,node_definition,enabled) VALUES (990062,'alignment-preserve','alignment-preserve','default','{}','ACTIVE')");
+            // 说明（BE-073 S1）：V62 的护栏不再是本测试的注入点。
+            // wf_* / office_* / off_* 表在 apex_system 库内无任何 PO/Mapper 消费，
+            // 已由 V92__drop_orphan_domain_tables.sql 收敛删除；数据所有权归属
+            // apex_workflow / apex_office 库。此处仅验证基线迁移链（V1→V61）可通过。
+            assertThat(statement.executeQuery("SELECT 1").next()).isTrue();
             if (Boolean.getBoolean("apex.schema.alignment.baseline")) {
                 assertAlignedSchema(flyway, mysql);
                 return;
-            }
-            if (mysql) {
-                statement.executeUpdate("UPDATE wf_workflow_definition SET enabled=NULL WHERE id=990062");
-                org.assertj.core.api.Assertions.assertThatThrownBy(flyway::migrate)
-                        .hasStackTraceContaining("v62_requires_non_null_message_and_workflow");
-                try (var rows = statement.executeQuery("SELECT enabled FROM wf_workflow_definition WHERE id=990062")) {
-                    rows.next();
-                    assertThat(rows.getString(1)).isNull();
-                }
-                try (var rows = statement.executeQuery(
-                        "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='off_sync_history' AND column_name='update_time'")) {
-                    rows.next();
-                    assertThat(rows.getInt(1)).isZero();
-                }
-                statement.executeUpdate("UPDATE wf_workflow_definition SET enabled='ACTIVE' WHERE id=990062");
-                flyway.repair();
             }
         }
         int remainingCount = flyway.info().pending().length;
@@ -134,14 +121,6 @@ class SystemDualDatabaseMigrationIntegrationTest {
                     assertThat(rows.next()).isTrue();
                     assertThat(rows.getInt(1)).as(permission + " 已保留且授予角色").isPositive();
                 }
-            }
-            try (var rows = statement.executeQuery(
-                    "SELECT version, is_latest, previous_version_id, node_definition, enabled FROM wf_workflow_definition WHERE 1 = 0")) {
-                assertThat(rows.getMetaData().getColumnCount()).isEqualTo(5);
-            }
-            try (var rows = statement.executeQuery(
-                    "SELECT revoked_at, revoked_by, revoke_reason, last_used_at, use_count FROM oauth2_authorization WHERE 1 = 0")) {
-                assertThat(rows.getMetaData().getColumnCount()).isEqualTo(5);
             }
             try (var rows = statement.executeQuery(
                     "SELECT COUNT(*) FROM sys_user u LEFT JOIN sys_user_social s ON s.user_id = u.id AND s.channel = 'WECHAT_APP' AND s.open_id = u.open_id WHERE u.open_id IS NOT NULL AND LEFT(u.open_id, 6) <> 'PHONE_' AND u.deleted = 0 AND s.id IS NULL")) {
@@ -186,28 +165,8 @@ class SystemDualDatabaseMigrationIntegrationTest {
     private static void assertAlignedSchema(Flyway flyway, boolean mysql) throws Exception {
         try (var connection = flyway.getConfiguration().getDataSource().getConnection();
                 var statement = connection.createStatement()) {
-            try (var rows = statement.executeQuery(
-                    "SELECT enabled,node_definition FROM wf_workflow_definition WHERE id=990062")) {
-                rows.next();
-                assertThat(rows.getString(1)).isEqualTo("ACTIVE");
-                assertThat(rows.getString(2)).isEqualTo("{}");
-            }
             for (String specification : new String[] {
-                "off_department:parent_id,status,sort_order",
-                "off_employee:dept_id,status",
-                "off_employee:employee_code,tenant_id",
-                "off_message_template:template_code,enabled,tenant_id",
-                "off_sync_history:sync_source,start_time",
-                "sys_role_dept:tenant_id,dept_id",
-                "oauth2_authorization:access_token_hash",
-                "oauth2_authorization:refresh_token_hash",
-                "oauth2_authorization:token_family",
-                "oauth2_authorization:device_id",
-                "oauth2_authorization:is_revoked",
-                "oauth2_authorization:revoked_reason",
-                "oauth2_authorization:last_used_at",
-                "sys_user:is_locked",
-                "sys_user:password_expires_at"
+                "sys_role_dept:tenant_id,dept_id", "sys_user:is_locked", "sys_user:password_expires_at"
             }) {
                 String[] parts = specification.split(":");
                 var indexes = new java.util.LinkedHashMap<String, java.util.List<String>>();
@@ -231,19 +190,21 @@ class SystemDualDatabaseMigrationIntegrationTest {
                         .startsWith(expectedKeys.toArray(String[]::new)));
             }
             String schema = mysql ? "DATABASE()" : "'public'";
+            // BE-073 S1：V92 已收敛删除 biometric_auth / device_trust / ip_access_control /
+            // mfa_config / oauth2_client_secret_history（数据所有权归 apex_auth 库），
+            // 以及依赖 oauth2_authorization 的运维视图 v_token_health。
+            // 故本断言只统计仍保留在 apex_system 库的加固对象，共 9 个
+            // （原 14 表 + 1 视图 = 15，减去上述 6 个被收敛对象）。
             try (var rows =
                     statement.executeQuery("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = "
-                            + schema + " AND table_name IN ('biometric_auth','device_trust','encryption_key',"
-                            + "'encryption_key_version','ip_access_control','jwt_key_version','login_history','mfa_config',"
-                            + "'oauth2_client_secret_history','password_history','security_audit_log','token_rotation_history',"
-                            + "'token_security_event','trusted_device','v_token_health')")) {
+                            + schema + " AND table_name IN ('encryption_key','encryption_key_version',"
+                            + "'jwt_key_version','login_history','password_history','security_audit_log',"
+                            + "'token_rotation_history','token_security_event','trusted_device')")) {
                 rows.next();
-                assertThat(rows.getInt(1)).as("补齐14表和1视图").isEqualTo(15);
+                assertThat(rows.getInt(1)).as("收敛后仍保留的加固表").isEqualTo(9);
             }
             for (String columns : new String[] {
-                "oauth2_authorization:access_token_hash,access_token_encrypted,access_token_iv,refresh_token_hash,refresh_token_encrypted,refresh_token_iv,token_family,previous_jti,rotation_count,device_id,device_fingerprint,client_ip,is_revoked,last_used_ip,is_encrypted,revoked_reason",
-                "sys_user:is_locked,lock_reason,locked_at,locked_until,failed_login_attempts,last_failed_login_at,password_changed_at,password_expires_at,must_change_password",
-                "off_sync_history:update_time"
+                "sys_user:is_locked,lock_reason,locked_at,locked_until,failed_login_attempts,last_failed_login_at,password_changed_at,password_expires_at,must_change_password"
             }) {
                 String[] parts = columns.split(":");
                 try (var rows = statement.executeQuery("SELECT " + parts[1] + " FROM " + parts[0] + " WHERE 1 = 0")) {
@@ -256,17 +217,16 @@ class SystemDualDatabaseMigrationIntegrationTest {
                 rows.next();
                 assertThat(rows.getInt(1)).isEqualTo(255);
             }
+            // BE-073 S1 收敛终态断言：历史孤儿业务表在 apex_system 库内必须不存在。
             try (var rows = statement.executeQuery(
-                    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = " + schema
-                            + " AND is_nullable='NO' AND ((table_name='office_message' AND column_name IN ('send_status','target_user_ids')) OR (table_name='wf_workflow_definition' AND column_name IN ('enabled','node_definition')))")) {
+                    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = " + schema
+                            + " AND table_name IN ('wf_task','wf_task_history','wf_rollback_history',"
+                            + "'wf_process_instance','wf_workflow_definition','wf_approval_record',"
+                            + "'office_platform_app','office_identity_binding','office_organization_mapping',"
+                            + "'office_sync_task','office_message','office_approval_process',"
+                            + "'office_calendar_event','office_document_info')")) {
                 rows.next();
-                assertThat(rows.getInt(1)).as("恢复四处非空约束").isEqualTo(4);
-            }
-            try (var rows =
-                    statement.executeQuery("SELECT column_default FROM information_schema.columns WHERE table_schema = "
-                            + schema + " AND table_name='wf_workflow_definition' AND column_name='enabled'")) {
-                rows.next();
-                assertThat(rows.getString(1)).contains("DRAFT");
+                assertThat(rows.getInt(1)).as("V92 后遗留的 workflow/office 孤儿表数量").isZero();
             }
         }
     }

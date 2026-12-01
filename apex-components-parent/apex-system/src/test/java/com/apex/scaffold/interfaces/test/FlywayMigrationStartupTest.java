@@ -66,13 +66,16 @@ class FlywayMigrationStartupTest extends AbstractMySqlContainerBase {
                     .isEqualTo(
                             Integer.parseInt(migrations.current().getVersion().toString()));
         }
+        // V92 收敛迁移应已删除历史孤儿业务表：workflow/office 域的数据所有权
+        // 已归属 apex_workflow / apex_office 库，本库不应再持有其表结构。
         try (Connection connection = DATA_SOURCE.getConnection();
                 Statement st = connection.createStatement();
-                ResultSet rs = st.executeQuery(
-                        "SELECT column_default,is_nullable FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='wf_workflow_definition' AND column_name='enabled'")) {
+                ResultSet rs =
+                        st.executeQuery("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() "
+                                + "AND table_name IN ('wf_workflow_definition','wf_process_instance','wf_task',"
+                                + "'office_message','office_approval_process','off_message')")) {
             assertThat(rs.next()).isTrue();
-            assertThat(rs.getString(1)).isEqualTo("DRAFT");
-            assertThat(rs.getString(2)).isEqualTo("NO");
+            assertThat(rs.getInt(1)).as("V92 后遗留的孤儿业务表数量").isZero();
         }
     }
 

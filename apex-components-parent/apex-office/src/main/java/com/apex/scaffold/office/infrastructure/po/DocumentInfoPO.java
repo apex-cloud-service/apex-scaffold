@@ -28,8 +28,12 @@ public class DocumentInfoPO {
     private Long id;
 
     /** 租户ID */
-    @TableField("tenant_id")
+    @TableField(value = "tenant_id", updateStrategy = FieldStrategy.NEVER)
     private Long tenantId;
+
+    /** 已核验的租户编码；旧记录未经绑定时为空。 */
+    @TableField(value = "tenant_code", updateStrategy = FieldStrategy.NEVER)
+    private String tenantCode;
 
     /** 办公平台类型 */
     @TableField("platform")
@@ -81,7 +85,7 @@ public class DocumentInfoPO {
 
     /** 是否为文件夹 */
     @TableField("is_folder")
-    private Boolean isFolder;
+    private Short isFolder;
 
     /** 权限类型 */
     @TableField("permission")
@@ -109,7 +113,7 @@ public class DocumentInfoPO {
 
     /** 是否已归档 */
     @TableField("is_archived")
-    private Boolean isArchived;
+    private Short isArchived;
 
     /** 乐观锁版本号 */
     @Version
@@ -119,7 +123,7 @@ public class DocumentInfoPO {
     /** 逻辑删除标记 */
     @TableLogic
     @TableField("deleted")
-    private Boolean deleted;
+    private Short deleted;
 
     /** 创建时间 */
     @TableField(value = "create_time", fill = FieldFill.INSERT)

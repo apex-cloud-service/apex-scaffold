@@ -221,7 +221,8 @@ CREATE INDEX IF NOT EXISTS idx_office_calendar_create_time ON office_calendar_ev
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS office_document_info (
     id                    BIGINT       NOT NULL AUTO_INCREMENT,
-    tenant_id             BIGINT       NOT NULL,
+    tenant_id             BIGINT,
+    tenant_code           VARCHAR(64),
     platform              VARCHAR(50)  NOT NULL,
     platform_document_id  VARCHAR(200) NOT NULL,
     document_type         VARCHAR(50)  NOT NULL,
@@ -249,6 +250,7 @@ CREATE TABLE IF NOT EXISTS office_document_info (
     PRIMARY KEY (id)
 );
 CREATE INDEX IF NOT EXISTS idx_office_document_tenant ON office_document_info (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_office_document_tenant_code ON office_document_info (tenant_code);
 CREATE INDEX IF NOT EXISTS idx_office_document_platform_doc ON office_document_info (platform, platform_document_id);
 CREATE INDEX IF NOT EXISTS idx_office_document_owner ON office_document_info (owner_id);
 CREATE INDEX IF NOT EXISTS idx_office_document_parent ON office_document_info (parent_folder_id);

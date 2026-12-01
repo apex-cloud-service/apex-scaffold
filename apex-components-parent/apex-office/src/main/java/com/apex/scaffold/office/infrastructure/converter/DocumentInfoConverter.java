@@ -28,8 +28,9 @@ public interface DocumentInfoConverter {
      * @return 文档信息持久化对象
      */
     @Mapping(target = "documentType", source = "documentType", qualifiedByName = "documentTypeToString")
-    @Mapping(target = "isFolder", source = "isFolder", defaultValue = "false")
-    @Mapping(target = "isArchived", source = "isArchived", defaultValue = "false")
+    @Mapping(target = "isFolder", qualifiedByName = "booleanToFlag")
+    @Mapping(target = "isArchived", qualifiedByName = "booleanToFlag")
+    @Mapping(target = "deleted", qualifiedByName = "booleanToFlag")
     DocumentInfoPO toPO(DocumentInfo documentInfo);
 
     /**
@@ -39,8 +40,9 @@ public interface DocumentInfoConverter {
      * @return 文档信息领域实体
      */
     @Mapping(target = "documentType", source = "documentType", qualifiedByName = "stringToDocumentType")
-    @Mapping(target = "isFolder", source = "isFolder", defaultValue = "false")
-    @Mapping(target = "isArchived", source = "isArchived", defaultValue = "false")
+    @Mapping(target = "isFolder", qualifiedByName = "flagToBoolean")
+    @Mapping(target = "isArchived", qualifiedByName = "flagToBoolean")
+    @Mapping(target = "deleted", qualifiedByName = "flagToBoolean")
     DocumentInfo toEntity(DocumentInfoPO po);
 
     /**
@@ -70,5 +72,27 @@ public interface DocumentInfoConverter {
         } catch (IllegalArgumentException e) {
             return DocumentType.FILE;
         }
+    }
+
+    /**
+     * 将布尔值绑定为双库均支持的数值标志。
+     *
+     * @param value 文档标志
+     * @return JDBC 数值标志，未设置时为 0
+     */
+    @Named("booleanToFlag")
+    default Short booleanToFlag(Boolean value) {
+        return (short) (Boolean.TRUE.equals(value) ? 1 : 0);
+    }
+
+    /**
+     * 将数值标志恢复为领域布尔值。
+     *
+     * @param value 数据库标志
+     * @return 是否设置标志
+     */
+    @Named("flagToBoolean")
+    default Boolean flagToBoolean(Short value) {
+        return value != null && value == 1;
     }
 }
