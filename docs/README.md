@@ -330,3 +330,4 @@ bash scripts/governance/audit-backend-rules.sh     # 后端红线扫描（默认
 ```
 
 脚本用法与判据见 [scripts/governance/README.md](../scripts/governance/README.md)；配合 `.githooks/pre-commit`（`git config core.hooksPath .githooks`）在提交前自动提示。
+- [2026-12-01 office 文档字符串租户隔离实施计划](./plans/2026-12-01-office-document-tenant-isolation.md) — BE-077 实施计划与验证边界。
