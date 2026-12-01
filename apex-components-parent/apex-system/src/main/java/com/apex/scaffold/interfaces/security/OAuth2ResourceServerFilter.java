@@ -60,6 +60,14 @@ public class OAuth2ResourceServerFilter implements WebFilter {
     private final MessageUtils messageUtils;
 
     private static final String TOKEN_PREFIX = "Bearer ";
+    /**
+     * 仅拦截 {@code /oauth2/api/} 资源端点。
+     *
+     * <p>system V92 已删除 {@code oauth2_authorization} 等旧表，而 {@code /oauth2/**}
+     * 端点组由 {@code apex.features.system-oauth2-endpoints} 控制（默认关闭）。
+     * 因此本过滤器在默认部署下不会命中任何请求；若临时开启该开关，需先从备份恢复表，
+     * 否则此处查询会失败。
+     */
     private static final String OAUTH2_API_PREFIX = "/oauth2/api/";
 
     @Override
