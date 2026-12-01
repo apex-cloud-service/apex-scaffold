@@ -35,6 +35,7 @@
 | 2026-11-24 | all-projects | 集成域静态门禁整改 | [2026-11-24-all-projects-daily-report.md](./2026-11-24-all-projects-daily-report.md) |
 | 2026-11-25 | all-projects | 全仓注释规范整改 | [2026-11-25-all-projects-daily-report.md](./2026-11-25-all-projects-daily-report.md) |
 | 2026-11-26 | all-projects | 前端评审遗留缺陷补测 | [2026-11-26-all-projects-daily-report.md](./2026-11-26-all-projects-daily-report.md) |
+| 2026-12-01 | all-projects | 时间列迁移与旧表退役 | [2026-12-01-all-projects-daily-report.md](./2026-12-01-all-projects-daily-report.md) |
 
 ## 生成与补写约定
 

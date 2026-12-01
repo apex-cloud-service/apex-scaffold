@@ -26,6 +26,8 @@
 - [2026-11-23 BE-064 构建门禁修复规格](./specs/2026-11-23-be064-build-gate-repair.md) — 保持质量门禁启用并修复 PMD/Java 21 字节码及超时测试稳定性。
 - [2026-11-23 BE-064 构建门禁修复记录](./records/2026-11-23-be064-build-gate-repair.md) — BE-063 Wave E 阻断项的独立修复任务记录。
 - [2026-11-23 BE-065 PMD 修复规格与记录](./specs/2026-11-23-be065-pmd-rule-repair.md) — 逐模块修复 PMD 规则违规，保持现有门禁强度。
+- [2026-11-29 后端真微服务化与云原生容器化规格](./specs/2026-11-29-backend-microservice-cloud-native.md) — BE-073，**待业主确认**（取代同日早先域内收敛版）；OAuth2 双实现/双表裁决、孤儿 DDL 收敛、多运行时（podman/docker/compose/K8s）、K8s 安全基线与 Helm 参数化、云原生过渡。
+- [2026-11-29 后端真微服务化分阶段计划](./plans/2026-11-29-backend-microservice-cloud-native.md) — S0 裁决（只读）→ S1 数据所有权 → S2 多运行时 → S3 端口/配置 → S4 K8s 基线 → S5 参数化 → S6 云原生过渡；含 6 项前置确认与逐阶段回滚。
 
 ## 📖 文档导航
 

@@ -1,0 +1,63 @@
+flowchart TB
+    subgraph SRC["一份源码（不变）"]
+        S["11 服务 Java 21 + WebFlux<br/>Handler / RouterFunction"]
+    end
+
+    subgraph BUILD["镜像构建（同源双入口）"]
+        B1["Containerfile<br/>podman build"]
+        B2["Dockerfile<br/>docker build"]
+        B3["ARG TARGETARCH<br/>amd64 / arm64"]
+    end
+
+    subgraph RUNTIME2["四种运行时编排"]
+        R1["podman-compose.yml"]
+        R2["docker-compose.yml（同源生成）"]
+        R3["原生容器<br/>podman run / docker run"]
+        R4["Kubernetes<br/>原生 YAML → Helm values"]
+    end
+
+    subgraph DATA["数据所有权（S1 收敛后）"]
+        D1["一服务 = 一库 = 一迁移链"]
+        D2["OAuth2 唯一实现与唯一表集"]
+        D3["孤儿 DDL 标记 deprecated<br/>不物理删除"]
+    end
+
+    subgraph CLOUD["云原生基线（S4/S5）"]
+        C1["securityContext 非 root + 只读根"]
+        C2["Secret 外置 existingSecret"]
+        C3["ServiceAccount + NetworkPolicy"]
+        C4["HPA / PDB 全服务覆盖"]
+        C5["Helm values 参数化<br/>镜像 tag 锁定禁 latest"]
+    end
+
+    subgraph NEXT["云原生过渡（S6 可选）"]
+        N1["托管 DB / 缓存替换"]
+        N2["对象存储抽象切换（file 已有 SPI）"]
+        N3["Workload Identity / IRSA"]
+        N4["Service Mesh 或 Ingress 网关"]
+    end
+
+    S --> B1
+    S --> B2
+    B1 --> B3
+    B2 --> B3
+    B3 --> R1
+    B3 --> R2
+    B3 --> R3
+    B3 --> R4
+    D1 --> R4
+    D2 --> R4
+    D3 --> D1
+    R4 --> C1
+    C1 --> C2
+    C2 --> C3
+    C3 --> C4
+    C4 --> C5
+    C5 --> N1
+    C5 --> N2
+    C5 --> N3
+    C5 --> N4
+
+    EQ["等价性约束<br/>Dockerfile 与 Containerfile 产出行为一致<br/>（同 JVM 参数 / 同健康检查 / 同入口）"] -.-> B1
+    EQ -.-> B2
+    DEFAULT["默认值不变原则<br/>SERVER_PORT 未设置时沿用原端口"] -.-> R1

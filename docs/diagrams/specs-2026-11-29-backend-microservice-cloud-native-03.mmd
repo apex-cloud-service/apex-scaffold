@@ -1,0 +1,52 @@
+flowchart TB
+    subgraph CFG["配置入口（单一来源）"]
+        E1[".env<br/>CONTAINER_ENGINE=podman|docker"]
+        E2[".env<br/>DEPLOY_RUNTIME=podman|docker|podman-compose|docker-compose|k8s"]
+    end
+
+    subgraph RESOLVE["apex.sh resolve_runtime()"]
+        R1["优先级：--engine 参数"]
+        R2["→ CONTAINER_ENGINE / DEPLOY_RUNTIME"]
+        R3["→ 自动探测（podman 优先，其次 docker）"]
+        R4["→ 失败明确报错（不静默回退）"]
+    end
+
+    subgraph ARTIFACT["单一制品（不新增副本）"]
+        A1["Containerfile<br/>ARG SERVICE_MODULE / TARGETARCH"]
+        A2["podman-compose.yml<br/>x-app-common-environment 锚点"]
+        A3["k8s/*.yaml"]
+    end
+
+    subgraph ENGINE["运行时引擎"]
+        G1["podman build -f Containerfile"]
+        G2["docker build -f Containerfile"]
+        G3["podman-compose -f podman-compose.yml"]
+        G4["docker compose -f podman-compose.yml"]
+        G5["kubectl apply -f k8s/"]
+    end
+
+    subgraph PROOF["已实测（2026-11-29 本机）"]
+        P1["docker compose config --quiet → exit 0"]
+        P2["17 服务全部识别"]
+        P3["docker-compose v5.6.1 config -q → exit 0"]
+        P4["docker build 支持 -f Containerfile"]
+    end
+
+    E1 --> R2
+    E2 --> R2
+    R1 --> R2
+    R2 --> R3
+    R3 --> R4
+    R4 --> ENGINE
+    A1 --> G1
+    A1 --> G2
+    A2 --> G3
+    A2 --> G4
+    A3 --> G5
+    G2 -.->|"验证"| P1
+    G4 -.->|"验证"| P2
+    A1 -.->|"验证"| P4
+    A2 -.->|"验证"| P3
+
+    BAN["禁止事项<br/>不新增 Dockerfile<br/>不新增 docker-compose.yml<br/>不重命名 podman-compose.yml"] -.-> ARTIFACT
+    DIFF["唯一真实阻断点<br/>resolve_container_cli / resolve_compose_cli<br/>硬编码 podman-only 校验"] -.-> RESOLVE

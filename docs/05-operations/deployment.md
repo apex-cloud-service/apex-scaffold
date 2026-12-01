@@ -887,7 +887,7 @@ podman run --rm -v apex-scaffold_redis-data:/data -v "$(pwd)":/backup \
 检查 `DB_HOST/DB_PORT/DB_NAME/USERNAME/PASSWORD`（或显式 `SPRING_DATASOURCE_URL/USERNAME/PASSWORD`）是否正确注入、MySQL 是否可达、库是否已创建（服务会自动 `createDatabaseIfNotExist`）。生产三项均为必填，空值会触发启动校验失败（安全兜底）。
 
 **Q2 网关路由不到某服务（503 / lb:// 找不到实例）？**
-微服务路由依赖 Nacos 服务发现：确认目标服务已启动并在 Nacos 注册（`curl http://localhost:8848/nacos/` 查看服务列表），且 `NACOS_SERVER_ADDR` 一致。未启用 Nacos 时需设 `NACOS_*_ENABLED=false` 并经 `spring.cloud.gateway.routes` 显式静态路由。
+微服务路由依赖 Nacos 服务发现：确认目标服务已启动并在 Nacos 注册（`curl http://localhost:8848/nacos/` 查看服务列表），且 `NACOS_SERVER_ADDR` 一致。未启用 Nacos 时需设 `NACOS_*_ENABLED=false` 并经 `spring.cloud.gateway.server.webflux.routes` 显式静态路由。
 
 **Q3 启动时大量 Nacos 连接日志/卡顿？**
 未接入 Nacos 时：设置 `NACOS_CONFIG_ENABLED=false`、`NACOS_DISCOVERY_ENABLED=false`、`NACOS_REGISTER_ENABLED=false` 后重启。

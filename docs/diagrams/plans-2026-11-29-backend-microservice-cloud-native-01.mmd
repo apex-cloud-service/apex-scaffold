@@ -1,0 +1,58 @@
+flowchart LR
+    subgraph S0["S0 裁决（只读）"]
+        A1["OAuth2 权威实现判定"]
+        A2["孤儿 DDL 存量数据确认"]
+        A3["配置三轨生效优先级"]
+    end
+
+    subgraph S1["S1 数据所有权"]
+        B1["孤儿 DDL 标记 deprecated"]
+        B2["OAuth2 单实现 + 网关唯一路由"]
+        B3["check-service-data-ownership.sh"]
+    end
+
+    subgraph S2["S2 多运行时"]
+        C1["Dockerfile（同源）"]
+        C2["docker-compose.yml（同源生成）"]
+        C3["TARGETARCH 多架构"]
+        C4["compose 资源限制"]
+    end
+
+    subgraph S3["S3 端口与配置"]
+        D1["11 服务 SERVER_PORT 可覆盖"]
+        D2["profile 档位补齐"]
+        D3["重复配置块收敛"]
+        D4["网关路由单一权威"]
+    end
+
+    subgraph S4["S4 K8s 安全基线"]
+        E1["补 job/masking/knowledge"]
+        E2["Secret 外置"]
+        E3["securityContext + NP + SA"]
+        E4["HPA / PDB 全覆盖"]
+    end
+
+    subgraph S5["S5 参数化"]
+        F1["Helm chart / Kustomize overlay"]
+        F2["镜像 tag 锁定"]
+    end
+
+    subgraph S6["S6 云原生过渡（可选）"]
+        G1["托管中间件替换"]
+        G2["Workload Identity"]
+        G3["Mesh / Ingress"]
+    end
+
+    S0 -->|"无裁决不开工"| S1
+    S1 --> S2 --> S3 --> S4 --> S5 --> S6
+
+    GATE["每阶段门禁<br/>受影响模块 -am test<br/>verify-docs --strict<br/>check-doc-refs --strict<br/>audit-backend-rules<br/>git diff --check"]
+    S1 -.-> GATE
+    S3 -.-> GATE
+    S4 -.-> GATE
+    GATE --> STOP["不通过即停止"]
+
+    PRE["6 项前置确认<br/>OAuth2 权威 / 孤儿表存量 / 目标云<br/>镜像仓库 / Secret 管理 / 端口规划"] -.-> S0
+    COORD["S4/S5 需与 BE-063 租约协调<br/>（BE-063 持 k8s 金丝雀与蓝绿）"] -.-> S4
+    SAFE["安全约束：不物理删除历史迁移<br/>非 root 分两步（先改镜像再启用）"] -.-> S1
+    SAFE -.-> S4

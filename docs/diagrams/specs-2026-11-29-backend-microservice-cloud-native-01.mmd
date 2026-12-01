@@ -1,0 +1,38 @@
+flowchart TB
+    subgraph VERIFY["2026-11-29 真实执行验证"]
+        V1["Docker 构建<br/>Successfully built<br/>260MB"]
+        V2["Podman 构建<br/>Successfully tagged<br/>260MB"]
+        V3["编排文件双引擎解析<br/>17 服务 exit 0"]
+        V4["容器启动 + 三端点探活"]
+        V5["资源限制生效性"]
+    end
+
+    subgraph FOUND["由此发现的 3 个既有缺陷"]
+        F1["缺陷 A：探针 401<br/>/actuator/health/liveness|readiness 返回 401<br/>根因 MaskingSecurityConfig.java:64<br/>只放行 /actuator/health"]
+        F2["缺陷 B：端口错配<br/>镜像 EXPOSE 8080<br/>服务实际监听 8096"]
+        F3["缺陷 C：资源限制跨引擎不一致<br/>Docker: mem_limit+cpus 生效<br/>podman-compose: memory 丢失<br/>deploy.resources 完全忽略"]
+    end
+
+    subgraph REVISE["推翻的前置假设"]
+        R1["不需要新增 Dockerfile<br/>不需要新增 docker-compose.yml"]
+        R2["deploy.resources 交集写法<br/>不成立"]
+        R3["HEALTHCHECK 在 podman OCI 格式<br/>被丢弃（需 --format docker）"]
+    end
+
+    V1 --> R1
+    V2 --> R3
+    V3 --> R1
+    V4 --> F1
+    V4 --> F2
+    V5 --> F3
+    V5 --> R2
+
+    F1 --> S4["S4 必修：逐服务放行探针端点"]
+    F2 --> S3["S3 必修：Containerfile 端口 ARG 查表"]
+    F3 --> S2["S2 必修：资源限制按引擎分流"]
+    R1 --> S2B["S2 收窄：单制品 + 脚本适配层"]
+    R3 --> S2C["S2 增补：podman --format docker"]
+
+    OWNER["业主已确认<br/>孤儿表可直接删除<br/>无存量数据需迁移"] --> S1["S1：新增收敛迁移 DROP<br/>不物理删除历史文件"]
+
+    GOOD["保留的既有优点<br/>USER appuser 非 root<br/>探针 24 处 / 8 服务 resources<br/>graceful shutdown"] -.-> S4

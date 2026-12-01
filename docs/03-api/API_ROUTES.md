@@ -193,6 +193,8 @@
 | PUT | `/api/office/documents/{documentId}/move` | `OfficeDocumentRouter` | `OfficeDocumentHandler.moveDocument` | 移动办公文档 |
 | POST | `/api/office/documents/{documentId}/copy` | `OfficeDocumentRouter` | `OfficeDocumentHandler.copyDocument` | 复制办公文档 |
 
+办公文档按验签后的租户编码隔离。`/my` 的 `ownerId` 和 `/folder` 的 `folderId` 仅在当前租户内筛选，不用于确定租户。文档对象返回 `tenantCode`（原始字符串）；`tenantId` 仍为兼容数字或 `null`，不用于授权。未经核验绑定的历史文档不出现在列表中，也不能按 ID 读取。
+
 ### 2.7 站内消息、模板和文档管理
 
 | 方法 | 路径 | Router | Handler 方法 | 说明 |
