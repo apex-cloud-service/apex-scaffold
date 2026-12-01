@@ -1,6 +1,8 @@
 package com.apex.scaffold.interfaces.dto.monitor;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
 
 /**
  * 中间件监控响应（/admin-api/v1/monitor/middleware）。
@@ -21,11 +23,22 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(description = "中间件监控（MySQL/Redis/消息中间件/SkyWalking）")
 public record MonitorMiddlewareResponse(
-        @Schema(description = "采集时间戳（毫秒）") long timestamp,
+        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true) long timestamp,
         @Schema(description = "MySQL 指标") MysqlStats mysql,
         @Schema(description = "Redis 指标") RedisStats redis,
         @Schema(description = "消息中间件指标") MqStats mq,
         @Schema(description = "链路追踪指标") TracingStats tracing) {
+
+    /**
+     * 以 UTC 日期时间表示同一采样时刻。
+     *
+     * @return ISO 8601 采样时间
+     */
+    @JsonProperty("datetime")
+    @Schema(name = "datetime", description = "采集日期时间（UTC）", format = "date-time")
+    public String datetime() {
+        return Instant.ofEpochMilli(timestamp).toString();
+    }
 
     /**
      * MySQL 连接池与 SQL 统计。

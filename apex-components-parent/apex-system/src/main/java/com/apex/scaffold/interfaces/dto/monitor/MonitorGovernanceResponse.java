@@ -1,6 +1,8 @@
 package com.apex.scaffold.interfaces.dto.monitor;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -22,11 +24,22 @@ import java.util.List;
  */
 @Schema(description = "治理监控（Sentinel 熔断/限流 + 网关流量 + 熔断器）")
 public record MonitorGovernanceResponse(
-        @Schema(description = "采集时间戳（毫秒）") long timestamp,
+        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true) long timestamp,
         @Schema(description = "Sentinel 规则与状态") SentinelStats sentinel,
         @Schema(description = "安全治理计数") SecurityCounters security,
         @Schema(description = "熔断器状态列表") List<CircuitBreakerState> circuitBreakers,
         @Schema(description = "网关流量统计") GatewayStats gateway) {
+
+    /**
+     * 以 UTC 日期时间表示同一采样时刻。
+     *
+     * @return ISO 8601 采样时间
+     */
+    @JsonProperty("datetime")
+    @Schema(name = "datetime", description = "采集日期时间（UTC）", format = "date-time")
+    public String datetime() {
+        return Instant.ofEpochMilli(timestamp).toString();
+    }
 
     /**
      * Sentinel 规则统计。

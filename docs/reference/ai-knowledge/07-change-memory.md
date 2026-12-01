@@ -267,6 +267,7 @@ memory: 07-change-memory.md#151
 memory: 07-change-memory.md#152
 | 153 | 2026-11-30 | 代码 | BE-076 联调补验：网关基础、生产和 Nacos 配置统一 WebFlux 前缀；验签后先限定租户再查系统账户；配置详情缺失返回 404 并保留失败审计；办公文档静态路由优先且两条列表 SQL 限定可信租户；Seata 主机侧配置改为独立文件名，新增真实双进程 HTTPS AT 用例 | 未提交 | 系统 49、网关 4 个定向用例通过；既有 AT 与 HTTPS AT Failsafe 各 1 个通过，28 个 starter 单测通过；Keycloak 网关实测匿名 401、权限不足 403、首次同步 2、重跑跳过 2，目标租户数据库无重复；全栈及 R5 边界见交接记录 §8 | 办公字符串租户编码到数字存储的契约尚缺，发布阻断；未开启生产 AT、未迁移业务数据或发布 Nacos 配置 |
 memory: 07-change-memory.md#153
-
 | 154 | 2026-11-30 | 代码 | BE-077：Office 文档按可信字符串租户编码隔离读写；V11 保留原数字列及索引，隔离未绑定历史行；保留数值兼容响应并修正双库文档标志绑定 | 未提交 | Office 两模块 62 条定向回归通过；MySQL 9 / PostgreSQL 15 全新安装与增量升级、实际仓储和 HTTP 切片复验通过；独立 R5 APPROVE_WITH_NITS | 不回填、不删除生产历史数据，发布前需停旧写入、备份、核验归属并完成目标网关冒烟 |
 memory: 07-change-memory.md#154
+| 155 | 2026-12-01 | 代码/迁移/文档 | BE-078 日期时间兼容改造 | 未提交 | 详见 docs/records/2026-12-01-be078-datetime-migration.md | 限独立工作区，保留旧字段和已应用 Flyway 历史 |
+| 156 | 2026-12-01 | 代码/迁移/文档 | BE-078 续办：并入 V92 收缩轨、OAuth2 开关默认 false、新增 SystemV92ConvergenceIntegrationTest、门禁脚本终态入口（V92 后 system 19 列→0） | 未提交 | 详见 docs/records/2026-12-01-be078-datetime-migration.md | 真实网关 login/refresh/日志/监控/overview 200；办公日历未验收 |

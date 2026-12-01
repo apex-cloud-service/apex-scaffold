@@ -14,6 +14,9 @@ import reactor.core.publisher.Mono;
  * 每天 02:00（cron {@code 0 0 2 * * ?}）筛查密钥已过期的客户端并记录告警日志；
  * 每天 03:00（cron {@code 0 0 3 * * ?}）筛查密钥即将过期的客户端并触发到期通知。
  *
+ * <p>巡检目标 {@code oauth2_registered_client} 已由 system V92 收敛删除，故本调度器与
+ * {@code apex.features.system-oauth2-endpoints} 同开关；默认关闭，避免每日固定 SQL 异常。
+ *
  * @author Apex Team
  * @version 1.2.0
  * @since 1.2.0
@@ -21,6 +24,11 @@ import reactor.core.publisher.Mono;
 @Slf4j
 @Component
 @RequiredArgsConstructor
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+        prefix = "apex.features",
+        name = "system-oauth2-endpoints",
+        havingValue = "true",
+        matchIfMissing = false)
 public class ClientSecretRotationScheduler {
 
     private final OAuth2ClientSecretRotationService rotationService;

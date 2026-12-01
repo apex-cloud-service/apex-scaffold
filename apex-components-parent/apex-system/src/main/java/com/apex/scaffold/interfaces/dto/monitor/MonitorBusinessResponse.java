@@ -1,6 +1,8 @@
 package com.apex.scaffold.interfaces.dto.monitor;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -19,9 +21,20 @@ import java.util.List;
  */
 @Schema(description = "核心业务监控")
 public record MonitorBusinessResponse(
-        @Schema(description = "采集时间戳（毫秒）") long timestamp,
+        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true) long timestamp,
         @Schema(description = "业务指标快照") List<MetricPoint> metrics,
         @Schema(description = "业务指标趋势") List<BusinessTrend> trends) {
+
+    /**
+     * 以 UTC 日期时间表示同一采样时刻。
+     *
+     * @return ISO 8601 采样时间
+     */
+    @JsonProperty("datetime")
+    @Schema(name = "datetime", description = "采集日期时间（UTC）", format = "date-time")
+    public String datetime() {
+        return Instant.ofEpochMilli(timestamp).toString();
+    }
 
     /**
      * 业务指标点。

@@ -224,7 +224,9 @@ class SystemDualDatabaseMigrationIntegrationTest {
                             + "'wf_process_instance','wf_workflow_definition','wf_approval_record',"
                             + "'office_platform_app','office_identity_binding','office_organization_mapping',"
                             + "'office_sync_task','office_message','office_approval_process',"
-                            + "'office_calendar_event','office_document_info')")) {
+                            + "'office_calendar_event','office_document_info',"
+                            + "'off_message_recipient','off_message_template','off_message',"
+                            + "'off_department','off_employee','off_sync_history')")) {
                 rows.next();
                 assertThat(rows.getInt(1)).as("V92 后遗留的 workflow/office 孤儿表数量").isZero();
             }

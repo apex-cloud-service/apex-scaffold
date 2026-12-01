@@ -30,3 +30,5 @@
 - 脚本从仓库根解析路径，不依赖开发机绝对路径；需要环境变量的脚本在头注释中列明。
 - 退出码：`0` 成功，非 `0` 失败并在 stderr 说明原因；CI 脚本以退出码阻断合并。
 - 新增脚本须先在 `docs/tasks/project-tasks.md` 立卡，再在本 README 登记用途，保持单一职责。
+| `scripts/dev/check/preflight-mysql-v92.sh` | 生产 V92 前后只读核查（时区/Flyway/旧对象/留存/锁/复制/备份提示） | `bash scripts/dev/check/preflight-mysql-v92.sh --database apex_system --expect pending` |
+| `scripts/dev/check/smoke-office-calendar.sh` | 办公日历受保护链路冒烟（隔离/联调） | `BASE_URL=... USERNAME=... PASSWORD=... bash scripts/dev/check/smoke-office-calendar.sh` |

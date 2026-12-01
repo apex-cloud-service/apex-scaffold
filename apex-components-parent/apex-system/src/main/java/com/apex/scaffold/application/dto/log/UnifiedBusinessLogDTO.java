@@ -1,7 +1,9 @@
 package com.apex.scaffold.application.dto.log;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -54,7 +56,7 @@ public class UnifiedBusinessLogDTO {
     /**
      * 时间戳
      */
-    @Schema(description = "日志时间戳", example = "2026-09-26T10:00:00")
+    @Schema(deprecated = true, description = "日志时间戳", example = "2026-09-26T10:00:00")
     private LocalDateTime timestamp;
 
     /**
@@ -110,4 +112,15 @@ public class UnifiedBusinessLogDTO {
      */
     @Schema(description = "消息或错误信息", example = "登录成功")
     private String message;
+
+    /**
+     * 返回用于展示的本地日期时间，不改变旧字段的值和格式。
+     *
+     * @return ISO 本地日期时间，缺失时返回 null
+     */
+    @JsonProperty("datetime")
+    @Schema(name = "datetime", description = "日志本地日期时间（无时区）", example = "2026-09-26T10:00:00")
+    public String datetime() {
+        return timestamp == null ? null : timestamp.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+    }
 }

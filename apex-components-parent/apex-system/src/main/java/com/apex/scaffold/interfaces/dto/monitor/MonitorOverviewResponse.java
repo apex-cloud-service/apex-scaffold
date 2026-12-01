@@ -1,6 +1,8 @@
 package com.apex.scaffold.interfaces.dto.monitor;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
 
 /**
  * 监控概览响应（/admin-api/v1/monitor/overview）。
@@ -48,7 +50,7 @@ public record MonitorOverviewResponse(
         @Schema(description = "运行状态 UP/DOWN") String status,
         @Schema(description = "进程已运行时长（秒）") long uptimeSeconds,
         @Schema(description = "进程启动时间") String startTime,
-        @Schema(description = "采集时间戳（毫秒）") long timestamp,
+        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true) long timestamp,
         @Schema(description = "堆内存已用（字节）") double heapUsed,
         @Schema(description = "堆内存最大值（字节）") double heapMax,
         @Schema(description = "堆内存使用率 0~1") double heapUsedPercent,
@@ -69,4 +71,16 @@ public record MonitorOverviewResponse(
         @Schema(description = "登录失败次数") double loginFailed,
         @Schema(description = "登录成功次数") double loginSuccess,
         @Schema(description = "注册成功次数") double registerCount,
-        @Schema(description = "文件上传成功次数") double uploadCount) {}
+        @Schema(description = "文件上传成功次数") double uploadCount) {
+
+    /**
+     * 以 UTC 日期时间表示同一采样时刻。
+     *
+     * @return ISO 8601 采样时间
+     */
+    @JsonProperty("datetime")
+    @Schema(name = "datetime", description = "采集日期时间（UTC）", format = "date-time")
+    public String datetime() {
+        return Instant.ofEpochMilli(timestamp).toString();
+    }
+}

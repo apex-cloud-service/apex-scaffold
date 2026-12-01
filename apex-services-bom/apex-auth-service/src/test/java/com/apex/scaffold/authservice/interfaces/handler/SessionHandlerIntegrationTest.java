@@ -207,7 +207,9 @@ class SessionHandlerIntegrationTest {
                 .jsonPath("$.data.totalOnlineUsers")
                 .isEqualTo(50)
                 .jsonPath("$.data.timestamp")
-                .exists();
+                .exists()
+                .jsonPath("$.data.datetime")
+                .value((String value) -> java.time.LocalDateTime.parse(value));
     }
 
     @Test

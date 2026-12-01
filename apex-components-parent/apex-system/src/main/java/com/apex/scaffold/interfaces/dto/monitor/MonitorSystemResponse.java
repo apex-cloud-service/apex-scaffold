@@ -1,6 +1,8 @@
 package com.apex.scaffold.interfaces.dto.monitor;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -25,7 +27,7 @@ import java.util.Map;
  */
 @Schema(description = "系统资源监控（内存/CPU/磁盘/网络/JVM/线程/GC）")
 public record MonitorSystemResponse(
-        @Schema(description = "采集时间戳（毫秒）") long timestamp,
+        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true) long timestamp,
         @Schema(description = "JVM 指标") JvmStats jvm,
         @Schema(description = "CPU 指标") CpuStats cpu,
         @Schema(description = "进程指标") ProcessStats process,
@@ -33,6 +35,17 @@ public record MonitorSystemResponse(
         @Schema(description = "磁盘使用列表") List<DiskUsage> disk,
         @Schema(description = "网络使用列表") List<NetworkUsage> network,
         @Schema(description = "阻塞 IO 线程池快照") Map<String, BlockingIoPool> blockingIo) {
+
+    /**
+     * 以 UTC 日期时间表示同一采样时刻。
+     *
+     * @return ISO 8601 采样时间
+     */
+    @JsonProperty("datetime")
+    @Schema(name = "datetime", description = "采集日期时间（UTC）", format = "date-time")
+    public String datetime() {
+        return Instant.ofEpochMilli(timestamp).toString();
+    }
 
     /**
      * JVM 内存/GC/类加载指标。

@@ -2,8 +2,9 @@
 -- 收敛迁移：删除 apex_system 库（PostgreSQL）中的历史孤儿业务表
 -- ============================================================
 -- 与 mysql/V92__drop_orphan_domain_tables.sql 同一意图与同一提交。
--- 差异说明：PostgreSQL 侧 V57 为 mysql_alignment_placeholder.sql（无建表语句），
---   故本方言库中不存在 off_* 六表；其余 wf_* / office_* 表与 mysql 侧一致。
+-- 差异说明：PostgreSQL 侧 off_* 六表由 postgresql/V42__add_office_platform_tables.sql
+--   创建（MySQL 侧同名六表由 mysql/V57__add_office_platform_tables.sql 创建），
+--   故本方言同样需要显式删除。
 -- 使用 DROP TABLE IF EXISTS 保证对未建表的库幂等。
 --
 -- 背景与决策依据见 mysql 侧同名迁移的头部说明；
@@ -30,6 +31,14 @@ DROP TABLE IF EXISTS office_message;
 DROP TABLE IF EXISTS office_approval_process;
 DROP TABLE IF EXISTS office_calendar_event;
 DROP TABLE IF EXISTS office_document_info;
+
+-- ---------- office 域（off_* 前缀历史命名，PG 侧由 V42 创建） ----------
+DROP TABLE IF EXISTS off_message_recipient;
+DROP TABLE IF EXISTS off_message_template;
+DROP TABLE IF EXISTS off_message;
+DROP TABLE IF EXISTS off_department;
+DROP TABLE IF EXISTS off_employee;
+DROP TABLE IF EXISTS off_sync_history;
 
 -- ---------- 认证域历史表（权威迁移见 apex-auth-service V44-V65） ----------
 -- 说明：以下表在单体时代由本库创建；进入认证中心架构后，认证侧数据统一由

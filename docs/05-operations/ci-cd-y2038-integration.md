@@ -19,34 +19,31 @@
 
 **脚本位置**: `scripts/dev/check/check-flyway-timestamp-usage.sh`
 
-**检查内容**:
-- 扫描所有 MySQL Flyway 迁移脚本
-- 检测是否使用了 `TIMESTAMP` 类型(应使用 `DATETIME`)
-- 排除合法的 `CURRENT_TIMESTAMP` 用法
+**检查内容**：覆盖 system、auth、workflow、file、office、integration、knowledge 的 MySQL 迁移。对冻结的历史声明按文件计数；新列即使带 `DEFAULT CURRENT_TIMESTAMP` 也不能声明为 `TIMESTAMP`。SQL 函数和 PostgreSQL 的 `TIMESTAMP` 不在禁用范围。
 
-**执行方式**:
 ```bash
 bash scripts/dev/check/check-flyway-timestamp-usage.sh
 ```
 
-**示例输出**:
+脚本通过只代表没有新增 MySQL `TIMESTAMP` 声明。system 库另有终态校验入口（需在目标库环境执行，且应同时确认 V92 已删除五张旧表）：
+
+```bash
+APEX_DT_DB_HOST=127.0.0.1:3306 APEX_DT_DB_USER=root APEX_DT_DB_PASSWORD=*** \
+  bash scripts/dev/check/check-flyway-timestamp-usage.sh --verify-system-columns apex_system
 ```
-========================================
-检查 Flyway 脚本中的 TIMESTAMP 类型使用...
-========================================
 
-==> 检查 MySQL 脚本中的 TIMESTAMP 类型使用
-✗ 发现 1 个 MySQL 脚本使用了 TIMESTAMP 类型
+生产执行 system V92 前须跑只读前置核查（异常非零退出，不执行迁移）：
 
-问题详情:
-----------------------------------------
-apex-system/src/main/resources/db/migration/mysql/V25__oauth2_authorization_server_schema.sql:
-17:    client_secret_expires_at TIMESTAMP NULL COMMENT '客户端密钥过期时间',
-----------------------------------------
-
-[ERROR] MySQL 数据库必须使用 DATETIME 类型，禁止使用 TIMESTAMP 类型
-[ERROR] TIMESTAMP 类型范围限制为 1970-2038，存在 Y2038 问题
+```bash
+APEX_DT_DB_HOST=<host:port> APEX_DT_DB_USER=<user> APEX_DT_DB_PASSWORD=*** \
+  bash scripts/dev/check/preflight-mysql-v92.sh --database apex_system --expect pending   # 升级前
+APEX_DT_DB_HOST=<host:port> APEX_DT_DB_USER=<user> APEX_DT_DB_PASSWORD=*** \
+  bash scripts/dev/check/preflight-mysql-v92.sh --database apex_system --expect applied  # 升级后
 ```
+
+脚本检查会话时区、Flyway 历史、旧对象/时间列、旧数据留存、表规模、锁等待与长事务、复制延迟，并在结论中提示 V92 为 `DROP TABLE`、不可用 `git revert` 回滚数据。
+
+自动化门禁由 `SystemV92ConvergenceIntegrationTest`（真实 MySQL 9 / PostgreSQL 15，覆盖 V91→V92 与空库直达）承担。上线前仍须从隔离库的 `information_schema.columns` 验证最终列类型，并对账应用与迁移会话的 `@@session.time_zone`、精度、默认值、自动更新时间和索引。auth V65 → V66 的检查与恢复边界见 [BE-078 规格](../specs/2026-12-01-be078-datetime-migration.md)。
 
 ### 2. ArchUnit 架构测试
 
