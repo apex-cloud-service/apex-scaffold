@@ -182,7 +182,19 @@ jobs:
           set -x
           podman ps -a --format '{{.Names}} | {{.Status}}'
           ls -l apex-applications-parent/apex-example/src/main/resources/db/init.sql
-          podman exec -i apex-ci-mysql mysql -u root -proot123 apex_example < apex-applications-parent/apex-example/src/main/resources/db/init.sql
+          # MySQL entrypoint 存在"临时服务器(仅socket、skip-networking)→停止→真服务器"三阶段；
+          # 无 -h 时客户端走 socket，会撞上切换窗口（ERROR 2002）。统一走 TCP 并重试至真服务器就绪。
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if podman exec -i apex-ci-mysql mysql -h127.0.0.1 -uroot -proot123 apex_example \
+              < apex-applications-parent/apex-example/src/main/resources/db/init.sql; then
+              echo "database initialized on attempt ${attempt}"
+              exit 0
+            fi
+            echo "import attempt ${attempt} failed (server may be switching phases); retry in 10s"
+            sleep 10
+          done
+          echo "database initialization failed after retries"
+          exit 1
       
       - name: Set up Maven Daemon
         run: |
