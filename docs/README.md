@@ -32,6 +32,7 @@
 - [2026-11-23 BE-065 PMD 修复规格与记录](./specs/2026-11-23-be065-pmd-rule-repair.md) — 逐模块修复 PMD 规则违规，保持现有门禁强度。
 - [2026-11-29 后端真微服务化与云原生容器化规格](./specs/2026-11-29-backend-microservice-cloud-native.md) — BE-073，**待业主确认**（取代同日早先域内收敛版）；OAuth2 双实现/双表裁决、孤儿 DDL 收敛、多运行时（podman/docker/compose/K8s）、K8s 安全基线与 Helm 参数化、云原生过渡。
 - [2026-11-29 后端真微服务化分阶段计划](./plans/2026-11-29-backend-microservice-cloud-native.md) — S0 裁决（只读）→ S1 数据所有权 → S2 多运行时 → S3 端口/配置 → S4 K8s 基线 → S5 参数化 → S6 云原生过渡；含 6 项前置确认与逐阶段回滚。
+- [2026-12-02 微服务中台成熟度评审与分阶段优化方案](./specs/2026-12-02-microservice-platform-maturity-review.md) — BE-079 **已获业主 2026-12-02 授权执行**；P0 SLO 告警接线 / P1 契约门禁前置（路径 B）/ P2 版本映射与构建级演练 / P3 生命周期流程，执行记录见 `docs/records/2026-12-02-be079-platform-operations-execution.md`。
 
 ## 📖 文档导航
 
