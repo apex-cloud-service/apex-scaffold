@@ -13,6 +13,7 @@ import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.domain.model.entity.OperationLogEntity;
 import com.apex.scaffold.interfaces.aspect.OperationLogAspect;
+import com.apex.scaffold.interfaces.handler.ConfigDetailErrorMapper;
 import com.apex.scaffold.interfaces.handler.ConfigHandler;
 import com.apex.scaffold.interfaces.util.MessageUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -38,7 +39,8 @@ class ConfigDetailRouteTest {
         factory.addAspect(new OperationLogAspect(
                 logs, mock(UserService.class), new ObjectMapper(), true, true, true, 2000, 2000));
 
-        WebTestClient.bindToRouterFunction(new ConfigRouter().adminConfigRoutes(factory.getProxy()))
+        WebTestClient.bindToRouterFunction(
+                        new ConfigRouter().adminConfigRoutes(factory.getProxy(), new ConfigDetailErrorMapper(messages)))
                 .build()
                 .get()
                 .uri("/admin-api/v1/configs/42")

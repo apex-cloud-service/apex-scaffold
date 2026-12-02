@@ -7,9 +7,6 @@ import com.apex.scaffold.application.service.ConfigService;
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.annotation.RequirePermission;
 import com.apex.scaffold.common.exception.BusinessException;
-import com.apex.scaffold.common.result.Result;
-import com.apex.scaffold.common.result.ResultCode;
-import com.apex.scaffold.common.util.TraceIdUtil;
 import com.apex.scaffold.interfaces.util.MessageUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -20,8 +17,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Validator;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
@@ -140,22 +135,6 @@ public class ConfigHandler extends BaseHandler {
             saveResponse = false)
     public Mono<ServerResponse> detail(ServerRequest request) {
         return configService.getConfig(requirePositiveId(request)).flatMap(this::buildSuccess);
-    }
-
-    /**
-     * 在配置详情路由中转换资源不存在异常，保留审核切面的失败记录。
-     *
-     * @param error 处理器传播的业务异常
-     * @return 404 响应或原业务异常
-     */
-    public Mono<ServerResponse> handleDetailError(BusinessException error) {
-        ResultCode code = ResultCode.CONFIG_NOT_FOUND;
-        if (!code.getCode().equals(error.getCode())) {
-            return Mono.error(error);
-        }
-        return messageUtils.get(code.getMessageKey()).flatMap(message -> ServerResponse.status(HttpStatus.NOT_FOUND)
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(Result.error(code.getCode(), message, TraceIdUtil.getTraceId())));
     }
 
     /**
