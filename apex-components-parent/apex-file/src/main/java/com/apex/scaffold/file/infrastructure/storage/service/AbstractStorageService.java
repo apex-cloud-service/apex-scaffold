@@ -92,15 +92,15 @@ public abstract class AbstractStorageService implements StorageService {
      * <p>操作完成信号，失败时传播错误。
      *
      * @param bucketName 存储桶名称
+     * @return 操作完成信号，失败时传播错误
      */
     protected abstract Mono<Void> ensureBucketExistsInternal(String bucketName);
 
     /**
      * 创建存储桶
      *
-     * <p>操作完成信号，失败时传播错误。
-     *
      * @param bucketName 存储桶名称
+     * @return 操作完成信号，失败时传播错误
      */
     protected abstract Mono<Void> createBucketInternal(String bucketName);
 
