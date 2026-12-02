@@ -207,13 +207,11 @@ jobs:
         # -Dskip.unit.tests 跳过 surefire 后，Jacoco BUNDLE 检查只剩 failsafe 覆盖率，
         # 单测密集模块（如 seata starter）必然不达标——覆盖率门禁由本地全量 clean verify
         # 与 unit-test job 的报告承担，本 job 只验证 failsafe 集成测试，故跳过 jacoco。
+        # 不注入 SPRING_DATASOURCE_* / SPRING_DATA_REDIS_* 全局覆盖：basic 档 IT 用 H2、
+        # 外部依赖型 IT 用 Testcontainers 自建容器，全局 env 会迫使 H2 驱动接受 mysql
+        # URL（实测 office-service 5 例上下文加载失败）。CI MySQL/Redis 仅供 example
+        # 模块默认 application.yml 与后续人工调试使用。
         run: mvnd verify -P standard -Dskip.unit.tests=true -Djacoco.skip=true
-        env:
-          SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/apex_example?useSSL=false&serverTimezone=Asia/Shanghai
-          SPRING_DATASOURCE_USERNAME: root
-          SPRING_DATASOURCE_PASSWORD: root123
-          SPRING_DATA_REDIS_HOST: localhost
-          SPRING_DATA_REDIS_PORT: 6379
       
       - name: Clean up Podman integration services
         if: always()
