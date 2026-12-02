@@ -102,6 +102,13 @@
     <junit.version>5.10.2</junit.version>
     <junit-platform.version>1.10.2</junit-platform.version>
     <mockito.version>5.11.0</mockito.version>
+    <!--
+      显式锁定 Byte Buddy 版本（覆盖 Spring Boot BOM 的隐式属性）：
+      1.17.8 过新，GitHub Actions runner 的 Maven Central CDN 边缘节点间歇返回损坏内容，
+      致 surefire/failsafe javaagent 启动失败（BE-082②，台账 #186）；1.17.7 为上代稳定版，
+      CDN 各节点均有完整缓存，patch 级兼容（Mockito 5.11 仅要求 ≥1.14.x）。
+    -->
+    <byte-buddy.version>1.17.7</byte-buddy.version>
     <!-- Surefire 显式加载 Byte Buddy agent，避免受限 JVM 中 Mockito inline mock maker 自附加失败。 -->
     <argLine></argLine>
     <!--
@@ -160,6 +167,21 @@
     <!-- 项目专属业务库管理入口，第一阶段无子模块 -->
     <module>apex-business-parent</module>
   </modules>
+  <!--
+    测试基础设施全局依赖（全部子模块继承，test scope 不进发布产物）：
+    surefire/failsafe 的 argLine 以本地仓库文件路径引用 byte-buddy-agent javaagent，
+    该构件必须经依赖解析进入本地仓库，否则 JVM 对缺失文件同样报
+    "Error opening zip file or JAR manifest missing"（纯工具模块依赖树无 Mockito、
+    不会间接下载该 jar，BE-082②，台账 #186/#187）。
+  -->
+  <dependencies>
+    <dependency>
+      <groupId>net.bytebuddy</groupId>
+      <artifactId>byte-buddy-agent</artifactId>
+      <version>${byte-buddy.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
   <dependencyManagement>
     <dependencies>
       <!-- 本地布隆过滤器直接使用 Guava，避免依赖 MQ/微信的偶然传递依赖。 -->
