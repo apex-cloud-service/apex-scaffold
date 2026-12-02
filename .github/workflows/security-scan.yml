@@ -49,14 +49,16 @@ jobs:
         # 改用 Maven 插件直接在 runner JVM 上执行：原 Dependency-Check_Action@main 为容器型 action，
         # 将宿主 JDK 挂载进容器执行导致 glibc/musl 不匹配（"Cannot execute java"），且长期跟踪 @main 不稳定。
         # 工具调用使用 runner 自带 Maven 3.9（插件兼容性），不参与项目构建门禁；NVD_API_KEY 为可选 secret
-        # （建议在 repo Secrets 配置，匿名 NVD 常被 Cloudflare 限流 524）。failOnError=false 仅容忍 NVD
-        # 服务不可用时的降级分析，failOnCVSS=7 门禁强度不变。
+        # （建议在 repo Secrets 配置，匿名 NVD 常被 Cloudflare 限流 524）。Maven 插件不读 NVD_API_KEY
+        # 环境变量（那是 CLI 版行为），必须经 -DnvdApiKey 显式传入。带 key 时官方建议限流 0.6s；
+        # failOnError=false 仅容忍 NVD 服务不可用时的降级分析，failOnCVSS=7 门禁强度不变。
         run: >
           mvn -B -ntp org.owasp:dependency-check-maven:12.1.0:aggregate
           -DfailOnCVSS=7
           -DenableRetired=true
           -Dformats=HTML,JSON
-          -DnvdApiDelay=6000
+          -DnvdApiKey="$NVD_API_KEY"
+          -DnvdApiDelay=600
           -DfailOnError=false
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
