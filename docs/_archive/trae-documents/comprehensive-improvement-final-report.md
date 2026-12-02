@@ -230,18 +230,18 @@ apex-generator ............... SUCCESS [  6.809 s]
 **检查结果**: ✅ **100% 完整**
 
 **文件覆盖**:
-1. [index.ts](file:///Users/work/apex-admin-web/src/types/index.ts) - 730 行,45+ 类型定义
+1. `src/types/index.ts` - 730 行,45+ 类型定义
    - ✅ 所有 interface 均有注释
    - ✅ 所有 type 均有注释
    - ✅ 重要字段包含详细说明和取值范围
 
-2. [workflow.ts](file:///Users/work/apex-admin-web/src/types/workflow.ts) - 352 行,20+ 类型定义
+2. `src/types/workflow.ts` - 352 行,20+ 类型定义
    - ✅ 所有 interface 均有注释
    - ✅ 包含业务口径说明和后端对齐说明
 
 #### VIEW_REGISTRY 注册检查 ✅
 
-**检查文件**: [src/router/dynamic.ts](file:///Users/work/apex-admin-web/src/router/dynamic.ts)
+**检查文件**: `src/router/dynamic.ts`
 
 **结果**: ✅ **注册完整,无缺失**
 

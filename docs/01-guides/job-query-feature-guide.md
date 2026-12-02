@@ -118,13 +118,13 @@
   - 参数类型定义：JobPageParams
 
 #### 2. 查询页面
-- **[apex-admin-web/src/views/system/job/query.vue](file:///Users/work/apex-admin-web/src/views/system/job/query.vue)**
+- **`apex-admin-web/src/views/system/job/query.vue`**
   - Vue 3 Composition API 实现
   - Element Plus UI组件
   - 完整的查询、重置、分页功能
 
 #### 3. 路由注册
-- **[apex-admin-web/src/router/dynamic.ts](file:///Users/work/apex-admin-web/src/router/dynamic.ts)**
+- **`apex-admin-web/src/router/dynamic.ts`**
   - VIEW_REGISTRY 中注册 `system/job/query` 组件
 
 ### 数据库迁移脚本
