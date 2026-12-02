@@ -32,7 +32,7 @@ class CacheDisabledFallbackTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of())
-            .withBean(NoOpCacheService.class)
+            .withBean(NoOpCacheServiceImpl.class)
             .withBean(NoOpCacheConsistencyService.class);
 
     @Test
@@ -44,7 +44,7 @@ class CacheDisabledFallbackTest {
 
             CacheService cache = context.getBean(CacheService.class);
             CacheConsistencyPort consistency = context.getBean(CacheConsistencyPort.class);
-            assertThat(cache).isInstanceOf(NoOpCacheService.class);
+            assertThat(cache).isInstanceOf(NoOpCacheServiceImpl.class);
             assertThat(consistency).isInstanceOf(NoOpCacheConsistencyService.class);
 
             assertThat(cache.get("k", String.class).block(Duration.ofSeconds(2)))
@@ -64,7 +64,7 @@ class CacheDisabledFallbackTest {
     @Test
     @DisplayName("no-op 实现带 cache=false 条件，真实实现带 cache=true 条件，二者互斥")
     void fallbackIsGuardedByTheSameSwitch() {
-        var noOpCache = NoOpCacheService.class.getAnnotation(ConditionalOnProperty.class);
+        var noOpCache = NoOpCacheServiceImpl.class.getAnnotation(ConditionalOnProperty.class);
         var noOpConsistency = NoOpCacheConsistencyService.class.getAnnotation(ConditionalOnProperty.class);
         var realCache = CacheServiceImpl.class.getAnnotation(ConditionalOnProperty.class);
 

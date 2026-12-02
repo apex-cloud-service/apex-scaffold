@@ -22,7 +22,7 @@ import reactor.core.publisher.Mono;
  */
 @Service
 @ConditionalOnProperty(prefix = "apex.features", name = "cache", havingValue = "false", matchIfMissing = false)
-public class NoOpCacheService implements CacheService {
+public class NoOpCacheServiceImpl implements CacheService {
 
     /**
      * 读缓存：无缓存时恒为空。
