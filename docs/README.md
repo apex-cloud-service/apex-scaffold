@@ -332,3 +332,4 @@ bash scripts/governance/audit-backend-rules.sh     # 后端红线扫描（默认
 脚本用法与判据见 [scripts/governance/README.md](../scripts/governance/README.md)；配合 `.githooks/pre-commit`（`git config core.hooksPath .githooks`）在提交前自动提示。
 - [2026-12-01 office 文档字符串租户隔离实施计划](./plans/2026-12-01-office-document-tenant-isolation.md) — BE-077 实施计划与验证边界。
 - [system V92 生产发布操作手册](./05-operations/system-v92-production-runbook.md) — V92 上线的前置核对、执行与回滚边界。
+- [2026-12-02 合入后复核（自审材料）](./reviews/2026-12-02-be073-be063-be078-post-merge-review.md) — 待独立 R5 复核。

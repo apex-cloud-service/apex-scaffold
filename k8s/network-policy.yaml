@@ -128,6 +128,13 @@ spec:
     - to:
         - podSelector: {}
     # 基础设施（mysql / redis / nacos / rocketmq 等，按端口放行）
+    #
+    # ⚠️ 已知限制：本规则只限端口、不限目标地址，等价于允许访问任意 IP 的这些端口。
+    #    当前基础设施（podman/k8s 外部或独立 namespace）地址在部署期才确定，无法在此静态
+    #    写死；生产应按实际拓扑二选一收紧：
+    #      a) 基础设施在集群内独立 namespace 时，补 `to: [{namespaceSelector: {matchLabels: {...}}}]`
+    #      b) 基础设施在集群外时，补 `to: [{ipBlock: {cidr: <DB/Redis 网段>}}]`
+    #    收紧后须回归：服务能连通 DB/Redis/Nacos，且不能访问未授权网段。
     - ports:
         - protocol: TCP
           port: 3306    # mysql
