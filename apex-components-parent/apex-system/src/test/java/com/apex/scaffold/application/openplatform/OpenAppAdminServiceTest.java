@@ -331,4 +331,54 @@ class OpenAppAdminServiceTest {
                 .extracting(throwable -> ((BusinessException) throwable).getCode())
                 .isEqualTo(ResultCode.NOT_FOUND.getCode());
     }
+
+    @Test
+    @DisplayName("构造器：registry 取值非 auth/local 时拒绝构建（BE-080 复核 N-1）")
+    void constructorShouldRejectUnknownRegistryValue() {
+        assertThatThrownBy(() -> new OpenAppAdminService(
+                        managementService,
+                        clientRepository,
+                        new OpenPlatformScopeRegistry(),
+                        new ObjectMapper(),
+                        null,
+                        null,
+                        "none"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("apex.open-app.registry must be auth or local");
+    }
+
+    @Test
+    @DisplayName("生产装配：apex.open-app.registry=local 在 V92 后直接失败（BE-080 复核 N-1）")
+    void configFactoryShouldRejectLocalRegistry() {
+        OpenAppAdminServiceConfig config = new OpenAppAdminServiceConfig();
+
+        assertThatThrownBy(() -> config.openAppAdminService(
+                        managementService,
+                        clientRepository,
+                        new OpenPlatformScopeRegistry(),
+                        new ObjectMapper(),
+                        null,
+                        null,
+                        "local"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("oauth2_registered_client 已删除");
+    }
+
+    @Test
+    @DisplayName("生产装配：registry=auth 时正常构建并保持 auth 单源语义")
+    void configFactoryShouldBuildWithAuthRegistry() {
+        OpenAppAdminServiceConfig config = new OpenAppAdminServiceConfig();
+
+        OpenAppAdminService built = config.openAppAdminService(
+                managementService,
+                clientRepository,
+                new OpenPlatformScopeRegistry(),
+                new ObjectMapper(),
+                null,
+                null,
+                "auth");
+
+        // auth 取值域通过校验并完成字段装配即视为工厂路径可用，不订阅任何仓储流
+        assertThat(built).isNotNull();
+    }
 }
