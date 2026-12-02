@@ -46,8 +46,9 @@ mvnd -T1 -B -pl :apex-office-service -am package -DskipTests
 `CapabilitySloBreachIdentityAuth` **firing**（与 `for: 5m` 一致）→ 主栈 Alertmanager
 `/api/v2/alerts` 收到（state=active）；Grafana 看板置备命中（uid `apex-capability-slo`）。
 测试容器与宿主伪造进程已清理。**新发现**：`host.containers.internal` 解析到 Podman VM
-网关而非 mac 宿主，主栈宿主端口抓取 target 全 down，host-mode 抓取口径需按部署形态澄清。
-明细见[执行记录 §7](../../../records/2026-12-02-be079-platform-operations-execution.md)。
+网关而非 mac 宿主，主栈宿主端口抓取 target 全 down，host-mode 抓取口径需按部署形态澄清
+（**后经 BE-080/#162 实测更正**：该地址口径无缺陷、可达 mac 宿主，target down 系当时
+无业务服务运行所致，详见[执行记录 §8](../../../records/2026-12-02-be079-platform-operations-execution.md)）。
 
 ## 5. 未验证项（不得记为通过）
 

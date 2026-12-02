@@ -99,6 +99,10 @@ git checkout -- config/monitoring/prometheus/prometheus.yml config/monitoring/po
 - **MF-03**：本记录 §5 回滚清单修正（规格文档移入新增文件删除清单、补 `docs/06-testing/README.md` checkout 项）。
 - **N-1**：`ci-cd.yml` code-quality checkout 补 `fetch-depth: 0`，否则浅克隆下 PR 基线不可达、门禁 diff 恒空。
 
+> **复核口径备注**：§3.2 门禁冒烟为执行者 7 组（T1–T7，T1 含默认/strict 两态）；§6 记载的
+> "10 项" 为独立 R5 复核时的扩展冒烟（含 `--files` 注入与空清单用例），两处为不同轮次，
+> 非矛盾（合并复核 R5 建议项 N-2 指出口径应标注轮次，本备注即澄清）。
+
 ## 7. 完整监控栈启动与告警触发实测（2026-12-02，业主指令）
 
 **栈启动**：`podman-compose -f config/monitoring/podman-compose.yml up -d` 成功，5 服务
