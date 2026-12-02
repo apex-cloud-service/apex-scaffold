@@ -68,7 +68,13 @@ mvnd -T1 -B -pl :apex-office-service -am package -DskipTests
 
 ## 4. 未验证边界（不得记为通过）
 
-1. **告警/看板为配置级接线**：未启动 Prometheus/Grafana 容器栈实测规则加载与告警触发；`http_server_requests_seconds_*` 指标真实暴露需服务启动后验证（与 `docs/05-operations/reactor-netty-metrics-guide.md` 同款口径）。
+1. **告警/看板容器级校验已过、运行时触发未实测**：2026-12-02 以
+   `podman run --rm --entrypoint promtool ... prom/prometheus:v2.53.0` 实测
+   `check rules capability-slo.rules.yml` → `SUCCESS: 8 rules found`、
+   `check config prometheus.yml` → valid 且两个规则文件均可达（证明挂载路径与
+   `rule_files` 引用在容器内成立）；但未启动完整监控栈实测指标抓取与告警触发，
+   `http_server_requests_seconds_*` 指标真实暴露仍需服务启动后验证
+   （与 `docs/05-operations/reactor-netty-metrics-guide.md` 同款口径）。
 2. **CI 门禁**：`ci-cd.yml` 新步骤在 GitHub Actions 真实触发未验证（本地仅 bash 冒烟）。
 3. **集成状态**：独立 R5 已复核（APPROVE_WITH_NITS，MF-01~03 与 N-1 清零）并已分四笔一类一提交集成至本地 `dev`（见文件头），未推送远端；容器栈告警实测与 CI 真实触发仍未验证，任务保持待复核，不得据此关闭。
 4. 既有断锚 2 处（任务盘 `07-change-memory.md#144/#148`）为基线问题，未在本轮范围内修复。
