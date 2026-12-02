@@ -38,29 +38,32 @@ jobs:
             ${{ runner.os }}-maven-
       
       - name: Run OWASP Dependency Check
-        uses: dependency-check/Dependency-Check_Action@main
-        id: dependency-check
-        with:
-          project: 'apex-scaffold'
-          path: '.'
-          format: 'HTML'
-          args: >
-            --failOnCVSS 7
-            --enableRetired
+        # 改用 Maven 插件直接在 runner JVM 上执行：原 Dependency-Check_Action@main 为容器型 action，
+        # 将宿主 JDK 挂载进容器执行导致 glibc/musl 不匹配（"Cannot execute java"），且长期跟踪 @main 不稳定。
+        # 工具调用使用 runner 自带 Maven 3.9（插件兼容性），不参与项目构建门禁；NVD_API_KEY 为可选 secret。
+        run: >
+          mvn -B -ntp org.owasp:dependency-check-maven:12.1.0:aggregate
+          -DfailOnCVSS=7
+          -DenableRetired=true
+          -Dformats=HTML,JSON
+          -DnvdApiDelay=6000
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        timeout-minutes: 90
       
       - name: Upload HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: owasp-dependency-report
-          path: reports/dependency-check-report.html
-      
+          path: target/dependency-check-report.html
+
       - name: Upload JSON report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: owasp-dependency-json
-          path: reports/dependency-check-report.json
+          path: target/dependency-check-report.json
       
       - name: Comment PR with results
         if: github.event_name == 'pull_request' && always()
