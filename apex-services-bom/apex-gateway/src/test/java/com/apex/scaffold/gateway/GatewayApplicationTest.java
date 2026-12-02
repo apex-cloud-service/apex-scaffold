@@ -123,10 +123,10 @@ class GatewayApplicationTest {
         });
         assertThat(http.getFilters()).anySatisfy(filter -> {
             assertThat(filter.getName()).isEqualTo("CircuitBreaker");
-            // Gateway 将 filter 参数键规范化小写，故断言使用 fallbackuri。
+            // FilterDefinition 参数键保留 YAML 编写形态（fallbackUri），与 GatewayRouteProfileConfigTest 断言口径一致
             assertThat(filter.getArgs())
                     .containsEntry("name", "officeService")
-                    .containsEntry("fallbackuri", "forward:/__gateway/fallback");
+                    .containsEntry("fallbackUri", "forward:/__gateway/fallback");
         });
     }
 
