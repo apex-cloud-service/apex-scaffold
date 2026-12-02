@@ -177,6 +177,9 @@ jobs:
       
       - name: Initialize database
         run: |
+          set -x
+          podman ps -a --format '{{.Names}} | {{.Status}}'
+          ls -l apex-applications-parent/apex-example/src/main/resources/db/init.sql
           podman exec -i apex-ci-mysql mysql -u root -proot123 apex_example < apex-applications-parent/apex-example/src/main/resources/db/init.sql
       
       - name: Set up Maven Daemon
