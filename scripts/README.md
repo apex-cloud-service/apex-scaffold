@@ -409,6 +409,7 @@ mysql -u root -p apex_scaffold < scripts/data/init_workflow_test_data_v2.sql
 | `check-doc-consistency.sh` | 文档一致性检查 | CI 中检查文档与代码是否一致 |
 | `check-doc-links.sh` | 文档链接检查 | CI 中检查文档中的链接是否有效 |
 | `check-springdoc-coverage.sh` | SpringDoc 注解覆盖检查 | 写操作路由的 OpenAPI 注解覆盖门禁 |
+| `check-api-contract-gate.sh` | API 契约敏感变更门禁（BE-079） | 契约敏感路径（api-contract/interfaces/openplatform/网关路由）变更时要求附随 `docs/specs/` 规格；默认告警，`--strict` 阻断；已接入 `ci-cd.yml` code-quality |
 
 **示例**:
 ```bash

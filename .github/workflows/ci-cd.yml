@@ -19,11 +19,14 @@ jobs:
   code-quality:
     name: Code Quality Check
     runs-on: ubuntu-latest
-    
+
     steps:
+      # fetch-depth: 0 供契约变更门禁解析 PR/push 基线（浅克隆下基线不可达会恒通过）
       - name: Checkout code
         uses: actions/checkout@v4
-      
+        with:
+          fetch-depth: 0
+
       - name: Set up JDK ${{ env.JAVA_VERSION }}
         uses: actions/setup-java@v4
         with:
@@ -54,6 +57,12 @@ jobs:
 
       - name: Check SpringDoc annotation coverage
         run: bash scripts/ci/check-springdoc-coverage.sh
+
+      - name: API contract change gate
+        env:
+          GATE_PR_BASE: ${{ github.event.pull_request.base.sha }}
+          GATE_PUSH_BEFORE: ${{ github.event.before }}
+        run: bash scripts/ci/check-api-contract-gate.sh --strict
   
   # ============================================
   # 单元测试
