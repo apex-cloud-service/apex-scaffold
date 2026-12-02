@@ -68,12 +68,9 @@ mvnd -T1 -B -pl :apex-office-service -am package -DskipTests
 
 ## 4. 未验证边界（不得记为通过）
 
-1. **告警/看板容器级校验已过、运行时触发未实测**：2026-12-02 以
-   `podman run --rm --entrypoint promtool ... prom/prometheus:v2.53.0` 实测
-   `check rules capability-slo.rules.yml` → `SUCCESS: 8 rules found`、
-   `check config prometheus.yml` → valid 且两个规则文件均可达（证明挂载路径与
-   `rule_files` 引用在容器内成立）；但未启动完整监控栈实测指标抓取与告警触发，
-   `http_server_requests_seconds_*` 指标真实暴露仍需服务启动后验证
+1. **告警触发已运行级实测、真实业务指标暴露待验证**：完整监控栈已于 2026-12-02 启动并实测告警触发
+   （`SUCCESS: 8 rules found` 容器级校验 + §7 运行时 firing 实测）；但真实服务
+   `http_server_requests_seconds_*` 指标暴露（含 401 问题）仍需业务服务启动后验证
    （与 `docs/05-operations/reactor-netty-metrics-guide.md` 同款口径）。
 2. **CI 门禁**：`ci-cd.yml` 新步骤在 GitHub Actions 真实触发未验证（本地仅 bash 冒烟）。
 3. **集成状态**：独立 R5 已复核（APPROVE_WITH_NITS，MF-01~03 与 N-1 清零）并已分四笔一类一提交集成至本地 `dev`（见文件头），未推送远端；容器栈告警实测与 CI 真实触发仍未验证，任务保持待复核，不得据此关闭。
@@ -101,3 +98,37 @@ git checkout -- config/monitoring/prometheus/prometheus.yml config/monitoring/po
 - **MF-02**：规则文件头注释与目录 §5 的守护测试类名改为真实类 `CapabilityCatalogGovernanceContractTest#sloAlertRulesMatchCatalog`（原写法指向不存在的类）。
 - **MF-03**：本记录 §5 回滚清单修正（规格文档移入新增文件删除清单、补 `docs/06-testing/README.md` checkout 项）。
 - **N-1**：`ci-cd.yml` code-quality checkout 补 `fetch-depth: 0`，否则浅克隆下 PR 基线不可达、门禁 diff 恒空。
+
+## 7. 完整监控栈启动与告警触发实测（2026-12-02，业主指令）
+
+**栈启动**：`podman-compose -f config/monitoring/podman-compose.yml up -d` 成功，5 服务
+（apex-prometheus / apex-alertmanager / apex-grafana / apex-blackbox-exporter / apex-zipkin）。
+
+**规则加载（主栈，运行级）**：`GET :9090/api/v1/rules` → `capability_slo_availability` 组
+**8 条规则全部加载**（全栈共 21 条），MF-01 挂载修复得到运行级证实。
+
+**重要发现（新登记边界）**：本环境（OrbStack 内 podman machine）`host.containers.internal`
+解析为 Podman VM 网关 `192.168.127.254` 而非 mac 宿主——主栈对宿主端口（8080–8098）的
+抓取 target 全部 `down`（connection refused）。`prometheus.yml` 的 host-mode 抓取口径
+在此部署形态下不成立，**需按部署形态改用服务名或固定网关地址**（后续任务登记）；
+注意 8 个 blackbox 健康探测 target 显示 `up`，指向 OrbStack VM 内另有服务响应
+（疑似既有 K8s 环境），本轮未改动、不据此下结论。
+
+**告警触发实测（隔离实例，不占用共享端口、不影响 BE-078 既有环境）**：
+
+| 步骤 | 操作 | 结果 |
+| --- | --- | --- |
+| 1 | 伪造指标源容器 `fake-auth-exporter`（每次抓取 5xx +1 / 总量 +2，5xx 占比 50%），挂载真实 `capability-slo.rules.yml` 的隔离测试 Prometheus（:19090，job=apex-auth-service，alertmanager 指向主栈） | target `up=1` |
+| 2 | 查询 5xx 错误率表达式 | `0.5`（>> 阈值 0.001） |
+| 3 | 条件成立后轮询 `ALERTS` | 约第 5.5 分钟 `CapabilitySloBreachIdentityAuth` **firing**（与 `for: 5m` 一致） |
+| 4 | 主栈 Alertmanager `GET :9093/api/v2/alerts` | 收到该告警，state=`active`（含 `capability=identity-auth` 标签） |
+
+**Grafana 置备验证**：`GET :3200/api/search`（admin）命中
+"Apex 能力目录 SLO 可用性（BE-079）"（uid `apex-capability-slo`）。
+
+**环境处置**：测试容器 `apex-prometheus-slo-test` / `fake-auth-exporter` 已删除，
+宿主伪造进程已停止；主监控栈 5 容器按业主指令保持运行
+（停止命令：`podman-compose -f config/monitoring/podman-compose.yml down`）。
+
+**遗留**：真实业务服务的指标暴露（`/actuator/prometheus` 是否 401/是否启用）需业务栈启动后验证；
+host-mode 抓取口径的部署文档澄清需另立任务。

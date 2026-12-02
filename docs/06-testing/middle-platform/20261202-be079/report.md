@@ -38,8 +38,19 @@ mvnd -T1 -B -pl :apex-office-service -am package -DskipTests
 
 结论：单服务可独立于全量 reactor 构建发布 JAR；容器发布与回切**未执行**，按规格 §9 回滚口径待真实演练。
 
-## 4. 未验证项（不得记为通过）
+## 4. 运行级告警触发实测（2026-12-02，隔离实例）
 
-- Prometheus 告警规则/看板未在真实容器栈加载验证；`http_server_requests_seconds_*` 实际暴露需服务启动确认。
+完整监控栈（5 服务）`podman-compose up -d` 后：主栈 `/api/v1/rules` 加载
+`capability_slo_availability` **8 条**；隔离测试 Prometheus（同一真实规则文件）挂
+伪造 5xx 指标源（5xx 占比 50%）→ 5xx ratio 0.5 → 约第 5.5 分钟
+`CapabilitySloBreachIdentityAuth` **firing**（与 `for: 5m` 一致）→ 主栈 Alertmanager
+`/api/v2/alerts` 收到（state=active）；Grafana 看板置备命中（uid `apex-capability-slo`）。
+测试容器与宿主伪造进程已清理。**新发现**：`host.containers.internal` 解析到 Podman VM
+网关而非 mac 宿主，主栈宿主端口抓取 target 全 down，host-mode 抓取口径需按部署形态澄清。
+明细见[执行记录 §7](../../records/2026-12-02-be079-platform-operations-execution.md)。
+
+## 5. 未验证项（不得记为通过）
+
+- 真实业务服务的 `http_server_requests_seconds_*` 指标暴露（401/启用）需业务栈启动后验证。
 - GitHub Actions 契约门禁步骤真实触发未验证。
-- 本轮改动未提交、未集成，无独立 R5 结论。
+- office 独立构建演练止于构建级，容器发布与回切未执行。
