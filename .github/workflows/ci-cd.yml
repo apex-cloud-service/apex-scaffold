@@ -150,9 +150,11 @@ jobs:
             docker.io/library/mysql:9.0
           podman run -d --name apex-ci-redis -p 127.0.0.1:6379:6379 docker.io/library/redis:7-alpine
           ready=false
-          for attempt in {1..60}; do
-            if podman exec apex-ci-mysql mysqladmin ping -h127.0.0.1 -uroot -proot123 --silent \
-              && podman exec apex-ci-redis redis-cli ping; then
+          for attempt in {1..90}; do
+            # 用真实认证查询而非 mysqladmin ping：后者在 entrypoint 临时服务器阶段
+            # （auth 被拒）也返回 0，会误判就绪，导致初始化导入撞上服务切换窗口（ERROR 2002）
+            if podman exec apex-ci-mysql mysql -h127.0.0.1 -uroot -proot123 -e "SELECT 1" >/dev/null 2>&1 \
+              && podman exec apex-ci-redis redis-cli ping >/dev/null 2>&1; then
               ready=true
               break
             fi
