@@ -90,6 +90,13 @@ APEX_DT_DB_HOST=<host:port> APEX_DT_DB_USER=<user> APEX_DT_DB_PASSWORD='<passwor
 
 真实双库迁移由 `SystemV92ConvergenceIntegrationTest`（MySQL 9 + PostgreSQL 15，V91→V92 与空库直达、checksum 前缀不变、重复 migrate 零动作）覆盖。
 
+### 全流程演练（可复跑）
+
+`scripts/dev/check/drill-mysql-v92.sh <container> <root-password>` 在隔离容器内一次性走完
+「构造 V91 形态库 → pending 核查 → 执行 V92 → applied 核查 → 幂等重跑 → 负向提示」六步。
+2026-12-02 在 MySQL 8.0.46 实测六步全通过，输出「演练结论：手册第 2/3/4 节命令序列可照做」。
+生产执行前建议先在目标环境的副本库跑一遍本脚本，确认脚本与手册在该环境同样成立。
+
 ## 8. 被删对象的新归属（业务方核对用）
 
 下表证明 V92 删除的表并非「功能丢失」，而是数据所有权已迁至独立服务库。核对时逐行确认目标库的对应表已存在且有数据。

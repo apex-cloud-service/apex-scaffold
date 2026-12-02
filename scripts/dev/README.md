@@ -32,3 +32,4 @@
 - 新增脚本须先在 `docs/tasks/project-tasks.md` 立卡，再在本 README 登记用途，保持单一职责。
 | `scripts/dev/check/preflight-mysql-v92.sh` | 生产 V92 前后只读核查（时区/Flyway/旧对象/留存/锁/复制/备份提示） | `bash scripts/dev/check/preflight-mysql-v92.sh --database apex_system --expect pending` |
 | `scripts/dev/check/smoke-office-calendar.sh` | 办公日历受保护链路冒烟（隔离/联调） | `BASE_URL=... USERNAME=... PASSWORD=... bash scripts/dev/check/smoke-office-calendar.sh` |
+| `scripts/dev/check/drill-mysql-v92.sh` | system V92 全流程演练（构造 V91 → 升级 → 复核 → 幂等 → 负向） | `bash scripts/dev/check/drill-mysql-v92.sh <container> <root-password>` |
