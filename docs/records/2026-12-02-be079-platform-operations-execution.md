@@ -132,3 +132,37 @@ git checkout -- config/monitoring/prometheus/prometheus.yml config/monitoring/po
 
 **遗留**：真实业务服务的指标暴露（`/actuator/prometheus` 是否 401/是否启用）需业务栈启动后验证；
 host-mode 抓取口径的部署文档澄清需另立任务。
+
+## 8. BE-080 抓取口径实测澄清与运行级闭环验证（2026-12-02，业主指令）
+
+> **更正 §7 "重要发现"**：`host.containers.internal` 解析到 `192.168.127.254` 是 Podman
+> VM 网关属正常拓扑，且**实测可达 mac 宿主**（宿主绑定 `0.0.0.0` 的服务 TCP 探测成功）。
+> §7 中 "8 个抓取 target 全 down" 的真实原因是**没有任何业务服务在运行**，而非地址解析
+> 缺陷；"blackbox 8 健康探测 up" 是因为 Prometheus 的 target health 只反映
+> **blackbox-exporter 自身 /probe 端点可达**，不代表被探测服务在线——§7 的 "疑似 K8s
+> 环境" 推断不成立，一并更正。`prometheus.yml` 抓取配置**零改动**（取证在前，无缺陷）。
+
+**真实服务启动（basic 档，`java -jar` + infra 容器栈 MySQL/Redis）**：
+
+- 启动前暴露并修复一个**既有阻断缺陷**：`OpenAppAdminService` 双构造器
+  （public @Value 构造器 + private 程序化构造器）使 Spring 退回默认构造器解析，
+  basic 档启动抛 `No default constructor found`——修复见提交 `caf0d11c`
+  （收敛唯一构造器 + `OpenAppAdminServiceConfig` @Bean 工厂承担生产约束）。
+- 启动所需环境变量（本轮实测沉淀）：`DB_PASSWORD`、`REDIS_PASSWORD`、
+  `JWT_SECRET`（≥32 位）、`security.config.encryption.key`（32 字节）、
+  `apex.security.data-encryption-key`（Base64 32 字节）、`security.encryption.key`。
+
+**指标暴露实测**：
+
+| 场景 | 结果 |
+| --- | --- |
+| basic 档默认 `GET :8083/actuator/prometheus` | **404**——`application-basic.yml` 显式收紧为 `health,info`（"基础版不暴露指标端点"），**既定产品策略而非缺陷**；SLO 告警在基础版天然无指标，符合能力分层 |
+| 运行时覆盖 `--management.endpoints.web.exposure.include=…prometheus…`（不改仓库配置） | **200**，主栈 Prometheus target `apex-system-service` **up**（经 `host.containers.internal:8083`） |
+| 主栈指标查询 `http_server_requests_seconds_count{job="apex-system-service"}` | **2 条真实序列**（status=200）入库 |
+
+**BE-080 最终结论**：抓取口径无缺陷、无需改配置；真实业务指标链路
+（服务暴露 → host-mode 抓取 → 指标入库）运行级闭环成立；basic 档 404 为产品分层策略，
+监控告警能力属标准版及以上。BE-080 验收完成，待独立复核。
+
+**环境处置**：测试用 system-service 进程已停止；infra 容器栈（MySQL/Redis）与监控栈保持运行。
+
