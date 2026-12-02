@@ -22,7 +22,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -42,12 +41,13 @@ import reactor.core.publisher.Mono;
  * @since 1.3.1
  */
 @Slf4j
-@Service
 @SuppressWarnings("PMD.ClassNamingShouldBeCamelRule")
 public class OpenAppAdminService {
 
     private static final String REGISTRY_AUTH = "auth";
-    private static final String REGISTRY_LOCAL = "local";
+
+    /** 注册表实现取值：local（程序化装配专用，生产配置由 {@link OpenAppAdminServiceConfig} 拒绝）。 */
+    static final String REGISTRY_LOCAL = "local";
 
     private static final String META_PREFIX = "openPlatform.";
     private static final String KEY_APP_NAME = META_PREFIX + "appName";
@@ -72,19 +72,22 @@ public class OpenAppAdminService {
     private final boolean localRegistry;
 
     /**
-     * Spring 主构造器（唯一 public 构造器，Spring 按唯一构造器注入，无需 {@code @Autowired}）。
+     * Spring 主构造器（唯一构造器，Spring 按唯一构造器注入，无需任何注入注解）。
      *
-     * <p>本类不使用 {@code @RequiredArgsConstructor}：Lombok 会再生成一个构造器，
-     * 导致 Spring 无法按唯一构造器注入；构造器在此显式声明以便校验
-     * {@code apex.open-app.registry} 配置值。
+     * <p>本类只保留这一个构造器：任何第二构造器（包括 private/package-private）
+     * 都会使 Spring 退回默认构造器解析，启动时直接抛
+     * {@code No default constructor found}（BE-080 运行级实测缺陷）。
+     * 生产装配经 {@link OpenAppAdminServiceConfig} 的 @Bean 工厂完成，工厂承担
+     * "生产配置不允许 local"约束；本构造器仅校验取值域，供工厂与
+     * {@link #forTesting} 程序化装配共用。
      *
      * @param clientManagementService OAuth2 客户端管理服务
      * @param clientRepository 已注册客户端仓储
      * @param scopeRegistry 开放平台 scope 注册表
      * @param objectMapper JSON 序列化器
-     * @param authRegistry 认证服务开放应用注册网关
-     * @param userRepository 用户仓储
-     * @param registry 注册表实现选择（{@code auth} 或 {@code local}）
+     * @param authRegistry 认证服务开放应用注册网关（local 形态可为 null）
+     * @param userRepository 用户仓储（local 形态可为 null）
+     * @param registry 注册表实现取值（{@code auth} 或 {@code local}）
      */
     public OpenAppAdminService(
             OAuth2ClientManagementService clientManagementService,
@@ -93,43 +96,12 @@ public class OpenAppAdminService {
             ObjectMapper objectMapper,
             OpenAppRegistryGateway authRegistry,
             UserRepository userRepository,
-            @org.springframework.beans.factory.annotation.Value("${apex.open-app.registry:auth}") String registry) {
-        this(
-                clientManagementService,
-                clientRepository,
-                scopeRegistry,
-                objectMapper,
-                authRegistry,
-                userRepository,
-                registry,
-                true);
-    }
-
-    /**
-     * 内部构造器：区分配置注入与程序化装配，前者才校验 registry 可用性。
-     *
-     * @param fromConfiguration 是否来自 Spring 配置注入
-     */
-    private OpenAppAdminService(
-            OAuth2ClientManagementService management,
-            OAuth2RegisteredClientRepository repository,
-            OpenPlatformScopeRegistry scopeRegistry,
-            ObjectMapper objectMapper,
-            OpenAppRegistryGateway authRegistry,
-            UserRepository userRepository,
-            String registry,
-            boolean fromConfiguration) {
+            String registry) {
         if (!REGISTRY_AUTH.equals(registry) && !REGISTRY_LOCAL.equals(registry)) {
             throw new IllegalArgumentException("apex.open-app.registry must be auth or local");
         }
-        // system V92 已删除 oauth2_registered_client：生产配置（@Value 注入）不允许再选 local，
-        // 否则运行期只会得到 SQL 异常。forTesting 的程序化装配不走该断言。
-        if (fromConfiguration && REGISTRY_LOCAL.equals(registry)) {
-            throw new IllegalStateException(
-                    "apex.open-app.registry=local 在 system V92 之后不可用（oauth2_registered_client 已删除），请使用 auth 单源");
-        }
-        this.clientManagementService = management;
-        this.clientRepository = repository;
+        this.clientManagementService = clientManagementService;
+        this.clientRepository = clientRepository;
         this.scopeRegistry = scopeRegistry;
         this.objectMapper = objectMapper;
         this.authRegistry = authRegistry;
@@ -151,7 +123,7 @@ public class OpenAppAdminService {
             OAuth2RegisteredClientRepository repository,
             OpenPlatformScopeRegistry scopes,
             ObjectMapper mapper) {
-        return new OpenAppAdminService(management, repository, scopes, mapper, null, null, "local", false);
+        return new OpenAppAdminService(management, repository, scopes, mapper, null, null, REGISTRY_LOCAL);
     }
 
     /**
