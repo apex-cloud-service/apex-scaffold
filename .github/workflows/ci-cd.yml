@@ -233,6 +233,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: [code-quality, unit-test, integration-test]
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    # secrets 不可用于 step.if，此处在 job 级 env 完成布尔判定（job env 支持 secrets 上下文）
+    env:
+      HAS_REGISTRY_CREDS: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -258,8 +261,9 @@ jobs:
 
       # BE-082① 条件化：无 DOCKERHUB_USERNAME/DOCKERHUB_TOKEN secrets 时跳过登录，
       # 仅本地构建验证镜像（构建验证是本 job 门禁目标，push 是发布动作，留给有凭据时）。
+      # secrets 上下文在 step.if 中不可用（Unrecognized named-value），经 job 级 env 中转判断。
       - name: Login to Docker Hub with Podman
-        if: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+        if: env.HAS_REGISTRY_CREDS == 'true'
         env:
           REGISTRY_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           REGISTRY_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
