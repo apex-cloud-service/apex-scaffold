@@ -256,7 +256,10 @@ jobs:
           sudo apt-get install -y podman
           podman info
 
+      # BE-082① 条件化：无 DOCKERHUB_USERNAME/DOCKERHUB_TOKEN secrets 时跳过登录，
+      # 仅本地构建验证镜像（构建验证是本 job 门禁目标，push 是发布动作，留给有凭据时）。
       - name: Login to Docker Hub with Podman
+        if: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
         env:
           REGISTRY_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           REGISTRY_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -265,14 +268,20 @@ jobs:
       - name: Build and push Podman image
         env:
           SERVICE_MODULE: ${{ matrix.service }}
+          REGISTRY_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          REGISTRY_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           podman build -f Containerfile \
             --build-arg SERVICE_MODULE="$SERVICE_MODULE" \
             --build-arg BUILD_PROFILE=enterprise \
             -t "docker.io/apexscaffold/$SERVICE_MODULE:latest" \
             -t "docker.io/apexscaffold/$SERVICE_MODULE:$GITHUB_SHA" .
-          podman push "docker.io/apexscaffold/$SERVICE_MODULE:latest"
-          podman push "docker.io/apexscaffold/$SERVICE_MODULE:$GITHUB_SHA"
+          if [ -n "$REGISTRY_USERNAME" ] && [ -n "$REGISTRY_TOKEN" ]; then
+            podman push "docker.io/apexscaffold/$SERVICE_MODULE:latest"
+            podman push "docker.io/apexscaffold/$SERVICE_MODULE:$GITHUB_SHA"
+          else
+            echo "DOCKERHUB_USERNAME/DOCKERHUB_TOKEN 未配置：仅本地构建验证镜像，跳过 push（BE-082①）"
+          fi
 
   # ============================================
   # 发布版本(打tag时触发)
