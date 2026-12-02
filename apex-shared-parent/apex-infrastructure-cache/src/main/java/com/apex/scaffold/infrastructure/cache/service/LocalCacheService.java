@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
@@ -46,7 +45,10 @@ import reactor.core.publisher.Mono;
  */
 @Slf4j
 @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
-        prefix = "apex.features", name = "cache", havingValue = "true", matchIfMissing = true)
+        prefix = "apex.features",
+        name = "cache",
+        havingValue = "true",
+        matchIfMissing = true)
 @Service
 @lombok.RequiredArgsConstructor
 public class LocalCacheService {

@@ -488,23 +488,26 @@ public class JwtAuthenticationFilter implements WebFilter {
     private Mono<Tuple2<com.apex.scaffold.domain.model.entity.UserEntity, List<SimpleGrantedAuthority>>>
             loadCenterAccountAuthorities(
                     ServerWebExchange exchange, Long accountId, String tokenTenant, String username) {
-        return userRepository.findById(accountId).flatMap(user -> {
-            if (!user.isEnabled()) {
-                log.warn("拒绝已禁用用户访问（认证中心令牌）, accountId: {}, username: {}", accountId, username);
-                return Mono.empty();
-            }
-            if (!tokenTenant.equals(user.getTenantId())) {
-                log.warn(
-                        "认证中心令牌租户不匹配, accountId: {}, tokenTenant: {}, userTenant: {}",
-                        accountId,
-                        tokenTenant,
-                        user.getTenantId());
-                return Mono.empty();
-            }
-            // 供下游 LoggingFilter 写入 MDC（与 C 端 userId 属性对齐）
-            exchange.getAttributes().put("userId", String.valueOf(accountId));
-            return materializeUserContext(exchange, user);
-        }).transformDeferred(mono -> com.apex.scaffold.common.context.TenantContext.withTenant(mono))
+        return userRepository
+                .findById(accountId)
+                .flatMap(user -> {
+                    if (!user.isEnabled()) {
+                        log.warn("拒绝已禁用用户访问（认证中心令牌）, accountId: {}, username: {}", accountId, username);
+                        return Mono.empty();
+                    }
+                    if (!tokenTenant.equals(user.getTenantId())) {
+                        log.warn(
+                                "认证中心令牌租户不匹配, accountId: {}, tokenTenant: {}, userTenant: {}",
+                                accountId,
+                                tokenTenant,
+                                user.getTenantId());
+                        return Mono.empty();
+                    }
+                    // 供下游 LoggingFilter 写入 MDC（与 C 端 userId 属性对齐）
+                    exchange.getAttributes().put("userId", String.valueOf(accountId));
+                    return materializeUserContext(exchange, user);
+                })
+                .transformDeferred(mono -> com.apex.scaffold.common.context.TenantContext.withTenant(mono))
                 .contextWrite(com.apex.scaffold.common.context.TenantContext.withTenant(tokenTenant));
     }
 

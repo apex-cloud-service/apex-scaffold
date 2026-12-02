@@ -3,8 +3,8 @@ package com.apex.scaffold.infrastructure.mail;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -57,8 +57,7 @@ public class MailService {
         JavaMailSender sender = mailSenderProvider.getIfAvailable();
         if (sender == null) {
             throw new IllegalStateException(
-                    "邮件发送器不可用：宿主未配置 spring.mail.host，邮件能力未启用。"
-                            + "如仅需启动服务而不发信，可忽略本异常；如确需发信请补齐 mail 配置。");
+                    "邮件发送器不可用：宿主未配置 spring.mail.host，邮件能力未启用。" + "如仅需启动服务而不发信，可忽略本异常；如确需发信请补齐 mail 配置。");
         }
         return sender;
     }

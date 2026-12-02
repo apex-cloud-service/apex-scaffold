@@ -1,7 +1,6 @@
 package com.apex.scaffold.infrastructure.cache.service;
 
 import static org.mockito.ArgumentMatchers.any;
-import org.springframework.cache.caffeine.CaffeineCacheManager;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
@@ -21,6 +20,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
+import org.springframework.cache.caffeine.CaffeineCacheManager;
 import reactor.test.StepVerifier;
 
 /**

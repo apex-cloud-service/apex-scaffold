@@ -79,11 +79,11 @@ class CapabilityCatalogGovernanceContractTest {
                     .contains("capability: " + capability.code());
             String expectedJob = capability.component() + "-service";
             assertThat(rules)
-                    .as("能力 %s（提供组件 %s）告警必须命中服务 job %s",
-                            capability.code(), capability.component(), expectedJob)
+                    .as("能力 %s（提供组件 %s）告警必须命中服务 job %s", capability.code(), capability.component(), expectedJob)
                     .contains("job=\"" + expectedJob + "\"");
             assertThat(rules)
-                    .as("能力 %s 告警阈值必须等于 SLO %s 推导的错误率 %s",
+                    .as(
+                            "能力 %s 告警阈值必须等于 SLO %s 推导的错误率 %s",
                             capability.code(), capability.slo(), errorRatioThreshold(capability.slo()))
                     .contains("> " + errorRatioThreshold(capability.slo()));
         }
@@ -94,8 +94,7 @@ class CapabilityCatalogGovernanceContractTest {
     void lifecycleValuesAreGoverned() {
         for (CapabilityCatalog.Capability capability : CapabilityCatalog.all()) {
             assertThat(capability.lifecycle())
-                    .as("能力 %s 生命周期必须为 %s 之一，实际：%s",
-                            capability.code(), ALLOWED_LIFECYCLES, capability.lifecycle())
+                    .as("能力 %s 生命周期必须为 %s 之一，实际：%s", capability.code(), ALLOWED_LIFECYCLES, capability.lifecycle())
                     .isIn(ALLOWED_LIFECYCLES);
         }
     }
@@ -110,8 +109,7 @@ class CapabilityCatalogGovernanceContractTest {
 
         for (CapabilityCatalog.Capability capability : CapabilityCatalog.all()) {
             assertThat(capability.version())
-                    .as("能力 %s 版本必须与根发布版本 %s 一致（单 reactor 单版本模型）",
-                            capability.code(), releaseVersion)
+                    .as("能力 %s 版本必须与根发布版本 %s 一致（单 reactor 单版本模型）", capability.code(), releaseVersion)
                     .isEqualTo(releaseVersion);
         }
     }
@@ -124,9 +122,7 @@ class CapabilityCatalogGovernanceContractTest {
      */
     private static String errorRatioThreshold(String slo) {
         Matcher matcher = SLO_NUMBER.matcher(slo);
-        assertThat(matcher.find())
-                .as("能力 SLO 文本必须包含百分比数值，实际：%s", slo)
-                .isTrue();
+        assertThat(matcher.find()).as("能力 SLO 文本必须包含百分比数值，实际：%s", slo).isTrue();
         BigDecimal sloRatio = new BigDecimal(matcher.group(1)).movePointLeft(2);
         return BigDecimal.ONE.subtract(sloRatio).toPlainString();
     }
@@ -157,8 +153,7 @@ class CapabilityCatalogGovernanceContractTest {
      */
     private static String readRepoFile(Path relativePath) throws IOException {
         assertThat(Files.exists(relativePath))
-                .as("文件必须存在（相对 %s 解析）: %s",
-                        Path.of("").toAbsolutePath(), relativePath.toAbsolutePath())
+                .as("文件必须存在（相对 %s 解析）: %s", Path.of("").toAbsolutePath(), relativePath.toAbsolutePath())
                 .isTrue();
         return Files.readString(relativePath);
     }

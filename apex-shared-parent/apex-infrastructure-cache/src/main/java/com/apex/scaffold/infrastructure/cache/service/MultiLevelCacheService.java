@@ -71,7 +71,10 @@ import reactor.core.publisher.Mono;
  */
 @Slf4j
 @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
-        prefix = "apex.features", name = "cache", havingValue = "true", matchIfMissing = true)
+        prefix = "apex.features",
+        name = "cache",
+        havingValue = "true",
+        matchIfMissing = true)
 @Service
 public class MultiLevelCacheService {
 

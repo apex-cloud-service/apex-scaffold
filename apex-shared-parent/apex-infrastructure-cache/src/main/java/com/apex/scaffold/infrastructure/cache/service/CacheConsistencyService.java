@@ -55,7 +55,10 @@ import reactor.core.publisher.Mono;
  */
 @Slf4j
 @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
-        prefix = "apex.features", name = "cache", havingValue = "true", matchIfMissing = true)
+        prefix = "apex.features",
+        name = "cache",
+        havingValue = "true",
+        matchIfMissing = true)
 @Service
 @RequiredArgsConstructor
 public class CacheConsistencyService implements CacheConsistencyPort {
