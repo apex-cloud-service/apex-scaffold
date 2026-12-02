@@ -36,7 +36,7 @@
 | 2026-11-25 | all-projects | 全仓注释规范整改 | [2026-11-25-all-projects-daily-report.md](./2026-11-25-all-projects-daily-report.md) |
 | 2026-11-26 | all-projects | 前端评审遗留缺陷补测 | [2026-11-26-all-projects-daily-report.md](./2026-11-26-all-projects-daily-report.md) |
 | 2026-12-01 | all-projects | 时间列迁移与旧表退役 | [2026-12-01-all-projects-daily-report.md](./2026-12-01-all-projects-daily-report.md) |
-| 2026-12-02 | all-projects | 合入后复核与权限对齐 | [2026-12-02-all-projects-daily-report.md](./2026-12-02-all-projects-daily-report.md) |
+| 2026-12-02 | all-projects | CI 红基线修复 | [2026-12-02-all-projects-daily-report.md](./2026-12-02-all-projects-daily-report.md) |
 
 ## 生成与补写约定
 

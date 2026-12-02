@@ -9,8 +9,8 @@
 | --- | --- |
 | 路径 / 版本 | `/Users/work/apex-admin-web` · `1.2.0` |
 | 技术栈 | Vue 3.5、Vite 6、TypeScript ~5.7、Vue Router 4、Pinia 2、Element Plus 2、Axios、ECharts 5、CropperJS 1 |
-| 规模 | `src/views` 下 53 个 `.vue`，9 个测试文件；10 月 11 次提交 |
-| 工作树 | 干净 |
+| 规模 | `src/views` 下 65 个 `.vue`，68 个测试文件（31 `*.test.ts` + 37 `*.spec.ts`），另有 6 个 Playwright E2E spec；`docs/` 115 个 Markdown（2026-12-02 实测） |
+| 工作树 | 干净（2026-12-02 实测） |
 | 构建 | `npm run build` → `dist/`；Node `>=18` |
 
 ## 2. 与后端的契约面

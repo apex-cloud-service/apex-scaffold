@@ -2,7 +2,7 @@
 
 > **定位**：跨三个活跃仓库的「事实层 + 导航层」，不是又一套需求文档。
 > **边界**：不复制既有权威文档的正文，只做**结论、现状、指针、陷阱**；细节一律回指原文档或源码。
-> **建立日期**：2026-10-31 · **最近校准**：**2026-11-16** · **基线**：apex v1.3.1（根直接 7 组 / 递归 44 模块 / 含根 45 reactor）/ web v1.2.0 / cold 未打 tag
+> **建立日期**：2026-10-31 · **最近校准**：**2026-12-02** · **基线**：apex v1.3.1（根直接 7 组 / 递归 44 模块 / 含根 45 reactor）/ web v1.2.0 / cold 未打 tag
 
 ---
 
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | apex-scaffold | `MEMORY-CARD.md` | 本目录（01–08） |
 | apex-admin-web | `MEMORY-CARD.md` | `apex-admin-web/docs/reference/ai-knowledge/` |
-| cold-chain | `MEMORY-CARD.md` | `cold-chain/docs/reference/ai-knowledge/` |
+| cold-chain | `MEMORY-CARD.md` | `cold-chain/.workbuddy/knowledge/`（cold 尚未迁入 `docs/`） |
 
 跨仓索引：`.workbuddy/memory/CARDS.md`。**本目录的 01–08 以 apex 为主、兼顾跨仓导航**；web/cold 的细节已下沉到各自仓的知识库，避免两处维护。
 
