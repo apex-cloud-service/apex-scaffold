@@ -1,0 +1,164 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "可用性",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "max": 1,
+          "min": 0.99,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.999
+              },
+              {
+                "color": "green",
+                "value": 0.9995
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "calcs": ["mean", "min", "max"],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1 - (sum(rate(http_server_requests_seconds_count{job=\"apex-auth-service\",status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{job=\"apex-auth-service\"}[5m])))",
+          "legendFormat": "identity-auth（SLO 99.9%）",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1 - (sum(rate(http_server_requests_seconds_count{job=\"apex-system-service\",status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{job=\"apex-system-service\"}[5m])))",
+          "legendFormat": "user-org（SLO 99.9%）",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1 - (sum(rate(http_server_requests_seconds_count{job=\"apex-workflow-service\",status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{job=\"apex-workflow-service\"}[5m])))",
+          "legendFormat": "workflow（SLO 99.9%）",
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1 - (sum(rate(http_server_requests_seconds_count{job=\"apex-file-service\",status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{job=\"apex-file-service\"}[5m])))",
+          "legendFormat": "file-storage（SLO 99.9%）",
+          "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1 - (sum(rate(http_server_requests_seconds_count{job=\"apex-office-service\",status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{job=\"apex-office-service\"}[5m])))",
+          "legendFormat": "office-message（SLO 99.9%）",
+          "refId": "E"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1 - (sum(rate(http_server_requests_seconds_count{job=\"apex-integration-service\",status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{job=\"apex-integration-service\"}[5m])))",
+          "legendFormat": "integration-connector / iot-device（SLO 99.9%）",
+          "refId": "F"
+        }
+      ],
+      "title": "能力目录 SLO 可用性（5m 窗口，虚线阈值 = 99.9%）",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["apex", "capability", "slo"],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Apex 能力目录 SLO 可用性（BE-079）",
+  "uid": "apex-capability-slo",
+  "version": 1,
+  "weekStart": ""
+}

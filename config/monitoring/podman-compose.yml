@@ -23,6 +23,7 @@ services:
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./prometheus/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+      - ./prometheus/capability-slo.rules.yml:/etc/prometheus/capability-slo.rules.yml:ro
       - apex-prometheus-data:/prometheus
     command:
       - --config.file=/etc/prometheus/prometheus.yml
@@ -63,6 +64,7 @@ services:
     volumes:
       - ./grafana/apex-dashboard.json:/var/lib/grafana/dashboards/apex-dashboard.json:ro
       - ./grafana/apex-dashboard-enhanced.json:/var/lib/grafana/dashboards/apex-dashboard-enhanced.json:ro
+      - ./grafana/capability-slo-dashboard.json:/var/lib/grafana/dashboards/capability-slo-dashboard.json:ro
       # 自动置备数据源与大盘（容器启动时执行）
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - apex-grafana-data:/var/lib/grafana

@@ -1,0 +1,127 @@
+# ================================================================
+# Apex Scaffold - 能力目录 SLO 可用性告警（BE-079 / P0 度量先行）
+# ================================================================
+# 数据来源：docs/02-architecture/capability-catalog.md §1 能力目录（代码侧单一数据源
+# CapabilityCatalog）。每个能力的可用性 SLO（当前全部为 99.9%）转换为 5m 窗口
+# HTTP 5xx 错误率阈值 1 - 0.999 = 0.001。
+# 守护契约：apex-system 模块 CapabilityCatalogGovernanceContractTest 校验本文件与
+# 能力目录（编码、提供组件推导的服务 job、SLO 阈值）保持一致，任一侧变更未同步
+# 即测试失败。修改能力 SLO 或新增能力时必须同步本文件与目录文档。
+# 说明：无 5xx 序列时 Prometheus 无返回向量，告警不会触发（静默 = 健康）。
+# ================================================================
+
+groups:
+  - name: capability_slo_availability
+    interval: 30s
+    rules:
+      # identity-auth：统一认证与授权（提供组件 apex-auth → apex-auth-service）
+      - alert: CapabilitySloBreachIdentityAuth
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="apex-auth-service",status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="apex-auth-service"}[5m])) > 0.001
+        for: 5m
+        labels:
+          severity: critical
+          capability: identity-auth
+          slo: "99.9%"
+        annotations:
+          summary: "能力 identity-auth 可用性低于 SLO 99.9%"
+          description: "5m 窗口 5xx 错误率 {{ $value | humanizePercentage }} 超过错误预算 0.1%（能力目录 SLO 99.9%），能力编码 identity-auth，服务 apex-auth-service"
+
+      # user-org：用户与组织（提供组件 apex-system → apex-system-service）
+      - alert: CapabilitySloBreachUserOrg
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="apex-system-service",status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="apex-system-service"}[5m])) > 0.001
+        for: 5m
+        labels:
+          severity: critical
+          capability: user-org
+          slo: "99.9%"
+        annotations:
+          summary: "能力 user-org 可用性低于 SLO 99.9%"
+          description: "5m 窗口 5xx 错误率 {{ $value | humanizePercentage }} 超过错误预算 0.1%（能力目录 SLO 99.9%），能力编码 user-org，服务 apex-system-service"
+
+      # workflow：工作流（提供组件 apex-workflow → apex-workflow-service）
+      - alert: CapabilitySloBreachWorkflow
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="apex-workflow-service",status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="apex-workflow-service"}[5m])) > 0.001
+        for: 5m
+        labels:
+          severity: critical
+          capability: workflow
+          slo: "99.9%"
+        annotations:
+          summary: "能力 workflow 可用性低于 SLO 99.9%"
+          description: "5m 窗口 5xx 错误率 {{ $value | humanizePercentage }} 超过错误预算 0.1%（能力目录 SLO 99.9%），能力编码 workflow，服务 apex-workflow-service"
+
+      # file-storage：文件与对象存储（提供组件 apex-file → apex-file-service）
+      - alert: CapabilitySloBreachFileStorage
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="apex-file-service",status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="apex-file-service"}[5m])) > 0.001
+        for: 5m
+        labels:
+          severity: critical
+          capability: file-storage
+          slo: "99.9%"
+        annotations:
+          summary: "能力 file-storage 可用性低于 SLO 99.9%"
+          description: "5m 窗口 5xx 错误率 {{ $value | humanizePercentage }} 超过错误预算 0.1%（能力目录 SLO 99.9%），能力编码 file-storage，服务 apex-file-service"
+
+      # office-message：统一消息与协同（提供组件 apex-office → apex-office-service）
+      - alert: CapabilitySloBreachOfficeMessage
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="apex-office-service",status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="apex-office-service"}[5m])) > 0.001
+        for: 5m
+        labels:
+          severity: critical
+          capability: office-message
+          slo: "99.9%"
+        annotations:
+          summary: "能力 office-message 可用性低于 SLO 99.9%"
+          description: "5m 窗口 5xx 错误率 {{ $value | humanizePercentage }} 超过错误预算 0.1%（能力目录 SLO 99.9%），能力编码 office-message，服务 apex-office-service"
+
+      # tenant-governance：租户治理（提供组件 apex-system → apex-system-service，与 user-org 同服务）
+      - alert: CapabilitySloBreachTenantGovernance
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="apex-system-service",status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="apex-system-service"}[5m])) > 0.001
+        for: 5m
+        labels:
+          severity: critical
+          capability: tenant-governance
+          slo: "99.9%"
+        annotations:
+          summary: "能力 tenant-governance 可用性低于 SLO 99.9%"
+          description: "5m 窗口 5xx 错误率 {{ $value | humanizePercentage }} 超过错误预算 0.1%（能力目录 SLO 99.9%），能力编码 tenant-governance，服务 apex-system-service"
+
+      # integration-connector：系统集成连接器（提供组件 apex-integration → apex-integration-service）
+      - alert: CapabilitySloBreachIntegrationConnector
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="apex-integration-service",status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="apex-integration-service"}[5m])) > 0.001
+        for: 5m
+        labels:
+          severity: critical
+          capability: integration-connector
+          slo: "99.9%"
+        annotations:
+          summary: "能力 integration-connector 可用性低于 SLO 99.9%"
+          description: "5m 窗口 5xx 错误率 {{ $value | humanizePercentage }} 超过错误预算 0.1%（能力目录 SLO 99.9%），能力编码 integration-connector，服务 apex-integration-service"
+
+      # iot-device：物联网设备接入（提供组件 apex-integration → apex-integration-service，与 connector 同服务）
+      - alert: CapabilitySloBreachIotDevice
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="apex-integration-service",status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="apex-integration-service"}[5m])) > 0.001
+        for: 5m
+        labels:
+          severity: critical
+          capability: iot-device
+          slo: "99.9%"
+        annotations:
+          summary: "能力 iot-device 可用性低于 SLO 99.9%"
+          description: "5m 窗口 5xx 错误率 {{ $value | humanizePercentage }} 超过错误预算 0.1%（能力目录 SLO 99.9%），能力编码 iot-device，服务 apex-integration-service"
