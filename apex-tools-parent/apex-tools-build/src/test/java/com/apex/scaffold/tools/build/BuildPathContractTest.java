@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.w3c.dom.Element;
@@ -82,11 +83,25 @@ class BuildPathContractTest {
         assertFalse(Files.exists(group.resolve("target")));
     }
 
+    /** 测试用 POSIX shell：优先 zsh（macOS 开发机），Linux runner（无 zsh）回退 bash。 */
+    private static final String SHELL = Path.of("/bin/zsh").toFile().canExecute() ? "/bin/zsh" : "/bin/bash";
+
+    /**
+     * 本机可用的双 shell 验证列表：/bin/bash 与 /bin/zsh 存在者（Linux CI 仅 bash）。
+     *
+     * @return 可用 shell 列表
+     */
+    private static List<String> availableShells() {
+        return Stream.of("/bin/bash", "/bin/zsh")
+                .filter(shell -> Path.of(shell).toFile().canExecute())
+                .toList();
+    }
+
     @Test
     void localRepositoryGuardAcceptsDefaultAndExternalPaths() throws Exception {
         Path root = Files.createDirectory(temp.resolve("workspace"));
         Path home = Files.createDirectory(temp.resolve("home"));
-        for (String shell : List.of("/bin/bash", "/bin/zsh")) {
+        for (String shell : availableShells()) {
             Probe defaultRepo = repositoryProbe(shell, root, home, Map.of(), List.of("test"));
             assertEquals(0, defaultRepo.exitCode(), defaultRepo.output());
             assertTrue(
@@ -110,7 +125,7 @@ class BuildPathContractTest {
                 List.of("-D", "maven.repo.local=target/project-local-repo", "verify"),
                 List.of("-Dmaven.repo.local=" + root, "verify"),
                 List.of("-Dmaven.repo.local=../workspace/target/project-local-repo", "verify"))) {
-            Probe probe = repositoryProbe("/bin/zsh", root, home, Map.of(), arguments);
+            Probe probe = repositoryProbe(SHELL, root, home, Map.of(), arguments);
             assertTrue(probe.exitCode() != 0, probe.output());
             assertTrue(probe.output().contains("项目内本地仓库"), probe.output());
         }
@@ -138,7 +153,7 @@ class BuildPathContractTest {
                     : "# ignored comment\n-Dmaven.repo.local=target/project-local-repo\n";
             Path configuration = root.resolve(".mvn/" + name);
             Files.writeString(configuration, contents);
-            Probe probe = repositoryProbe("/bin/zsh", root, home, Map.of(), List.of("verify"));
+            Probe probe = repositoryProbe(SHELL, root, home, Map.of(), List.of("verify"));
             assertTrue(probe.exitCode() != 0, name + ": " + probe.output());
             Files.writeString(configuration, "# no repository override\n");
         }
@@ -160,7 +175,7 @@ class BuildPathContractTest {
         for (List<String> arguments : List.of(
                 List.of("-s", explicitSettings.toString(), "verify"),
                 List.of("--settings=" + explicitSettings, "verify"))) {
-            Probe probe = repositoryProbe("/bin/zsh", root, home, Map.of(), arguments);
+            Probe probe = repositoryProbe(SHELL, root, home, Map.of(), arguments);
             assertTrue(probe.exitCode() != 0, probe.output());
         }
     }
@@ -173,7 +188,7 @@ class BuildPathContractTest {
         Files.writeString(
                 home.resolve(".m2/settings.xml"),
                 "<settings><localRepository>${env.APEX_REPO}/target/project-local-repo</localRepository></settings>");
-        Probe settings = repositoryProbe("/bin/zsh", root, home, Map.of("APEX_REPO", root.toString()), List.of("test"));
+        Probe settings = repositoryProbe(SHELL, root, home, Map.of("APEX_REPO", root.toString()), List.of("test"));
         assertTrue(settings.exitCode() != 0, settings.output());
         Files.writeString(home.resolve(".m2/settings.xml"), "<settings/>\n");
         Path properties = temp.resolve("custom mvnd.properties");
@@ -189,18 +204,10 @@ class BuildPathContractTest {
         Path home = Files.createDirectory(temp.resolve("home"));
         Path alias = Files.createSymbolicLink(temp.resolve("alias"), root);
         Probe unsafe = repositoryProbe(
-                "/bin/zsh",
-                root,
-                home,
-                Map.of(),
-                List.of("-Dmaven.repo.local=" + alias + "/target/not-created", "test"));
+                SHELL, root, home, Map.of(), List.of("-Dmaven.repo.local=" + alias + "/target/not-created", "test"));
         assertTrue(unsafe.exitCode() != 0, unsafe.output());
         Probe sibling = repositoryProbe(
-                "/bin/zsh",
-                root,
-                home,
-                Map.of(),
-                List.of("-Dmaven.repo.local=" + temp.resolve("workspace-cache"), "test"));
+                SHELL, root, home, Map.of(), List.of("-Dmaven.repo.local=" + temp.resolve("workspace-cache"), "test"));
         assertEquals(0, sibling.exitCode(), sibling.output());
         Files.createDirectories(home.resolve(".m2"));
         Files.createSymbolicLink(home.resolve(".m2/repository"), root);
@@ -215,7 +222,7 @@ class BuildPathContractTest {
         Files.createDirectories(root.resolve(".mvn"));
         Files.writeString(root.resolve(".mvn/maven.config"), "-Dmaven.repo.local=target/project-local-repo\n");
         Probe safe = repositoryProbe(
-                "/bin/zsh",
+                SHELL,
                 root,
                 home,
                 Map.of("MAVEN_OPTS", "-Dmaven.repo.local=target/project-local-repo"),
