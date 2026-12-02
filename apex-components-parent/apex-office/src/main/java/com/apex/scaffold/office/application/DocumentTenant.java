@@ -6,7 +6,13 @@ import com.apex.scaffold.common.result.ResultCode;
 import java.util.regex.Pattern;
 import reactor.core.publisher.Mono;
 
-/** 文档业务只使用已验证的响应式租户编码。 */
+/**
+ * 文档业务只使用已验证的响应式租户编码。
+ *
+ * @author Apex Team
+ * @version 1.3.2
+ * @since 1.3.2
+ */
 public final class DocumentTenant {
     /**
      * 可信租户编码格式：1-64 位字母/数字/下划线/连字符，长度与

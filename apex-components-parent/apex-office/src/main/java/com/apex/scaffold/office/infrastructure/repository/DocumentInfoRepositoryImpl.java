@@ -17,7 +17,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
-/** 文档持久化；Office 无租户 SQL 插件，所有访问显式使用可信租户编码。 */
+/**
+ * 文档持久化；Office 无租户 SQL 插件，所有访问显式使用可信租户编码。
+ *
+ * @author Apex Team
+ * @version 1.3.2
+ * @since 1.3.2
+ */
 @Repository
 @RequiredArgsConstructor
 public class DocumentInfoRepositoryImpl implements DocumentInfoRepository {
