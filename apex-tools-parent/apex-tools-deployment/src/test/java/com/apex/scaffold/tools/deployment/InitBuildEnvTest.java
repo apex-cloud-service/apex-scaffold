@@ -27,6 +27,9 @@ class InitBuildEnvTest {
     /** 测试进程等待上限秒数。 */
     private static final int TIMEOUT_SECONDS = 10;
 
+    /** 测试用 POSIX shell：优先 zsh（macOS 开发机），Linux runner（无 zsh）回退 bash。 */
+    private static final String SHELL = Path.of("/bin/zsh").toFile().canExecute() ? "/bin/zsh" : "/bin/bash";
+
     /** 初始化脚本路径。 */
     static final Path SCRIPT = Path.of(System.getProperty(LocalDeployment.ROOT_PROPERTY))
             .resolve("scripts/build/init-build-env.sh")
@@ -124,10 +127,10 @@ class InitBuildEnvTest {
         String check = "[[ \"$APEX_TEST_ACTIVATED\" == yes ]] || exit 93\n"
                 + "[[ \"$JAVA_HOME\" == \"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem\" ]] || exit 94\n";
         List<List<String>> commands = List.of(
-                List.of("/bin/zsh", "-f", SCRIPT.toString()),
-                List.of("/bin/zsh", "-f", "-c", "source \"$1\"\n" + check, "test-init", SCRIPT.toString()),
+                List.of(SHELL, "-f", SCRIPT.toString()),
+                List.of(SHELL, "-f", "-c", "source \"$1\"\n" + check, "test-init", SCRIPT.toString()),
                 List.of(
-                        "/bin/zsh",
+                        SHELL,
                         "-f",
                         "-c",
                         "if source \"$1\"; then\n" + check + "\nelse exit $?; fi",
