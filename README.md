@@ -61,9 +61,9 @@ WebFlux 不会使 JDBC、同步 Redis 或文件操作自动变为非阻塞。项
 | `apex-tools-parent` | 4 | `apex-license-tools`、`apex-generator`、`apex-tools-deployment`、`apex-tools-build` |
 | `apex-business-parent` | 1 | 项目专属业务库聚合；当前仅含知识库 `apex-knowledge` |
 
-**聚合与继承不是同一关系**：七组均直接继承根 POM；22 个既有叶子的直接 parent 改为所属新分组。原有 13 个 `apex-services-bom` 子项目仍继承它，其中 `apex-api-contract` 聚合在 shared、`apex-integration` 聚合在 components、`apex-boot-all` 聚合在 applications，另外 11 个运行模块的聚合和继承归属均为 services。根 POM 仍保留统一版本、构建档位和质量门禁；分组 parent 不自动引入运行依赖或激活叶子打包插件。
+**聚合与继承不是同一关系**：七组均直接继承根 POM；22 个既有叶子的直接 parent 改为所属新分组。`apex-services-bom` 子项目仍继承它（knowledge 落地后为 14 项），其中 `apex-api-contract` 聚合在 shared、`apex-integration` 聚合在 components、`apex-boot-all` 聚合在 applications，另外 11 个运行模块的聚合和继承归属均为 services。根 POM 仍保留统一版本、构建档位和质量门禁；分组 parent 不自动引入运行依赖或激活叶子打包插件。
 
-2026-11-14 第二阶段完成叶子物理归位：37 个叶子模块目录位于各自分组父目录之下（如 `apex-components-parent/apex-system`），分组通过 `<module>apex-xxx</module>` 聚合同目录叶子。模块坐标、35 个原 JAR 的打包形态、业务接口、服务拓扑和端口不因分组与归位而改变；分组不承诺构建提速或产物缩小。
+2026-11-14 第二阶段完成叶子物理归位：37 个叶子模块目录位于各自分组父目录之下（如 `apex-components-parent/apex-system`），分组通过 `<module>apex-xxx</module>` 聚合同目录叶子。模块坐标、37 个 JAR 模块的打包形态、业务接口、服务拓扑和端口不因分组与归位而改变；分组不承诺构建提速或产物缩小。
 
 `apex-business-parent` 只管理未来项目业务 JAR 的模型、规则、用例、领域专属适配和业务配置；通用框架实现由 shared / components / starters 等支撑模块提供，不在 business 复制。业务仓储、Mapper / PO 仍留在本域 infrastructure 层。若另建独立运行模块，聚合并继承 `apex-services-bom`，不在 business 重复登记；2026-11-14 起知识库以 `apex-knowledge`（business）+ `apex-knowledge-service`（services，可选模块）落地，也不进入八服务标准发布集合。
 

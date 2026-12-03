@@ -109,7 +109,7 @@ interfaces → application → domain ← infrastructure
 
 根直接聚合 shared/components/starters/services/applications/tools/business 七组，递归 44 个模块、含根 reactor 45 个项目；37 个 JAR 不变。完整映射见 [README 分组表](../../README.md#maven-分组与父链)。七组 parent 均继承总根，负责配置管理和聚合，不代表生产依赖；第二阶段起叶子物理嵌套于各分组父目录。
 
-第一阶段 22 个既有叶子直接 parent 迁移到各自新分组；原有 13 个 services-bom 子继承保留，其中 api-contract / integration / boot-all 分别聚合在 shared / components / applications，其 parent 仍是 `apex-services-bom`。10 个运行模块聚合并继承 services-bom。不得为了统一外观扩散服务 BOM 管理或调整实际依赖、插件执行和业务边界。
+第一阶段 22 个既有叶子直接 parent 迁移到各自新分组；`apex-services-bom` 子继承保留（knowledge 落地后为 14 项），其中 api-contract / integration / boot-all 分别聚合在 shared / components / applications，其 parent 仍是 `apex-services-bom`。11 个运行模块聚合并继承 services-bom。不得为了统一外观扩散服务 BOM 管理或调整实际依赖、插件执行和业务边界。
 
 新增模块时：
 

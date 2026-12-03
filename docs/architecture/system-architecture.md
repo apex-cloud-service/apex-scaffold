@@ -66,7 +66,7 @@ Apex Scaffold 采用**领域驱动设计(DDD)思想,结合**响应式编程(Reac
 
 Maven 管理结构为 **7 个管理组、44 个后代、45 个 reactor 项目含根**：6 个新增 `packaging=pom` 分组加现有 `apex-services-bom`，共 8 个 POM 含根、37 个 JAR。shared / components / starters / services / applications / tools / business 分别聚合 9/6/4/11/2/4/1 个 JAR；第二阶段（2026-11-14）叶子物理位于各分组父目录之下，分组以 `<module>apex-xxx</module>` 聚合同目录叶子，不改变坐标、生产依赖或运行拓扑。
 
-22 个叶子调整直接 parent；api-contract / integration / boot-all 分别聚合到 shared / components / applications，却继续继承 services-bom，连同 10 个运行模块共 13 个 parent 不变。business 第一阶段为空，只管理项目业务库及业务专属配置 / 资源；通用框架实现在其他组，未来独立 `business-domain-service` 只归 services 聚合与继承，不重复登记到 business。管理 POM 不是新服务，不含业务实现、端口或可执行 JAR。
+22 个叶子调整直接 parent；api-contract / integration / boot-all 分别聚合到 shared / components / applications，却继续继承 services-bom，连同 11 个运行模块共 14 个 parent 不变（knowledge 落地后口径）。business 第一阶段为空，只管理项目业务库及业务专属配置 / 资源；通用框架实现在其他组，未来独立 `business-domain-service` 只归 services 聚合与继承，不重复登记到 business。管理 POM 不是新服务，不含业务实现、端口或可执行 JAR。
 
 当前运行架构为**一个网关 + 六个业务服务 + 只读查询聚合服务 + 两个辅助服务**：网关负责 JWT 验签、可信头注入、限流、灰度与熔断回退；各业务服务内部保持 DDD 四层与 WebFlux 函数式路由；查询聚合服务（`apex-aggregation-service`，8098）无数据库，仅提供统一待办等只读跨源聚合；任务代理与脱敏服务是轻量侧车，未注册 Nacos，走固定受信地址。
 

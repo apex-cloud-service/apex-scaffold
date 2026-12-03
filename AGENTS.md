@@ -33,7 +33,7 @@
 
 ### 0.3 图表资产保护（本仓库重点）
 
-1. 基线（2026-11-16，BE-001 补导出后）：`docs/` 共 1302 个文件，其中 `.svg` **247** 个、`.mmd` **68** 个，`docs/diagrams/` 为图表主库（顶层 130 SVG + 38 MMD，另有 `_templates/`、`_icon_sources/`）。
+1. 基线（2026-12-03，BE-083 登记时复核）：`docs/` 共 1487 个文件，其中 `.svg` **271** 个、`.mmd` **92** 个，`docs/diagrams/` 为图表主库（顶层 149 SVG + 57 MMD，另有 `_templates/`、`_icon_sources/`）。
 2. **禁止**删除、覆盖、重绘既有 SVG/MMD/PNG/PDF 图表；**禁止**为了"结构整齐"批量移动图表文件（会打断 `docs/**` 与 `README`、报告、测试报告中的既有引用）。
 3. 更新图表时：新增版本文件（如 `_v2`）并在 `docs/records/` 写明差异与受影响引用。
 4. 源文件与导出件必须成对保留（`.mmd` ↔ `.svg`）；**新增图必须同时提供源文件与导出件**。原 30 个仅有 `.mmd` 的存量文件已由 BE-001 于 2026-11-16 补齐同名 `.svg`，当前缺口为 **0**；`scripts/governance/verify-docs.sh` 第 6 项继续守护配对，不得删除任何源文件。
@@ -161,7 +161,7 @@ mvnd -T4 -B clean verify
 | `apex-business-parent` | 1 | 项目专属业务 JAR 库聚合；当前含知识库 `apex-knowledge`，无独立运行模块在此登记 |
 
 - 聚合、parent 继承、物理目录、生产依赖和运行部署是不同关系，完整模块映射见 [README 分组说明](README.md#maven-分组与父链)。
-- 第一阶段 22 个既有叶子的直接 parent 改为各自新分组；13 个 `apex-services-bom` 子项目保持继承。其中 api-contract 聚合在 shared、integration 聚合在 components、boot-all 聚合在 applications，10 个运行模块的聚合与继承均在 services；不为外观一致而消除三个例外或扩大服务 BOM 管理范围。
+- 第一阶段 22 个既有叶子的直接 parent 改为各自新分组；`apex-services-bom` 子项目保持继承（knowledge 落地后为 14 项：11 个运行模块 + api-contract / integration / boot-all 三个例外）。其中 api-contract 聚合在 shared、integration 聚合在 components、boot-all 聚合在 applications，11 个运行模块的聚合与继承均在 services；不为外观一致而消除三个例外或扩大服务 BOM 管理范围。
 - 第二阶段（2026-11-14）37 个叶子目录已物理移入所属分组父目录之下；三个例外叶子按聚合归属落位，`relativePath` 跨两级指向 `../../apex-services-bom/pom.xml`，其余叶子使用默认 `../pom.xml`。
 - 根保留统一版本、构建档位与质量门禁；分组 parent 只管理配置与聚合，不自动注入整套设施依赖或激活 Boot repackage / Shade。叶子依赖、scope、optional、exclusions 和打包行为仍按各 POM 保留。
 - business 只实现项目专属模型、规则、用例、领域端口、业务适配及配置；通用框架由 shared / components / starters 等支撑模块提供，不能复制安全、数据源、缓存、消息、日志或调度框架。领域专属仓储、Mapper / PO 留在业务库 infrastructure 层。
@@ -177,7 +177,7 @@ mvnd -T4 -B clean verify
 | 共享领域 | `apex-domain`：基础实体、通用事件与服务端口/Gateway 契约 |
 | 共享设施 | `apex-infrastructure-persistence`、`apex-infrastructure-cache`、`apex-infrastructure-messaging`、`apex-infrastructure-remote`、`apex-infrastructure-integration`：分别提供持久化、缓存、消息、远程调用和第三方集成能力；`apex-infrastructure` 仅保留旧坐标兼容，不再承载实现源码 |
 | 共享契约 | `apex-api-contract`：跨服务内部 API 与 DTO，无具体业务实体 |
-| 服务父 POM | `apex-services-bom`：聚合十个运行模块，保留其及 api-contract/integration/boot-all 三个例外的直接 parent 继承与原依赖管理 |
+| 服务父 POM | `apex-services-bom`：聚合 11 个运行模块，保留其及 api-contract/integration/boot-all 三个例外的直接 parent 继承与原依赖管理 |
 | 业务库 | `apex-system`、`apex-auth`、`apex-workflow`、`apex-file`、`apex-office`、`apex-integration`：`apex-integration` 含 connector（连接器/租户凭据/出站调用/入站 webhook）与 device（设备注册/影子/遥测/命令/规则）两个包结构隔离的子域；`apex-knowledge`：知识空间/文档摄取（Tika 解析/分块/向量化）/Meilisearch hybrid 检索/RAG 问答编排，能力级降级（索引/向量化/问答各自独立开关） |
 | 运行模块 | `apex-gateway`、`apex-system-service`、`apex-auth-service`、`apex-workflow-service`、`apex-file-service`、`apex-office-service`、`apex-integration-service`、`apex-aggregation-service`（只读查询聚合，无 DB/迁移/事务，仅通过 WebClient 聚合 workflow 与 office 的内部接口）、`apex-knowledge-service`（知识库可选运行模块，独立 apex_knowledge 库，端口 8100） |
 | 组合部署 | `apex-boot-all`：basic/示例/演示档单进程装配全部业务组件，仅装配不含业务实现 |

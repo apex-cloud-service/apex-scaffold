@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | apex-scaffold | `MEMORY-CARD.md` | 本目录（01–08） |
 | apex-admin-web | `MEMORY-CARD.md` | `apex-admin-web/docs/reference/ai-knowledge/` |
-| cold-chain | `MEMORY-CARD.md` | `cold-chain/.workbuddy/knowledge/`（cold 尚未迁入 `docs/`） |
+| cold-chain | `MEMORY-CARD.md` | 该仓知识库（cold 尚未迁入 `docs/`，入口见其 `MEMORY-CARD.md`） |
 
 跨仓索引：`.workbuddy/memory/CARDS.md`。**本目录的 01–08 以 apex 为主、兼顾跨仓导航**；web/cold 的细节已下沉到各自仓的知识库，避免两处维护。
 

@@ -184,7 +184,7 @@ API 接口文档、规范和版本管理。
 
 ## 🎨 架构图表
 
-完整的架构图表位于 [diagrams](./diagrams/README.md) 目录，包含 200+ 张 SVG 图表（含图标源素材）：
+完整的架构图表位于 [diagrams](./diagrams/README.md) 目录，包含 270+ 张 SVG 图表（含图标源素材）：
 
 - **系统架构**: 逻辑架构、物理架构、技术架构
 - **业务流程**: 登录认证、权限校验、工作流审批、文件上传
@@ -301,7 +301,7 @@ API 接口文档、规范和版本管理。
 | `docs/reviews/` | 方案评审、代码评审 | [reviews/README](reviews/README.md) |
 | `docs/notes/` | 调研、对接备忘、风险纪要 | [notes/README](notes/README.md) |
 
-### 图表资产（265 SVG / 86 MMD，2026-11-28 基线，禁止批量移动与删除）
+### 图表资产（271 SVG / 92 MMD，2026-12-03 基线，禁止批量移动与删除）
 
 - [图表主库](diagrams/) — 逻辑/物理/技术架构、登录鉴权、权限校验、工作流审批、文件上传、ER 图、多级缓存、限流熔断，以及 100+ 模块结构与 UML 领域模型
 - [架构设计文档](02-architecture/README.md) — DDD 四层架构、部署架构、架构演进
@@ -316,6 +316,8 @@ API 接口文档、规范和版本管理。
 - [BE-049 全模块增量评审清单](reviews/2026-11-22-full-module-code-review.md) — 45 个 reactor 项目覆盖方式、有证据的优化与 C1–C10 待评估项
 - [BE-049 执行与验证记录](records/2026-11-22-code-review-pattern-spi-lambda.md) — 兼容性优化、报告生成链修复、七次门禁过程与影响面
 - [BE-049 全量验证报告](06-testing/2026-11-22-be049-full-verify-report.md) — 45/45 SUCCESS、控制台 6740 测试 0 失败、33 项环境跳过说明
+- [文档/脚本/配置与代码实现对齐记录（2026-12-03，BE-083）](records/2026-12-03-be083-docs-config-alignment.md) — 图表基线三方统一（271/92）、services-bom 计数 11/14 对齐、verify-docs.sh 门槛更新与测试报告重生成
+- [2026-12-03 全量验证报告](06-testing/2026-12-03-full-verify-report.md) — 45/45 SUCCESS、6723 用例 0 失败 0 错误 34 跳过（BE-083 收尾复验）
 
 ### 迁入的历史资料（自 AI 私有目录迁出，内容零删改）
 
