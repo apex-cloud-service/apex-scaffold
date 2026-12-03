@@ -158,7 +158,7 @@
     <module>apex-components-parent</module>
     <!-- 存储、授权、任务与分布式事务 starter -->
     <module>apex-starters-parent</module>
-    <!-- 服务依赖管理及十个运行模块聚合，八个标准发布服务范围不变 -->
+    <!-- 服务依赖管理及 11 个运行模块聚合，八个标准发布服务范围不变 -->
     <module>apex-services-bom</module>
     <!-- 示例应用与组合装配，叶子打包行为不变 -->
     <module>apex-applications-parent</module>

@@ -55,9 +55,9 @@ MMD=$(find docs -type f -name "*.mmd" | wc -l | tr -d ' ')
 echo "  docs 文件总数：${TOTAL} (md=${MD} svg=${SVG} mmd=${MMD})"
 echo "  图表保护基线：svg=${SVG} mmd=${MMD} —— 只允许增加，禁止减少"
 
-# 基线门槛（低于基线即视为删除图表）
-[ "${SVG:-0}" -ge 247 ] && pass "SVG 图表数量不低于基线 247" || warn "SVG 图表数量低于基线 247，疑似被删除或移动"
-[ "${MMD:-0}" -ge 68 ] && pass "MMD 源文件数量不低于基线 68" || warn "MMD 源文件数量低于基线 68，疑似被删除或移动"
+# 基线门槛（低于基线即视为删除图表；基线采集 2026-12-03，BE-083）
+[ "${SVG:-0}" -ge 271 ] && pass "SVG 图表数量不低于基线 271" || warn "SVG 图表数量低于基线 271，疑似被删除或移动"
+[ "${MMD:-0}" -ge 92 ] && pass "MMD 源文件数量不低于基线 92" || warn "MMD 源文件数量低于基线 92，疑似被删除或移动"
 
 echo "== 6. MMD 源文件是否都有同名 SVG 导出件 =="
 MISSING=$(find docs -type f -name "*.mmd" | while read -r f; do
