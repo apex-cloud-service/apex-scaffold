@@ -10,10 +10,10 @@
 
 | 文件 | 标题 | 体量 |
 | --- | --- | --- |
-| `apex-scaffold-docs-and-diagrams-alignment.md` | 文档/脚本/测试对齐与图表体系完善计划 | 206 行 |
-| `gateway-resilience-enhancement-plan.md` | 平台韧性、消息、事务与可观测性增强实现方案 | 1022 行 |
-| `microservice-migration-execution-plan.md` | 微服务改造执行计划 | 315 行 |
-| `microservice-phase5-6-extraction-design.md` | 微服务化 Phase 5/6 抽取设计与可行性结论 | 199 行 |
+| [apex-scaffold-docs-and-diagrams-alignment.md](./apex-scaffold-docs-and-diagrams-alignment.md) | 文档/脚本/测试对齐与图表体系完善计划 | 206 行 |
+| [gateway-resilience-enhancement-plan.md](./gateway-resilience-enhancement-plan.md) | 平台韧性、消息、事务与可观测性增强实现方案 | 1022 行 |
+| [microservice-migration-execution-plan.md](./microservice-migration-execution-plan.md) | 微服务改造执行计划 | 315 行 |
+| [microservice-phase5-6-extraction-design.md](./microservice-phase5-6-extraction-design.md) | 微服务化 Phase 5/6 抽取设计与可行性结论 | 199 行 |
 
 ## 使用约定
 

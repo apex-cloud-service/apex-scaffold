@@ -64,6 +64,8 @@
 | [04-admin-web.md](04-admin-web.md) | 前端技术栈、页面模块、契约前缀、工程约定、风险（**摘要**；细节见该仓知识库） | 前端重大改版后 |
 | [05-cold-chain.md](05-cold-chain.md) | 冷链项目定位、17 模块、关键业务口径、当前进度、风险（**摘要**；细节见该仓记忆与知识库） | 客户项目节点后 |
 | [06-delivery-status-and-next.md](06-delivery-status-and-next.md) | 主线批次 A–E 状态、下一步、证据缺口、跨项目待办 | 每工作单元 |
+| [08-agent-tooling.md](08-agent-tooling.md) | 已安装智能体与工具清单（Skill/Agent 装在哪、怎么重装与验证生效） | 工具链安装或变更时 |
+| [PROVENANCE.md](PROVENANCE.md) | 知识库来源说明（迁自 AI 工具私有目录的入库留痕与追溯口径） | 迁移或来源口径变化时 |
 | AI 私有目录 `rag/README.md`（原文未入库） | RAG 索引范围、检索原理、评测指标、HTTP API、LLM 接入 | 检索逻辑或索引范围变更时 |
 | AI 私有目录 `ops/README.md`（原文未入库） | 漂移检测原理、`sync`/`status` 用法、日报周报月报口径 | 维护流程或报告口径变更时 |
 

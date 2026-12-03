@@ -33,6 +33,8 @@
 - [svg-code-alignment-audit-report.md](./svg-code-alignment-audit-report.md) / [svg-code-alignment-comprehensive-report.md](./svg-code-alignment-comprehensive-report.md) / [svg-fixes-summary.md](./svg-fixes-summary.md) - SVG 图表与代码对齐审计
 - [SECURITY-OPTIMIZATION-COMPLETION-REPORT.md](./SECURITY-OPTIMIZATION-COMPLETION-REPORT.md) - 安全优化完成报告
 - [reviews/](./reviews/) - 认证安全评审与修复系列（评审报告、修复计划、速查表）
+  - [reviews/security-fixes-summary.md](./reviews/security-fixes-summary.md) - 认证安全修复总结
+  - [reviews/QUICK_REFERENCE.md](./reviews/QUICK_REFERENCE.md) - 认证安全修复速查表
 
 ---
 

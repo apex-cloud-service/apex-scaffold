@@ -23,6 +23,7 @@
 - [2026-11-24 BE-063 网关蓝绿切换规格](2026-11-24-be063-gateway-blue-green.md) — Wave D2 独立于金丝雀，固定 Service 归属及有前置条件的切流和回切。
 - [2026-11-23 BE-064 构建门禁修复规格](2026-11-23-be064-build-gate-repair.md) — 保持 PMD 门禁强度，修复 Java 21 字节码兼容及握手超时测试稳定性。
 - [2026-11-23 BE-065 PMD 全仓规则修复规格](2026-11-23-be065-pmd-rule-repair.md) — 按模块修复兼容性恢复后显现的违规，不扩大排除规则。
+- [2026-11-28 BE-067~070 跟进修复联合规格](2026-11-28-be067-070-followup-remediation.md) — BE-066 对齐战役评审发现的四项代码层缺陷（interests 死白名单、Sentinel 死规则、aggregation 前缀死键、system prod 管理端口错配）的联合修复规格。
 - [2026-12-02 微服务中台成熟度评审与分阶段优化方案](2026-12-02-microservice-platform-maturity-review.md) — BE-079 **已获业主 2026-12-02 授权执行**；微服务化基本成立（证据+缺口），中台运营未成立（消费实证/SLO 度量/独立演进/运营归属四缺口）；P0 SLO 告警接线、P1 契约门禁前置（路径 B）、P2 版本映射与构建级演练、P3 生命周期流程已落地，执行记录见 records。
 - [2026-11-29 后端真微服务化与云原生容器化规格](2026-11-29-backend-microservice-cloud-native.md) — BE-073 **终版**，**待业主确认**；含 2026-11-29 真实构建/启动/资源限制实测证据，并据此发现 3 个既有缺陷（探针 401、端口错配、资源限制跨引擎不一致）。消除 OAuth2 双实现、孤儿表经收敛迁移删除、五值运行时可配置、K8s 基线、Helm 参数化、云原生过渡。与 BE-063/BE-049/BE-052/BE-059/BE-060~065/BE-071/BE-072 逐项去重见其 §11。
 
@@ -32,12 +33,12 @@
 
 | 角色 | 文件 |
 | --- | --- |
-| 主控编排与最终集成 | `ai-agents/r0-orchestrator.md` |
-| 需求拆解与任务卡 | `ai-agents/r1-task-planner.md` |
-| 后端实现（WebFlux） | `ai-agents/r2-backend-implementer.md` |
-| 接口契约守门 | `ai-agents/r3-contract-guard.md` |
-| 测试与回归 | `ai-agents/r4-test-runner.md` |
-| 评审与红线扫描 | `ai-agents/r5-reviewer.md` |
+| 主控编排与最终集成 | [r0-orchestrator.md](./ai-agents/r0-orchestrator.md) |
+| 需求拆解与任务卡 | [r1-task-planner.md](./ai-agents/r1-task-planner.md) |
+| 后端实现（WebFlux） | [r2-backend-implementer.md](./ai-agents/r2-backend-implementer.md) |
+| 接口契约守门 | [r3-contract-guard.md](./ai-agents/r3-contract-guard.md) |
+| 测试与回归 | [r4-test-runner.md](./ai-agents/r4-test-runner.md) |
+| 评审与红线扫描 | [r5-reviewer.md](./ai-agents/r5-reviewer.md) |
 
 ## 规范正文登记
 

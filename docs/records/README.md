@@ -32,6 +32,9 @@
 | --- | --- | --- |
 | 2026-11-16 | [2026-11-16-directory-normalization.md](./2026-11-16-directory-normalization.md) | 目录规范化：docs 总览表 + 7 个 README + check-doc-layout.sh（BE-034） |
 | 2026-11-16 | [2026-11-16-tech-debt-reverify.md](./2026-11-16-tech-debt-reverify.md) | BE-001/BE-017 复核（均已闭合）+ mvnd 守护进程故障与 mvn 回退 |
+| 2026-11-16 | [2026-11-16-github-remote-onboarding.md](./2026-11-16-github-remote-onboarding.md) | GitHub 远端接入记录：两仓 `origin` 配置与验证 |
+| 2026-11-16 | [2026-11-16-governance-alignment-remediation.md](./2026-11-16-governance-alignment-remediation.md) | 治理评审整改执行记录（BE-020 / FE-015） |
+| 2026-11-16 | [2026-11-16-tech-debt-be001-be017.md](./2026-11-16-tech-debt-be001-be017.md) | 技术债收口：BE-001 图表补导出 + BE-017 日志注解化 |
 | 2026-11-17 | [../specs/2026-11-17-integration-contract-repair.md](../specs/2026-11-17-integration-contract-repair.md) | BE-036 联调修复：审批 JDBC 租户传播与作用域、菜单空集合全量、授权快照未知字段容忍（受影响模块测试全绿） |
 | 2026-11-18 | [2026-11-18-javadoc-review-campaign.md](./2026-11-18-javadoc-review-campaign.md) | BE-041 全仓 Javadoc 评审：doclint 78→0 告警、53 文件纯注释修复、三批测试全绿（BE-041） |
 | 2026-11-18 | [2026-11-18-multi-agent-governance.md](./2026-11-18-multi-agent-governance.md) | BE-042 多智能体并行协作治理：R0 租约、并行准入、worktree 隔离、标准交接、独立复核与逐个集成；R5 增量复审通过并关闭 |
@@ -44,5 +47,7 @@
 | 2026-11-28 | [2026-11-28-be067-070-remediation.md](./2026-11-28-be067-070-remediation.md) | BE-067~070 跟进修复（先规格后动手）：interests 死白名单/Sentinel 死规则清理（43→42 连带同步）、aggregation todo 前缀死键迁移 + 哨兵值绑定测试、system prod 管理端口 8081→8083、根级 monitoring/ 重复目录删除；新登记 BE-071 |
 | 2026-11-28 | [2026-11-28-be071-sentinel-baseline-audit.md](./2026-11-28-be071-sentinel-baseline-audit.md) | BE-071 Sentinel 静态基线全量审计：逐条路由字面量证据（流控 8 存活/34 死、降级 2/16），SentinelConfig 手术 + 模板 JSON 同步 + 计数终值 8/2 回写五处活文档 + 13/44 号图 `_v2` 成对重绘；sentinel-rules.json 种子文件列为后续观察项 |
 | 2026-11-28 | [2026-11-28-be072-sentinel-seed-and-templates.md](./2026-11-28-be072-sentinel-seed-and-templates.md) | BE-072 动态种子对齐 + 模板遮蔽修正：种子重写为真路径规则；发现 `PATH_VARIABLE_TEMPLATES` 残留 9 退役模板且 {userId} 模板通配遮蔽 user/info/list 两条规则（从未可命中），裁剪模板清单并收敛为 6 限流/2 降级；fixture 按真实语义固化 |
+| 2026-12-02 | [2026-12-02-be079-platform-operations-execution.md](./2026-12-02-be079-platform-operations-execution.md) | BE-079 微服务中台成熟度评审方案执行记录：P0 SLO 告警接线、P1 契约门禁前置（路径 B）、P2 版本映射与构建级演练、P3 生命周期流程落地及运行级闭环实证 |
 | 2026-12-02 | [2026-12-02-be081-ci-baseline-repair.md](./2026-12-02-be081-ci-baseline-repair.md) | BE-081 CI 红基线修复：5 类既有 CI 失败（spotless/SpringDoc/网关断言/Integration 初始化 DB/OWASP）逐层修复，零门禁放宽；CI 三 job + Security Scan 全绿，NVD_API_KEY 接线闭环；独立 R5 `APPROVE_WITH_NITS`（无必须修项），任务已完成 |
 | 2026-12-03 | [2026-12-03-be083-docs-config-alignment.md](./2026-12-03-be083-docs-config-alignment.md) | BE-083 文档/脚本/配置与代码实现对齐：图表基线三方统一为 2026-12-03 实测（271 SVG / 92 MMD）、services-bom 计数 10→11 运行模块 / 13→14 继承子项目五处活文档对齐、verify-docs.sh 门槛更新、ai-knowledge 私有目录指针改写；全量 verify 45/45 SUCCESS（6723 用例 0 失败）并归档新测试报告 |
+| 2026-12-03 | [2026-12-03-be084-directory-compliance.md](./2026-12-03-be084-directory-compliance.md) | BE-084 目录规划合规整改：零文件移动，孤岛 498→479（登记 19 项、豁免桶逐桶举证）、目录总览/scripts/config 核查结论留证、BE-083 潜在私有路径残留 2 处白名单补登；门禁全绿（refs 0 / verify-strict 0 / layout 0 / 链接 4198 条 0 断裂） |
