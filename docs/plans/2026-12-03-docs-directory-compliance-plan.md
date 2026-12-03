@@ -45,14 +45,14 @@
 ### 阶段 1：登记任务与计划归位
 
 1. `docs/tasks/project-tasks.md` 登记 BE-084（P2，基线 `0e68454e`，工作区干净）。
-2. 本计划正文迁入 `docs/plans/2026-12-03-docs-directory-compliance-plan.md` 并登记 `docs/plans/README.md`；`.trae/documents/` 原位留 MIGRATED.md（沿用 BE-083 已验证流程）。
+2. 本计划正文迁入 `docs/plans/2026-12-03-docs-directory-compliance-plan.md` 并登记 `docs/plans/README.md`；原计划起草位置（AI 私有目录）留 MIGRATED.md 指针（沿用 BE-083 已验证流程）。
 
 ### 阶段 2：孤儿文档逐项处置（核心工作，只登记不移动）
 
 1. `docs/records/README.md`：补 4 行（按既有表格式：日期 | 文件链接 | 摘要）。
 2. `docs/specs/README.md`：补 1 行（2026-11-28 联合规格，摘要引自任务卡 BE-067~070）。
 3. `docs/reference/ai-knowledge/README.md`：文件索引表补 `08-agent-tooling.md`（智能体工具链说明）与 `PROVENANCE.md`（知识库来源证明）两行。
-4. `docs/plans/archived-ai-sessions/README.md`：文件清单表 4 项由 `` `xxx.md` `` 改为 `[标题](./xxx.md)` 链接（正文文字不变）。
+4. `docs/plans/archived-ai-sessions/README.md`：文件清单表 4 项由行内代码改为带标题的相对链接（正文文字不变）。
 5. `docs/reports/README.md`：`reviews/` 条目下补 2 个具体文件链接。
 6. `docs/diagrams/README.md`：补一行说明"`_icon_sources/` 为第三方图标素材库，不作导航索引（§3.5 资产保护豁免）"。
 7. 全量孤岛清单中其余项：逐项按上述原则处置；确属豁免的（素材库/历史归档）在记录文档中逐项举证。
