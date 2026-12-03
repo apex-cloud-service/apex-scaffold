@@ -62,6 +62,10 @@
 
 - [2026-11-22 全量验证报告](./2026-11-22-full-verify-report.md)：`mvnd -T4 -B clean verify` 全反应堆结果、Surefire/Failsafe 计数与环境依赖跳过项披露。当日早间 BE-044 已有一次全量 `BUILD SUCCESS`（45/45 项目，耗时 13:24，证据见[变更记录](../records/2026-11-22-code-quality-pattern-spi.md)与台账 #78）；本报告为全仓对齐战役（BE-045~BE-048）收尾复验的实测记录。
 
+## 文档/配置对齐全量验证（2026-12-03，BE-083）
+
+- [2026-12-03 全量验证报告](./2026-12-03-full-verify-report.md)：`mvnd -T4 -B clean verify` 45/45 BUILD SUCCESS（25:32）；XML 口径单元 6310 + 集成 413 = **6723 用例，0 失败 / 0 错误 / 34 跳过**；环境跳过明细（TC/RocketMQ/外部环境）与 4 条已知重复 testcase 告警同口径披露。为文档/脚本/配置与代码实现对齐（BE-083）的收尾复验；配套治理门禁（verify-docs --strict、check-doc-refs、check-doc-links 4161 链接 0 断裂等）见[变更记录](../records/2026-12-03-be083-docs-config-alignment.md)。
+
 ## 历史报告导航（均为带日期历史快照，正文命令与数据不作为现状依据）
 
 - [测试执行指南](./TEST_EXECUTION_GUIDE.md)（历史快照，2026-11-11 复核：正文 `mvn`/Java 17 命令不可直接执行）
