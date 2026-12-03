@@ -318,6 +318,7 @@ API 接口文档、规范和版本管理。
 - [BE-049 全量验证报告](06-testing/2026-11-22-be049-full-verify-report.md) — 45/45 SUCCESS、控制台 6740 测试 0 失败、33 项环境跳过说明
 - [文档/脚本/配置与代码实现对齐记录（2026-12-03，BE-083）](records/2026-12-03-be083-docs-config-alignment.md) — 图表基线三方统一（271/92）、services-bom 计数 11/14 对齐、verify-docs.sh 门槛更新与测试报告重生成
 - [2026-12-03 全量验证报告](06-testing/2026-12-03-full-verify-report.md) — 45/45 SUCCESS、6723 用例 0 失败 0 错误 34 跳过（BE-083 收尾复验）
+- [目录规划合规整改记录（2026-12-03，BE-084）](records/2026-12-03-be084-directory-compliance.md) — 零文件移动：孤岛 498→479 豁免闭环、目录总览/scripts/config 核查留证、门禁全绿（链接 4198 条 0 断裂）
 
 ### 迁入的历史资料（自 AI 私有目录迁出，内容零删改）
 

@@ -30,6 +30,9 @@ CHANGELOG.md
 # —— 本次评审/整改文档（需引用问题位置取证） ——
 docs/reviews/2026-11-16-governance-alignment-review.md
 docs/plans/2026-11-16-governance-alignment-plan.md
+# BE-083 对齐整改文档：修正表第 13 项需引用被修复的原私有路径、记录需描述迁移事实取证（BE-084 补登）
+docs/plans/2026-12-03-docs-config-code-alignment-plan.md
+docs/records/2026-12-03-be083-docs-config-alignment.md
 
 # —— 规则说明文档（本身需要列出被禁的路径模式） ——
 scripts/governance/README.md

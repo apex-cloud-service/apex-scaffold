@@ -31,5 +31,6 @@
 | 2026-11-22 | 全模块 Handler SpringDoc/Swagger 注解补齐（BE-060） | 已执行（见文末「执行结果」） | [2026-11-22-handler-annotation-completion-plan.md](./2026-11-22-handler-annotation-completion-plan.md) |
 | 2026-11-23 | 全仓中台韧性、DDD 与发布能力分波次优化（BE-063） | Wave A/B1/B2/C1/D1 已获独立 R5 `APPROVE_WITH_NITS`；Wave E 全仓 verify 被 PMD/JDK 兼容与超时测试阻断；容量/延迟基线和集群演练待后续 | [2026-11-23-platform-resilience-ddd-release.md](./2026-11-23-platform-resilience-ddd-release.md) |
 | 2026-11-29 | 后端真微服务化与云原生容器化分阶段计划（BE-073） | **待业主确认**（未执行） | [2026-11-29-backend-microservice-cloud-native.md](./2026-11-29-backend-microservice-cloud-native.md) |
-| 2026-12-03 | 文档/脚本/配置与代码实现对齐并重生成测试报告（BE-083） | 执行中 | [2026-12-03-docs-config-code-alignment-plan.md](./2026-12-03-docs-config-code-alignment-plan.md) |
+| 2026-12-03 | 文档/脚本/配置与代码实现对齐并重生成测试报告（BE-083） | 已完成 | [2026-12-03-docs-config-code-alignment-plan.md](./2026-12-03-docs-config-code-alignment-plan.md) |
+| 2026-12-03 | 目录规划合规整改与链接可用性保障（BE-084） | 执行中 | [2026-12-03-docs-directory-compliance-plan.md](./2026-12-03-docs-directory-compliance-plan.md) |
 - [2026-12-01 office 文档字符串租户隔离实施计划](2026-12-01-office-document-tenant-isolation.md) — BE-077：tenant_code 配对迁移、读写租户边界与升级回退口径。
