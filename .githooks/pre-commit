@@ -25,6 +25,13 @@ if [ -x scripts/governance/verify-docs.sh ]; then
   bash scripts/governance/verify-docs.sh 2>&1 | grep -E "^(==|  \[WARN\]|⚠️|✅)" || true
 fi
 
+# 1.5 活文档指针检查（暂存态，含 git add 的新增文件；显式输出逐文件 WARN 明细）
+# 背景：verify-docs 第 8 项只显示"发现 N 项"计数行，明细易被吞（BE-083 时序盲区，BE-084 记录 §4）
+if [ -f scripts/governance/check-doc-refs.py ]; then
+  echo "[governance] 私有路径/断链检查（暂存态，含新增文件）"
+  python3 scripts/governance/check-doc-refs.py "$ROOT" 2>&1 | grep -E "\[WARN\]|== 结果" || true
+fi
+
 # 2. 红线扫描（仅提示，不阻断）
 if [ -x scripts/governance/audit-backend-rules.sh ] && echo "$STAGED" | grep -q "\.java"; then
   echo "[governance] 检测到 Java 改动，跳过全量红线扫描（提交后请手动跑 audit-backend-rules.sh）"
