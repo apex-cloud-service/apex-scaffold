@@ -26,7 +26,7 @@
 
 如果你发现了Bug,请:
 
-1. 搜索 [Issues](https://github.com/your-org/apex-scaffold/issues) 确认是否已有人报告
+1. 搜索 [Issues](https://github.com/apex-cloud-service/apex-scaffold/issues) 确认是否已有人报告
 2. 如果没有,创建新的Issue,包含:
    - 清晰的标题
    - 复现步骤
@@ -38,7 +38,7 @@
 
 如果你想添加新功能:
 
-1. 先在 [Issues](https://github.com/your-org/apex-scaffold/issues) 中讨论
+1. 先在 [Issues](https://github.com/apex-cloud-service/apex-scaffold/issues) 中讨论
 2. 说明功能的使用场景和价值
 3. 等待维护者确认后再开始编码
 
@@ -90,7 +90,7 @@ git clone https://github.com/your-username/apex-scaffold.git
 cd apex-scaffold
 
 # 3. 添加上游远程仓库
-git remote add upstream https://github.com/your-org/apex-scaffold.git
+git remote add upstream https://github.com/apex-cloud-service/apex-scaffold.git
 
 # 4. 创建特性分支
 git checkout -b feature/your-feature-name
@@ -298,16 +298,16 @@ class UserServiceTest {
 
 ## 📞 联系方式
 
-- 💬 讨论区: [GitHub Discussions](https://github.com/your-org/apex-scaffold/discussions)
-- 🐛 问题反馈: [GitHub Issues](https://github.com/your-org/apex-scaffold/issues)
+- 💬 讨论区: [GitHub Discussions](https://github.com/apex-cloud-service/apex-scaffold/discussions)
+- 🐛 问题反馈: [GitHub Issues](https://github.com/apex-cloud-service/apex-scaffold/issues)
 - 📧 邮件: your-email@example.com
 
 ## 🙏 致谢
 
 感谢所有为Apex Scaffold做出贡献的开发者!
 
-<a href="https://github.com/your-org/apex-scaffold/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=your-org/apex-scaffold" />
+<a href="https://github.com/apex-cloud-service/apex-scaffold/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=apex-cloud-service/apex-scaffold" />
 </a>
 
 ---

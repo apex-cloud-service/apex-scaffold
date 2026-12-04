@@ -259,9 +259,9 @@ API 接口文档、规范和版本管理。
 
 ## 📮 反馈与支持
 
-- **问题反馈**: [GitHub Issues](https://github.com/your-org/apex-scaffold/issues)
-- **功能建议**: [GitHub Discussions](https://github.com/your-org/apex-scaffold/discussions)
-- **安全问题**: security@your-org.com
+- **问题反馈**: [GitHub Issues](https://github.com/apex-cloud-service/apex-scaffold/issues)
+- **功能建议**: [GitHub Discussions](https://github.com/apex-cloud-service/apex-scaffold/discussions)
+- **安全问题**: 见 [SECURITY.md](../SECURITY.md)（GitHub 私有漏洞报告，勿公开 Issue 披露）
 
 ---
 

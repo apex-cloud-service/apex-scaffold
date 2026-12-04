@@ -1,0 +1,32 @@
+Apex Scaffold
+Copyright (c) 2026 Apex Scaffold Contributors
+
+本项目的授权采用双轨模式：
+
+- 基础版（Basic）：MIT License，全文见 LICENSE。
+- 标准版 / 企业版（Standard / Enterprise）：商业授权，条款见 LICENSE-COMMERCIAL.md。
+
+第三方组件
+
+本项目通过 Maven 依赖引入第三方开源组件。各组件版权归其各自作者所有，
+并适用其自身的许可证条款，不因本项目整体授权方式而改变。
+
+- 完整依赖清单、版本与传递依赖以根 pom.xml、各模块 pom.xml 及
+  Maven 依赖解析结果为准。
+- 需要导出某一模块的实际依赖树时，可在仓库根目录执行：
+
+    source scripts/build/init-build-env.sh
+    mvnd -pl :<artifactId> -am dependency:list
+
+- 分发本项目或其构建产物时，请自行核对随附第三方组件的许可证文本与
+  署名要求，并按相应条款保留版权声明与许可证副本。
+
+商标与品牌
+
+"Apex Scaffold" 名称、标识及相关品牌素材归 Apex Scaffold Team 所有。
+MIT 许可证不授予商标使用权。
+
+文档与图表
+
+docs/ 目录下的文档与图表随仓库一同授权；引用第三方素材的图表，
+其素材版权归原权利人所有，具体来源见 docs/diagrams/ 下的说明。
