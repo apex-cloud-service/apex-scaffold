@@ -42,7 +42,7 @@ if [ -z "$noindex" ]; then pass "docs/README.md 总览已覆盖全部一级目�
 
 echo "== 4. 根目录无散落业务 Markdown =="
 # 白名单：仓库门面与许可类文档
-ROOT_ALLOW="AGENTS.md CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md LICENSE.md LICENSE-COMMERCIAL.md MEMORY-CARD.md README.md aggregation-optimization-plan.md architecture-review-report.md"
+ROOT_ALLOW="AGENTS.md CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md LICENSE.md LICENSE-COMMERCIAL.md MEMORY-CARD.md README.md SECURITY.md aggregation-optimization-plan.md architecture-review-report.md"
 stray=""
 for f in *.md; do
   [ -f "$f" ] || continue
