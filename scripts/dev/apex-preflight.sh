@@ -65,8 +65,11 @@ else
 fi
 
 # 4. AGENTS.md 附录 A 完整性
+# 附录 A 期望哈希：2026-12-05（BE-087）在 dev@4469936e 重钉。
+# 旧值 aa0c25fc… 为 2026-11-16 建立时口径；2026-12-03 的提交 3db5a2dc（BE-083）同步了附录 A 的
+# 事实表述但未重钉，本项自该提交起 FAIL。附录 A 有获授权改动时，须在同一变更内重钉并留痕。
 if [ -f AGENTS.md ]; then
-  if [ "$REPO" = "backend" ]; then H_LINES=306; H_EXPECT="aa0c25fcc3d4b32a79981efb4e01534ae68449fb320d37037263d4668d8960ed"
+  if [ "$REPO" = "backend" ]; then H_LINES=306; H_EXPECT="2747ea024f6f4be9145b6483dff0a4d41c79a669c65c6dd4fe2ef226c0386294"
   else H_LINES=712; H_EXPECT="ae5e19db9675ad33556faae36ea7007fa2011fefa7cdb35ee703bccec49db53a"; fi
   H_ACTUAL="$(tail -n ${H_LINES} AGENTS.md | shasum -a 256 | awk '{print $1}')"
   if [ "$H_ACTUAL" = "$H_EXPECT" ]; then pass "AGENTS.md 附录 A 未被改动"; else fail "AGENTS.md 附录 A 哈希变化（实际 ${H_ACTUAL}），原文区不得改动"; fi
@@ -146,13 +149,14 @@ fi
 if [ "$REPO" = "backend" ]; then
   MMD="$(find docs -name '*.mmd' 2>/dev/null | wc -l | tr -d ' ')"
   SVG="$(find docs -name '*.svg' 2>/dev/null | wc -l | tr -d ' ')"
-  if [ "${SVG}" -ge 247 ] && [ "${MMD}" -ge 68 ]; then
-    pass "图表基线达标：mmd=${MMD} svg=${SVG}（基线 68/247）"
-  elif [ "${SVG}" -ge 243 ] && [ "${MMD}" -ge 68 ]; then
-    # 允许少量差异（历史上 68/247 为 BE-001 后基线）；低于即告警
-    warn "图表数量低于基线：mmd=${MMD} svg=${SVG}（基线 68/247，只允许增加）"
+  # 基线 2026-12-03 实测（BE-083），与 scripts/governance/verify-docs.sh 的门槛同步维护
+  if [ "${SVG}" -ge 271 ] && [ "${MMD}" -ge 92 ]; then
+    pass "图表基线达标：mmd=${MMD} svg=${SVG}（基线 92/271）"
+  elif [ "${SVG}" -ge 267 ] && [ "${MMD}" -ge 92 ]; then
+    # 允许少量差异；低于即告警
+    warn "图表数量低于基线：mmd=${MMD} svg=${SVG}（基线 92/271，只允许增加）"
   else
-    fail "图表数量明显低于基线：mmd=${MMD} svg=${SVG}（基线 68/247）"
+    fail "图表数量明显低于基线：mmd=${MMD} svg=${SVG}（基线 92/271）"
   fi
   if [ -f scripts/utils/render-mermaid-svg.sh ]; then pass "存在图表渲染脚本（默认 mmdc 10）"; else warn "缺少 render-mermaid-svg.sh"; fi
 fi

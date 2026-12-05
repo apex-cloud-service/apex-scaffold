@@ -35,7 +35,8 @@ grep -q "项目治理与任务管理（2026-11-16 增补）" docs/README.md && p
 grep -q "图表资产保护" AGENTS.md && pass "AGENTS.md 含图表保护条款" || warn "AGENTS.md 缺少图表保护条款"
 
 echo "== 4. 私有目录边界（禁止存放业务正文） =="
-for d in .trae/documents .workbuddy/knowledge .zcode/plans .qoder .codex; do
+# 目录清单与 AGENTS.md §0.4、.gitignore 私有目录区块保持一致；新增 AI 工具目录时同步此处
+for d in .trae/documents .workbuddy/knowledge .zcode/plans .qoder .codex .freebuff .claude .agents .ai; do
   [ -d "$d" ] || continue
   bad=$(find "$d" -type f -name "*.md" 2>/dev/null \
     | grep -v -E "MIGRATED\.md$" \

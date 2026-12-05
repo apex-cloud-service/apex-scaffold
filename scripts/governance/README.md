@@ -17,10 +17,12 @@ bash scripts/governance/verify-docs.sh --strict   # 有问题 exit 1（可接 CI
 | 1 | 六标准目录与索引 | `docs/{tasks,specs,plans,records,reviews,notes}` 及各自 `README.md` 存在 |
 | 2 | 任务大盘口径 | `docs/tasks/project-tasks.md` 含 `P0–P3`、`待规划`、`BE-` |
 | 3 | 治理规范 | `AGENTS.md` 含第 0 章与图表保护条款；`docs/README.md` 含治理索引 |
-| 4 | 私有目录边界 | `.trae/documents`、`.workbuddy/knowledge`、`.zcode/plans` 等不得存放 >12 行的业务正文（`MIGRATED.md` 除外） |
-| 5 | 文档与图表规模 | 输出 `docs` 文件数、md/svg/mmd 数量；**门槛 svg ≥ 217、mmd ≥ 68**（低于基线即告警） |
-| 6 | MMD ↔ SVG 配对 | 列出缺同名 `.svg` 的 `.mmd`（存量 30 个，见 BE-001） |
+| 4 | 私有目录边界 | `.trae/documents`、`.workbuddy/knowledge`、`.zcode/plans`、`.qoder`、`.codex`、`.freebuff`、`.claude`、`.agents`、`.ai` 不得存放 >12 行的业务正文（`MIGRATED.md` 与迁移后留下的短指针除外）。AI 工具自动缓存的会话计划同样适用：正文迁入 `docs/plans/`，原位留带 SHA-256 的短指针 |
+| 5 | 文档与图表规模 | 输出 `docs` 文件数、md/svg/mmd 数量；**门槛 svg ≥ 271、mmd ≥ 92**（基线采集 2026-12-03，低于基线即告警；与 `scripts/dev/apex-preflight.sh` 的门槛同步维护） |
+| 6 | MMD ↔ SVG 配对 | 列出缺同名 `.svg` 的 `.mmd`（存量缺口 0；新增图必须成对提交） |
 | 7 | 迁入索引可达 | `docs/plans/archived-ai-sessions/README.md` 存在 |
+| 8 | 活文档私有路径与断链 | 调用 `check-doc-refs.sh`（见 §5），问题数计入结果 |
+| 9 | 目录结构规范化 | 调用 `check-doc-layout.sh`（见 §8），有问题计入结果 |
 
 ## 2. audit-backend-rules.sh — 后端红线扫描
 
@@ -41,8 +43,9 @@ bash scripts/governance/audit-backend-rules.sh --strict    # 有阻断项 exit 1
 | 6 | Lombok 覆盖抽样 | 手写 getter/setter 抽样前 10，人工确认 |
 | 7 | 构建环境 | `.sdkmanrc` 存在、根 POM 有 WebFlux、无 MVC starter |
 
-已知结论（2026-11-16）：`@Autowired` 0、注解式控制器 0、`BeanUtils` 0；真实阻断项仅
-`apex-shared-parent/apex-common/.../VirtualThreadBoundedExecutor.java:72`（BE-017）。
+已知结论（2026-12-05 `--strict` 实测）：无阻断项。BE-017 的唯一阻断项（`apex-common` 的
+`VirtualThreadBoundedExecutor` 手写 Logger）已于 2026-11-16 改为 `@Slf4j`；`@RestControllerAdvice`
+两处例外按 BE-004 仅展示不阻断。
 
 ## 3. 与 pre-commit 的关系
 
@@ -130,7 +133,7 @@ md 总数 772（README 38）· 被索引引用 374 · 孤岛 527
 | 断言 1 | `docs/` 下**每个一级目录都有 `README.md`**（25 个，含 `_archive/`） |
 | 断言 2 | 一级目录必须在脚本 `EXPECTED` 白名单内（新增目录要同步脚本） |
 | 断言 3 | `docs/README.md` 的「🗂 目录总览」表必须覆盖全部一级目录 |
-| 断言 4 | 仓库根目录不得散落业务 Markdown（白名单：门面 + 许可 + 2 个历史指针文件） |
+| 断言 4 | 仓库根目录不得散落业务 Markdown（白名单：门面 + 许可 + 2 个历史指针文件；2026-12-04 补 `SECURITY.md`） |
 | 阻断 | 默认警告（exit 0），`--strict` 有问题 exit 1 |
 | 接入 | `verify-docs.sh` 第 9 项 |
 
@@ -147,8 +150,10 @@ bash scripts/governance/check-doc-layout.sh --strict   # CI
 | 检查 1 | 每个服务能定位到 Flyway 迁移目录（壳模块或所属组件库）；有数据源却无迁移目录即告警 |
 | 检查 2 | 各服务在 `application*.yml` 中声明的库名（jdbc URL 的 `/dbname`） |
 | 检查 3 | 跨服务同名表检测：同一表名出现在两个服务迁移链即报告（白名单：`sys_domain_event_outbox`、`undo_log`、`flyway_schema_history`） |
-| 已知盲区 | 仅扫 `apex-services-bom`；表名取自 `CREATE TABLE` 字面量，动态建表不识别；只判断「是否被定义」不判断「是否在使用」 |
-| 判定口径 | 按**迁移文件定义**判定，不反映 `V92` 等收敛迁移执行后的库终态；真库执行收敛迁移后应复跑归零 |
+| 已知盲区 | 仅扫 `apex-services-bom`；表名取自 `CREATE TABLE` / `DROP TABLE` 字面量，动态建表不识别；只判断「是否被定义」不判断「是否在使用」。语句解析的已知限制（2026-12-05 七域迁移实测均未出现）：不识别 `RENAME TABLE`；`DROP TABLE a, b` 只识别第一张表（其余保守多计）；带 schema 前缀的 `CREATE TABLE db.t` 会把 schema 当成表名。注释已由 `strip_sql_comments()` 统一剔除：行注释（`--`、行首 `#`）与可跨行的块注释（`/* … */`）内的建表、删表都不计入；不识别字符串字面量里的 `/*` 与 `--`（七域迁移中无此写法） |
+| 判定口径 | 按**迁移链终态**判定：每个方言目录按版本顺序归并 `CREATE TABLE` / `DROP TABLE`，取每张表最后一次操作，两种方言取并集。版本号按「.」分段逐段数值排序，`V1.10` 排在 `V1.9` 之后。同一链内先建后删的表（如 system V92 清理的 31 张孤儿域表）不计为该服务定义，2026-12-05 实测 system 70 张、七个服务合计 142 行、去重后 135 张参与比对 |
+| 已登记例外 | `apex-gateway` 声明了 R2DBC 数据源但无迁移目录，以 `[KNOWN]` 展示不阻断（BE-088：访问日志表仅由 system 迁移链 V60 创建）。例外须附任务卡，关闭后移除；不得新增无任务卡的例外 |
+| 防空保护 | 迁移目录存在却提取不到任何表时判为失败，避免表名提取逻辑失效后「空集合通过」。它无法区分「提取失效」与「迁移链终态合法为空」（某服务的表被全部删尽）；当前仓库无此情形，出现时需要显式豁免 |
 | 阻断 | 默认警告（exit 0），`--strict` 有问题 exit 1 |
 
 ```bash

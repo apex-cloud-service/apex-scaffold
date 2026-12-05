@@ -7,9 +7,9 @@
 ## 固定动作
 
 ```bash
-cd /Users/work/apex-scaffold
+cd <仓库根目录>
 bash scripts/dev/apex-preflight.sh --fast --strict
-bash scripts/governance/verify-docs.sh --strict          # 图表基线 247/68
+bash scripts/governance/verify-docs.sh --strict          # 图表基线 271/92
 bash scripts/governance/check-doc-refs.sh --strict
 bash scripts/governance/audit-backend-rules.sh --strict
 bash scripts/governance/check-memory-sync.sh --strict    # 有暂存改动时校验台账

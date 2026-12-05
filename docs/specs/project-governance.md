@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 | --- | --- |
-| 文档版本 | v1.2（2026-11-18 多智能体协作增补版） |
-| 生效日期 | 2026-11-18 |
+| 文档版本 | v1.3（2026-12-05 交付合规同步版） |
+| 生效日期 | 2026-12-05 |
 | 适用范围 | apex-scaffold 全部模块与目录、全部参与者（人 + 任意 AI 智能体） |
 | 权威关系 | 本文件与 `AGENTS.md` 第 0 章同源：`AGENTS.md` 为入口索引，本文件为可独立阅读的完整正文；技术事实以 `AGENTS.md` 附录 A、`pom.xml`、`README.md` 与代码为准 |
 | 维护人 | R0 协调智能体（由用户指定）；变更需在 `docs/records/` 与记忆台账留痕 |
@@ -129,12 +129,12 @@
 
 ### 3.5 图表资产保护（刚性，本仓重点）
 
-1. 基线（2026-11-16，BE-001 补导出后）：`docs/` 共 1302 个文件，`.svg` **247**、`.mmd` **68**；`docs/diagrams/` 为图表主库（顶层 130 SVG + 38 MMD），`docs/diagrams/sequence/` 的 30 个 `.mmd` 于 2026-11-16 全部补齐同名 `.svg`。
+1. 基线（2026-12-03 复核，BE-083 同步）：`docs/` 共 1487 个文件，`.svg` **271** 个、`.mmd` **92** 个；`docs/diagrams/` 为图表主库（顶层 149 SVG + 57 MMD），另有 `_templates/`、`_icon_sources/`。原 `docs/diagrams/sequence/` 的 30 个仅有 `.mmd` 的文件已于 2026-11-16 全部补齐同名 `.svg`。
 2. **禁止**删除、覆盖、重绘既有 SVG/MMD/PNG/PDF 图表；**禁止**为「结构整齐」批量移动图表文件。
 3. 更新图表：新增版本文件（如 `_v2`）并在 `docs/records/` 写明差异与受影响引用。
 4. 源文件与导出件成对（`.mmd` ↔ `.svg`）；**新增图必须两者齐备**。
 5. 存量缺口：**0 个**（原 30 个 `.mmd` 缺同名 `.svg` 已于 2026-11-16 用 mermaid-cli 10 补导出，见 `docs/records/2026-11-16-tech-debt-be001-be017.md`）；**禁止删除任何 `.mmd` 源文件**。`verify-docs.sh` 第 6 项继续守护配对。
-6. 数量门槛写死在自检脚本（svg ≥ 247、mmd ≥ 68），低于基线即告警。
+6. 数量门槛写死在自检脚本（svg ≥ 271、mmd ≥ 92），低于基线即告警。门槛同时存在于 `scripts/governance/verify-docs.sh` 与 `scripts/dev/apex-preflight.sh`，调整时两处必须同步，并同步 `AGENTS.md` §0.3。
 
 ### 3.6 历史归档的旧路径与断链（豁免口径）
 
@@ -155,7 +155,7 @@
 | 唯一索引 | `docs/README.md` 的「🗂 目录总览」表是全部一级目录的唯一索引；新增目录必须先登记该表，再建目录 |
 | 必带 README | `docs/` 下**每个**一级目录必须有 `README.md`，写清「用途 / 收什么 / 不收什么（新内容去哪） / 索引」 |
 | 两级体系并存 | 编号体系（`00`–`08`）继续收新内容，是**架构/接口/测试报告/周期报告的权威落点**；英文专题目录（`architecture`、`api`、`reports` 等）作为**历史细分材料只读**，不再追加，避免同一主题两份口径 |
-| 根目录洁净 | 仓库根目录只允许门面/许可文档（`README.md`、`CHANGELOG.md`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`LICENSE*`、`MEMORY-CARD.md`、`AGENTS.md`）与历史迁移指针文件；业务 Markdown 一律进 `docs/` |
+| 根目录洁净 | 仓库根目录只允许门面/许可文档（`README.md`、`CHANGELOG.md`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`SECURITY.md`、`NOTICE`、`LICENSE*`、`MEMORY-CARD.md`、`AGENTS.md`）与历史迁移指针文件；业务 Markdown 一律进 `docs/` |
 | 机器校验 | `scripts/governance/check-doc-layout.sh`（接入 `verify-docs.sh` 第 9 项）断言上述四条，`--strict` 进 CI |
 
 ## 4. 多智能体协作
@@ -303,7 +303,7 @@ git worktree add ../apex-worktrees/BE-xxx -b codex/BE-xxx origin/dev
 ### 5.1 `.gitignore` 三条硬规则
 
 1. **`docs/` 必须全量入库**，禁止出现任何忽略 `docs` 的规则（含通配写法）。
-2. AI 私有目录整体忽略：`.workbuddy/`、`.trae/`、`.zcode/`、`.qoder/`、`.codex/`、`.claude/`、`.agents/`、`.ai/`。
+2. AI 私有目录整体忽略：`.workbuddy/`、`.trae/`、`.zcode/`、`.qoder/`、`.codex/`、`.claude/`、`.agents/`、`.ai/`、`.freebuff/`，以及仅含导出副本的 `.trae-html-share-packages/`。
 3. 忽略项必须带注释说明「为什么忽略、正文在哪」，禁止裸 `*.md` 模糊规则（防误伤 `docs/` 下归档件）。
 
 ### 5.2 提交纪律
@@ -447,13 +447,23 @@ git branch test master && git push -u origin test
 
 | 脚本 | 作用 | 用法 |
 | --- | --- | --- |
-| `scripts/governance/verify-docs.sh` | 六目录/索引/任务大盘/私有目录边界/**图表数量门槛 247/68**/`.mmd`↔`.svg` 配对/归档索引/**目录结构（第 9 项）** | `bash scripts/governance/verify-docs.sh` |
+| `scripts/governance/verify-docs.sh` | 六目录/索引/任务大盘/私有目录边界/**图表数量门槛 271/92**/`.mmd`↔`.svg` 配对/归档索引/活文档引用（第 8 项）/**目录结构（第 9 项）** | `bash scripts/governance/verify-docs.sh` |
 | `scripts/governance/check-doc-layout.sh` | 一级目录 README、总览表覆盖、目录白名单、根目录散落 | `bash scripts/governance/check-doc-layout.sh [--strict]` |
-| `scripts/governance/audit-backend-rules.sh` | 行首精确注解匹配：`@Autowired`、`@Controller`、`@RestControllerAdvice`（例外）、`BeanUtils`、生产代码手写 Logger、`.sdkmanrc`/WebFlux/MVC starter | `bash scripts/governance/audit-backend-rules.sh [--strict]` |
 | `scripts/governance/check-doc-refs.sh` | 活文档私有路径残留 + Markdown 断链（含白名单豁免） | `bash scripts/governance/check-doc-refs.sh [--strict]` |
+| `scripts/governance/check-memory-sync.sh` | 改动是否登记记忆台账、提交信息是否带 `memory:` 标记 | `bash scripts/governance/check-memory-sync.sh [--msg <提交信息>] [--strict]` |
+| `scripts/governance/report-doc-orphans.sh` | 孤儿文档盘点（只读，不移动、不删除） | `bash scripts/governance/report-doc-orphans.sh` |
+| `scripts/governance/audit-backend-rules.sh` | 行首精确注解匹配：`@Autowired`、`@Controller`、`@RestControllerAdvice`（例外）、`BeanUtils`、生产代码手写 Logger、`.sdkmanrc`/WebFlux/MVC starter | `bash scripts/governance/audit-backend-rules.sh [--strict]` |
+| `scripts/governance/check-service-data-ownership.sh` | 服务数据所有权与跨服务同名表（按迁移链终态判定，已登记例外以 `[KNOWN]` 展示） | `bash scripts/governance/check-service-data-ownership.sh [--strict]` |
+| `scripts/governance/check-helm-chart.sh` | Helm chart 静态约束；装有 helm 时追加 lint/template | `bash scripts/governance/check-helm-chart.sh [--strict]` |
+| `scripts/governance/check-k8s-cluster.sh` | 真实集群服务端 dry-run；集群不可达时输出「未验证」 | `bash scripts/governance/check-k8s-cluster.sh [--dry-run-only]` |
+| `scripts/dev/apex-preflight.sh` | 开工预检（分支/远端、附录 A 完整性、台账、治理脚本、图表基线、工具链） | `bash scripts/dev/apex-preflight.sh [--fast\|--commit\|--strict]` |
 | `.githooks/pre-commit` | 治理范围改动时跑自检 + 图表删除告警 + 大文件提醒 | `git config core.hooksPath .githooks` |
 
-脚本说明见 `scripts/governance/README.md`；`--strict` 才产生非零退出码，默认只警告。
+脚本说明见 `scripts/governance/README.md`；`--strict` 才产生非零退出码，默认只警告。新增检查项必须同步更新该 README 与本表。
+
+**CI 接线**：治理脚本 `--strict` 由 `.github/workflows/doc-consistency-check.yml` 在 `dev`/`test`/`master` 的推送与 PR 上执行；交付包校验由 `release.yml` 在三档打包后执行。CI 未覆盖的完整门禁范围见 `docs/08-project-management/delivery/quality-plan.md` §7.2。
+
+**附录 A 完整性**：`apex-preflight.sh` 以 `tail -n 306 | shasum -a 256` 校验 `AGENTS.md` 附录 A。附录 A 承载技术事实，获授权的事实同步会改变哈希；此类改动必须在同一变更内重钉脚本中的期望哈希，并在 `docs/records/` 留痕，否则预检持续 FAIL。
 
 ---
 
@@ -502,7 +512,7 @@ git branch test master && git push -u origin test
 - [ ] 任务已在大盘登记，优先级 P0–P3，验收标准可执行
 - [ ] 改动只覆盖任务目标，未跨模块顺手重构
 - [ ] 新文档归位六标准目录并登记 docs/README.md
-- [ ] 未删除/覆盖任何既有文档与图表；SVG ≥ 247、MMD ≥ 68
+- [ ] 未删除/覆盖任何既有文档与图表；SVG ≥ 271、MMD ≥ 92
 - [ ] 私有目录未新增业务正文
 - [ ] .gitignore 未出现忽略 docs 的规则
 - [ ] bash scripts/governance/verify-docs.sh 通过
@@ -532,7 +542,7 @@ apex-scaffold/
 │   ├── plans/archived-ai-sessions/    # .trae 迁入的设计文档 + 指针
 │   ├── archived/ai-sessions/zcode-plans/  # .zcode 迁入的 14 份计划
 │   ├── reference/ai-knowledge/        # .workbuddy 迁入的 7 份知识库
-│   └── diagrams/                      # 图表主库（247 SVG / 68 MMD，禁动）
+│   └── diagrams/                      # 图表主库（271 SVG / 92 MMD，禁动）
 ├── scripts/governance/                # 自检脚本 + README
 └── .githooks/pre-commit               # 警告模式钩子
 ```
@@ -551,3 +561,16 @@ apex-scaffold/
 5. 修正角色卡与 `AGENTS.md` 0.5 的 B1–B10 编号漂移、构建初始化命令和图表基线。
 
 完整执行证据见 `docs/records/2026-11-18-multi-agent-governance.md`，记忆台账追加条目 #53。
+
+---
+
+## 13. 2026-12-05 交付合规同步记录（v1.3）
+
+本次只做事实同步，不改变任务体系、五状态、文档归位、分支模型和后端红线：
+
+1. §3.5 图表基线与门槛同步为 2026-12-03 实测值（1487 文件 / 271 SVG / 92 MMD），与 `AGENTS.md` §0.3 一致；明确 `verify-docs.sh` 与 `apex-preflight.sh` 两处门槛须同步维护。
+2. §3.7 根目录门面清单补 `SECURITY.md`、`NOTICE`；§5.1 私有目录清单补 `.freebuff/` 与 `.trae-html-share-packages/`，与 `.gitignore` 实际区块一致。
+3. §8 脚本表补全为 10 个治理脚本与预检脚本，新增「CI 接线」与「附录 A 完整性」两条维护约定。
+4. §10 验收清单、§11 目录样例的数字随 §3.5 更新。
+
+评审结论见 `docs/reviews/2026-12-05-delivery-compliance-review.md`，执行证据见 `docs/records/2026-12-05-be087-delivery-compliance.md`。

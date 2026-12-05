@@ -93,6 +93,7 @@ bash scripts/governance/audit-backend-rules.sh   # 后端红线静态扫描（�
 ```
 
 脚本用法与实现说明见 `scripts/governance/README.md`；`--strict` 才产生非零退出码（默认只警告）。
+治理脚本 `--strict` 与交付包校验（`scripts/release/verify-distribution.sh`）已接入 CI（`.github/workflows/doc-consistency-check.yml`、`release.yml`）；图表数量门槛在 `verify-docs.sh` 与 `scripts/dev/apex-preflight.sh` 两处同步维护；附录 A 有获授权改动时，须在同一变更内重钉 `apex-preflight.sh` 的期望哈希并在 `docs/records/` 留痕。
 提交前钩子启用方式：`git config core.hooksPath .githooks`（`.githooks/pre-commit` 只警告不阻断，含图表删除告警）。
 
 ### 0.8 记忆台账、分支模型与工具链（2026-11-16 增补）

@@ -7,7 +7,7 @@
 ## 环境准备
 
 ```bash
-cd /Users/work/apex-scaffold
+cd <仓库根目录>
 source scripts/build/init-build-env.sh
 java -version && mvnd --version  # JDK 21.0.13.0+9-tem / mvnd 2.0.0-rc-3
 ```
