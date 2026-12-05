@@ -69,6 +69,9 @@ config/license/private.key
 .env
 .env.*
 !.env.example
+# 办公平台应用密钥环境文件：由 config/office-platforms.env.example 复制并填入真实密钥，
+# 文件名不以 .env 开头，上面的规则匹配不到（模板注释声称已排除，2026-12-05 补齐实际规则）
+office-platforms.env
 
 # ===== 测试与覆盖率报告 =====
 stress-test-reports/
