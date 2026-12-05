@@ -96,7 +96,7 @@
 
 ## 6. 未验证项
 
-- **CI 改动已在 GitHub 上实跑验证**，但**只有三支共有的 job 全绿**：`d4634205` 上 `dev`/`test`/`master` 的四个工作流全绿（含 SDKMAN 安装步骤、apt 装 PyYAML、`actionlint` job 与 PMD 门禁，见 §4 第 26 行）。**`master` 独占的 `build-image` 在后续 HEAD（`e9eaff2b`）仍失败**：容器内 `dependency:go-offline` 解析不到 `spring-boot-starter-parent:3.5.15`，每次随机命中一个服务。根因已定位（见 §4 第 27 行）：镜像源配置写在了不被读取的路径，且重试清的是与失败标记无关的目录。两处已修，**尚待在 `master` 上重跑确认 8/8**——在此之前不得把该 job 记为通过。
+- **CI 改动已在 GitHub 上完整实跑验证**（`c50d5e5f`）：`dev`/`test`/`master` **三支 × 四个工作流 = 12/12 全部 success**，含 SDKMAN 安装步骤、apt 装 PyYAML、`actionlint` job、PMD 门禁，以及 `master` 独占的 `build-image` **8/8 镜像全部成功**。该 job 曾在 `e9eaff2b` 上因容器内 `dependency:go-offline` 解析不到 `spring-boot-starter-parent:3.5.15` 而随机失败，根因是镜像源路径不被读取 + 重试清理错目录（见 §4 第 27 行），修复后 8/8 通过。
 - 仍未验证：`release.yml` 的标签触发路径（需打 `v*` 标签）与 Release 产物上传、`build-image` 的 registry push（无凭据时按设计跳过）。
 - `helm lint` / `helm template` 已在本机 helm 3.16 上实际执行并通过（见 §5）；**真实集群服务端 dry-run 未执行**——`kubectl` 的 context 为 `orbstack`，但本机 K8s 未启动（`127.0.0.1:26443` 拒绝连接），`check-k8s-cluster.sh` 会按设计标注「未验证」。
 - `actionlint` 已在本机安装并实跑（0 问题）；但工作流在 GitHub 运行器上的真实执行仍未验证。
