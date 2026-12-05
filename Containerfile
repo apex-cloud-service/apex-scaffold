@@ -120,7 +120,13 @@ COPY scripts/build/init-build-env.sh scripts/build/init-build-env.sh
 # 预下载依赖（仅 source 模式；prebuilt 模式直接使用宿主产物，不联网、不编译）。
 # 容器内使用基础镜像自带的 mvn（3.9.x），不依赖 mvnd/SDKMAN：
 # 项目脚本 init-build-env.sh 会强制校验 mvnd 与固定 JDK，仅适用于开发机/CI 宿主机。
-RUN if [ "${BUILD_MODE}" = "source" ]; then mvn -B -q dependency:go-offline; else echo "prebuilt 模式：跳过依赖预下载"; fi
+# 带一次重试：镜像走阿里云公共仓库，偶发 5xx/超时会让首次解析 parent POM 失败
+# （实测 2026-12-05 三次 master 构建中各有一个服务随机失败在
+#  "Non-resolvable parent POM … spring-boot-starter-parent"），失败与具体服务无关。
+RUN if [ "${BUILD_MODE}" = "source" ]; then \
+      mvn -B -q dependency:go-offline \
+      || (echo "首次依赖预下载失败，清理缓存后重试一次"; rm -rf ~/.m2/repository/.cache; mvn -B -q dependency:go-offline); \
+    else echo "prebuilt 模式：跳过依赖预下载"; fi
 
 # 下载 SkyWalking Java Agent（供运行时 -javaagent 接入，替代原 Zipkin/Brave）。
 # 可选：BUNDLE_SKYWALKING_AGENT=false 时跳过下载与打包，运行阶段需同时设置
