@@ -1,8 +1,8 @@
 # 验收方案
 
-> **版本**: v1.0
-> **核对日期**: 2026-10-30
-> **基线提交**: `b8e5733`
+> **版本**: v1.1
+> **核对日期**: 2026-12-05
+> **基线提交**: `4469936e`（`dev`；2026-10-30 建立时为 `b8e5733`）
 > **维护者**: Apex Team
 
 本文档定义交付验收的验收项、判定标准、证据要求与准出条件。**离线可验证项**与**在线运行项**分开判定，缺少环境取证的项不得记为通过。
@@ -61,6 +61,7 @@
 | B-05 | 文档齐全 | 按 [交付物清单](./deliverables.md) §4 白名单核对 | 包内文档清单 |
 | B-06 | 校验和 | 提供 SHA-256 | 校验文件 |
 | B-07 | 构建残渣 | 无 `consumer-*.pom`、`resume.properties`、`failsafe-summary.xml` | 目录扫描 |
+| B-08 | 交付包完整性 | `scripts/release/verify-distribution.sh` 对三档包全部通过 | 脚本输出 |
 
 ### 3.3 契约与文档
 
@@ -71,6 +72,7 @@
 | C-03 | 文档链接 | `scripts/ci/check-doc-links.sh` 零断链 | 脚本输出 |
 | C-04 | 配置项一致 | `check-doc-consistency.sh` 通过 | 脚本输出 |
 | C-05 | 迁移双库一致 | 每域 MySQL/PostgreSQL 版本集合相同 | `FlywayMigrationVersionTest` |
+| C-06 | 治理门禁 | `verify-docs.sh` / `check-doc-layout.sh` / `check-doc-refs.sh` 三个 `--strict` 均 0 项 | 脚本输出 |
 
 ---
 
@@ -119,7 +121,7 @@
 | # | 验收项 | 判定标准 |
 | --- | --- | --- |
 | G-01 | 监控指标 | Prometheus 可抓取 `/actuator/prometheus` |
-| G-02 | 告警规则 | 13 条告警规则加载成功 |
+| G-02 | 告警规则 | 13 条基础告警规则与 8 条能力 SLO 告警规则加载成功 |
 | G-03 | Grafana | 大盘可展示核心指标 |
 | G-04 | 日志 | traceId 贯通，无敏感信息明文 |
 | G-05 | 备份恢复 | 备份脚本执行成功，恢复演练通过 |
@@ -139,6 +141,8 @@
 | 对象存储 | 配置云桶凭据 | 上传下载正常 |
 | Keycloak OIDC | 部署 Keycloak | 登录跳转与用户同步正常 |
 | 多端登录 | 小程序/公众号凭据 | 各端登录与会话独立 |
+| 知识库 | 部署 Meilisearch，创建 `apex_knowledge` 库，单独构建部署 `apex-knowledge-service` | 文档摄取、混合检索、问答按各自开关逐项验收；索引 / 向量化 / 问答三项能力独立降级 |
+| 设备接入 | 部署 EMQX（MQTT Broker） | 设备注册、遥测上报与命令下发正常 |
 
 > Seata 的 AT/SAGA/XA 模式在缺少 TC 或双库时测试会跳过，**跳过不计为通过**。
 
@@ -177,7 +181,7 @@
 
 ## 6. 验收记录模板
 
-每个版本复制一份记录，归档到 `docs/08-project-management/reports/`：
+每个版本复制一份记录，归档到 `docs/08-project-management/reports/`，并在 [变更记录索引](../../records/README.md) 登记指针：
 
 ```
 版本：
@@ -186,7 +190,7 @@ Git 提交：
 构建时间：
 档位：
 测试统计：Surefire / Failsafe / 跳过
-离线验收：A-01..C-05 逐项结果
+离线验收：A-01..A-07、B-01..B-08、C-01..C-06 逐项结果
 在线验收：D/E/F/G 逐项结果与环境说明
 未验证项及原因：
 已知问题：

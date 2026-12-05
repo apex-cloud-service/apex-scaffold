@@ -1,11 +1,11 @@
 # 质量与验证计划
 
-> **版本**: v1.0
-> **核对日期**: 2026-10-30
-> **基线提交**: `b8e5733`
+> **版本**: v1.1
+> **核对日期**: 2026-12-05
+> **基线提交**: `4469936e`（`dev`；2026-10-30 建立时为 `b8e5733`）
 > **维护者**: Apex Team
 
-本文档定义交付质量的判定方式：用哪些门禁、覆盖什么范围、以什么证据判定通过。**门禁通过不等于运行验收通过**，两类证据分别登记。
+本文档定义交付质量的判定方式：用哪些门禁、覆盖什么范围、以什么证据判定质量。**门禁通过不等于运行验收通过**，两类证据分别登记。
 
 ---
 
@@ -22,6 +22,7 @@
 | 数据库迁移 | MySQL / PostgreSQL 版本集合一致 | `FlywayMigrationVersionTest` |
 | 接口文档一致性 | 路由与 OpenAPI 声明一致 | `RouterOpenApiCoverageTest` |
 | 文档链接 | 零断链 | `scripts/ci/check-doc-links.sh` |
+| 文档与仓库治理 | 自检 0 项 | `scripts/governance/*.sh --strict`（见 §3.3） |
 
 > 覆盖率阈值、排除项与模块生效范围以父 POM 的有效配置和实际报告为准，不以文档描述代替。
 
@@ -61,15 +62,27 @@ mvnd -T4 -B clean verify
 
 **通过标准**：反应堆全部模块 `BUILD SUCCESS`，测试 `Failures: 0 / Errors: 0`。
 
-### 3.3 文档门禁
+### 3.3 文档与治理门禁
+
+治理脚本默认只警告，`--strict` 才产生非零退出码；下表统一按 `--strict` 执行。
 
 | 命令 | 校验内容 |
 | --- | --- |
+| `bash scripts/governance/verify-docs.sh --strict` | 六标准目录与索引、任务大盘、私有目录边界、图表数量门槛（SVG ≥ 271 / MMD ≥ 92）、`.mmd`↔`.svg` 配对、目录结构 |
+| `bash scripts/governance/check-doc-layout.sh --strict` | `docs/` 一级目录 README、总览表覆盖、根目录散落业务文档 |
+| `bash scripts/governance/check-doc-refs.sh --strict` | 活文档私有路径残留与 Markdown 断链（含白名单豁免） |
+| `bash scripts/governance/check-memory-sync.sh --msg "<提交信息>"` | 改动是否登记记忆台账、提交信息是否带 `memory:` 标记 |
+| `bash scripts/governance/audit-backend-rules.sh --strict` | 后端编码红线静态扫描（注解式控制器、`@Autowired`、`BeanUtils`、手写 Logger、构建环境） |
+| `bash scripts/governance/check-helm-chart.sh` | Helm chart 静态约束；环境装有 helm 时追加 `helm lint` 与 `helm template`，未装时明确输出「未验证」 |
+| `bash scripts/governance/check-service-data-ownership.sh --strict` | 服务数据所有权与跨服务同名表 |
 | `bash scripts/ci/check-doc-links.sh` | 全仓 Markdown 本地路径、大小写、锚点 |
 | `bash scripts/ci/check-doc-consistency.sh` | 版本号一致性、环境变量文档覆盖、Handler Javadoc、路由文档存在性、Flyway 命名规范 |
 | `bash scripts/ci/check-springdoc-coverage.sh` | SpringDoc 注解覆盖率阈值 |
+| `bash scripts/ci/check-api-contract-gate.sh --strict` | 契约敏感路径变更是否附随 `docs/specs/` 规格 |
+| `bash scripts/dev/apex-preflight.sh` | 开工预检：分支与远端、附录 A 完整性、台账、治理脚本、图表基线、工具链（`--fast` 跳过远端与治理自检，`--commit` 追加台账暂存检查） |
 
 > 链接检查依赖 `apex-tools-deployment/target/local-deployment.jar`；JAR 缺失时脚本会自动构建。
+> `check-service-data-ownership.sh` 对 `apex-gateway` 以 `[KNOWN]` 例外展示（访问日志库无迁移链，见 [风险登记册](./risk-register.md) R-12），不阻断。
 
 ---
 
@@ -85,6 +98,7 @@ mvnd -T4 -B clean verify
 | `SystemServiceBoundaryTest` | apex-system-service | 扫描声明与类可加载性 | 实际服务启动 |
 | `FlywayMigrationVersionTest` | apex-system | MySQL/PostgreSQL 版本集合一致与连续性 | SQL 语义等价 |
 | `PersistenceContractTest` | apex-auth | auth domain 与持久化边界 | 业务逻辑 |
+| `BuildManifestSyncTest` | apex-tools-build | 模块注册表与根 POM 递归聚合集合、打包插件、`release.sh` 服务清单一致 | 运行期装配 |
 
 > 这些检查只覆盖其声明范围。业务变更还需验证实际调用链、失败路径、事务回滚与权限行为。
 
@@ -94,39 +108,46 @@ mvnd -T4 -B clean verify
 
 | 模块 | 测试类数量 | 说明 |
 | --- | --- | --- |
-| `apex-system` | 244 | 主要业务域 |
-| `apex-auth` | 61 | 认证域 |
-| `apex-common` | 52 | 共享工具与注解 |
-| `apex-office-service` | 39 | 办公服务与迁移 |
-| `apex-auth-service` | 24 | 认证服务与集成测试 |
-| `apex-infrastructure-messaging` | 22 | 消息与 Outbox |
-| `apex-infrastructure-cache` | 18 | 缓存 |
-| `apex-gateway` | 18 | 路由与熔断 |
-| `apex-workflow-service` | 17 | 工作流服务 |
-| `apex-infrastructure-integration` | 15 | 第三方集成 |
+| `apex-system` | 274 | 主要业务域 |
+| `apex-auth` | 65 | 认证域 |
+| `apex-common` | 61 | 共享工具与注解 |
+| `apex-office-service` | 42 | 办公服务与迁移 |
+| `apex-auth-service` | 30 | 认证服务与集成测试 |
+| `apex-integration` | 28 | 连接器与设备接入 |
+| `apex-infrastructure-messaging` | 26 | 消息与 Outbox |
+| `apex-gateway` | 24 | 路由与熔断 |
+| `apex-office` | 21 | 办公域 |
+| `apex-infrastructure-cache` | 21 | 缓存 |
+| `apex-workflow-service` | 20 | 工作流服务 |
+| `apex-knowledge` | 17 | 知识库域 |
+| `apex-infrastructure-integration` | 16 | 第三方集成 |
 | `apex-infrastructure-persistence` | 14 | 持久化与数据权限 |
-| `apex-office` | 13 | 办公域 |
-| `apex-file` | 9 | 文件域 |
+| `apex-knowledge-service` | 11 | 知识库服务 |
+| `apex-tools-deployment` | 10 | 运维工具 |
+| `apex-file` | 10 | 文件域 |
+| `apex-aggregation-service` | 8 | 只读聚合 |
+| `apex-file-service` | 8 | 文件服务 |
 | `apex-infrastructure-remote` | 8 | 远程调用 |
-| `apex-tools-deployment` | 8 | 运维工具 |
-| `apex-file-service` | 7 | 文件服务 |
-| `apex-api-contract` | 6 | 跨服务契约 |
-| `apex-workflow` | 5 | 工作流域 |
-| `apex-system-service` | 2 | 启动装配 |
-| `apex-domain` | 1 | 基础实体 |
+| `apex-seata-spring-boot-starter` | 8 | 分布式事务模式 |
+| `apex-integration-service` | 7 | 集成服务装配 |
+| `apex-workflow` | 6 | 工作流域 |
+| `apex-boot-all` | 5 | 组合装配 |
+| `apex-tools-build` | 5 | 构建管理 |
+| `apex-api-contract` | 4 | 跨服务契约 |
 | `apex-example` | 4 | 示例与能力集成 |
-| `apex-generator` | 1 | 代码生成 |
-| `apex-seata-spring-boot-starter` | 7 | 分布式事务模式 |
+| `apex-storage-spring-boot-starter` | 4 | 存储策略 |
 | `apex-job-spring-boot-starter` | 3 | 任务执行器 |
 | `apex-masking-service` | 3 | 脱敏服务 |
 | `apex-job-service` | 2 | 任务代理 |
 | `apex-license-spring-boot-starter` | 2 | 授权校验 |
-| `apex-storage-spring-boot-starter` | 2 | 存储策略 |
-| `apex-license-tools`、`apex-infrastructure` | 0 | 无测试 |
+| `apex-system-service` | 2 | 启动装配 |
+| `apex-domain` | 1 | 基础实体 |
+| `apex-generator` | 1 | 代码生成 |
+| `apex-infrastructure`、`apex-license-tools` | 0 | 旧坐标兼容聚合 / 无测试 |
 
-**合计**: 607 个测试类（2026-10-30 统计）。
+**合计**: 771 个测试类（2026-12-05 统计，覆盖全部 37 个 JAR 模块）。
 
-> 数量为 `src/test` 下 `*Test.java` 文件数（2026-10-30 统计），不等于用例数，也不代表全部通过。通过与否以最近一次 `verify` 的实际报告为准。
+> 数量为各模块 `src/test` 下 `*Test.java` 文件数（2026-12-05 统计），不等于用例数，也不代表全部通过。通过与否以最近一次 `verify` 的实际报告为准。
 
 ---
 
@@ -134,18 +155,22 @@ mvnd -T4 -B clean verify
 
 | 证据 | 位置 | 结论 | 时效 |
 | --- | --- | --- | --- |
-| 完整回归门禁 | [虚拟线程压测报告](../../06-testing/virtual-thread-bench/20261027/report.md) | `mvnd -T4 -B clean verify` BUILD SUCCESS，31 模块，Surefire 5057 / Failsafe 389，`Failures: 0 / Errors: 0` | 2026-10-27，早于 `b8e5733` |
+| 完整回归门禁 | [2026-12-03 全量验证报告](../../06-testing/2026-12-03-full-verify-report.md) | `mvnd -T4 -B clean verify` 45/45 BUILD SUCCESS（25 分 32 秒）；单元 6310 + 集成 413 = 6723 用例，`Failures: 0 / Errors: 0`，34 跳过（均为 TC/双库、RocketMQ 等外部环境依赖） | 2026-12-03，`dev` |
+| 完整回归门禁（历史） | [虚拟线程压测报告](../../06-testing/virtual-thread-bench/20261027/report.md) | `mvnd -T4 -B clean verify` BUILD SUCCESS，31 模块，Surefire 5057 / Failsafe 389，`Failures: 0 / Errors: 0` | 2026-10-27，早于 `b8e5733` |
 | 各模块测试报告 | [TEST_REPORT.md](../../06-testing/TEST_REPORT.md)、[gateway](../../06-testing/gateway-module-test-report.md)、[workflow](../../06-testing/workflow-module-test-report.md)、[contract](../../06-testing/contract-module-test-report.md)、[auth-center JWT/JWKS](../../06-testing/auth-center-jwt-jwks-test-report.md) | 模块级结论，范围见各报告 | 2026-10-29 前后 |
 | 微服务验收 | [microservice-acceptance-checklist.md](../checklists/microservice-acceptance-checklist.md) | 离线项已满足，在线项待环境 | 2026-10-12 |
 | Python→Java 工具迁移 | [迁移总结](../../06-testing/python-to-java-tools-migration-summary-20261021.md) | 链接检查器已 Java 化 | 2026-10-21 |
+| 真实集群清单校验 | [治理脚本说明 · check-k8s-cluster 实测记录](../../../scripts/governance/README.md) | OrbStack K8s 上 helm 渲染 50/50、原生清单 3 文件通过服务端 dry-run；仅覆盖单服务（脱敏服务） | 2026-11-29 |
 
-> **时效声明**：上述证据均在 `b8e5733` 之前或同期产出，仅覆盖当时基线。原登记的未提交 V70～V72 迁移已于 2026-10-31 随 `0e9dba36` 入库（[风险登记册](./risk-register.md) R-01 已于 2026-11-14 关闭）；其后的微服务分组实施另有完整门禁记录（见 [Maven 分组方案](../plans/maven-parent-grouping-optimization-plan.md) 第 14 节，2026-11-13 `clean verify` 43/43 项目通过）。发布前仍必须以当前基线重跑完整门禁。
+> **时效声明**：每份证据只覆盖产出时的基线。原登记的未提交 V70～V72 迁移已于 2026-10-31 随 `0e9dba36` 入库（[风险登记册](./risk-register.md) R-01 已于 2026-11-14 关闭）。发布前仍必须以当前基线重跑完整门禁。
 
 ---
 
-## 7. 本次变更的验证范围
+## 7. 验证范围
 
-本次仅新增文档，未修改代码、配置或迁移。实际执行的检查：
+### 7.1 文档集建立时的验证（2026-10-30）
+
+当时仅新增文档，未修改代码、配置或迁移。实际执行的检查：
 
 | 检查 | 命令 | 结果 |
 | --- | --- | --- |
@@ -153,7 +178,20 @@ mvnd -T4 -B clean verify
 | 空白错误 | `git diff --check` | 通过 |
 | 事实抽样复核 | 人工比对源码/配置 | 见各文档“证据”列 |
 
-**未执行**：Java 编译、单元测试、Failsafe、Spotless、PMD、JaCoCo。本次不宣称代码回归通过。
+**未执行**：Java 编译、单元测试、Failsafe、Spotless、PMD、JaCoCo。
+
+### 7.2 CI 覆盖边界（2026-12-05）
+
+| 工作流 | 实际执行 | 不覆盖 |
+| --- | --- | --- |
+| `ci-cd.yml` · 代码质量 | `clean compile spotless:check`、`pmd:check`、SpringDoc 覆盖率、契约变更门禁 | JaCoCo |
+| `ci-cd.yml` · 单元测试 | `-P basic` 下 `clean test jacoco:report` | 只出报告，不判定覆盖率阈值；只跑 basic 档 |
+| `ci-cd.yml` · 集成测试 | `-P standard` 下 failsafe 套件 | 显式跳过 JaCoCo 与单元测试 |
+| `doc-consistency-check.yml` | 文档一致性 + 治理脚本 `--strict` 门禁 | — |
+| `doc-link-check.yml` | 内部链接检查（阻断）；外链巡检（不阻断） | — |
+| `release.yml`（标签触发） | `mvnd -T4 -B test` 后三档打包与交付包校验 | 完整 Failsafe 套件与 JaCoCo 阈值 |
+
+> **完整门禁（全量 Failsafe + JaCoCo 阈值）在 CI 中不执行**。发布候选版本的 A-01、A-06 证据必须由同一提交上的本地 `mvnd -T4 -B clean verify` 记录提供，不得以 CI 绿灯替代。
 
 ---
 
@@ -168,7 +206,8 @@ mvnd -T4 -B clean verify
 - [ ] 服务间路由与鉴权联调通过
 - [ ] 许可与授权路径验证（有效 License 放行、无效降级）
 - [ ] 文档链接检查通过
-- [ ] 交付物完整性校验（见 [交付物清单](./deliverables.md) §5）全部通过
+- [ ] 治理门禁 0 项（`verify-docs.sh` / `check-doc-layout.sh` / `check-doc-refs.sh` 三个 `--strict`，`audit-backend-rules.sh --strict` 无阻断）
+- [ ] 交付物完整性校验（见 [交付物清单](./deliverables.md) §5）对三档包全部通过
 
 ---
 

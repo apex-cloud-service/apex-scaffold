@@ -1,8 +1,8 @@
 # 变更与配置控制
 
-> **版本**: v1.0
-> **核对日期**: 2026-10-30
-> **基线提交**: `b8e5733`
+> **版本**: v1.1
+> **核对日期**: 2026-12-05
+> **基线提交**: `4469936e`（`dev`；2026-10-30 建立时为 `b8e5733`）
 > **维护者**: Apex Team
 
 本文档规定交付版本、数据库迁移、运行配置与接口契约的变更方式。目标是不让“已交付的东西”在客户不知情的情况下改变。
@@ -44,7 +44,7 @@
 | 已执行迁移不可修改 | 修改会导致 Flyway checksum 不匹配，存量环境启动失败 |
 | 只追加新版本 | 修正历史问题用新版本脚本，不改旧脚本 |
 | 双库成对维护 | 每个版本同时提供 MySQL 与 PostgreSQL 脚本 |
-| 版本链按域独立 | system、auth、workflow、file、office 各自编号，不能按全仓最大值编排 |
+| 版本链按域独立 | system、auth、workflow、file、office、integration、knowledge 各自编号，不能按全仓最大值编排 |
 | 命名固定 | `V{版本号}__{描述}.sql`，双下划线 |
 
 ### 2.2 变更流程
@@ -105,6 +105,7 @@ Flyway 社区版不支持自动回滚。交付约定：
 | `APEX_LICENSE_FILE` / 公钥 | 商业版必须配置有效授权 |
 | `APEX_TRUSTED_PROXY_CIDRS` | 网关后方部署必须配置，否则限流按单一 IP 误伤 |
 | CORS 允许来源 | 生产不得为通配 |
+| `SEATA_SECURITY_SECRET_KEY`、`SEATA_DB_PASSWORD`、`SEATA_CONSOLE_PASSWORD` | 启用 Seata TC 时必须替换；`config/seata/server.yml` 模板缺省为公开默认值或缺省口令 |
 
 > 具体变量含义与校验行为见 [配置说明](../../05-operations/configuration.md) 与 [.env.example](../../../.env.example)。
 
@@ -127,7 +128,7 @@ Flyway 社区版不支持自动回滚。交付约定：
 | --- | --- | --- |
 | 对外 API | `/api/v1/**`、`/api/v2/**`、`/admin-api/v1/**`、`/auth/v1/**` | 变更需版本化或保持向后兼容 |
 | 内部服务 API | `/internal/v1/**` | 仅集群内直连，变更需同步调用方 |
-| 跨服务契约 | [apex-api-contract](../../../apex-shared-parent/apex-api-contract/src/main/java/com/apex/scaffold/contract/) | Feign 接口与事件 DTO，需双方同步发布 |
+| 跨服务契约 | [apex-api-contract](../../../apex-shared-parent/apex-api-contract/src/main/java/com/apex/scaffold/contract/) | 跨服务内部 API 与共享 DTO；服务间调用统一使用 `WebClient`，不引入 Feign；变更须双方同步并附 `docs/specs/` 规格 |
 | 管理端契约 | 前端独立仓库 | 菜单组件字段与 API 需与前端对齐 |
 
 ### 4.2 不兼容变更的判定
@@ -146,11 +147,11 @@ Flyway 社区版不支持自动回滚。交付约定：
 | --- | --- |
 | 路由与 SpringDoc 声明一致 | `RouterOpenApiCoverageTest` |
 | 路由登记完整 | [API_ROUTES.md](../../03-api/API_ROUTES.md) 与 `check-doc-consistency.sh` |
-| Feign 契约签名 | `FeignContractSignatureTest` |
+| 契约敏感变更附规格 | [check-api-contract-gate.sh](../../../scripts/ci/check-api-contract-gate.sh) `--strict` |
 | 事件契约 | `WorkflowEventContractTest` |
 | OpenAPI 快照 | [docs/03-api/openapi/](../../03-api/openapi/) 归档对比 |
 
-> OpenAPI 归档当前为 1.2.0（2026-10-01），晚于该日期的接口变更**没有**快照对比。交付前应重新导出。
+> OpenAPI 归档当前为 1.2.0（2026-10-01），晚于该日期的接口变更**没有**快照对比（[风险登记册](./risk-register.md) R-11）。交付前应重新导出。
 
 ---
 
@@ -170,21 +171,26 @@ Flyway 社区版不支持自动回滚。交付约定：
 
 ### 6.1 提交规范
 
-- 使用 Conventional Commits：`type(scope): 描述`。
-- 按主题分组提交，一次提交只做一件事。
-- 提交前检查暂存范围，不混入无关改动与构建产物。
-- 不提交 `.env`、私钥、证书、真实配置。
+- 使用 Conventional Commits：`type(scope): 描述`；提交信息末行写 `memory: 07-change-memory.md#<条目编号>`，纯机械改动写 `memory: n/a（原因）`。
+- 每次改动在 `docs/reference/ai-knowledge/07-change-memory.md` 追加一条（日期 / 类型 / 摘要 / 提交 / 证据 / 影响面），与改动同一次提交完成。
+- 按主题分组提交，一次提交只做一类改动；文档治理与功能改动不同批。
+- 日常开发与文档治理在 `dev` 提交；`master`、`test` 仅在发布时以 `--ff-only` 从 `dev` 合入。
+- 提交前启用钩子（`git config core.hooksPath .githooks`，每人一次）并执行 `bash scripts/dev/apex-preflight.sh --commit`，`FAIL>0` 不得提交。
+- 不提交 `.env`、私钥、证书、真实配置与构建产物。
+- 不得为通过门禁而放宽检查、跳过测试或删除断言。
+
+规则原文见 [项目治理规范](../../specs/project-governance.md) §5 与 `AGENTS.md` 第 0.6、0.8 节。
 
 ### 6.2 发布流程
 
 ```
 1. 确认工作区干净（git status 无未提交改动）
-2. 确认 CHANGELOG 已更新
-3. 打 Git 标签 v<版本>
-4. 全量门禁 mvnd -T4 -B clean verify
-5. 生成三档产物并校验
+2. 确认 CHANGELOG 已更新（把 [Unreleased] 收敛为版本号）
+3. 在 dev 执行完整门禁 mvnd -T4 -B clean verify
+4. dev 以 --ff-only 合入 master 与 test
+5. 在 master 的交付提交上打 Git 标签 v<版本>（标签流水线执行三档打包与交付包校验）
 6. 生成 SHA-256 校验和
-7. 按交付物清单核对包内容
+7. 按交付物清单核对包内容（verify-distribution.sh）
 8. 归档发布记录
 ```
 

@@ -1,8 +1,8 @@
 # 交付交接清单
 
-> **版本**: v1.0
-> **核对日期**: 2026-10-30
-> **基线提交**: `b8e5733`
+> **版本**: v1.1
+> **核对日期**: 2026-12-05
+> **基线提交**: `4469936e`（`dev`；2026-10-30 建立时为 `b8e5733`）
 > **维护者**: Apex Team
 
 本文档是交付执行清单，分为交付前、交付中、交付后三段。每项必须打勾并填写执行人或证据，未完成项必须在“例外说明”中登记。
@@ -28,22 +28,25 @@
 - [ ] `mvnd -T4 -B clean verify` BUILD SUCCESS
 - [ ] 测试 `Failures: 0 / Errors: 0`，跳过项已登记
 - [ ] Spotless / PMD / JaCoCo 无阻断项
+- [ ] `bash scripts/dev/apex-preflight.sh --commit` 无 FAIL
 - [ ] 三档构建各生成一次产物并核对 `build.profile.id`
 
 ### 1.3 交付物
 
 - [ ] 八个服务 JAR 齐全且每个模块唯一（网关 + 六个业务服务 + 只读查询聚合服务）
 - [ ] 发布包已生成：`dist/apex-scaffold-<版本>-<档位>.zip`
-- [ ] 包内无 `private.key`、无 `.env`、无真实凭据
+- [ ] 包内无 `private.key`、无 `.env` 与 `*.env`（如 `config/office-platforms.env`）、无真实凭据
 - [ ] 包内无 `apex-license-tools`、无 `scripts/license/`
 - [ ] 包内公钥存在
+- [ ] 包内含 `.env.example`、`SECURITY.md`、`NOTICE`、`charts/`
 - [ ] 包内文档按白名单齐全（R-02）
 - [ ] 包内无构建残渣
 - [ ] SHA-256 校验和已生成
+- [ ] `bash scripts/release/verify-distribution.sh dist/<交付包> <档位> --strict` 通过
 
 ### 1.4 数据库
 
-- [ ] 六个业务域（system/auth/workflow/file/office/integration）MySQL/PostgreSQL 版本集合一致
+- [ ] 七个业务域（system/auth/workflow/file/office/integration/knowledge；knowledge 为可选模块）MySQL/PostgreSQL 版本集合一致
 - [ ] 空库可从头执行至最新版本
 - [ ] 目标环境已执行到最新版本
 - [ ] 迁移脚本无本地未提交修改
@@ -55,6 +58,7 @@
 - [ ] [风险登记册](./risk-register.md) 高等级风险已关闭或书面接受
 - [ ] `bash scripts/ci/check-doc-links.sh` 零断链
 - [ ] `bash scripts/ci/check-doc-consistency.sh` 通过
+- [ ] `bash scripts/governance/verify-docs.sh --strict`、`check-doc-layout.sh --strict`、`check-doc-refs.sh --strict` 均 0 项
 - [ ] 旧交付清单已标注历史或更新（R-09）
 
 ---
@@ -66,7 +70,7 @@
 - [ ] JDK 21 可用（客户侧运行只需 JRE 21）
 - [ ] MySQL 8.x 或 PostgreSQL 已就绪，各业务域数据库已创建
 - [ ] Redis 已就绪
-- [ ] 可选组件按合同确认（Nacos / RocketMQ / XXL-JOB / Seata / 对象存储 / Keycloak）
+- [ ] 可选组件按合同确认（Nacos / RocketMQ / XXL-JOB / Seata / 对象存储 / Keycloak / Meilisearch（知识库）/ EMQX（设备接入））
 - [ ] 端口规划已确认（workflow 业务端口 8093，2026-11-07 起与 system 管理端口 8083 不再冲突，R-05 已消除）
 - [ ] 域名与证书已准备
 - [ ] 反向代理/负载均衡已配置，可信代理网段已确定
@@ -79,6 +83,7 @@
 - [ ] `APEX_DATA_ENCRYPTION_KEY` 已生成并妥善保存
 - [ ] `APEX_TRUSTED_PROXY_CIDRS` 已按实际代理网段配置
 - [ ] CORS 允许来源已收敛到客户域名
+- [ ] 启用 Seata 时 `SEATA_SECURITY_SECRET_KEY`、`SEATA_DB_PASSWORD`、`SEATA_CONSOLE_PASSWORD` 已替换
 - [ ] License 文件已放置，`APEX_LICENSE_ENABLED` 与文件路径正确
 - [ ] Nacos 关闭时网关 `lb://` 路由已改为明确 HTTP 地址
 

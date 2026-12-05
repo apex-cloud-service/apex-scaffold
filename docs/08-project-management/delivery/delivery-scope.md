@@ -1,10 +1,10 @@
 # 交付范围与基线
 
-> **版本**: v1.0
-> **核对日期**: 2026-10-30
-> **基线提交**: `b8e5733`（`main`）
+> **版本**: v1.1
+> **核对日期**: 2026-12-05
+> **基线提交**: `4469936e`（`dev`）
 > **项目版本**: 1.3.1（根 [pom.xml](../../../pom.xml)）
-> **当前结构同步**: 2026-11-13（第 2 节七组/递归模块口径）；2026-11-14（第 4 节数据库基线刷新为六域并核对版本；历史基线与验证记录不追溯改写）
+> **当前结构同步**: 2026-11-13（第 2 节七组/递归模块口径）；2026-11-14（第 4 节数据库基线刷新并核对版本）；2026-12-05（BE-087 复核：分支模型、叶子物理归位、七域迁移基线、可选运行依赖；历史基线与验证记录不追溯改写）
 > **维护者**: Apex Team
 
 本文档定义一次交付的边界：包含哪些模块、依赖哪些运行组件、数据库处在什么版本、哪些内容**不在**本次交付内。范围和基线变化时先改本文档。
@@ -27,23 +27,23 @@
 
 ## 2. 范围内的 Maven 模块
 
-根 POM 直接聚合七个管理组；第一阶段递归模块 42 个；2026-11-14 新增知识库两模块后递归 44 个、reactor 45 个项目，同日第二阶段叶子物理嵌套于各分组父目录。当前分组与父链见 [README 分组说明](../../../README.md#maven-分组与父链)，既有生产依赖边界不因 parent 分组而改变。
+根 POM 直接聚合七个管理组；递归聚合 44 个模块，含根 POM 的全量 reactor 为 45 个项目（8 个 `packaging=pom`、37 个 JAR）。2026-11-14 新增知识库两模块，同日完成第二阶段叶子物理归位：37 个叶子模块目录位于各自分组父目录之下（如 `apex-components-parent/apex-system`），分组 POM 以 `<module>apex-xxx</module>` 聚合同目录叶子，模块坐标、生产依赖与打包形态不变。当前分组与父链见 [README 分组说明](../../../README.md#maven-分组与父链)。
 
 | 管理组 | 聚合范围 | 交付影响 |
 | --- | --- | --- |
-| `apex-shared-parent` | 9 个共享基础/领域/契约/设施 JAR | 新 parent 仅构建期，无可执行产物 |
-| `apex-components-parent` | 六个脚手架能力库 | 原有业务库与能力不变 |
-| `apex-starters-parent` | 四个存储/授权/任务/事务 starter | 原有普通依赖 JAR 不变 |
-| `apex-services-bom` | 11 个运行模块 | 标准发布仍为八服务，job/masking/knowledge 仍可选 |
+| `apex-shared-parent` | 9 个共享基础/领域/契约/设施 JAR | 仅构建期依赖，无可执行产物 |
+| `apex-components-parent` | 六个脚手架能力库 | 业务库与能力不变 |
+| `apex-starters-parent` | 四个存储/授权/任务/事务 starter | 普通依赖 JAR |
+| `apex-services-bom` | 11 个运行模块 | 标准发布仍为八服务，job/masking/knowledge 为可选模块 |
 | `apex-applications-parent` | example、boot-all | 示例/组合装配行为不变，boot-all 保持薄 JAR |
 | `apex-tools-parent` | license-tools、generator、tools-deployment、tools-build | 不扩大工具交付或授权范围 |
-| `apex-business-parent` | 知识库 `apex-knowledge`（2026-11-14 新增） | 项目专属业务库聚合；独立运行模块仍归 services |
+| `apex-business-parent` | 知识库 `apex-knowledge` | 项目专属业务库聚合；独立运行模块仍归 services |
 
-七组均继承根，22 个既有叶子直接 parent 迁移；13 个 services-bom 子继承不变。api-contract / integration / boot-all 分别聚合在 shared / components / applications，仍继承 services-bom，其余 10 个运行模块聚合与继承均在 services。所有叶子目录、资源和 target 仍在根级；分组 parent 不是运行服务，也不代表新增交付 JAR。
+七组均直接继承根 POM；22 个既有叶子的直接 parent 为所属分组，其余叶子继承 `apex-services-bom`（knowledge 落地后为 14 项：11 个运行模块 + api-contract / integration / boot-all 三个聚合例外）。分组 parent 不是运行服务，也不代表新增交付 JAR。
 
-后续业务库只聚合并继承 business，领域专属适配留在该库，通用框架复用其他支撑模块；独立运行模块聚合并继承 services，不重复登记、不自动纳入现有八服务发布范围。后续数量依实际新增项目更新，本阶段 42 / 43 不包含尚未确认的项目业务。
+后续业务库只聚合并继承 business，领域专属适配留在该库，通用框架复用其他支撑模块；独立运行模块聚合并继承 services，不重复登记、不自动纳入现有八服务发布范围。模块数量依实际新增项目更新，不把 44 / 45 固定为永久门槛。
 
-以下按既有模块职责列出交付口径。
+以下按模块职责列出交付口径。
 
 | 分类 | 模块 | 是否随交付包发布 |
 | --- | --- | --- |
@@ -52,11 +52,11 @@
 | 共享设施 | `apex-infrastructure-persistence`、`-cache`、`-messaging`、`-remote`、`-integration` | 作为依赖 |
 | 兼容聚合 | `apex-infrastructure` | 作为依赖（旧坐标） |
 | 跨服务契约 | `apex-api-contract` | 作为依赖 |
-| 分组父 POM | 六个 `apex-*-parent` 与复用的 `apex-services-bom` | 仅构建期，不进可执行交付清单；Maven 构件/源码交付须保留所需 parent 链 |
+| 分组父 POM | 七个管理组 | 仅构建期，不进可执行交付清单；Maven 构件/源码交付须保留所需 parent 链 |
 | 业务库 | `apex-system`、`apex-auth`、`apex-workflow`、`apex-office`、`apex-file`、`apex-integration`、`apex-knowledge` | 作为依赖 |
-| 运行服务 | `apex-gateway`、`apex-system-service`、`apex-auth-service`、`apex-workflow-service`、`apex-office-service`、`apex-file-service`、`apex-integration-service`、`apex-aggregation-service` | **可执行 jar** |
-| 服务增强 | `apex-job-spring-boot-starter`、`apex-seata-spring-boot-starter`、`apex-job-service`、`apex-masking-service` | jar（前两者为依赖，后两者可选部署） |
-| 知识库 | `apex-knowledge-service`（可选运行模块） | **不随标准交付包发布**（对齐 job/masking 可选口径，按需单独构建部署） |
+| 运行服务 | `apex-gateway`、`apex-system-service`、`apex-auth-service`、`apex-workflow-service`、`apex-office-service`、`apex-file-service`、`apex-integration-service`、`apex-aggregation-service` | **可执行 jar**（八服务标准集合） |
+| 服务增强 | `apex-job-spring-boot-starter`、`apex-seata-spring-boot-starter` | 作为依赖 |
+| 可选运行模块 | `apex-job-service`、`apex-masking-service`、`apex-knowledge-service` | **不随标准交付包发布**，按需单独构建部署 |
 | 对象存储 | `apex-storage-spring-boot-starter` | 作为依赖 |
 | 授权 | `apex-license-spring-boot-starter` | 作为依赖 |
 | 授权工具 | `apex-license-tools` | **不发布**（卖方专属） |
@@ -65,7 +65,7 @@
 | 运维工具 | `apex-tools-deployment` | 以 **`tools/local-deployment.jar`** 随既有发布脚本交付，不作为业务运行服务 |
 | 构建管理 | `apex-tools-build` | **不发布**（模块注册表与构建/打包/部署编排入口，见 [构建发布管理模块方案](../plans/build-management-plan.md)） |
 
-> 发布脚本实际打包的服务清单为网关、六个业务服务与只读查询聚合服务（`SERVICES` 数组共 8 项），见 [release.sh](../../../scripts/release/release.sh) 的 `SERVICES` 数组。`apex-job-service`、`apex-masking-service` 与 `apex-knowledge-service` 需按需单独构建部署。分组 parent 不加入该数组，部署工具仍以 `tools/local-deployment.jar` 随包交付。
+> 发布脚本实际打包的服务清单为网关、六个业务服务与只读查询聚合服务（`SERVICES` 数组共 8 项），见 [release.sh](../../../scripts/release/release.sh) 的 `SERVICES` 数组，并由 `BuildManifestSyncTest` 锁定与模块注册表一致。三个可选运行模块需按需单独构建部署。部署工具以 `tools/local-deployment.jar` 随包交付。
 
 源码或未来 Maven 构件交付须包含根及所需分组 parent POM；客户源码包剥离卖方 `:apex-license-tools` 时同步 tools parent 的聚合清单，不能恢复卖方工具以满足构建。构建仍从总根加载固定环境后使用 `mvnd -pl <叶子列表> -am`。本节更新的是结构和范围，不代表新结构的构建、性能或运行验收已经通过；历史基线与旧数字保留在第 7 节记录。
 
@@ -73,7 +73,7 @@
 
 ## 3. 服务端点基线
 
-端口取自各服务 `application.yml` 的默认值；容器编排会做端口映射，见 [.env.example](../../../.env.example)。
+端口取自各服务 `application.yml` 的默认值（2026-12-04 按模块逐个实测）；容器编排会做端口映射，见 [.env.example](../../../.env.example)。
 
 | 服务 | 模块 | 业务端口 | 管理端口 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -87,27 +87,27 @@
 | 聚合服务 | `apex-aggregation-service` | 8098 | 未单独配置 | 只读聚合 workflow 与 office 内部待办，无 DB/迁移/事务 |
 | 任务代理 | `apex-job-service` | 8095 | — | 可选，固定 system 地址 |
 | 脱敏服务 | `apex-masking-service` | 8096 | — | 可选，无持久化 |
-| 知识库服务 | `apex-knowledge-service` | 8100 | — | 可选，独立 apex_knowledge 库 + Meilisearch 索引（宿主 8099 被 XXL 控制台占用） |
+| 知识库服务 | `apex-knowledge-service` | 8100 | — | 可选，独立 `apex_knowledge` 库 + Meilisearch 索引（宿主 8099 被 XXL 控制台占用） |
 
-> 工作流服务业务端口为 8093（2026-11-07 调整前为 8083，与 system 管理端口同号，靠 Compose 宿主映射规避）。
+> 工作流服务业务端口为 8093（2026-11-07 调整前为 8083，与 system 管理端口同号）。
 
 ---
 
 ## 4. 数据库基线
 
-六个业务域各自独立数据库与独立 Flyway 版本链，**不可按全仓最大版本号统一编排**。
+七个业务域各自独立数据库与独立 Flyway 版本链，**不可按全仓最大版本号统一编排**。知识库域为可选模块的独立库。
 
 | 业务域 | 数据库 | 迁移目录 | 当前最新版本 |
 | --- | --- | --- | --- |
-| system | `apex_system` | [mysql](../../../apex-components-parent/apex-system/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-components-parent/apex-system/src/main/resources/db/migration/postgresql/) | V91（V91 为 2026-11-14 知识库菜单权限种子） |
-| auth | `apex_auth` | [mysql](../../../apex-services-bom/apex-auth-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-auth-service/src/main/resources/db/migration/postgresql/) | V64 |
+| system | `apex_system` | [mysql](../../../apex-components-parent/apex-system/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-components-parent/apex-system/src/main/resources/db/migration/postgresql/) | V92（V92 为 2026-12-01 孤儿域表清理） |
+| auth | `apex_auth` | [mysql](../../../apex-services-bom/apex-auth-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-auth-service/src/main/resources/db/migration/postgresql/) | V66（V66 为 2026-12-01 时间列规范化） |
 | workflow | `apex_workflow` | [mysql](../../../apex-services-bom/apex-workflow-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-workflow-service/src/main/resources/db/migration/postgresql/) | V6 |
 | file | `apex_file` | [mysql](../../../apex-services-bom/apex-file-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-file-service/src/main/resources/db/migration/postgresql/) | V7 |
-| office | `apex_office` | [mysql](../../../apex-services-bom/apex-office-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-office-service/src/main/resources/db/migration/postgresql/) | V10 |
+| office | `apex_office` | [mysql](../../../apex-services-bom/apex-office-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-office-service/src/main/resources/db/migration/postgresql/) | V11（V11 为 2026-12-02 文档租户隔离） |
 | integration | `apex_integration` | [mysql](../../../apex-components-parent/apex-integration/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-components-parent/apex-integration/src/main/resources/db/migration/postgresql/) | V3 |
-| knowledge | `apex_knowledge` | [mysql](../../../apex-services-bom/apex-knowledge-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-knowledge-service/src/main/resources/db/migration/postgresql/) | V1（2026-11-14 新增知识库域） |
+| knowledge | `apex_knowledge` | [mysql](../../../apex-services-bom/apex-knowledge-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-knowledge-service/src/main/resources/db/migration/postgresql/) | V2（V2 为文档删除持久清理） |
 
-**基线注意**：上表按工作区当前文件统计（2026-11-14 核对，各域 MySQL 与 PostgreSQL 版本集合一致，迁移均已提交入库）。已执行迁移禁止修改或重排，破坏 Flyway checksum 会导致存量环境启动失败。
+**基线注意**：上表按工作区当前文件统计（2026-12-05 核对，各域 MySQL 与 PostgreSQL 版本文件数量一致，合计 144 + 144 = 288 个迁移，均已提交入库）。已执行迁移禁止修改或重排，破坏 Flyway checksum 会导致存量环境启动失败。
 
 ---
 
@@ -115,7 +115,7 @@
 
 | 组件 | 必需性 | 说明 |
 | --- | --- | --- |
-| MySQL 8.x 或 PostgreSQL | 必需 | 按迁移目录选择，各业务域数据库独立（system/auth/workflow/file/office/integration） |
+| MySQL 8.x 或 PostgreSQL | 必需 | 按迁移目录选择，各业务域数据库独立（system/auth/workflow/file/office/integration；启用知识库时另需 `apex_knowledge`） |
 | Redis 6.2+ / 7.x | 必需（认证、系统、网关） | 会话、缓存、限流、幂等键 |
 | Nacos | 可选 | 关闭时须把网关 `lb://` 路由改为明确 HTTP 地址 |
 | RocketMQ | 可选 | 默认关闭，企业版消息能力 |
@@ -124,6 +124,8 @@
 | Seata TC | 可选 | 分布式事务默认关闭 |
 | 对象存储 | 可选 | 默认 Local，支持 MinIO / TOS / OSS / 七牛 |
 | Keycloak | 可选 | OIDC 登录，默认关闭 |
+| Meilisearch | 可选（知识库） | 混合检索与向量化索引；索引、向量化、问答三项能力各自独立开关，未接入时按能力降级 |
+| EMQX（MQTT Broker） | 可选（设备接入） | 生产由外部 EMQX 提供接入；MQTT 客户端依赖为 optional，本地无 broker 时须显式关闭 MQTT |
 
 > “可选”指服务可在不接入时启动，不等于该能力已交付。启用条件与拒绝行为以对应运维文档为准。
 
@@ -135,9 +137,9 @@
 
 1. **管理后台前端源码**。仓库不包含 `apex-admin-web`；Compose 中的前端是独立镜像。
 2. **License 发放能力**。`scripts/license/`、`apex-license-tools` 为卖方专属，不进入发行包。
-3. **新增管理 parent 的可执行服务产物**。七个管理组只提供 POM，既有部署工具仍以 `tools/local-deployment.jar` 随包交付，不是新增业务服务。
+3. **管理 parent 的可执行服务产物**。七个管理组只提供 POM，既有部署工具仍以 `tools/local-deployment.jar` 随包交付，不是新增业务服务。
 4. **私钥与真实凭据**。`config/license/private.key` 被 `.gitignore` 排除；交付包只允许出现公钥。
-5. **未提交的本地改动**。工作区中未提交的代码、迁移与配置不属于 `b8e5733` 基线。
+5. **未提交的本地改动**。工作区中未提交的代码、迁移与配置不属于任何交付基线。
 
 ### 6.1 需求条目的实现边界
 
@@ -166,6 +168,7 @@
 | 2026-11-12 | 工作区（未提交） | 新增只读查询聚合服务 `apex-aggregation-service`（端口 8098，无 DB）；模块数 35→36，`SERVICES` 数组 7→8 |
 | 2026-11-13 | 第一阶段分组实施（未提交） | 根直接 36 项收拢为七组，新增六个 parent，递归 42 模块/含根 43 项，原 35 个 JAR 与八服务发布集合不变；同步当前说明，验证结果另据实际执行 |
 | 2026-11-14 | `bba338e5`（`main`） | 分组实施入库（`63e858b1`/`bba338e5`，2026-11-13 23:13）；第 4 节数据库基线刷新为六域（system V90、auth V64、workflow V6、file V7、office V10、integration V3）；R-01 关闭（V70～V72 已于 2026-10-31 `0e9dba36` 提交） |
+| 2026-12-05 | `4469936e`（`dev`） | BE-087 复核：分支模型改为 `dev` / `master` / `test`（`main` 已于 2026-11-16 删除）；第 2 节按第二阶段叶子物理归位与 44 / 45 口径重写，可选运行模块单列；第 4 节迁移基线刷新为七域（system V92、auth V66、office V11、knowledge V2，双库 288 个文件配对）；第 5 节补充知识库与设备接入可选依赖 |
 
 ---
 

@@ -1,8 +1,8 @@
 # 需求追踪矩阵
 
-> **版本**: v1.0
-> **核对日期**: 2026-10-30
-> **基线提交**: `b8e5733`
+> **版本**: v1.1
+> **核对日期**: 2026-12-05（证据引用复核：本表引用的测试类逐个核实存在，实现位置链接经 `check-doc-links.sh` 校验可达；各条目的状态判定沿用 2026-10-30 逐条核对结论）
+> **基线提交**: `4469936e`（`dev`；2026-10-30 建立时为 `b8e5733`）
 > **需求原文**: [功能增强需求方案](../function-enhancement-requirements.md)
 > **维护者**: Apex Team
 
@@ -59,7 +59,7 @@
 | --- | --- | --- | --- | --- |
 | DEV-001 一键初始化 | `已实现` | [new-project.sh](../../../scripts/init/new-project.sh) | 脚本含参数解析、项目名/包名/端口/库名替换 | 仅替换标识与命名，不生成业务模块 |
 | DEV-002 代码生成器增强 | `部分实现` | [CodeGenerator.java](../../../apex-tools-parent/apex-generator/src/main/java/com/apex/scaffold/generator/CodeGenerator.java)、[GeneratorWizardService.java](../../../apex-components-parent/apex-system/src/main/java/com/apex/scaffold/application/service/GeneratorWizardService.java)、[GeneratorAdminRouter.java](../../../apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/router/GeneratorAdminRouter.java) | `GeneratorWizardServiceTest`、`GeneratorTaskServiceTest`；路由含预检、预览、提交任务 | 有预检/预览/异步任务；**不含前端页面生成**，生成产物目录由 `APEX_GENERATOR_OUTPUT_ROOT` 指定 |
-| DEV-003 接口契约与版本管理 | `部分实现` | [apex-api-contract](../../../apex-shared-parent/apex-api-contract/src/main/java/com/apex/scaffold/contract/)、[api-version-management.md](../../03-api/api-version-management.md) | `FeignContractSignatureTest`、`WorkflowEventContractTest`、`RouterOpenApiCoverageTest` | 有内部 Feign 契约与 `/api/v1`、`/api/v2` 并存；无自动兼容性检查与废弃流程工具化 |
+| DEV-003 接口契约与版本管理 | `部分实现` | [apex-api-contract](../../../apex-shared-parent/apex-api-contract/src/main/java/com/apex/scaffold/contract/)、[内部契约清单](../../03-api/internal-api-contracts.md)、[api-version-management.md](../../03-api/api-version-management.md) | `WorkflowEventContractTest`、`RouterOpenApiCoverageTest`；[check-api-contract-gate.sh](../../../scripts/ci/check-api-contract-gate.sh)（契约敏感变更须附规格） | 有跨服务内部 API 契约与 `/api/v1`、`/api/v2` 并存；服务间调用统一使用 `WebClient`，不引入 Feign；契约变更已由门禁要求先登记规格，但无 OpenAPI 兼容性自动比对与废弃流程工具化 |
 
 ---
 
