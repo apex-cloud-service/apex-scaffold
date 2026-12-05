@@ -21,7 +21,7 @@ jobs:
 
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 运行文档一致性检查
         run: |
@@ -36,7 +36,7 @@ jobs:
 
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Helm 静态校验的配套脚本 helm-structure-check.py 依赖 PyYAML。
       # 用 apt 而不是 pip：Ubuntu 24.04 的系统 Python 受 externally-managed 保护，pip 安装需要额外放行参数。
@@ -72,7 +72,7 @@ jobs:
 
     steps:
       - name: 检出代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # 只做 workflow 层检查（action 版本、needs 引用、表达式、runner 标签）；
       # 禁用 shellcheck：run 脚本的风格类告警（SC2034/SC2005 等）不属本门禁目标，
