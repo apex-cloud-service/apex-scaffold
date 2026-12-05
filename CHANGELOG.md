@@ -18,6 +18,7 @@
 - **Helm chart 与云原生部署基线**：`charts/apex-scaffold`、NetworkPolicy、metrics-server（提交 `4bf696a3`，2026-12-01；BE-073）。
 - **能力目录与 SLO 告警**：八项中台能力目录、8 条能力 SLO 告警规则与看板、API 契约变更门禁（提交 `66d931e5`、`226267ab`、`447b8a09`，BE-079）。
 - **根级安全策略与第三方声明**：`SECURITY.md` 与 `NOTICE`（提交 `ae76915f`，2026-12-04）。
+- **退役 action 升级**：`actions/cache@v3`、`codecov/codecov-action@v3`、`actions/github-script@v6` 的 Node 16 运行时已被 GitHub 移除，升级至 v4 / v4 / v7（BE-087，2026-12-05）。
 - **交付包完整性校验**：`scripts/release/verify-distribution.sh`；发布包新增 `.env.example`、`SECURITY.md`、`NOTICE` 与 `charts/`（BE-087，2026-12-05）。
 
 ### Changed
@@ -26,7 +27,7 @@
 - **分支模型**：日常开发在 `dev`，`master` 为生产、`test` 为验收，`main` 分支已删除（2026-11-16 治理规范确立）。许可仍为根 `LICENSE` 的 MIT 条款加 `LICENSE-COMMERCIAL.md` 商业条款，该文件自 2026-08-26 起即存在，本段无许可变化。
 - **端口**：workflow 业务端口由 8083 调整为 8093，消除与 system 管理端口的冲突（提交 `22f9534a`，2026-11-08）。
 - **数据库迁移**：system 链现有 92 个版本、auth 23 个（V44–V66）、workflow 6 个、file 7 个、office 11 个、integration 3 个、knowledge 2 个，MySQL 与 PostgreSQL 配对；其中 system V76–V80 为 RBAC 多租户化，V92 清理 31 张孤儿域表。
-- **持续集成**：触发分支对齐 `dev`/`test`/`master`（BE-030）；JDK 固定为 `21.0.13.0+9-tem`、PMD 改为阻断、治理脚本 `--strict` 与交付包校验接入 CI（BE-087，待推送后实跑验证）。
+- **持续集成**：触发分支对齐 `dev`/`test`/`master`（BE-030）；JDK 固定为 `21.0.13.0+9-tem`、PMD 改为阻断、治理脚本 `--strict`、`actionlint` 工作流检查与交付包校验接入 CI（BE-087，待推送后实跑验证）。
 
 ### Fixed
 
