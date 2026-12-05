@@ -33,6 +33,9 @@
 - [2026-11-29 后端真微服务化与云原生容器化规格](./specs/2026-11-29-backend-microservice-cloud-native.md) — BE-073，**待业主确认**（取代同日早先域内收敛版）；OAuth2 双实现/双表裁决、孤儿 DDL 收敛、多运行时（podman/docker/compose/K8s）、K8s 安全基线与 Helm 参数化、云原生过渡。
 - [2026-11-29 后端真微服务化分阶段计划](./plans/2026-11-29-backend-microservice-cloud-native.md) — S0 裁决（只读）→ S1 数据所有权 → S2 多运行时 → S3 端口/配置 → S4 K8s 基线 → S5 参数化 → S6 云原生过渡；含 6 项前置确认与逐阶段回滚。
 - [2026-12-02 微服务中台成熟度评审与分阶段优化方案](./specs/2026-12-02-microservice-platform-maturity-review.md) — BE-079 **已获业主 2026-12-02 授权执行**；P0 SLO 告警接线 / P1 契约门禁前置（路径 B）/ P2 版本映射与构建级演练 / P3 生命周期流程，执行记录见 `docs/records/2026-12-02-be079-platform-operations-execution.md`。
+- [2026-12-05 项目交付合规评审](./reviews/2026-12-05-delivery-compliance-review.md) — BE-087，基线 `4469936e` 上交付文档、脚本、配置的 43 项不符合与缺失及门禁实跑证据。
+- [2026-12-05 项目交付合规整改计划](./plans/2026-12-05-delivery-compliance-plan.md) — BE-087 分批整改步骤、验证命令与回滚方式。
+- [2026-12-05 项目交付合规评审与整改记录](./records/2026-12-05-be087-delivery-compliance.md) — BE-087 整改内容、独立复核发现与清零、门禁与全量验证证据、未验证项。
 
 ## 📖 文档导航
 

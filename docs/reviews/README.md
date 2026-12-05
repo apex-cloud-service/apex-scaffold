@@ -14,6 +14,7 @@
 
 | 日期 | 对象 | 结论 | 状态 | 文件 |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | BE-087 项目交付合规评审（文档/脚本/配置对齐项目管理与交付标准，基线 `4469936e`） | 有条件通过：43 项不符合与缺失（P1 19 项），分批整改后由独立 R5 复核；网关访问日志库数据所有权缺陷转 BE-088，`verify-middle-platform.sh` 缺陷转 BE-089 | 整改完成，**独立复核未出结论**（R5 子代理额度耗尽，发现已逐项处置） | [2026-12-05-delivery-compliance-review.md](./2026-12-05-delivery-compliance-review.md)；[R5 取证台账](./2026-12-05-be087-r5-findings.md) |
 | 2026-11-18 | BE-042 多智能体并行协作与交接治理（首轮复核 `90c13b74`；返工提交 `fdc09ec6`） | 首轮 REJECT；增量复审 APPROVE_WITH_NITS，MF-01–MF-05 清零 | 已集成并关闭 | [2026-11-18-be-042-r5-review.md](./2026-11-18-be-042-r5-review.md) |
 | 2026-11-22 | BE-045~BE-048 全仓对齐与图表补齐（基线 `8d8dc31c`，独立子代理实例复核） | APPROVE_WITH_NITS，MF-01–MF-03（文档记账级）已由 R0 追加清零 | 已复核，待集成提交后关闭 | [2026-11-22-alignment-campaign-r5-review.md](./2026-11-22-alignment-campaign-r5-review.md) |
 | 2026-11-22 | BE-049 全模块增量代码评审与兼容性优化（基线 `b81acf18`） | 三轮复核后 APPROVE_WITH_NITS，MF/N 项清零 | 已复核，待集成提交 | [2026-11-22-full-module-code-review.md](./2026-11-22-full-module-code-review.md) |
