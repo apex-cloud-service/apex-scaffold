@@ -153,7 +153,7 @@ podman-compose --version
 
 ```bash
 # 本地统一构建环境（sdkman + mvnd，见 .sdkmanrc）
-cd /Users/work/apex-scaffold && sdk env
+cd <仓库根目录> && sdk env
 # 或直接使用 Maven Daemon（CI / 容器）
 mvnd clean package -DskipTests -Penterprise     # 或 -Pbasic / -Pstandard
 ```

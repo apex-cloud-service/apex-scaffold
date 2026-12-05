@@ -108,7 +108,7 @@ integration-test ┘                   或
 
 ```bash
 # 进入项目根目录
-cd /Users/work/apex-scaffold
+cd <仓库根目录>
 
 # 运行数据库脚本检查
 bash scripts/dev/check/check-flyway-timestamp-usage.sh

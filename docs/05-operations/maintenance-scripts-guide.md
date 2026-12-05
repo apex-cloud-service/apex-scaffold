@@ -1,5 +1,7 @@
 # Apex Scaffold 脚本维护使用说明
 
+> 文中的 `/path/to/apex-scaffold` 是仓库绝对路径占位符，请替换为本机实际路径。
+
 **文档版本**: v1.0  
 **最后更新**: 2026-09-20  
 **维护团队**: Apex Team
@@ -64,7 +66,7 @@
 
 ```bash
 # 进入项目目录
-cd /Users/work/apex-scaffold
+cd /path/to/apex-scaffold
 
 # 执行检查
 ./scripts/ops/maintenance/weekly-link-check.sh
@@ -111,7 +113,7 @@ cat docs/reports/link-check-$(date +%Y%m%d).md
 #### 使用方法
 
 ```bash
-cd /Users/work/apex-scaffold
+cd /path/to/apex-scaffold
 ./scripts/ops/maintenance/monthly-cleanup.sh
 ```
 
@@ -157,7 +159,7 @@ cd /Users/work/apex-scaffold
 #### 使用方法
 
 ```bash
-cd /Users/work/apex-scaffold
+cd /path/to/apex-scaffold
 ./scripts/ops/maintenance/quarterly-archive.sh
 ```
 
@@ -222,7 +224,7 @@ ls -lh scripts/ops/maintenance/*.sh
 #### 步骤 2: 手动测试
 
 ```bash
-cd /Users/work/apex-scaffold
+cd /path/to/apex-scaffold
 
 # 测试链接检查（推荐）
 ./scripts/ops/maintenance/weekly-link-check.sh
@@ -273,13 +275,13 @@ crontab -e
 # Apex Scaffold 定期维护任务
 
 # 每周一上午 9:00 - 链接检查
-0 9 * * 1 cd /Users/work/apex-scaffold && ./scripts/ops/maintenance/weekly-link-check.sh
+0 9 * * 1 cd /path/to/apex-scaffold && ./scripts/ops/maintenance/weekly-link-check.sh
 
 # 每月 1 号上午 10:00 - 清理
-0 10 1 * * cd /Users/work/apex-scaffold && ./scripts/ops/maintenance/monthly-cleanup.sh
+0 10 1 * * cd /path/to/apex-scaffold && ./scripts/ops/maintenance/monthly-cleanup.sh
 
 # 每季度第一天上午 11:00 - 归档（1月、4月、7月、10月）
-0 11 1 1,4,7,10 * cd /Users/work/apex-scaffold && ./scripts/ops/maintenance/quarterly-archive.sh
+0 11 1 1,4,7,10 * cd /path/to/apex-scaffold && ./scripts/ops/maintenance/quarterly-archive.sh
 ```
 
 #### 查看已配置任务
@@ -335,7 +337,7 @@ crontab -r
     
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/work/apex-scaffold/scripts/ops/maintenance/weekly-link-check.sh</string>
+        <string>/path/to/apex-scaffold/scripts/ops/maintenance/weekly-link-check.sh</string>
     </array>
     
     <key>StartCalendarInterval</key>
@@ -349,10 +351,10 @@ crontab -r
     </dict>
     
     <key>StandardOutPath</key>
-    <string>/Users/work/apex-scaffold/logs/launchd-weekly.log</string>
+    <string>/path/to/apex-scaffold/logs/launchd-weekly.log</string>
     
     <key>StandardErrorPath</key>
-    <string>/Users/work/apex-scaffold/logs/launchd-weekly-error.log</string>
+    <string>/path/to/apex-scaffold/logs/launchd-weekly-error.log</string>
 </dict>
 </plist>
 ```
@@ -483,11 +485,11 @@ No such file or directory
 **解决**:
 ```bash
 # 确保从项目根目录执行
-cd /Users/work/apex-scaffold
+cd /path/to/apex-scaffold
 pwd  # 应该显示项目根目录
 
 # 或使用绝对路径
-/Users/work/apex-scaffold/scripts/ops/maintenance/weekly-link-check.sh
+/path/to/apex-scaffold/scripts/ops/maintenance/weekly-link-check.sh
 ```
 
 #### 问题 4: cron 任务未执行
@@ -511,7 +513,7 @@ tail -f /var/log/syslog | grep CRON
 
 # 4. 确认脚本路径是绝对路径
 # ✅ 正确
-0 9 * * 1 cd /Users/work/apex-scaffold && ./scripts/ops/maintenance/weekly-link-check.sh
+0 9 * * 1 cd /path/to/apex-scaffold && ./scripts/ops/maintenance/weekly-link-check.sh
 
 # ❌ 错误（相对路径可能不工作）
 0 9 * * 1 ./scripts/ops/maintenance/weekly-link-check.sh
@@ -524,10 +526,10 @@ tail -f /var/log/syslog | grep CRON
 **解决**:
 ```bash
 # 1. 确保 logs 目录存在
-mkdir -p /Users/work/apex-scaffold/logs
+mkdir -p /path/to/apex-scaffold/logs
 
 # 2. 检查目录权限
-ls -ld /Users/work/apex-scaffold/logs
+ls -ld /path/to/apex-scaffold/logs
 
 # 3. 手动测试
 ./scripts/ops/maintenance/weekly-link-check.sh
@@ -662,7 +664,7 @@ tar -czf ~/backups/reports-$(date +%Y%m%d).tar.gz docs/reports/
 ```bash
 # cron 配置邮件通知
 MAILTO=your-email@example.com
-0 9 * * 1 cd /Users/work/apex-scaffold && ./scripts/ops/maintenance/weekly-link-check.sh
+0 9 * * 1 cd /path/to/apex-scaffold && ./scripts/ops/maintenance/weekly-link-check.sh
 ```
 
 ### Q3: 可以修改归档天数吗？
@@ -685,7 +687,7 @@ cutoff_date=$(date -v-60d +%Y%m%d ...)
 crontab -e
 
 # 注释掉不需要的任务
-# 0 10 1 * * cd /Users/work/apex-scaffold && ./scripts/ops/maintenance/monthly-cleanup.sh
+# 0 10 1 * * cd /path/to/apex-scaffold && ./scripts/ops/maintenance/monthly-cleanup.sh
 ```
 
 ### Q5: 脚本可以在其他项目中使用吗？
@@ -714,7 +716,7 @@ ls logs/link-check-*.log | wc -l
 
 ```bash
 # 临时配置（每分钟执行）
-*/1 * * * * cd /Users/work/apex-scaffold && ./scripts/ops/maintenance/weekly-link-check.sh
+*/1 * * * * cd /path/to/apex-scaffold && ./scripts/ops/maintenance/weekly-link-check.sh
 
 # 观察几分钟后删除测试配置
 ```
@@ -747,7 +749,7 @@ ls logs/link-check-*.log | wc -l
 
 如有问题或建议，请联系：
 - **维护团队**: Apex Team
-- **文档仓库**: `/Users/work/apex-scaffold`
+- **文档仓库**: `/path/to/apex-scaffold`
 - **相关文档**: `docs/` 目录
 
 ---

@@ -970,7 +970,7 @@ mvnd=2.0.0-rc-3
 激活环境：
 
 ```bash
-cd /Users/work/apex-scaffold
+cd <仓库根目录>
 sdk env            # 依据 .sdkmanrc 加载 JDK 21.0.13.0+9-tem + mvnd 2.0.0-rc-3
 # 或使用仓库脚本：source scripts/build/init-build-env.sh
 

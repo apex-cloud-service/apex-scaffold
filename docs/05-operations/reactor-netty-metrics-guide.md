@@ -47,14 +47,14 @@ podman-compose -f podman-compose.infra.yml up -d redis
 前台运行：
 
 ```bash
-cd /Users/work/apex-scaffold
+cd <仓库根目录>
 mvnd spring-boot:run -pl :apex-gateway
 ```
 
 后台运行：
 
 ```bash
-cd /Users/work/apex-scaffold
+cd <仓库根目录>
 nohup mvnd spring-boot:run -pl :apex-gateway > app.log 2>&1 &
 tail -f app.log
 ```
@@ -231,7 +231,7 @@ bash scripts/ops/monitoring/verify-reactor-metrics.sh
 **解决**：
 
 ```bash
-podman-compose -f /Users/work/apex-scaffold/podman-compose.infra.yml up -d redis
+podman-compose -f /path/to/apex-scaffold/podman-compose.infra.yml up -d redis
 ```
 
 ### 问题 2：没有 Reactor Netty 指标
@@ -247,8 +247,8 @@ curl -fsS http://localhost:8080/actuator/prometheus | grep reactor_netty
 **排查**：
 
 ```bash
-grep -A 8 '^management:' /Users/work/apex-scaffold/apex-gateway/src/main/resources/application.yml
-grep -r 'reactor.netty' /Users/work/apex-scaffold/apex-gateway/src/main/resources/
+grep -A 8 '^management:' /path/to/apex-scaffold/apex-services-bom/apex-gateway/src/main/resources/application.yml
+grep -r 'reactor.netty' /path/to/apex-scaffold/apex-services-bom/apex-gateway/src/main/resources/
 ```
 
 应确认存在：

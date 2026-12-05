@@ -517,7 +517,7 @@ public class LoginRequest {
 
 2. **安装工具**：
    - 安装 SDKMAN（如未安装）
-   - 激活项目环境：`cd /Users/work/apex-scaffold && sdk env`
+   - 激活项目环境：`cd <仓库根目录> && sdk env`
    - 安装 IDE Lombok 插件（IntelliJ IDEA / Eclipse / VS Code）
 
 3. **并行改造**：

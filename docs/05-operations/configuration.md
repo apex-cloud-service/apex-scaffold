@@ -20,6 +20,17 @@
 mvnd spring-boot:run -Dspring-boot.run.profiles=prod
 ```
 
+仓库根 `config/` 目录下的顶层模板文件（它们不被服务自动加载，需要按对应指南显式引用或合并）：
+
+| 文件 | 用途 | 引用方式 |
+| --- | --- | --- |
+| [feature-toggle-example.yml](../../config/feature-toggle-example.yml) | 功能开关（`features.*`）配置示例，展示按版本差异化启用能力 | 示例文件，按需把开关合并进各服务的 `application-*.yml`；档位默认值以根 `pom.xml` 的 profile 属性为准 |
+| [rocketmq-prod.yml](../../config/rocketmq-prod.yml) | RocketMQ 生产环境增强配置（`apex.mq.*`，发送超时、重试等） | 合并进启用消息队列的服务配置，详见 [RocketMQ 生产优化](../01-guides/messaging/rocketmq-production-optimization.md) |
+| [office-platforms.env.example](../../config/office-platforms.env.example) | 办公平台（飞书、钉钉、企业微信）应用凭据的环境变量模板 | 复制为 `office-platforms.env` 填写后经 `--env-file` 加载；该文件已被 `.gitignore` 排除，`release.sh` 打包时也会从发布包中剔除，详见[办公平台接入指南](../01-guides/office-platform-integration-guide.md) |
+| [pmd-exclude.properties](../../config/pmd-exclude.properties) | PMD 排除规则（类名与规则级） | 由根 `pom.xml` 的 PMD 插件引用 |
+
+子目录 `config/nacos/`、`config/sentinel/`、`config/monitoring/`、`config/seata/`、`config/license/` 分别承载配置中心、限流规则、监控、分布式事务与授权文件，随发布包原样分发（私钥除外）。
+
 ## 🔐 安全认证配置
 
 ### office 注解权限与审计
