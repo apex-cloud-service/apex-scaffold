@@ -49,6 +49,11 @@ jobs:
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             ${{ runner.os }}-maven-
+
+      # 同 ci-cd.yml：清掉被缓存带过来的依赖解析失败标记（*.lastUpdated），
+      # 否则 Maven 会直接报 "This failure was cached …" 而不重新请求。
+      - name: Clear cached dependency-failure markers
+        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
       
       - name: Cache NVD data
         uses: actions/cache@v4

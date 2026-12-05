@@ -41,7 +41,7 @@ jobs:
       - name: Verify (unit and architecture tests)
         run: |
           source scripts/build/init-build-env.sh
-          mvnd -T4 -B test
+          bash scripts/ci/run-mvnd.sh -T4 -B test
 
       - name: Build and package three tiers
         run: |

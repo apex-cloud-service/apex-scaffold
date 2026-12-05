@@ -39,6 +39,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
+      # Maven 把「上次解析失败」记在构件旁的 *.lastUpdated；若被缓存带到下次运行，
+      # 会直接报 "This failure was cached in the local repository" 而不再重新请求。
+      # 缓存命中后先清掉这些标记，确保每次运行都真实发起解析。
+      - name: Clear cached dependency-failure markers
+        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
+
       - name: Set up SDKMAN (fixed JDK + mvnd)
         run: |
           curl -s "https://get.sdkman.io" | bash
@@ -55,7 +61,7 @@ jobs:
           echo "$HOME/.sdkman/candidates/mvnd/current/bin" >> "$GITHUB_PATH"
 
       - name: Compile and check code style
-        run: mvnd clean compile spotless:check
+        run: bash scripts/ci/run-mvnd.sh clean compile spotless:check
 
       # PMD（p3c 规则集）是质量门禁的一部分，失败必须阻断，不得用 `|| true` 吞掉。
       # 必须先 install 内部模块：单独跑 pmd:check 既不产出也不安装 jar，依赖它的模块会以
@@ -65,7 +71,7 @@ jobs:
       # -Dmaven.test.skip / -Djacoco.skip：本步只装构件供解析，测试与覆盖率由后续 job 承担。
       - name: Run PMD static analysis
         run: >
-          mvnd -B -am -Dmaven.test.skip=true -Djacoco.skip=true
+          bash scripts/ci/run-mvnd.sh -B -am -Dmaven.test.skip=true -Djacoco.skip=true
           install pmd:check
 
       - name: Check SpringDoc annotation coverage
@@ -103,6 +109,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
+      # Maven 把「上次解析失败」记在构件旁的 *.lastUpdated；若被缓存带到下次运行，
+      # 会直接报 "This failure was cached in the local repository" 而不再重新请求。
+      # 缓存命中后先清掉这些标记，确保每次运行都真实发起解析。
+      - name: Clear cached dependency-failure markers
+        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
+
       - name: Set up SDKMAN (fixed JDK + mvnd)
         run: |
           curl -s "https://get.sdkman.io" | bash
@@ -119,7 +131,7 @@ jobs:
           echo "$HOME/.sdkman/candidates/mvnd/current/bin" >> "$GITHUB_PATH"
 
       - name: Run unit tests and generate coverage
-        run: mvnd -T1 clean test jacoco:report -P basic
+        run: bash scripts/ci/run-mvnd.sh -T1 clean test jacoco:report -P basic
 
       - name: Run SonarQube analysis
         if: vars.SONAR_HOST_URL != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
@@ -128,7 +140,7 @@ jobs:
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         run: |
           test -n "$SONAR_TOKEN" || { echo "Configure the SONAR_TOKEN repository secret"; exit 1; }
-          mvnd -T1 -P basic compile sonar:sonar \
+          bash scripts/ci/run-mvnd.sh -T1 -P basic compile sonar:sonar \
             -Dsonar.host.url="$SONAR_HOST_URL" \
             -Dsonar.qualitygate.wait=true
 
@@ -192,6 +204,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
+      # Maven 把「上次解析失败」记在构件旁的 *.lastUpdated；若被缓存带到下次运行，
+      # 会直接报 "This failure was cached in the local repository" 而不再重新请求。
+      # 缓存命中后先清掉这些标记，确保每次运行都真实发起解析。
+      - name: Clear cached dependency-failure markers
+        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
+
       - name: Initialize database
         run: |
           set -x
@@ -234,7 +252,7 @@ jobs:
         # 外部依赖型 IT 用 Testcontainers 自建容器，全局 env 会迫使 H2 驱动接受 mysql
         # URL（实测 office-service 5 例上下文加载失败）。CI MySQL/Redis 仅供 example
         # 模块默认 application.yml 与后续人工调试使用。
-        run: mvnd verify -P standard -Dskip.unit.tests=true -Djacoco.skip=true
+        run: bash scripts/ci/run-mvnd.sh verify -P standard -Dskip.unit.tests=true -Djacoco.skip=true
 
       - name: Clean up Podman integration services
         if: always()
