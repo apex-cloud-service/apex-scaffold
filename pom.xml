@@ -83,7 +83,7 @@
     <reactor-core.version>3.6.13</reactor-core.version>
     <commons-pool2.version>2.12.0</commons-pool2.version>
     <javassist.version>3.30.2-GA</javassist.version>
-    <logstash.version>7.4</logstash.version>
+    <logstash.version>9.0</logstash.version>
     <skywalking-toolkit.version>9.2.0</skywalking-toolkit.version>
     <meilisearch.version>0.17.1</meilisearch.version>
     <!-- 知识库模块（apex-knowledge）第三方依赖：Tika 文档文本解析（pdf/office/html） -->
