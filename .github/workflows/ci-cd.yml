@@ -32,7 +32,7 @@ jobs:
           fetch-depth: 0
 
       - name: Cache Maven packages
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ~/.m2
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
@@ -72,6 +72,9 @@ jobs:
   unit-test:
     name: Unit Tests
     runs-on: ubuntu-latest
+    # secrets 不能用于 step.if，此处在 job 级 env 完成布尔判定（job env 支持 secrets 上下文）
+    env:
+      HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
 
     steps:
       - name: Checkout code
@@ -80,7 +83,7 @@ jobs:
           fetch-depth: 0
 
       - name: Cache Maven packages
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ~/.m2
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
@@ -117,8 +120,11 @@ jobs:
           name: unit-test-results
           path: '**/target/surefire-reports/'
 
+      # codecov-action v4 在私有仓库要求 token（v3 的免 token 上传已失效）；
+      # 未配置 CODECOV_TOKEN 时跳过，避免把覆盖率上传变成新的 CI 失败点。
       - name: Upload coverage reports
-        uses: codecov/codecov-action@v3
+        if: env.HAS_CODECOV_TOKEN == 'true'
+        uses: codecov/codecov-action@v4
         with:
           files: '**/target/site/jacoco/jacoco.xml'
           flags: unittests
@@ -160,7 +166,7 @@ jobs:
           test "$ready" = true
 
       - name: Cache Maven packages
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: ~/.m2
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}

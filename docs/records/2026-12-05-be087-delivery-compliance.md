@@ -45,6 +45,7 @@
 | 18 | **R5 实测：数据所有权脚本把块注释里的 `DROP TABLE` 当成真实删表**（system 的 mysql `V48` 第 245–284 行是块注释形式的回滚脚本）。这些行不以 `--` 开头，原剔除规则抓不到；mysql 链因此少算 6 张表，只靠 postgresql 链取并集才救回，方向属放宽 | 注释剔除改为 `strip_sql_comments()`：行注释优先（行尾未配对的 `/*` 不吞后续语句），块注释可跨行、块内以 `--` 开头的行不影响闭合。macOS BSD awk 与 Ubuntu mawk 各跑 7 个合成用例全过；system mysql 链 64 → 70，与 postgresql 链一致，被误删的 6 张表全部回到终态；真实门禁仍 0 项、135 张表。另更正脚本内「两种方言必须配对」的错误注释，写明并集是偏严口径、脚本不校验配对 |
 | 19 | **R5 实测：附录 A 改动被写成「五次已授权提交」**。逐提交核对：`454fa6c7`、`61a7499f`、`fdc09ec6`、`23360fc3` 都只改第 0 章，只有 `3db5a2dc`（2026-12-03，BE-083）改了附录 A（`aa0c25fc` → `2747ea02`），预检自该次提交起 FAIL | 预检脚本注释、评审记录 G4、本记录第 2 行三处更正为「一次提交 `3db5a2dc`」 |
 | 20 | **R5 实测：Helm chart README 与 values 注释有 4 处与实际不符**——`values-dev.yaml` 未设置任何 `services.*.replicas`，关闭 HPA 后实际渲染每服务 2 副本（README 写「单副本」）；`secret.create` 没有任何模板消费；两处「深合并陷阱」把 Helm 语义说反了（map 递归合并、list 整体替换） | 用 helm 3.16 实跑确认：`-f values-dev.yaml` 有 8 个 Deployment 渲染 `replicas: 2`；只覆盖 `services.apex-gateway.replicas` 时 port 8080 与 resources 仍在 → R5 判断正确。`values-dev.yaml` 显式把 11 个服务设为单副本（现 12 个 Deployment 全部 `replicas: 1`，端口与 resources 保留）；两处注释与 README 按实测语义改写；`secret.create` 标注为「无模板消费，保留仅为兼容」 |
+| 22 | **actionlint 实跑报 7 处基线缺陷**：`actions/cache@v3`（5 处）、`codecov/codecov-action@v3`、`actions/github-script@v6` 使用的 Node 16 运行时已被 GitHub 移除，相关步骤会直接失败。均为基线既有，非本轮引入；此前只做 YAML 解析，未发现 | 升到 `actions/cache@v4`、`codecov/codecov-action@v4`、`actions/github-script@v7`。codecov v4 在私有仓库要求 token，补 job 级 `HAS_CODECOV_TOKEN` 守卫（secrets 不能用于 step.if，与本仓既有写法一致），未配置 token 时跳过而不是失败。`actionlint` 现 0 问题、退出码 0 |
 | 21 | 自查：`check-helm-chart.sh` 在 helm 可用时退出码为 1——渲染产物结构校验报 9 项，全部指向 `Deployment/metrics-server` 缺 pod 级 `securityContext`、缺 `startupProbe`、缺 `app.kubernetes.io/part-of` 标签。本机 helm 在 `~/go/bin` 而不在默认 PATH，此前一直走「helm 未安装」分支所以没暴露；GitHub 运行器预装 helm，新接入 CI 的治理门禁会直接变红 | 按 chart 自身基线补齐三项（模板与 `k8s/metrics-server.yaml` 同源，两侧同步）。`helm lint` + 三套 values 渲染 + 结构校验 151 个资源 0 问题 + `latest` 拒绝 全部通过，门禁退出码 0；原生清单与渲染产物除注释与引号外逐行一致 |
 
 ## 5. 验证证据
@@ -65,7 +66,8 @@
 | 孤儿文档 | `bash scripts/governance/report-doc-orphans.sh` | 孤岛 479，与 BE-084 收口数一致，本轮未新增 |
 | 开工预检 | `bash scripts/dev/apex-preflight.sh --fast` | 提交前 OK=14 WARN=4 FAIL=0（基线 FAIL=1）；提交后复跑 OK=15 WARN=3 FAIL=0，结论「通过」 |
 | 脚本语法 | `bash -n`（3 个 bash 脚本）、`zsh -n scripts/release/release.sh` | 无错误 |
-| YAML 解析 | Python `yaml.safe_load` 解析 5 个 workflow、dependabot 与 3 个 Issue 表单，并校验 `needs` 引用 | 9 个文件均可解析，`needs` 引用自洽；`actionlint` 未安装，未执行 |
+| YAML 解析 | Python `yaml.safe_load` 解析 5 个 workflow、dependabot 与 3 个 Issue 表单，并校验 `needs` 引用 | 9 个文件均可解析，`needs` 引用自洽 |
+| 工作流静态检查 | `actionlint`（v1.7.12，本机 Go 构建）扫描全部 workflow | 0 问题，退出码 0；首次运行时报出 7 处 Node 16 退役 action（见 §4 第 22 行），修复后复跑清零 |
 | 发布包构建 | `./scripts/release/release.sh standard` | 成功；`dist/apex-scaffold-1.3.1-standard.zip` 948,776,301 字节，8 个服务 JAR 与新增入包文件齐全 |
 | 交付包校验 | `bash scripts/release/verify-distribution.sh dist/apex-scaffold-1.3.1-standard[.zip] [standard] --strict` | 目录、zip、省略档位三种调用均 10 / 10 通过，退出码 0 |
 | 校验脚本负向测试 | 篡改包：删除网关 JAR、放入 `config/license/private.key` | 第 1、3、8、10 项报失败，退出码 1；临时目录无残留 |
@@ -91,7 +93,7 @@
 
 - **CI 改动**（JDK 固定、PMD 阻断、治理门禁 job、发布包校验接线、路径过滤）需推送后实跑，本轮不推送。治理门禁 job 与发布包校验步骤所调用的脚本已在本地 Ubuntu 24.04 容器里跑通（见 §5）；workflow 的触发条件、SDKMAN 安装步骤、用 apt 安装 PyYAML、job 依赖关系与 Release 产物上传仍未在 GitHub 上执行。
 - `helm lint` / `helm template` 已在本机 helm 3.16 上实际执行并通过（见 §5）；**真实集群服务端 dry-run 未执行**——`kubectl` 的 context 为 `orbstack`，但本机 K8s 未启动（`127.0.0.1:26443` 拒绝连接），`check-k8s-cluster.sh` 会按设计标注「未验证」。
-- `actionlint` 未安装，工作流只做了 YAML 解析与依赖自洽检查。
+- `actionlint` 已在本机安装并实跑（0 问题）；但工作流在 GitHub 运行器上的真实执行仍未验证。
 - dependabot 已按实测登记根目录与 11 个写死版本的模块，但实际提 PR 的效果要等 GitHub 首轮运行后才能确认。
 - CODEOWNERS 归属 `@anqli8341`（组织无团队，仓库唯一管理员），在 GitHub 上的实际效果未验证。
 - 交付包校验第 2 项只覆盖 `apex-system-service` 一个 JAR（见 §4 第 8 行），其余 7 个服务 JAR 的档位没有校验手段，补齐见 BE-090。
