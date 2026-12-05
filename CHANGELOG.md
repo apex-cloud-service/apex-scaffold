@@ -1,9 +1,42 @@
 # 变更日志
 
-> **历史记录说明**：本文为当时（2026-09 及更早）的执行记录，其中出现的 `.trae/documents/`、`.workbuddy/knowledge/` 等 AI 私有目录路径为历史原文，**相关正文已迁入 `docs/`，未迁入的部分原文未入库**。按规范 §3.6，历史归档不改正文。
+> **历史记录说明**：`[1.3.1]` 及更早的条目为当时（2026-09 及更早）的执行记录，其中出现的 `.trae/documents/`、`.workbuddy/knowledge/` 等 AI 私有目录路径为历史原文，**相关正文已迁入 `docs/`，未迁入的部分原文未入库**。按规范 §3.6，历史条目不改正文；其上的 `[Unreleased]` 为当前维护段。
 
 
 本项目遵循 [语义化版本规范](https://semver.org/lang/zh-CN/)。
+
+## [Unreleased]
+
+> 自 1.3.1（2026-09-04）以来合入 `dev`、尚未发布版本号的改动，按主题归纳，只收录有提交或记录可查的事实。逐笔记录见[变更记忆台账](docs/reference/ai-knowledge/07-change-memory.md)，评审与执行证据见 [docs/records/](docs/records/README.md)。
+
+### Added
+
+- **知识库（可选运行模块）**：`apex-knowledge` 业务库与 `apex-knowledge-service`（端口 8100，独立 `apex_knowledge` 库），提供知识空间、文档摄取、Meilisearch 混合检索与 RAG 问答；索引、向量化、问答三项能力可独立降级（提交 `a63e6666`，2026-11-14）。
+- **只读查询聚合服务**：`apex-aggregation-service`（端口 8098，无数据库），聚合 workflow 与 office 的内部待办；标准发布集合由 7 个服务扩为 8 个（提交 `9f375e46`，2026-11-12）。
+- **对外集成与设备接入**：`apex-integration`（连接器与设备两个子域）与 `apex-integration-service`（业务端口 8094、管理端口 8097）（提交 `b055c55f`，2026-11-02）。
+- **项目管理与治理**：`AGENTS.md` 第 0 章、项目治理规范、任务大盘、变更记忆台账、治理自检脚本与提交钩子（提交 `19731479`，2026-11-16）。
+- **Helm chart 与云原生部署基线**：`charts/apex-scaffold`、NetworkPolicy、metrics-server（提交 `4bf696a3`，2026-12-01；BE-073）。
+- **能力目录与 SLO 告警**：八项中台能力目录、8 条能力 SLO 告警规则与看板、API 契约变更门禁（提交 `66d931e5`、`226267ab`、`447b8a09`，BE-079）。
+- **根级安全策略与第三方声明**：`SECURITY.md` 与 `NOTICE`（提交 `ae76915f`，2026-12-04）。
+- **交付包完整性校验**：`scripts/release/verify-distribution.sh`；发布包新增 `.env.example`、`SECURITY.md`、`NOTICE` 与 `charts/`（BE-087，2026-12-05）。
+
+### Changed
+
+- **模块分组与物理归位**：根 POM 直接聚合七个管理组（`apex-shared-parent`、`apex-components-parent`、`apex-starters-parent`、`apex-services-bom`、`apex-applications-parent`、`apex-tools-parent`、`apex-business-parent`），37 个叶子模块移入所属分组父目录，全量 reactor 为 45 个项目（提交 `63e858b1`、`82c0632e`，2026-11-13 至 11-14）。模块坐标、业务接口与端口不变。
+- **分支模型**：日常开发在 `dev`，`master` 为生产、`test` 为验收，`main` 分支已删除（2026-11-16 治理规范确立）。许可仍为根 `LICENSE` 的 MIT 条款加 `LICENSE-COMMERCIAL.md` 商业条款，该文件自 2026-08-26 起即存在，本段无许可变化。
+- **端口**：workflow 业务端口由 8083 调整为 8093，消除与 system 管理端口的冲突（提交 `22f9534a`，2026-11-08）。
+- **数据库迁移**：system 链现有 92 个版本、auth 23 个（V44–V66）、workflow 6 个、file 7 个、office 11 个、integration 3 个、knowledge 2 个，MySQL 与 PostgreSQL 配对；其中 system V76–V80 为 RBAC 多租户化，V92 清理 31 张孤儿域表。
+- **持续集成**：触发分支对齐 `dev`/`test`/`master`（BE-030）；JDK 固定为 `21.0.13.0+9-tem`、PMD 改为阻断、治理脚本 `--strict` 与交付包校验接入 CI（BE-087，待推送后实跑验证）。
+
+### Fixed
+
+- **发布脚本**：`release.sh` 传给 mvnd 的模块列表只有首个模块带冒号，导致打包直接失败；打包时会从磁盘整目录复制 `config/`，只剔除私钥，本地按模板复制出的 `config/office-platforms.env`（真实密钥）会随包交付且校验不报（BE-087，2026-12-05）。
+- **认证与令牌安全**：刷新令牌事务内原子轮换与重放撤销（提交 `db968c70`，2026-11-16）；JWKS 已下线 `kid` 的选钥分支补齐（提交 `8d489f4e`，2026-11-15）。
+- **租户隔离**：office 文档按租户编码隔离（office V11，提交 `866998ba`，2026-12-01；BE-073 S1 与 BE-077）。
+- **启动阻断**：basic 档 `OpenAppAdminService` 双构造器导致启动失败（提交 `caf0d11c`，BE-080）。
+- **时间契约**：MySQL 日期时间列与 HTTP 兼容迁移（auth V66，提交 `1bdea16f`，2026-12-01；BE-078）。
+- **CI 红基线**：格式检查、SpringDoc 覆盖率、网关断言、集成测试初始化数据库、OWASP 扫描 5 类既有失败（BE-081）。
+- **Sentinel 基线**：清理 34 条流控与 16 条降级死规则（提交 `601d726d`，2026-11-28；BE-071）。
 
 ## [1.3.1] - 2026-09-04（文档一致性修复）
 

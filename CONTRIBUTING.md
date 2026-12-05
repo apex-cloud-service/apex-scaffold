@@ -1,74 +1,75 @@
 # 贡献指南
 
-感谢你对 Apex Scaffold 项目的关注!我们欢迎各种形式的贡献,包括代码、文档、测试用例和问题反馈。
+感谢你对 Apex Scaffold 项目的关注！我们欢迎各种形式的贡献，包括代码、文档、测试用例和问题反馈。
 
 ## 📋 目录
 
 - [行为准则](#行为准则)
 - [如何贡献](#如何贡献)
+- [治理与协作](#治理与协作)
 - [开发环境搭建](#环境准备)
 - [提交PR流程](#提交pr流程)
 - [代码规范](#代码规范)
 - [测试要求](#测试要求)
+- [文档贡献](#文档贡献)
 - [版本发布](#版本发布)
+- [联系方式](#联系方式)
 
 <a id="行为准则"></a>
 
 ## 行为准则
 
-本项目采用 [Contributor Covenant](https://www.contributor-covenant.org/) 行为准则。参与即表示你同意遵守该准则。请尊重所有贡献者,保持友好和专业的交流氛围。
+本项目采用 [Contributor Covenant](https://www.contributor-covenant.org/) 行为准则，全文见 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。参与即表示你同意遵守该准则。请尊重所有贡献者，保持友好和专业的交流氛围。
 
 <a id="如何贡献"></a>
 
 ## 如何贡献
 
-### 1. 报告Bug
+### 1. 报告 Bug
 
-如果你发现了Bug,请:
+如果你发现了 Bug，请：
 
 1. 搜索 [Issues](https://github.com/apex-cloud-service/apex-scaffold/issues) 确认是否已有人报告
-2. 如果没有,创建新的Issue,包含:
+2. 如果没有，创建新的 Issue，包含：
    - 清晰的标题
    - 复现步骤
    - 预期行为 vs 实际行为
-   - 环境信息(JDK版本、OS等)
+   - 环境信息（JDK 版本、OS 等）
    - 相关日志或截图
+
+**安全漏洞不要通过公开 Issue 报告**，按 [SECURITY.md](SECURITY.md) 使用 GitHub 私有漏洞报告。
 
 ### 2. 提出新功能
 
-如果你想添加新功能:
+如果你想添加新功能：
 
-1. 先在 [Issues](https://github.com/apex-cloud-service/apex-scaffold/issues) 中讨论
+1. 先在 [Issues](https://github.com/apex-cloud-service/apex-scaffold/issues) 或 [Discussions](https://github.com/apex-cloud-service/apex-scaffold/discussions) 中讨论
 2. 说明功能的使用场景和价值
 3. 等待维护者确认后再开始编码
 
 ### 3. 改进文档
 
-文档改进随时欢迎!包括:
-
-- 修正错别字或语法错误
-- 补充缺失的说明
-- 添加示例代码
-- 翻译文档
+文档改进随时欢迎，包括修正错别字、补充缺失的说明、添加示例代码和翻译。文档的存放位置与登记要求见[文档贡献](#文档贡献)。
 
 ### 4. 代码贡献
 
 #### 前置条件
 
-- JDK 21+
-- Maven Daemon (mvnd) 2.0.0+
+- JDK：SDKMAN `21.0.13.0+9-tem`（固定版本，不是「21+」）
+- Maven Daemon（mvnd）`2.0.0-rc-3`
 - Git
-- SDKMAN (推荐)
+- SDKMAN（推荐，用于固定上述版本）
 
 <a id="环境准备"></a>
 
 #### 环境准备
 
-项目使用 SDKMAN 管理 JDK 和构建工具：
+项目使用 SDKMAN 管理 JDK 和构建工具。初始化脚本必须在当前 shell 中 `source`，只在子进程里执行不会切换父 shell 的环境。
 
 ```bash
 # 1. 激活项目环境（必须）
-cd /Users/work/apex-scaffold && sdk env
+cd apex-scaffold
+source scripts/build/init-build-env.sh
 
 # 2. 验证环境
 java -version    # 应显示 21.0.13
@@ -79,39 +80,53 @@ sdk install java 21.0.13.0+9-tem
 sdk install mvnd 2.0.0-rc-3
 ```
 
+不要依赖 `~/.sdkman/candidates/java/current` 链接，它可能指向不兼容的 JDK；缺少 mvnd 时直接安装指定版本，不要回退到系统 `mvn`。
+
 #### 开发流程
 
 ```bash
-# 1. Fork仓库
-# 在GitHub上点击"Fork"按钮
-
-# 2. 克隆你的Fork
-git clone https://github.com/your-username/apex-scaffold.git
+# 1. Fork 仓库（在 GitHub 上点击 Fork）
+# 2. 克隆你的 Fork
+git clone https://github.com/<你的账号>/apex-scaffold.git
 cd apex-scaffold
 
 # 3. 添加上游远程仓库
 git remote add upstream https://github.com/apex-cloud-service/apex-scaffold.git
 
-# 4. 创建特性分支
-git checkout -b feature/your-feature-name
+# 4. 基于 dev 创建特性分支（日常开发只在 dev 上进行）
+git fetch upstream
+git checkout -b feature/your-feature-name upstream/dev
 
 # 5. 开发并测试
-mvnd clean test
+mvnd -T4 -B -pl :<受影响模块> -am test
 
-# 6. 提交更改
-git add .
-git commit -m "feat: add new feature description"
+# 6. 提交更改（一类改动一笔提交，末行带 memory: 标记，见「治理与协作」）
+git commit -m "feat(scope): 简述本次改动" -m "memory: 07-change-memory.md#<条目编号>"
 
 # 7. 同步上游最新代码
 git fetch upstream
-git rebase upstream/main
+git rebase upstream/dev
 
-# 8. 推送到你的Fork
+# 8. 推送到你的 Fork
 git push origin feature/your-feature-name
 
-# 9. 创建Pull Request
-# 在GitHub上打开你的Fork,点击"Compare & pull request"
+# 9. 创建 Pull Request（目标分支 dev）
 ```
+
+<a id="治理与协作"></a>
+
+## 治理与协作
+
+项目的协作约束以仓库根的 [AGENTS.md](AGENTS.md) 为唯一权威来源，完整规则见[项目治理规范](docs/specs/project-governance.md)。开始贡献前至少了解以下几点：
+
+- **先登记任务再动手**：任务登记在[任务大盘](docs/tasks/project-tasks.md)，任务卡须有 R0 协调者、执行者、独立复核者和可执行的验收命令。
+- **改动必须登记记忆台账**：每次改动在[变更记忆台账](docs/reference/ai-knowledge/07-change-memory.md)追加一条（日期、类型、摘要、提交、证据、影响面），与改动同一次提交；提交信息末行写 `memory: 07-change-memory.md#<条目编号>`，纯机械改动写 `memory: n/a（原因）`。
+- **提交前预检**：启用钩子 `git config core.hooksPath .githooks`（每人一次），再执行 `bash scripts/dev/apex-preflight.sh --commit`，`FAIL>0` 不得提交。
+- **分支模型**：`dev` 为日常开发分支；`master` 为生产、`test` 为验收，仅在发布时以 `--ff-only` 从 `dev` 合入。
+- **文档归位**：业务文档只放在 `docs/`，新文档同时登记 `docs/README.md` 与所在目录的 README；图表资产禁止删除、覆盖或批量移动。
+- **独立复核**：复核者必须与执行者是不同的实例或会话，不得自审自放。
+- **先出方案的改动**：涉及接口契约、模块坐标、parent 继承、运行模块清单、数据库迁移、网关路由的变更，先在 `docs/specs/` 出方案。
+- **不得放宽门禁**：不得为通过构建而放宽检查、跳过测试或删除断言。
 
 <a id="提交pr流程"></a>
 
@@ -119,17 +134,18 @@ git push origin feature/your-feature-name
 
 ### PR标题规范
 
-使用 [Conventional Commits](https://www.conventionalcommits.org/) 格式:
+使用 [Conventional Commits](https://www.conventionalcommits.org/) 格式：
 
 ```
-<type>: <description>
+<type>(scope): <description>
 
 [optional body]
 
-[optional footer]
+memory: 07-change-memory.md#<条目编号>
 ```
 
-**Type类型**:
+**Type类型**：
+
 - `feat`: 新功能
 - `fix`: Bug修复
 - `docs`: 文档更新
@@ -138,44 +154,17 @@ git push origin feature/your-feature-name
 - `test`: 测试相关
 - `chore`: 构建工具、依赖更新等
 
-**示例**:
+**示例**：
+
 ```
-feat: add user profile caching
-fix: resolve JWT token expiration issue
-docs: update quick start guide
-refactor: simplify order service logic
+feat(system): add user profile caching
+fix(auth): resolve JWT token expiration issue
+docs(guides): update quick start guide
 ```
 
-### PR描述模板
+### PR描述
 
-```markdown
-## 变更说明
-
-简要描述本次PR的目的和解决的问题。
-
-## 相关Issue
-
-Closes #123
-
-## 实现细节
-
-- 添加了XXX功能
-- 修改了YYY逻辑
-- 优化了ZZZ性能
-
-## 测试
-
-- [x] 单元测试已通过
-- [x] 集成测试已通过
-- [ ] 手动测试截图(如适用)
-
-## 检查清单
-
-- [ ] 代码符合项目规范
-- [ ] 已添加必要的注释
-- [ ] 已更新相关文档
-- [ ] 无破坏性变更(如有需明确说明)
-```
+PR 描述使用仓库的 Pull Request 模板，并附上任务卡编号、验证命令与原始输出、未验证项。一次提交只做一类改动，不混入无关变更或构建产物。
 
 <a id="代码规范"></a>
 
@@ -183,43 +172,33 @@ Closes #123
 
 ### Java编码规范
 
-遵循 [阿里巴巴Java开发手册](https://github.com/alibaba/p3c):
+静态规则采用阿里巴巴 Java 编码规约（PMD p3c 规则集，在 `verify` 阶段检查）。除此之外，项目有以下硬性约束（完整说明见 [AGENTS.md](AGENTS.md) 第 0.5 节）：
 
-1. **命名规范**
-   - 类名: PascalCase (`UserService`)
-   - 方法名: camelCase (`getUserById`)
-   - 常量: UPPER_SNAKE_CASE (`MAX_RETRY_COUNT`)
-   - 包名: 全小写 (`com.apex.service`)
-
-2. **注释规范**
-   - 公共类和方法必须有Javadoc
-   - 复杂逻辑需要行内注释说明
-   - 避免无意义的注释
-
-3. **异常处理**
-   - 不要捕获通用Exception
-   - 使用自定义业务异常(BusinessException)
-   - 记录异常日志时包含上下文信息
-
-4. **日志规范**
-   - 使用SLF4J + Lombok @Slf4j
-   - 禁止使用System.out.println
-   - 敏感信息必须脱敏
+1. **Web 层**：Spring WebFlux 函数式 `RouterFunction` + `Handler`，接口返回 `Mono` / `Flux`；不新增 `@Controller` / `@RestController`。
+2. **依赖注入**：统一构造器注入（可用 `@RequiredArgsConstructor`）；禁止 `@Autowired`、字段注入和 setter 注入。
+3. **POJO 与对象转换**：`Entity` / `DTO` / `VO` / `BO` / `Query` 统一 Lombok；对象转换统一 MapStruct；禁止 `BeanUtils` 和手写逐字段拷贝。
+4. **日志**：统一 `@Slf4j`；禁止手写 `LoggerFactory.getLogger()` 和 `System.out.println`；敏感信息必须脱敏。
+5. **注释**：类、接口、枚举、常量和公开方法必须有完整 Javadoc（含 `@author` / `@since`，公开方法含 `@param` / `@return` / `@throws`）。
+6. **接口文档**：SpringDoc OpenAPI3；Handler 用 `@Tag` / `@Operation`，DTO 字段用 `@Schema`。
+7. **阻塞 I/O**：JDBC、同步 Redis、文件与同步 HTTP 调用必须隔离到 `BlockingIoSchedulers`；请求链不使用 `.block()` 或手动 `.subscribe()`。
+8. **异常与响应**：业务异常使用 `BusinessException` / `ResultCode`，不要捕获通用 `Exception` 后吞掉错误；常规 JSON 响应使用 `Result<T>`，成功业务码为 `0`。
 
 ### 提交前检查
 
 ```bash
-# 1. 代码格式化
-mvnd spotless:apply
+source scripts/build/init-build-env.sh
 
-# 2. 运行测试
-mvnd clean test
+# 1. 格式检查（应用格式化前先确认差异范围）
+mvnd -T4 -B spotless:check
 
-# 3. 检查代码质量
-mvnd pmd:check
+# 2. 受影响模块及其依赖的单元与架构测试
+mvnd -T4 -B -pl :<受影响模块> -am verify
 
-# 4. 生成覆盖率报告
-mvnd jacoco:report
+# 3. 跨模块改动或发布前：完整回归门禁
+mvnd -T4 -B clean verify
+
+# 4. 空白错误
+git diff --check
 ```
 
 <a id="测试要求"></a>
@@ -229,32 +208,33 @@ mvnd jacoco:report
 ### 单元测试
 
 - 核心业务逻辑必须有单元测试覆盖
-- 测试覆盖率目标: ≥ 70%
-- 使用JUnit 5 + Mockito + AssertJ
+- 覆盖率门槛以父 POM 的 JaCoCo 配置为准：行覆盖 ≥ 60%、分支覆盖 ≥ 50%；实际生效范围与排除项以各模块有效配置和报告为准
+- 使用 JUnit 5 + Mockito + AssertJ，响应式流用 Reactor `StepVerifier`
 
-**示例**:
+**示例**：
+
 ```java
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
-    
+
     @Mock
     private UserRepository userRepository;
-    
+
     @InjectMocks
     private UserService userService;
-    
+
     @Test
     void testCreateUser() {
         // Given
         CreateUserRequest request = new CreateUserRequest();
         request.setUsername("testuser");
-        
+
         when(userRepository.save(any()))
             .thenReturn(Mono.just(new UserEntity()));
-        
+
         // When
         Mono<UserDTO> result = userService.create(request);
-        
+
         // Then
         StepVerifier.create(result)
             .expectNextMatches(dto -> dto.getUsername().equals("testuser"))
@@ -265,8 +245,24 @@ class UserServiceTest {
 
 ### 集成测试
 
-- API接口必须有集成测试
-- 使用@SpringBootTest + WebTestClient
+- API 接口必须有集成测试
+- 使用 `@SpringBootTest` + `WebTestClient`
+- `*IntegrationTest`、`*E2ETest` 由 Failsafe 在 `verify` 阶段执行；`mvnd test` 不包含这部分，`-DskipTests` 打包不构成测试结果
+
+<a id="文档贡献"></a>
+
+## 文档贡献
+
+- 文档只放在 `docs/` 下；新文档同时登记 `docs/README.md` 和所在目录的 README。
+- 只引用真实存在的路径；未入库的日志、证据或本地配置用行内代码写文件名，不要写成链接。
+- 文档中的数字与状态以代码、配置和门禁实跑结果为准，不写未经验证的结论。
+- 图表：新增图必须同时提供 `.mmd` 源文件和同名 `.svg` 导出件；不删除、覆盖或批量移动既有图表。
+- 改完文档后执行：
+
+```bash
+bash scripts/ci/check-doc-links.sh
+bash scripts/governance/verify-docs.sh --strict
+```
 
 <a id="版本发布"></a>
 
@@ -274,37 +270,38 @@ class UserServiceTest {
 
 ### 版本号规范
 
-遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/):
+遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)：
 
 - `MAJOR.MINOR.PATCH`
 - MAJOR: 不兼容的API变更
 - MINOR: 向后兼容的功能新增
 - PATCH: 向后兼容的Bug修复
 
-**示例**:
-- `1.0.0`: 首次正式发布
-- `1.1.0`: 新增缓存功能
-- `1.1.1`: 修复JWT过期Bug
-- `2.0.0`: API重大重构
-
 ### 发布流程
 
-1. 更新版本号(`pom.xml`)
-2. 更新CHANGELOG.md
-3. 打Git Tag(`git tag v1.0.0`)
-4. 推送到远程(`git push origin v1.0.0`)
-5. 在GitHub Release页面创建Release
-6. 上传JAR到Maven Central(可选)
+发布由维护者执行，流程与[变更与配置控制](docs/08-project-management/delivery/change-control.md)一致：
+
+1. 在 `dev` 执行完整门禁 `mvnd -T4 -B clean verify`，确认工作区干净
+2. 更新根 `pom.xml` 版本号，把 [CHANGELOG.md](CHANGELOG.md) 的 `[Unreleased]` 收敛为版本号，同步 [README.md](README.md) 徽章与[交付范围与基线](docs/08-project-management/delivery/delivery-scope.md)
+3. `dev` 以 `--ff-only` 合入 `master` 与 `test`
+4. 在 `master` 的交付提交上打标签 `v<版本>` 并推送，触发发布流水线（三档打包与交付包完整性校验）
+5. 在 GitHub Release 页面确认产物与 `.sha256` 校验文件
+6. 归档发布记录
+
+项目当前不向 Maven Central 发布构件。
+
+<a id="联系方式"></a>
 
 ## 📞 联系方式
 
 - 💬 讨论区: [GitHub Discussions](https://github.com/apex-cloud-service/apex-scaffold/discussions)
 - 🐛 问题反馈: [GitHub Issues](https://github.com/apex-cloud-service/apex-scaffold/issues)
-- 📧 邮件: your-email@example.com
+- 🔒 安全问题: 按 [SECURITY.md](SECURITY.md) 使用私有漏洞报告，不要公开 Issue
+- 📧 邮件: [anqli@outlook.com](mailto:anqli@outlook.com)
 
 ## 🙏 致谢
 
-感谢所有为Apex Scaffold做出贡献的开发者!
+感谢所有为 Apex Scaffold 做出贡献的开发者！
 
 <a href="https://github.com/apex-cloud-service/apex-scaffold/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=apex-cloud-service/apex-scaffold" />

@@ -6,7 +6,7 @@
 
 基于 Spring Boot、Spring WebFlux 和 DDD 的 Java 后端脚手架，提供认证、系统管理、工作流、办公集成、文件与对外集成/物联网设备接入服务。当前运行架构为 **API 网关 + 六个业务服务 + 只读查询聚合服务 + 任务代理及可选脱敏服务**，业务代码以库模块复用，各服务通过独立启动模块装配。
 
-[模块结构](#模块结构) · [快速开始](#快速开始) · [配置与部署](#配置与部署) · [验证与开发](#验证与开发) · [文档入口](#文档入口) · [许可证](#许可证)
+[模块结构](#模块结构) · [快速开始](#快速开始) · [配置与部署](#配置与部署) · [验证与开发](#验证与开发) · [文档入口](#文档入口) · [安全与贡献](#安全与贡献) · [许可证](#许可证)
 
 ## 项目能力
 
@@ -18,6 +18,7 @@
 - 共享设施：统一响应、异常处理、国际化、缓存、事件 Outbox、加密和受管 HTTP 客户端。
 - 服务治理与运维：网关路由、Nacos、限流与熔断、健康检查、指标和日志采集。
 - 服务增强：[XXL-JOB](docs/05-operations/xxl-job-integration.md)、[脱敏](docs/05-operations/data-masking.md)、[Seata 多模式](docs/05-operations/seata-integration.md)。执行器与分布式事务默认关闭；事务模式经 `apex.seata.mode` 选择 AT/TCC/SAGA/XA（缺省 AT）；任务代理 8095、可选脱敏服务 8096。
+- 知识库（可选）：知识空间、文档摄取（解析、分块、向量化）、Meilisearch 混合检索与 RAG 问答；索引、向量化、问答三项能力可独立降级，`apex-knowledge-service` 端口 8100，详见[模块说明](apex-services-bom/apex-knowledge-service/README.md)。
 
 能力是否启用取决于版本档位、服务配置、许可证及外部组件。仓库不包含管理后台前端源码；Compose 中的前端是独立镜像。
 
@@ -283,6 +284,8 @@ mvnd -T4 -B -pl :apex-system-service -am test
 | [开发规范](docs/04-development/development-standards.md) | 开发约定 |
 | [配置管理](docs/05-operations/configuration.md) | 运行配置与环境变量 |
 | [部署指南](docs/05-operations/deployment.md) | 部署流程 |
+| [Kubernetes 清单说明](k8s/README.md) | 原生清单部署、metrics-server 前置、灰度放量与回滚 |
+| [Helm chart 说明](charts/apex-scaffold/README.md) | 参数化部署的前置条件、values 差异、参数与校验命令 |
 | [集成测试指南](docs/06-testing/integration-test-guide.md) | 集成测试环境与操作 |
 | [系统架构](docs/architecture/system-architecture.md) | 架构说明 |
 | [能力目录](docs/02-architecture/capability-catalog.md) | 八项中台能力、治理字段、计量维度与开放 scope 登记 |
@@ -295,6 +298,21 @@ mvnd -T4 -B -pl :apex-system-service -am test
 | [周期报告归档](docs/08-project-management/periodic-reports/README.md) | 日报、周报、月报的归档位置与命名口径 |
 
 历史文档可能保留迁移阶段名称；当前模块、入口、依赖和配置以根 POM、服务代码及脚本为准。
+
+<a id="安全与贡献"></a>
+
+## 安全与贡献
+
+| 文档 | 内容 |
+| --- | --- |
+| [安全策略](SECURITY.md) | 支持的版本、私有漏洞报告渠道与处理流程 |
+| [贡献指南](CONTRIBUTING.md) | 环境准备、PR 流程、编码约束、测试与发布要求 |
+| [行为准则](CODE_OF_CONDUCT.md) | 社区行为标准与举报渠道 |
+| [变更日志](CHANGELOG.md) | 各版本变更与未发布改动 |
+| [第三方声明](NOTICE) | 双轨授权、第三方组件、商标与图表素材说明 |
+| [协作约束](AGENTS.md) | 项目协作约束的唯一权威来源（含第 0 章治理规范） |
+| [项目治理规范](docs/specs/project-governance.md) | 任务体系、文档归位、多智能体协作与记忆台账 |
+| [任务大盘](docs/tasks/project-tasks.md) | 全量任务、优先级、状态与验收标准 |
 
 <a id="许可证"></a>
 

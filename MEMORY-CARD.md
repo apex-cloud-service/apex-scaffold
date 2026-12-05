@@ -52,7 +52,7 @@ mvnd -T4 -B clean verify                  # 全量基线
 3. 分层单向：domain 不依赖 interfaces/infrastructure/MyBatis-Plus；common、共享 domain/infra、api-contract **不得反向依赖具体业务库**；构造器注入。
 4. 阻塞 I/O（JDBC、同步 Redis、文件、同步 SDK/HTTP）必须经 `BlockingIoSchedulers` 隔离 —— WebFlux 不会替你做非阻塞。
 5. 写操作挂 `@OperationLog`；管理接口对齐 `@RequirePermission` 与 Flyway 权限种子；新增用户可见文案同步所属模块 i18n。
-6. 文档遵循 `docs/08-project-management/DOCS_STRUCTURE_STANDARD.md`：最多 3 级、每目录有 `README.md`、禁按时间/作者/状态建目录。
+6. 文档治理遵循 `AGENTS.md` 第 0 章与 `docs/specs/project-governance.md`：业务文档只放 `docs/`、每个一级目录有 `README.md` 并登记总览、新文档登记 `docs/README.md`、禁按时间/作者/状态建目录（`docs/08-project-management/DOCS_STRUCTURE_STANDARD.md` 为 2026-09 历史快照，已被取代）。
 
 ## 5. 陷阱（已踩过，照抄结论）
 
