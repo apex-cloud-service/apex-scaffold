@@ -25,10 +25,11 @@ jobs:
           source "$HOME/.sdkman/bin/sdkman-init.sh"
           sdk install java "${JAVA_VERSION}"
           sdk install mvnd "${MVND_VERSION}"
-          # JAVA_HOME 是 JDK 根目录，PATH 需要的是其 bin 子目录；同时导出给后续步骤，
-          # 否则 mvnd 会退回 runner 默认 JVM，可能触发 Lombok 与 JDK 不兼容。
-          # sdk install 未导出 JAVA_HOME 时按 SDKMAN 约定路径兜底。
-          JAVA_HOME="${JAVA_HOME:-$HOME/.sdkman/candidates/java/${JAVA_VERSION}}"
+          # source sdkman-init.sh 时 JAVA_HOME 已被设成 sdkman 的「当时默认」版本，
+          # 不是刚 install 的版本；必须显式指向刚装好的候选路径，否则 mvnd / mvn 会用错 JDK
+          # （表现为 Lombok 的 TypeTag :: UNKNOWN 或 palantir-java-format 的 javac NoSuchMethodError）。
+          JAVA_HOME="$HOME/.sdkman/candidates/java/${JAVA_VERSION}"
+          export JAVA_HOME
           echo "JAVA_HOME=${JAVA_HOME}" >> "$GITHUB_ENV"
           echo "${JAVA_HOME}/bin" >> "$GITHUB_PATH"
           echo "$HOME/.sdkman/candidates/mvnd/current/bin" >> "$GITHUB_PATH"

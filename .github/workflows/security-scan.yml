@@ -10,13 +10,13 @@ on:
     # 每周日凌晨2点执行定期扫描
     - cron: '0 2 * * 0'
 
-# 构建环境与 .sdkmanrc 一致（AGENTS.md 第 0.5 节第 9 条）：本工作流只跑依赖扫描、不构建项目，
-# 因此沿用 setup-java 而不装 mvnd。
-# 注意 setup-java 不接受 SDKMAN 的后缀：'21.0.13.0+9-tem' 会被判为非法 SemVer 并直接失败；
-# '21.0.13+9' 是 Temurin 的同一构建（21.0.13.0+9-tem 去掉 SDKMAN 的 -tem 标识），
-# 因此本工作流的 JAVA_VERSION 与其他工作流的 SDKMAN 口径写法不同，值指向同一个 JDK。
+# 构建环境与 .sdkmanrc 一致（AGENTS.md 第 0.5 节第 9 条）：JAVA_VERSION 取 SDKMAN 口径。
+# 这里用 SDKMAN 而不是 actions/setup-java：setup-java 的 SemVer 匹配不接受 SDKMAN 的后缀
+# （'21.0.13.0+9-tem' 报非法 SemVer），改成 '21.0.13+9' 也报找不到满足的版本；
+# 与其余四个工作流统一用 SDKMAN，版本写法只有一处口径、必然与 .sdkmanrc 一致。
+# 本工作流只跑依赖扫描，不装 mvnd。
 env:
-  JAVA_VERSION: '21.0.13+9'
+  JAVA_VERSION: '21.0.13.0+9-tem'
 
 jobs:
   owasp-dependency-check:
@@ -27,12 +27,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
       
-      - name: Set up JDK ${{ env.JAVA_VERSION }}
-        uses: actions/setup-java@v4
-        with:
-          java-version: ${{ env.JAVA_VERSION }}
-          distribution: 'temurin'
-          cache: maven
+      # 与 ci-cd.yml / release.yml / doc-link-check.yml 的 SDKMAN 步骤一致：
+      # JAVA_HOME 导出到 GITHUB_ENV（OWASP 的 mvn 需要它），PATH 写 ${JAVA_HOME}/bin。
+      - name: Set up SDKMAN (fixed JDK)
+        run: |
+          curl -s "https://get.sdkman.io" | bash
+          source "$HOME/.sdkman/bin/sdkman-init.sh"
+          sdk install java "${JAVA_VERSION}"
+          # source sdkman-init.sh 时 JAVA_HOME 已被设成 sdkman 的「当时默认」版本，
+          # 不是刚 install 的版本；必须显式指向刚装好的候选路径，否则 mvnd / mvn 会用错 JDK
+          # （表现为 Lombok 的 TypeTag :: UNKNOWN 或 palantir-java-format 的 javac NoSuchMethodError）。
+          JAVA_HOME="$HOME/.sdkman/candidates/java/${JAVA_VERSION}"
+          export JAVA_HOME
+          echo "JAVA_HOME=${JAVA_HOME}" >> "$GITHUB_ENV"
+          echo "${JAVA_HOME}/bin" >> "$GITHUB_PATH"
       
       - name: Cache Maven packages
         uses: actions/cache@v4
