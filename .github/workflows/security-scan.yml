@@ -11,9 +11,12 @@ on:
     - cron: '0 2 * * 0'
 
 # 构建环境与 .sdkmanrc 一致（AGENTS.md 第 0.5 节第 9 条）：本工作流只跑依赖扫描、不构建项目，
-# 因此沿用 setup-java 而不装 mvnd，仅把 JDK 版本固定到与其余工作流相同。
+# 因此沿用 setup-java 而不装 mvnd。
+# 注意 setup-java 不接受 SDKMAN 的后缀：'21.0.13.0+9-tem' 会被判为非法 SemVer 并直接失败；
+# '21.0.13+9' 是 Temurin 的同一构建（21.0.13.0+9-tem 去掉 SDKMAN 的 -tem 标识），
+# 因此本工作流的 JAVA_VERSION 与其他工作流的 SDKMAN 口径写法不同，值指向同一个 JDK。
 env:
-  JAVA_VERSION: '21.0.13.0+9-tem'
+  JAVA_VERSION: '21.0.13+9'
 
 jobs:
   owasp-dependency-check:
