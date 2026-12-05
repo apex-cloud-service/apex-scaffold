@@ -461,7 +461,7 @@ git branch test master && git push -u origin test
 
 脚本说明见 `scripts/governance/README.md`；`--strict` 才产生非零退出码，默认只警告。新增检查项必须同步更新该 README 与本表。
 
-**CI 接线**：治理脚本 `--strict` 由 `.github/workflows/doc-consistency-check.yml` 在 `dev`/`test`/`master` 的推送与 PR 上执行；交付包校验由 `release.yml` 在三档打包后执行。CI 未覆盖的完整门禁范围见 `docs/08-project-management/delivery/quality-plan.md` §7.2。
+**CI 接线**：治理脚本 `--strict` 由 `.github/workflows/doc-consistency-check.yml` 在 `dev`/`test`/`master` 的推送与 PR 上执行；同一工作流的 `workflow-lint` job 用 `actionlint`（官方镜像，禁用 shellcheck 风格告警）拦截已退役的 action 版本、错误的 `needs` 与表达式；交付包校验由 `release.yml` 在三档打包后执行。CI 未覆盖的完整门禁范围见 `docs/08-project-management/delivery/quality-plan.md` §7.2。
 
 **附录 A 完整性**：`apex-preflight.sh` 以 `tail -n 306 | shasum -a 256` 校验 `AGENTS.md` 附录 A。附录 A 承载技术事实，获授权的事实同步会改变哈希；此类改动必须在同一变更内重钉脚本中的期望哈希，并在 `docs/records/` 留痕，否则预检持续 FAIL。
 

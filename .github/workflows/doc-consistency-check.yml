@@ -62,3 +62,22 @@ jobs:
 
       - name: Helm chart 静态校验
         run: bash scripts/governance/check-helm-chart.sh --strict
+
+  # 工作流静态检查：拦截已退役的 action 版本（如 Node 16 运行时的 cache@v3）、
+  # 未定义的 needs、表达式错误等会导致 job 直接失败的问题。
+  # 用官方镜像，不引入 Node/Python 以外的运行时依赖。
+  workflow-lint:
+    name: GitHub Actions 工作流检查
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      # 只做 workflow 层检查（action 版本、needs 引用、表达式、runner 标签）；
+      # 禁用 shellcheck：run 脚本的风格类告警（SC2034/SC2005 等）不属本门禁目标，
+      # 开启会让既有 run 脚本立刻变红，属门禁放宽的反面。
+      - name: actionlint
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            rhysd/actionlint:1.7.12 -shellcheck= -color
