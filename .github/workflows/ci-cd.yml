@@ -57,9 +57,12 @@ jobs:
       - name: Compile and check code style
         run: mvnd clean compile spotless:check
 
-      # PMD（p3c 规则集）是质量门禁的一部分，失败必须阻断，不得用 `|| true` 吞掉
+      # PMD（p3c 规则集）是质量门禁的一部分，失败必须阻断，不得用 `|| true` 吞掉。
+      # 必须带 -am 在同一个 reactor 内构建依赖：单独跑 pmd:check 不产出/安装内部模块
+      # （apex-common 等），会以「Could not resolve dependencies」失败——那不是 PMD 违规，
+      # 而是把「跑不起来」误判成「代码不合格」，也正是当初加 `|| true` 的真实原因。
       - name: Run PMD static analysis
-        run: mvnd pmd:check
+        run: mvnd -am pmd:check
 
       - name: Check SpringDoc annotation coverage
         run: bash scripts/ci/check-springdoc-coverage.sh
