@@ -45,35 +45,25 @@ jobs:
           done
 
       - name: Verify distribution contents
+        # 交付物清单（docs/08-project-management/delivery/deliverables.md）§5 的 10 项完整性校验，
+        # 对三档包各执行一次；--strict 有问题时退出码 1，阻断发布
         run: |
           set -euo pipefail
           for profile in basic standard enterprise; do
             package="dist/apex-scaffold-${{ steps.version.outputs.VERSION }}-${profile}"
-            archive="dist/apex-scaffold-${{ steps.version.outputs.VERSION }}-${profile}.zip"
-            test -f "${archive}"
-            test -f "${package}/tools/local-deployment.jar"
-            test -f "${package}/docs/05-operations/deployment.md"
-            test -f "${package}/podman-compose.yml"
-            if [ -e "${package}/config/license/private.key" ]; then
-              echo "发行包包含 License 私钥: ${package}" >&2
-              exit 1
-            fi
-            if [ -e "${package}/scripts/license" ]; then
-              echo "发行包包含卖方 License 签发脚本: ${package}" >&2
-              exit 1
-            fi
-            if unzip -l "${archive}" | grep -Eq 'config/license/private\.key|scripts/license/'; then
-              echo "压缩包包含禁止交付内容: ${archive}" >&2
-              exit 1
-            fi
+            test -f "${package}.zip"
+            bash scripts/release/verify-distribution.sh "${package}.zip" "${profile}" --strict
           done
 
       - name: List artifacts
-        run: ls -lh dist/*.zip
+        run: ls -lh dist/*.zip dist/*.zip.sha256
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          files: dist/*.zip
+          # 校验文件随包分发（交付物清单 §5 第 8 项），与 zip 一起上传
+          files: |
+            dist/*.zip
+            dist/*.zip.sha256
           generate_release_notes: true

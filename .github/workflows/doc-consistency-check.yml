@@ -1,6 +1,7 @@
-name: 文档一致性检查
+name: 文档与治理门禁
 
 # 分支模型：dev/test/master 均需跑文档门禁（开发阶段就拦住断链与索引缺失）
+# 两个 job 都只读扫描，不构建 Java 模块。
 on:
   push:
     branches:
@@ -15,22 +16,49 @@ on:
 
 jobs:
   check-consistency:
+    name: 文档一致性检查
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
-      
+
       - name: 运行文档一致性检查
         run: |
           chmod +x scripts/ci/check-doc-consistency.sh
           ./scripts/ci/check-doc-consistency.sh
-      
-      - name: 上传检查报告
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: doc-consistency-report
-          path: |
-            scripts/ci/check-doc-consistency.sh
-          retention-days: 7
+
+  # 治理脚本 --strict 进 CI（规范 docs/specs/project-governance.md §8「CI 接线」）。
+  # 任一脚本发现问题即退出码 1，阻断合并；默认警告模式只用于本地提交前自查。
+  governance-gates:
+    name: 治理脚本门禁
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      # Helm 静态校验的配套脚本 helm-structure-check.py 依赖 PyYAML。
+      # 用 apt 而不是 pip：Ubuntu 24.04 的系统 Python 受 externally-managed 保护，pip 安装需要额外放行参数。
+      - name: 安装 PyYAML
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends python3-yaml
+
+      - name: 文档治理自检
+        run: bash scripts/governance/verify-docs.sh --strict
+
+      - name: 目录结构规范化自检
+        run: bash scripts/governance/check-doc-layout.sh --strict
+
+      - name: 活文档引用与断链检查
+        run: bash scripts/governance/check-doc-refs.sh --strict
+
+      - name: 后端编码红线扫描
+        run: bash scripts/governance/audit-backend-rules.sh --strict
+
+      - name: 服务数据所有权自检
+        run: bash scripts/governance/check-service-data-ownership.sh --strict
+
+      - name: Helm chart 静态校验
+        run: bash scripts/governance/check-helm-chart.sh --strict

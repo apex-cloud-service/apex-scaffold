@@ -6,21 +6,31 @@ on:
       - master
       - test
       - dev
+    # 任意 Markdown（含根级门面文档与模块 README）、图表与校验工具的改动都可能影响链接可达性
     paths:
-      - 'docs/**/*.md'
-      - '**/README.md'
-      - 'AGENTS.md'
+      - '**/*.md'
+      - 'docs/**'
+      - 'charts/**'
+      - 'k8s/**'
       - '**/pom.xml'
+      - '.gitignore'
+      - 'scripts/ci/check-doc-links.sh'
+      - 'apex-tools-parent/apex-tools-deployment/**'
       - '.github/workflows/doc-link-check.yml'
   pull_request:
     branches:
       - master
       - test
     paths:
-      - 'docs/**/*.md'
-      - '**/README.md'
-      - 'AGENTS.md'
+      - '**/*.md'
+      - 'docs/**'
+      - 'charts/**'
+      - 'k8s/**'
       - '**/pom.xml'
+      - '.gitignore'
+      - 'scripts/ci/check-doc-links.sh'
+      - 'apex-tools-parent/apex-tools-deployment/**'
+      - '.github/workflows/doc-link-check.yml'
   schedule:
     - cron: '0 0 * * 1'
   workflow_dispatch:

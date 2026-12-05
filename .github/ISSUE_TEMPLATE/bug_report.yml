@@ -1,0 +1,97 @@
+name: Bug 报告
+description: 报告可复现的缺陷。安全漏洞请勿使用此表单，走 SECURITY.md 的私有漏洞报告。
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。安全漏洞**不要**通过公开 Issue 报告，请使用私有漏洞报告：
+        https://github.com/apex-cloud-service/apex-scaffold/security/advisories/new
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 清晰、简洁地说明遇到了什么问题。
+      placeholder: 调用某接口时返回 500，期望返回业务错误码。
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 最小复现步骤或可执行的请求样例（请脱敏，不要附带真实令牌、密钥或个人数据）。
+      placeholder: |
+        1. 启动 ...
+        2. 请求 ...
+        3. 返回 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为与实际行为
+    validations:
+      required: true
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: 涉及模块或服务
+      options:
+        - apex-gateway
+        - apex-auth-service
+        - apex-system-service
+        - apex-workflow-service
+        - apex-office-service
+        - apex-file-service
+        - apex-integration-service
+        - apex-aggregation-service
+        - apex-job-service（可选）
+        - apex-masking-service（可选）
+        - apex-knowledge-service（可选）
+        - 共享模块（common / domain / infrastructure / api-contract）
+        - 构建、脚本或文档
+        - 其他 / 不确定
+    validations:
+      required: true
+
+  - type: dropdown
+    id: profile
+    attributes:
+      label: 构建档位与部署形态
+      options:
+        - basic
+        - standard
+        - enterprise
+        - 不涉及构建（脚本或文档）
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境信息
+      description: JDK 版本、mvnd 版本、操作系统、数据库类型与版本、是否启用 Nacos / Redis 等可选组件。
+      placeholder: |
+        JDK: 21.0.13.0+9-tem
+        mvnd: 2.0.0-rc-3
+        OS: ...
+        数据库: MySQL 8.x / PostgreSQL 15
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志
+      description: 粘贴关键日志片段（注意脱敏）。
+      render: shell
+
+  - type: textarea
+    id: context
+    attributes:
+      label: 补充信息

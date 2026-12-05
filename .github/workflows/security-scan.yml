@@ -10,8 +10,10 @@ on:
     # 每周日凌晨2点执行定期扫描
     - cron: '0 2 * * 0'
 
+# 构建环境与 .sdkmanrc 一致（AGENTS.md 第 0.5 节第 9 条）：本工作流只跑依赖扫描、不构建项目，
+# 因此沿用 setup-java 而不装 mvnd，仅把 JDK 版本固定到与其余工作流相同。
 env:
-  JAVA_VERSION: '21'
+  JAVA_VERSION: '21.0.13.0+9-tem'
 
 jobs:
   owasp-dependency-check:
