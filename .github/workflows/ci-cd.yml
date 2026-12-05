@@ -58,11 +58,15 @@ jobs:
         run: mvnd clean compile spotless:check
 
       # PMD（p3c 规则集）是质量门禁的一部分，失败必须阻断，不得用 `|| true` 吞掉。
-      # 必须带 -am 在同一个 reactor 内构建依赖：单独跑 pmd:check 不产出/安装内部模块
-      # （apex-common 等），会以「Could not resolve dependencies」失败——那不是 PMD 违规，
-      # 而是把「跑不起来」误判成「代码不合格」，也正是当初加 `|| true` 的真实原因。
+      # 必须先 install 内部模块：单独跑 pmd:check 既不产出也不安装 jar，依赖它的模块会以
+      # 「Could not resolve dependencies」失败——那是「跑不起来」而非「代码不合格」，
+      # 也正是基线当初写 `|| true` 的真实原因。CI 的 ~/.m2 由缓存恢复，还可能残留上次
+      # 解析失败的标记，因此不能依赖仓库里已有的构件。
+      # -Dmaven.test.skip / -Djacoco.skip：本步只装构件供解析，测试与覆盖率由后续 job 承担。
       - name: Run PMD static analysis
-        run: mvnd -am pmd:check
+        run: >
+          mvnd -B -am -Dmaven.test.skip=true -Djacoco.skip=true
+          install pmd:check
 
       - name: Check SpringDoc annotation coverage
         run: bash scripts/ci/check-springdoc-coverage.sh
