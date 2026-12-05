@@ -142,11 +142,17 @@ spec:
     metadata:
       labels:
         k8s-app: metrics-server
+        app.kubernetes.io/part-of: apex-scaffold
     spec:
       serviceAccountName: metrics-server
       priorityClassName: system-cluster-critical
       nodeSelector:
         kubernetes.io/os: linux
+      # pod 级安全上下文与 chart 基线对齐（渲染产物结构校验要求 pod 与 container 两级都有）
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: metrics-server
           image: registry.k8s.io/metrics-server/metrics-server:v0.7.2
@@ -164,6 +170,14 @@ spec:
               # 容器实际监听 443（日志 "Serving securely on [::]:443"）；
               # 10250 是 kubelet 端口，不是本容器端口，写错会让命名端口探针连错地址。
               containerPort: 443
+          # 启动探针：自签证书与首次采集就绪前不触发 liveness（最多等 60 秒）
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: https
+              scheme: HTTPS
+            periodSeconds: 5
+            failureThreshold: 12
           livenessProbe:
             httpGet:
               path: /livez

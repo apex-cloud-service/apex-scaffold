@@ -35,5 +35,6 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-body-size: "20m"
 
 # 说明：生产副本数由 autoscaling.minReplicas 统一控制（HPA 会接管 replicas）；
-#   如需为个别服务设不同上限，请在本文件追加后由 values.schema 校验，
-#   或使用 --set services.<name>.replicas=<n>。不要在此重复定义整个服务块。
+#   如需为个别服务调整副本，使用 --set services.<name>.replicas=<n>。
+#   Helm 对 services.<name> 逐键深合并：只写一个子键不会覆盖该服务的 port / resources；
+#   但 list 类型的子键（如 env）会整体替换，需要自行写全。

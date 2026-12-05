@@ -1,0 +1,14 @@
+# helm package 时忽略的文件（与仓库 .gitignore 口径一致，只打包 chart 本身）
+.DS_Store
+.git/
+.gitignore
+.gitattributes
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.tmp
+*.bak
+*.orig
+*.log

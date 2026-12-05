@@ -42,6 +42,18 @@ Helm 用户由 `charts/apex-scaffold` 的 `metricsServer.enabled`（默认 `true
 kubectl apply -f k8s/metrics-server.yaml
 ```
 
+## Helm 部署
+
+`charts/apex-scaffold` 提供同一套拓扑的参数化部署：按 `services` 渲染各服务的 Deployment、Service、HPA、PDB，以及 Namespace、ServiceAccount、Ingress、NetworkPolicy 与 metrics-server。业务配置不写入 chart，仍由各服务 `application-*.yml`、环境变量与 Nacos 决定。
+
+```bash
+helm template apex charts/apex-scaffold -f charts/apex-scaffold/values-prod.yaml
+helm install apex charts/apex-scaffold -n apex-scaffold --create-namespace \
+  -f charts/apex-scaffold/values-prod.yaml --set image.tag=<git-sha>
+```
+
+前置条件、三套 values 的差异、全部参数与验证边界见 [Helm chart 说明](../charts/apex-scaffold/README.md)。原生清单与 chart 二选一管理同一命名空间，不要对同一组资源混用，否则 selector、标签与 PDB 归属会互相覆盖。
+
 ## 旧稳定拓扑的分阶段迁移
 
 Kubernetes Deployment selector 不可变；**不要**改动稳定 Deployment 的 `app: apex-gateway` selector。旧 Service 按 `app` 匹配时也会选中带相同 app 标签的金丝雀 Pod，因此仅把 Ingress 权重设为 0 并不能隔离端点。迁移前冻结其他发布，确认稳定版本、Ready 副本数及容量足以独立承载当前峰值流量；任何容量或身份无法确认时停止。

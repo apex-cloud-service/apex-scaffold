@@ -1,10 +1,37 @@
 # 开发环境覆盖（BE-073 S5）
-# 单副本、小资源、禁用 HPA/PDB/NetworkPolicy，便于本地 Podman/Kind 调试
+# 单副本、禁用 HPA/PDB/NetworkPolicy/Ingress，便于本地 Podman/Kind 调试。
+# 副本数在下方 services 段逐个设为 1：关闭 HPA 后模板会直接渲染 services.<名称>.replicas。
 image:
   registry: docker.io/apexscaffold
   tag: "1.3.1"
 
 namespace: apex-scaffold-dev
+
+# 只覆盖需要改动的键。Helm 对 map 逐键深合并，这里只写 replicas，
+# values.yaml 中同名服务的 port / managementPort / resources 仍然保留。
+services:
+  apex-gateway:
+    replicas: 1
+  apex-auth-service:
+    replicas: 1
+  apex-system-service:
+    replicas: 1
+  apex-workflow-service:
+    replicas: 1
+  apex-office-service:
+    replicas: 1
+  apex-file-service:
+    replicas: 1
+  apex-integration-service:
+    replicas: 1
+  apex-aggregation-service:
+    replicas: 1
+  apex-job-service:
+    replicas: 1
+  apex-masking-service:
+    replicas: 1
+  apex-knowledge-service:
+    replicas: 1
 
 autoscaling:
   enabled: false
@@ -26,10 +53,10 @@ ingress:
   tlsSecretName: ""
   annotations: {}
 
-# 说明（Helm 深合并陷阱）：
-#   不要在此处重复定义 services.<name>，否则会整体覆盖 values.yaml 中该服务的
-#   port / managementPort / resources 等定义（Helm 对 map 是逐键深合并，
-#   但 list 与缺失键不会回填，容易出现「只有 replicas 没有 port」的残缺服务）。
-#   需要调整单服务副本时用命令行：
+# 合并语义说明：
+#   · map（services.<名称> 及其子键）逐键递归合并，部分覆盖不会丢 port / resources；
+#   · list（如 services.<名称>.env、resources 之外的可选列表）整体替换，不逐项合并；
+#   · 缺失的键沿用 values.yaml 的值，不会「回填成空」。
+#   因此临时改某个服务的副本可以直接用命令行：
 #     helm template apex charts/apex-scaffold -f values-dev.yaml \
-#       --set services.apex-gateway.replicas=1
+#       --set services.apex-gateway.replicas=2

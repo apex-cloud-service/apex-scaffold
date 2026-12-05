@@ -7,7 +7,8 @@
 #        -f charts/apex-scaffold/values-prod.yaml
 #
 # 约束：
-#   · image.tag 禁止使用 latest（CI 与 check-helm-values.sh 会拒绝）；
+#   · image.tag 禁止使用 latest（templates/_validate.tpl 在渲染时拒绝，
+#     scripts/governance/check-helm-chart.sh 的静态校验同样会拒绝）；
 #     请用 Git SHA、语义化版本或镜像 digest。
 #   · 敏感信息不写入 values；统一经 externalSecret 引用的 Secret 名称注入。
 # ============================================================
