@@ -57,13 +57,13 @@
 | 目录结构 | `bash scripts/governance/check-doc-layout.sh --strict` | 0 项 |
 | 活文档引用 | `bash scripts/governance/check-doc-refs.sh --strict` | 0 项 |
 | 后端红线 | `bash scripts/governance/audit-backend-rules.sh --strict` | 无阻断 |
-| Helm 静态校验 | `bash scripts/governance/check-helm-chart.sh --strict` | 通过；本机未装 helm，语义渲染未验证 |
+| Helm 静态校验 | `bash scripts/governance/check-helm-chart.sh --strict` | 通过；本机 helm 3.16 可用时另跑了 lint/template/结构校验（见下方「Helm 语义校验」行） |
 | 数据所有权 | `bash scripts/governance/check-service-data-ownership.sh --strict` | 0 项（基线 27 项）；七个服务合计 142 行，去重后 135 张表参与比对，system 70 张（数字经独立脚本重算核对） |
 | 终态判表逻辑 | 合成迁移链（V1 建 a、b；V2 删 a；V3 删 b 建 c；V10 再建 a；含注释行建表） | 输出 `a c`，符合预期 |
 | 文档一致性 | `bash scripts/ci/check-doc-consistency.sh` | 0 错误 0 警告 |
-| 文档链接 | `bash scripts/ci/check-doc-links.sh` | 进行中，完成后回填 |
-| 孤儿文档 | `bash scripts/governance/report-doc-orphans.sh` | 进行中，完成后回填 |
-| 开工预检 | `bash scripts/dev/apex-preflight.sh --fast` | OK=14 WARN=4 FAIL=0（基线 FAIL=1） |
+| 文档链接 | `bash scripts/ci/check-doc-links.sh` | 958 md + 17 HTML / 4455 链接 / 0 断裂（收尾复跑） |
+| 孤儿文档 | `bash scripts/governance/report-doc-orphans.sh` | 孤岛 479，与 BE-084 收口数一致，本轮未新增 |
+| 开工预检 | `bash scripts/dev/apex-preflight.sh --fast` | 提交前 OK=14 WARN=4 FAIL=0（基线 FAIL=1）；提交后复跑 OK=15 WARN=3 FAIL=0，结论「通过」 |
 | 脚本语法 | `bash -n`（3 个 bash 脚本）、`zsh -n scripts/release/release.sh` | 无错误 |
 | YAML 解析 | Python `yaml.safe_load` 解析 5 个 workflow、dependabot 与 3 个 Issue 表单，并校验 `needs` 引用 | 9 个文件均可解析，`needs` 引用自洽；`actionlint` 未安装，未执行 |
 | 发布包构建 | `./scripts/release/release.sh standard` | 成功；`dist/apex-scaffold-1.3.1-standard.zip` 948,776,301 字节，8 个服务 JAR 与新增入包文件齐全 |
