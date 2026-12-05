@@ -22,13 +22,20 @@
 #
 # 产出:
 #   dist/apex-scaffold-<version>-<profile>.zip
-#     ├── apex-*.jar        (可执行 jar)
-#     ├── LICENSE / LICENSE-COMMERCIAL.md
+#     ├── apex-*.jar        (八个标准服务 JAR，可执行)
+#     ├── LICENSE / LICENSE-COMMERCIAL.md / NOTICE
+#     ├── README.md / CHANGELOG.md / CODE_OF_CONDUCT.md / CONTRIBUTING.md / SECURITY.md
+#     ├── .env.example      (环境变量模板；包内 podman-compose.yml 的首个操作即 cp .env.example .env)
 #     ├── docs/             (按子目录结构复制的客户文档)
 #     ├── config/           (配置模板 + 公钥)
-#     ├── podman-compose.yml / Containerfile / k8s/
-#     └── scripts/
+#     ├── podman-compose.yml / podman-compose.infra.yml / Containerfile
+#     ├── k8s/ / charts/    (原生清单与 Helm chart)
+#     ├── scripts/          (build / deploy / lib)
+#     └── tools/            (local-deployment.jar，Compose security-key-check 离线校验工具)
 #   dist/apex-scaffold-<version>-<profile>.zip.sha256
+#
+# 打包后校验（交付物清单 docs/08-project-management/delivery/deliverables.md §5 的 10 项）:
+#   bash scripts/release/verify-distribution.sh dist/apex-scaffold-<version>-<profile> <profile> --strict
 # 💡 shebang 用 zsh：macOS 自带 bash 3.2 不支持 sdkman 的 ${var^^} 语法，zsh 正常。
 # ============================================================
 set -euo pipefail
@@ -59,8 +66,14 @@ esac
 source "${ROOT_DIR}/scripts/build/init-build-env.sh"
 
 SERVICES=(apex-system-service apex-auth-service apex-workflow-service apex-office-service apex-file-service apex-integration-service apex-aggregation-service apex-gateway)
-# -pl 冒号形式按坐标匹配（第二阶段起叶子嵌套于分组父目录，裸路径不再命中）
-SERVICE_MODULES="${(j:,:)${SERVICES/#/:}},:apex-tools-deployment"
+# -pl 冒号形式按坐标匹配（第二阶段起叶子嵌套于分组父目录，裸路径不再命中）。
+# 逐个加冒号前缀再用逗号拼接。不要写成 "${(j:,:)${SERVICES/#/:}}"：zsh 的嵌套替换会先把
+# 数组压成空格分隔的字符串，结果只有第一个模块带冒号，mvnd 会报 "required projects do not exist"。
+SERVICE_MODULES=""
+for svc in "${SERVICES[@]}"; do
+  SERVICE_MODULES="${SERVICE_MODULES:+${SERVICE_MODULES},}:${svc}"
+done
+SERVICE_MODULES="${SERVICE_MODULES},:apex-tools-deployment"
 
 # 本地仓库守卫：最终参数定型后、调用 mvnd 前拒绝项目内仓库覆盖（只读解析，不触发 Maven）
 source "${ROOT_DIR}/scripts/lib/common.sh"
@@ -107,9 +120,15 @@ cp "${TOOLS_JAR}" "${DIST_DIR}/tools/"
 cp LICENSE LICENSE-COMMERCIAL.md "${DIST_DIR}/"
 
 # 文档（排除内部工作文档：评审/任务清单/商业化内参一律不进入发行包）
-for doc in README.md CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md; do
+for doc in README.md CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md SECURITY.md NOTICE; do
   [[ -f "${doc}" ]] && cp "${doc}" "${DIST_DIR}/"
 done
+# 环境变量模板：包内 podman-compose.yml 的首个操作是 cp .env.example .env，缺它客户无法按说明启动
+if [[ ! -f .env.example ]]; then
+  echo "缺少环境变量模板 .env.example，无法组包" >&2
+  exit 1
+fi
+cp .env.example "${DIST_DIR}/"
 # 保留 docs 子目录结构：README 与部署指南中的相对链接都指向 docs/xx/yy.md，
 # 只复制 docs 根目录会造成发行包内链接全部失效。
 # 只带 Markdown 与图片资源：测试证据（json/log/jfr/tsv 等）体积占 docs 绝大部分且不属于客户文档。
@@ -130,21 +149,36 @@ if [[ -d docs ]]; then
     docs/ "${DIST_DIR}/docs/"
 fi
 
-# 配置与公钥（私钥绝不打包）
+# 配置与公钥（私钥与真实环境变量文件绝不打包）
 cp -r config/* "${DIST_DIR}/config/" 2>/dev/null || true
 rm -f "${DIST_DIR}/config/license/private.key" 2>/dev/null || true
+# config/office-platforms.env.example 指引用户把它复制为本目录下的 office-platforms.env 并填入
+# 飞书、钉钉、企业微信的真实密钥；该文件已被 .gitignore 排除，git 不会再提醒。这里从磁盘整目录
+# 复制 config/，必须手动剔除真实环境变量文件，只保留 *.example 模板。
+find "${DIST_DIR}" -type f \( -name '.env' -o -name '.env.*' -o -name '*.env' -o -name '*.env.*' \) ! -name '*.example' -delete 2>/dev/null || true
 
 # 部署文件
 # 注意：scripts/license（发放工具）与 apex-license-tools 模块不进入发行包 ——
 # License 发放能力为卖方专属，随包交付会令买家可自签 License。
 cp podman-compose.yml podman-compose.infra.yml Containerfile "${DIST_DIR}/" 2>/dev/null || true
 cp -r k8s "${DIST_DIR}/" 2>/dev/null || true
+# Helm chart：与 k8s/ 原生清单同为部署资产，缺失即视为组包失败
+if [[ ! -d charts ]]; then
+  echo "缺少 Helm chart 目录 charts/，无法组包" >&2
+  exit 1
+fi
+cp -R charts "${DIST_DIR}/"
 cp -r scripts/build scripts/deploy scripts/lib "${DIST_DIR}/scripts/" 2>/dev/null || true
 chmod +x "${DIST_DIR}"/scripts/*/*.sh 2>/dev/null || true
 
-# 发行包自检：私钥与卖方签发工具绝不能出现在包内。
+# 发行包自检：私钥、真实环境变量文件与卖方签发工具绝不能出现在包内。
 if [[ -e "${DIST_DIR}/config/license/private.key" ]]; then
   echo "发行包包含 License 私钥，拒绝打包: ${DIST_DIR}/config/license/private.key" >&2
+  exit 1
+fi
+if find "${DIST_DIR}" \( -name '.env' -o -name '.env.*' -o -name '*.env' -o -name '*.env.*' \) ! -name '*.example' -print -quit | grep -q .; then
+  echo "发行包包含真实环境变量文件，拒绝打包:" >&2
+  find "${DIST_DIR}" \( -name '.env' -o -name '.env.*' -o -name '*.env' -o -name '*.env.*' \) ! -name '*.example' >&2
   exit 1
 fi
 if [[ -e "${DIST_DIR}/scripts/license" || -e "${DIST_DIR}/apex-license-tools" ]]; then
@@ -170,4 +204,5 @@ cd ..
 echo ""
 echo "✅ 发布包已生成: dist/apex-scaffold-${VERSION}-${PROFILE}.zip"
 echo "   校验文件: dist/apex-scaffold-${VERSION}-${PROFILE}.zip.sha256"
+echo "   完整性校验: bash scripts/release/verify-distribution.sh ${DIST_DIR} ${PROFILE} --strict"
 echo "   构建标识: $(cat apex-components-parent/apex-system/target/classes/apex-build.properties | grep build.profile.id)"

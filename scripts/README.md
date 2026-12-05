@@ -12,7 +12,7 @@
 ```
 scripts/
 ├── build/            # 构建入口与环境初始化
-├── release/          # 发布打包
+├── release/          # 发布打包与交付包完整性校验
 ├── dev/              # 开发辅助工具
 ├── test/             # 测试相关
 ├── deploy/           # 部署相关
@@ -40,7 +40,7 @@ scripts/
 > deploy 根级 3 个：`app.sh`、`deploy-monitoring.sh`、`pull-infra-images.sh`；office 1 个：`generate-message-infrastructure.sh`；dev/check 1 个：`check-springdoc-annotations.sh`（转发至 v2）。
 > 注意：`deploy/start.sh`、`deploy/stop.sh`、`deploy/assemble-topology.sh` 是**真实实现**而非转发壳，勿按转发壳清理。
 
-> **索引覆盖说明**：本索引登记各分类的主要入口脚本；分类目录中另有辅助件（如 `dev/check/check-springdoc-annotations-v2.sh`、`test/test-k8s-gateway-release.sh`、`ops/maintenance/quarterly-archive.sh`、`utils/render-mermaid-svg.sh`、`ci/check-springdoc-coverage.sh`、`deploy/assemble-topology.sh` 等）以目录实际内容为准，详见各分类小节与分类 README。
+> **索引覆盖说明**：本索引登记各分类的主要入口脚本；分类目录中另有辅助件（如 `dev/check/check-springdoc-annotations-v2.sh`、`test/test-k8s-gateway-release.sh`、`ops/maintenance/quarterly-archive.sh`、`utils/render-mermaid-svg.sh`、`ci/check-springdoc-coverage.sh`、`release/verify-distribution.sh`、`deploy/assemble-topology.sh` 等）以目录实际内容为准，详见各分类小节与分类 README。
 
 > **高频入口**：`build/init-build-env.sh`（构建环境固定，用法见 [build/README.md](build/README.md)）、`build/build.sh` 与 `release/release.sh`（用法见 [build-tools-usage](../docs/04-development/build-tools-usage.md)）、`lib/common.sh`（新脚本须复用的公共函数库，见根 [AGENTS.md](../AGENTS.md) 脚本约定）。
 
@@ -364,10 +364,10 @@ export PGPASSWORD='***'
 **配置 cron 定时任务**:
 ```cron
 # 每周一上午9点检查链接
-0 9 * * 1 cd /Users/work/apex-scaffold && ./scripts/ops/maintenance/weekly-link-check.sh
+0 9 * * 1 cd <仓库根目录> && ./scripts/ops/maintenance/weekly-link-check.sh
 
 # 每月1号上午10点清理
-0 10 1 * * cd /Users/work/apex-scaffold && ./scripts/ops/maintenance/monthly-cleanup.sh
+0 10 1 * * cd <仓库根目录> && ./scripts/ops/maintenance/monthly-cleanup.sh
 ```
 
 **详细文档**: 参见 [maintenance/README.md](ops/maintenance/README.md)
@@ -592,7 +592,7 @@ jmeter -t scripts/performance/jmeter/api-load-test.jmx
 
 ```bash
 # 1. 加载项目环境
-cd /Users/work/apex-scaffold
+cd <仓库根目录>
 sdk env
 
 # 2. 验证 Java 和 mvnd 版本
@@ -785,7 +785,7 @@ chmod +x scripts/path/to/script.sh
 command not found: mvnd
 
 # 解决
-cd /Users/work/apex-scaffold
+cd <仓库根目录>
 sdk env
 ```
 
@@ -797,7 +797,7 @@ No such file or directory: /some/path
 
 # 解决
 # 确保从项目根目录运行，或使用绝对路径
-cd /Users/work/apex-scaffold
+cd <仓库根目录>
 ./scripts/path/to/script.sh
 ```
 
