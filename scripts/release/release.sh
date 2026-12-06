@@ -149,13 +149,23 @@ if [[ -d docs ]]; then
     docs/ "${DIST_DIR}/docs/"
 fi
 
-# 配置与公钥（私钥与真实环境变量文件绝不打包）
+# 配置与公钥（凭据类文件绝不打包）
 cp -r config/* "${DIST_DIR}/config/" 2>/dev/null || true
 rm -f "${DIST_DIR}/config/license/private.key" 2>/dev/null || true
-# config/office-platforms.env.example 指引用户把它复制为本目录下的 office-platforms.env 并填入
-# 飞书、钉钉、企业微信的真实密钥；该文件已被 .gitignore 排除，git 不会再提醒。这里从磁盘整目录
-# 复制 config/，必须手动剔除真实环境变量文件，只保留 *.example 模板。
-find "${DIST_DIR}" -type f \( -name '.env' -o -name '.env.*' -o -name '*.env' -o -name '*.env.*' \) ! -name '*.example' -delete 2>/dev/null || true
+# 从磁盘整目录复制 config/，必须剔除所有凭据类文件，只保留 *.example 模板与公钥。
+# config/office-platforms.env.example 指引用户把它复制为本目录下的 office-platforms.env 并填真实
+# 飞书/钉钉/企业微信密钥，该文件已被 .gitignore 排除、git 不再提醒；此外 config/ 下还可能有
+# 本机调试用的 id_rsa、*.pem、*.crt 等。模式表与 verify-distribution.sh 第 10 项保持一致，
+# 避免「本地手工打包」与「CI 门禁」口径不同（2026-12-06 独立复核 N3）。
+# 清理与自检都放在所有 cp 之后、zip 之前统一执行（见下文「发行包自检」），
+# 以免此处误删随后才拷入的公钥与部署文件。
+cred_find_expr() {
+  find "$1" \( -name '.env' -o -name '.env.*' -o -name '*.env' -o -name '*.env.*' \
+    -o -name '*.key' -o -name '*.pem' -o -name '*.p12' -o -name '*.jks' -o -name '*.keystore' -o -name '*.lic' \
+    -o -name '*.crt' -o -name '*.cer' -o -name '*.der' -o -name '*.ppk' \
+    -o -name 'id_rsa*' -o -name 'id_ed25519*' -o -name 'id_ecdsa*' -o -name 'id_dsa*' \) \
+    ! -name '*.example' ! -name 'public.key'
+}
 
 # 部署文件
 # 注意：scripts/license（发放工具）与 apex-license-tools 模块不进入发行包 ——
@@ -171,14 +181,22 @@ cp -R charts "${DIST_DIR}/"
 cp -r scripts/build scripts/deploy scripts/lib "${DIST_DIR}/scripts/" 2>/dev/null || true
 chmod +x "${DIST_DIR}"/scripts/*/*.sh 2>/dev/null || true
 
-# 发行包自检：私钥、真实环境变量文件与卖方签发工具绝不能出现在包内。
+# 发行包自检：私钥、其他凭据文件与卖方签发工具绝不能出现在包内。
+# 清理只作用于 config/ —— 凭据只会来自这里被整目录复制的本地文件；
+# 不对全包做模式删除，避免误删将来可能随包提供的文档示例。
+# 全包范围仍由下面的自检 + verify-distribution.sh 第 10 项兜住。
+# 注意：不用 `find ... -delete`（zsh 下函数参数会被拼进表达式中间，顺序不可靠），
+# 改为先取列表再 xargs 删除，删除与自检用同一份模式表。
+cred_find_expr "${DIST_DIR}/config" -type f 2>/dev/null \
+  | while IFS= read -r f; do [ -n "$f" ] && rm -f "$f"; done
 if [[ -e "${DIST_DIR}/config/license/private.key" ]]; then
   echo "发行包包含 License 私钥，拒绝打包: ${DIST_DIR}/config/license/private.key" >&2
   exit 1
 fi
-if find "${DIST_DIR}" \( -name '.env' -o -name '.env.*' -o -name '*.env' -o -name '*.env.*' \) ! -name '*.example' -print -quit | grep -q .; then
-  echo "发行包包含真实环境变量文件，拒绝打包:" >&2
-  find "${DIST_DIR}" \( -name '.env' -o -name '.env.*' -o -name '*.env' -o -name '*.env.*' \) ! -name '*.example' >&2
+LEFT_CREDS="$(cred_find_expr "${DIST_DIR}" -type f 2>/dev/null | head -20)"
+if [[ -n "${LEFT_CREDS}" ]]; then
+  echo "发行包包含疑似凭据文件，拒绝打包:" >&2
+  printf '%s\n' "${LEFT_CREDS}" >&2
   exit 1
 fi
 if [[ -e "${DIST_DIR}/scripts/license" || -e "${DIST_DIR}/apex-license-tools" ]]; then

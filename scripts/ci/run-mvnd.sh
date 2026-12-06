@@ -26,8 +26,15 @@ set -uo pipefail
 
 MVND_BIN="${MVND_BIN:-mvnd}"
 
-# 网络/仓库类失败特征。不要把泛化的 "ERROR" 放进来，否则真实失败也会被重试。
-NET_PATTERN='Could not transfer|failed to transfer|Could not find artifact|Could not resolve dependencies|Non-resolvable (parent )?POM|UnknownHostException|ConnectException|Connection (timed out|refused|reset)|Read timed out|Remote repository|status code: 5[0-9][0-9]|Received fatal alert|Temporary failure in name resolution|Network is unreachable'
+# 依赖下载类失败特征。
+# 判定原则：只认 Maven 解析阶段的报错措辞，不认裸的异常类名。
+#   · 编译错误、测试断言失败、PMD/Spotless 违规都不匹配，因此不会被重试；
+#   · 尤其不能用裸 ConnectException / Connection refused——本仓
+#     CircuitBreakerRouteIntegrationTest 与 JobProxyTest 的断言消息里就含这些字样，
+#     用裸类名会让真实断言失败被误判成网络问题、白跑一遍整个 integration job；
+#     这里统一加 [ERROR] / WARNING 前缀或 Maven 专有措辞来锚定。
+#   · 429 是 Maven Central / 镜像的限流，属于可重试的瞬时错误。
+NET_PATTERN='\[ERROR\] Could not transfer|\[ERROR\] Failed to transfer|\[ERROR\] Could not find artifact|\[ERROR\] Could not resolve dependencies|Non-resolvable (parent )?POM|\[ERROR\] Failed to read artifact descriptor|HTTP Status: (429|5[0-9][0-9])|status code: (429|5[0-9][0-9])|Temporary failure in name resolution|Network is unreachable|UnknownHostException: (repo|maven|repo1)\.'
 
 LOG=""
 RC=0
