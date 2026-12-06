@@ -102,7 +102,8 @@
 ## 6. 未验证项
 
 - **CI 改动已在 GitHub 上完整实跑验证**（`470fa868`，前序 `c50d5e5f`/`ca99c630` 同样 12/12）：`dev`/`test`/`master` **三支 × 四个工作流 = 12/12 全部 success**，含 SDKMAN 安装步骤、apt 装 PyYAML、`actionlint` job、PMD 门禁，以及 `master` 独占的 `build-image` **8/8 镜像全部成功**。该 job 曾在 `e9eaff2b` 上因容器内 `dependency:go-offline` 解析不到 `spring-boot-starter-parent:3.5.15` 而随机失败，根因是镜像源路径不被读取 + 重试清理错目录（见 §4 第 27 行），修复后 8/8 通过。
-- 仍未验证：`release.yml` 的标签触发路径（需打 `v*` 标签）与 Release 产物上传、`build-image` 的 registry push（无凭据时按设计跳过）。
+- 仍未验证：`release.yml` 的**标签触发路径**（需打 `v*` 标签并推送，会创建对外 GitHub Release）与 Release 资产上传；`build-image` 的 registry push（无凭据时按设计跳过）。标签相关的**逻辑部分**已单独验证：版本提取（`v1.3.1`→`1.3.1`）、与根 POM 版本一致性校验（不一致即拒绝）、三档打包与校验（见下条）。
+- **三档交付包均已实际打包并校验**（2026-12-06 集中复验）：`basic`（含磁盘放置假密钥文件的场景）、`standard`、`enterprise` 均 `release.sh` exit 0 + `verify-distribution.sh --strict` **10/10**；`enterprise` 包内 `apex-build.properties` 为 `build.profile.id=enterprise`，凭据类文件只剩 `.env.example` 与 `config/license/public.key`。
 - **CI 运行中的外部限流**：Maven Central / 镜像对高频请求会返回 HTTP 429，`scripts/ci/run-mvnd.sh` 已把 `429` 纳入重试特征（并在重试前清 `*.lastUpdated`），仍可能连续命中而失败；同提交在其余分支通常为 success，属外部限流而非代码缺陷（2026-12-06 独立复核 N4 观察到一次）。rate limit 严重时可给 CI 配 Maven 镜像或降低触发频率，本轮未做。
 - `helm lint` / `helm template` 已在本机 helm 3.16 上实际执行并通过（见 §5）。**新增离线 schema 校验**（kubeconform v1.31.0 schema，`-strict`）：原生清单 6 个文件 **64/64 Valid**、Helm 三套 values 渲染 3 个文件 **151/151 Valid**，0 Invalid 0 Error。**真实集群服务端 dry-run 仍未执行**：本机 OrbStack 处于 Stopped（`orb start k8s` panic），改用 kind + podman 建集群时节点启动失败（`could not find a log line that matches "Reached target …Multi-User System"`，podman provider 的 cgroup 限制），集群已清理。该验证需在可用 K8s 环境执行 `bash scripts/governance/check-k8s-cluster.sh --dry-run-only`。
 - `actionlint` 已在本机安装并实跑（0 问题）；但工作流在 GitHub 运行器上的真实执行仍未验证。
