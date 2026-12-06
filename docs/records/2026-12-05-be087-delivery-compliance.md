@@ -120,4 +120,4 @@
 - 台账报出的发现（X1、C5/Y4、Y13b、C6-5、C6-7、C7、C8、C9、C10、C12、A1、计数与 `security-scan.yml` 等）已逐项处置并在 §4、§5 留证；
 - [任务卡](../tasks/project-tasks.md) BE-087 状态停在 `待复核`，须由新的独立复核者从台账继续、出结论后方可转 `已完成`。
 
-提交清单见 `git log`（本地 `dev`，逐笔一类改动，每笔带 `memory:` 尾注）。
+提交清单：相对基线 `4469936e` 共 **25 笔**提交、67 个文件（新增 13、删除 1），按类别逐笔提交、每笔带 `memory:` 尾注，已推送 `dev`/`test`/`master`（三支 `--ff-only` 同步至 `d884d505`）。**未改动任何 Java 源码、`pom.xml`、Flyway 迁移与图表**（`git diff --name-only 4469936e..HEAD` 对四类文件命中 0）。新增文件：`scripts/ci/run-mvnd.sh`、`scripts/release/verify-distribution.sh`、`.github/{CODEOWNERS,dependabot.yml,ISSUE_TEMPLATE/*}`、`charts/apex-scaffold/{README.md,.helmignore}`、本记录与评审/计划三份文档；删除 `.github/workflows/frontend-ci.yml`（指向本仓不存在的前端目录）。
