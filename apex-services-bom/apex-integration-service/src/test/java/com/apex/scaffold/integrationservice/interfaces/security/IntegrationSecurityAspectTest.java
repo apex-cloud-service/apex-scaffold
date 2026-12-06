@@ -140,12 +140,10 @@ class IntegrationSecurityAspectTest {
         // Handler 在订阅时读取租户：修复前此处为空，MyBatis 租户拦截器会抛
         // 「租户上下文未装配，拒绝执行租户 SQL」，对外表现为无业务码 403。
         Mono<Object> invocation = Mono.defer(() -> {
-                    String tenant = TenantContext.currentTenantId().orElse(null);
-                    assertThat(tenant)
-                            .as("Handler 执行时必须能读到可信租户，否则租户 SQL 会被拒绝")
-                            .isEqualTo("t-1");
-                    return response();
-                });
+            String tenant = TenantContext.currentTenantId().orElse(null);
+            assertThat(tenant).as("Handler 执行时必须能读到可信租户，否则租户 SQL 会被拒绝").isEqualTo("t-1");
+            return response();
+        });
 
         StepVerifier.create(asUser(aspect.execute(writeMethod, invocation)))
                 .expectNextCount(1)

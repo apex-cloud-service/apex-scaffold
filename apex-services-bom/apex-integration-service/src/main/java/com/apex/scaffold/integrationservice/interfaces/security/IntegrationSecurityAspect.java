@@ -82,29 +82,31 @@ public class IntegrationSecurityAspect {
         RequirePermission required = method.getAnnotation(RequirePermission.class);
         OperationLog operation = method.getAnnotation(OperationLog.class);
         return identity().flatMap(user -> authorize(user, required)
-                .then(Mono.defer(() -> operation == null ? invocation : audit(user, operation, method, invocation)))
-                .transform(publisher -> withTenant(user, publisher)));
+                .then(Mono.defer(() -> operation == null
+                        ? withTenant(user, invocation)
+                        : withTenant(user, audit(user, operation, method, invocation)))));
     }
 
     /**
-     * 让下游发布者在每次订阅时都装配可信租户的 ThreadLocal。
+     * 在 Handler 订阅前装配可信租户的 ThreadLocal。
      *
-     * <p>{@link IntegrationPermissionClient} 查询快照会引入 WebClient/Delay 等异步续段；
-     * 仅在构造期或首次订阅瞬间装配 ThreadLocal 是不够的——续段可能在另一个线程执行，
-     * 此时 ThreadLocal 已恢复，下游 MyBatis 租户行拦截器读到空租户并抛出
-     * 「租户上下文未装配，拒绝执行租户 SQL」，对外表现为受保护接口的无业务码 403。</p>
+     * <p><b>为什么必须紧贴 Handler</b>：{@link IntegrationPermissionClient} 的权限快照经
+     * WebClient 在 Netty 线程完成，授权完成的续段不会经过 {@code Schedulers.onScheduleHook}，
+     * 因此若在授权链外层统一包装，续段执行时 ThreadLocal 已为空；随后 Handler 内
+     * {@code Mono.fromCallable(...).subscribeOn(BlockingIoSchedulers.jdbc())} 调度时
+     * 捕获到的租户就是 {@code null}，jdbc 线程上的 MyBatis 租户行拦截器抛出
+     * 「租户上下文未装配，拒绝执行租户 SQL」，对外表现为无业务码 403。</p>
      *
-     * <p>故这里用 {@link TenantContext#withTenant(Mono)} 走 Reactor Context：
-     * 它基于 {@code deferContextual}，在**每次订阅**读取租户并安装到实际执行线程，
-     * 配合下游的 {@code contextWrite} 可跨线程传播；同时保证执行结束后清理，避免跨租户泄漏。</p>
+     * <p>把 {@link TenantContext#withTenant(Mono)} 放在授权之后的 defer 内，可以保证
+     * <b>Handler 的订阅</b>发生在 ThreadLocal 已装配的作用域中，从而让 {@code subscribeOn}
+     * 在调度瞬间捕获到可信租户并传播到 jdbc 线程；发布者结束/取消后自动恢复，避免跨租户泄漏。</p>
      *
      * @param user      已认证主体，提供可信租户 ID
-     * @param publisher 下游发布者
-     * @return 订阅时自动装配租户的发布者
+     * @param publisher Handler 发布者（可含审计包装）
+     * @return 订阅时装配租户的发布者
      */
     private static Mono<Object> withTenant(AuthenticatedUser user, Mono<Object> publisher) {
-        return TenantContext.withTenant(publisher)
-                .contextWrite(TenantContext.withTenant(user.tenantId()));
+        return TenantContext.withTenant(publisher).contextWrite(TenantContext.withTenant(user.tenantId()));
     }
 
     /**
