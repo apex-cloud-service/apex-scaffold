@@ -26,7 +26,7 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       
       # 与 ci-cd.yml / release.yml / doc-link-check.yml 的 SDKMAN 步骤一致：
       # JAVA_HOME 导出到 GITHUB_ENV（OWASP 的 mvn 需要它），PATH 写 ${JAVA_HOME}/bin。
