@@ -38,6 +38,20 @@ jobs:
         id: version
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
+      # 前置校验：release.sh 要求 tag 版本与根 POM 版本严格一致（防发布包名与内部 JAR 漂移）。
+      # 该检查原本只在 release.sh 内，要等三档构建各跑完才暴露，白耗十几分钟；
+      # 这里先比对一次，标签打错时几秒内失败。
+      - name: Preflight tag version vs POM version
+        run: |
+          set -euo pipefail
+          POM_VERSION="$(awk '/<artifactId>apex-scaffold<\/artifactId>/{getline; if ($0 ~ /<version>/) {gsub(/.*<version>|<\/version>.*/, ""); print; exit}}' pom.xml)"
+          TAG_VERSION="${{ steps.version.outputs.VERSION }}"
+          echo "tag 版本: ${TAG_VERSION} / 根 POM 版本: ${POM_VERSION}"
+          if [ "${TAG_VERSION}" != "${POM_VERSION}" ]; then
+            echo "::error::标签版本 ${TAG_VERSION} 与根 POM 版本 ${POM_VERSION} 不一致；请先修改 pom.xml 并合并后再打标签"
+            exit 1
+          fi
+
       - name: Verify (unit and architecture tests)
         run: |
           source scripts/build/init-build-env.sh
