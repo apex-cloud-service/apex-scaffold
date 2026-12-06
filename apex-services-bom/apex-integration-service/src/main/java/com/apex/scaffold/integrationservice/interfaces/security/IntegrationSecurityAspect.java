@@ -4,6 +4,7 @@ import com.apex.scaffold.common.annotation.Logical;
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.annotation.RequirePermission;
 import com.apex.scaffold.common.audit.AuditLogService;
+import com.apex.scaffold.common.context.TenantContext;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -81,7 +82,29 @@ public class IntegrationSecurityAspect {
         RequirePermission required = method.getAnnotation(RequirePermission.class);
         OperationLog operation = method.getAnnotation(OperationLog.class);
         return identity().flatMap(user -> authorize(user, required)
-                .then(Mono.defer(() -> operation == null ? invocation : audit(user, operation, method, invocation))));
+                .then(Mono.defer(() -> operation == null ? invocation : audit(user, operation, method, invocation)))
+                .transform(publisher -> withTenant(user, publisher)));
+    }
+
+    /**
+     * 让下游发布者在每次订阅时都装配可信租户的 ThreadLocal。
+     *
+     * <p>{@link IntegrationPermissionClient} 查询快照会引入 WebClient/Delay 等异步续段；
+     * 仅在构造期或首次订阅瞬间装配 ThreadLocal 是不够的——续段可能在另一个线程执行，
+     * 此时 ThreadLocal 已恢复，下游 MyBatis 租户行拦截器读到空租户并抛出
+     * 「租户上下文未装配，拒绝执行租户 SQL」，对外表现为受保护接口的无业务码 403。</p>
+     *
+     * <p>故这里用 {@link TenantContext#withTenant(Mono)} 走 Reactor Context：
+     * 它基于 {@code deferContextual}，在**每次订阅**读取租户并安装到实际执行线程，
+     * 配合下游的 {@code contextWrite} 可跨线程传播；同时保证执行结束后清理，避免跨租户泄漏。</p>
+     *
+     * @param user      已认证主体，提供可信租户 ID
+     * @param publisher 下游发布者
+     * @return 订阅时自动装配租户的发布者
+     */
+    private static Mono<Object> withTenant(AuthenticatedUser user, Mono<Object> publisher) {
+        return TenantContext.withTenant(publisher)
+                .contextWrite(TenantContext.withTenant(user.tenantId()));
     }
 
     /**

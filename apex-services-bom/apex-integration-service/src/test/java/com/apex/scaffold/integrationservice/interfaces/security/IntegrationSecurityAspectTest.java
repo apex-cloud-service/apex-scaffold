@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.annotation.RequirePermission;
 import com.apex.scaffold.common.audit.AuditLogService;
+import com.apex.scaffold.common.context.TenantContext;
 import java.lang.reflect.Method;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -123,6 +124,36 @@ class IntegrationSecurityAspectTest {
         var authentication =
                 new UsernamePasswordAuthenticationToken(new AuthenticatedUser(7L, null, "t-1"), null, List.of());
         return publisher.contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication));
+    }
+
+    @Test
+    @DisplayName("授权含异步续段后，Handler 内仍能读到可信租户（防回归：租户上下文未装配）")
+    void shouldKeepTenantContextForHandlerAfterAsyncAuthorization() {
+        // 模拟 IntegrationPermissionClient 的真实形态：权限快照经异步边界返回，
+        // 订阅瞬间装配的 ThreadLocal 在续段执行时已恢复。
+        when(permissions.permissions(any()))
+                .thenReturn(Mono.delay(java.time.Duration.ofMillis(20))
+                        .thenReturn(List.of("integration:credential:manage")));
+        when(audit.log(anyString(), anyString(), anyString(), anyString(), anyString(), anyMap()))
+                .thenReturn(Mono.empty());
+
+        // Handler 在订阅时读取租户：修复前此处为空，MyBatis 租户拦截器会抛
+        // 「租户上下文未装配，拒绝执行租户 SQL」，对外表现为无业务码 403。
+        Mono<Object> invocation = Mono.defer(() -> {
+                    String tenant = TenantContext.currentTenantId().orElse(null);
+                    assertThat(tenant)
+                            .as("Handler 执行时必须能读到可信租户，否则租户 SQL 会被拒绝")
+                            .isEqualTo("t-1");
+                    return response();
+                });
+
+        StepVerifier.create(asUser(aspect.execute(writeMethod, invocation)))
+                .expectNextCount(1)
+                .verifyComplete();
+
+        assertThat(TenantContext.currentTenantId())
+                .as("调用结束后必须清理租户上下文，避免线程复用跨租户泄漏")
+                .isEmpty();
     }
 
     @Test
