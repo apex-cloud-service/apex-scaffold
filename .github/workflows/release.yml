@@ -79,7 +79,7 @@ jobs:
         run: ls -lh dist/*.zip dist/*.zip.sha256
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           # 校验文件随包分发（交付物清单 §5 第 8 项），与 zip 一起上传
