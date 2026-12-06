@@ -3,8 +3,9 @@ name: Security Scan
 on:
   push:
     branches: [ master, test, dev ]
+  # 同 ci-cd.yml：dev 的 PR（如 dependabot）也需要扫描
   pull_request:
-    branches: [ master, test ]
+    branches: [ master, test, dev ]
   workflow_dispatch:
   schedule:
     # 每周日凌晨2点执行定期扫描

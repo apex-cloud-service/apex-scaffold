@@ -6,8 +6,11 @@ name: CI/CD Pipeline
 on:
   push:
     branches: [ master, test, dev ]
+  # dev 也要校验 PR：日常改动直接推 dev 由 push 触发，但 dependabot 等以 PR 形式
+  # 进入 dev 的改动（含破坏性大版本升级）此前完全没有 CI 校验（2026-12-06 实测 14 个 PR
+  # 的 statusCheckRollup 为空）。
   pull_request:
-    branches: [ master, test ]
+    branches: [ master, test, dev ]
   workflow_dispatch:
 
 # 构建环境与 .sdkmanrc 一致：JDK 21.0.13.0+9-tem、mvnd 2.0.0-rc-3（AGENTS.md 第 0.5 节第 9 条）。

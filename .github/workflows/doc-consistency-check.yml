@@ -8,10 +8,12 @@ on:
       - master
       - test
       - dev
+  # 同 ci-cd.yml：dev 的 PR（如 dependabot）也要过文档门禁
   pull_request:
     branches:
       - master
       - test
+      - dev
   workflow_dispatch:
 
 jobs:

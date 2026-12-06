@@ -21,6 +21,7 @@ on:
     branches:
       - master
       - test
+      - dev
     paths:
       - '**/*.md'
       - 'docs/**'
