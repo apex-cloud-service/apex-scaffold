@@ -127,7 +127,7 @@ jobs:
       
       - name: 评论 PR (如果内部链接检查失败)
         if: failure() && github.event_name == 'pull_request'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             github.rest.issues.createComment({
