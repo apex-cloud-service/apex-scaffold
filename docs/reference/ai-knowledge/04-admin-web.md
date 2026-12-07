@@ -1,16 +1,16 @@
 # 04 · apex-admin-web（管理后台前端）
 
-> 采集：2026-10-31。**权威原文为该仓 `AGENTS.md`（核对日期 2026-10-30）**，本文只做要点与风险提炼。
+> 采集：2026-12-07（版本/规模行复核；要点提炼仍源于该仓 `AGENTS.md`）。**权威原文为该仓 `AGENTS.md`（核对日期 2026-10-30）**，本文只做要点与风险提炼。
 > **细节已下沉**：页面清单、契约对照、排障表见 `apex-admin-web/MEMORY-CARD.md` 与 `apex-admin-web/docs/reference/ai-knowledge/`（2026-11-01 建立）。本页只保留跨仓视角的摘要，避免两处维护。
 
 ## 1. 基本盘
 
 | 项 | 值 |
 | --- | --- |
-| 路径 / 版本 | `/Users/work/apex-admin-web` · `1.2.0` |
+| 路径 / 版本 | `/Users/work/apex-admin-web` · `1.3.0` |
 | 技术栈 | Vue 3.5、Vite 6、TypeScript ~5.7、Vue Router 4、Pinia 2、Element Plus 2、Axios、ECharts 5、CropperJS 1 |
-| 规模 | `src/views` 下 65 个 `.vue`，68 个测试文件（31 `*.test.ts` + 37 `*.spec.ts`），另有 6 个 Playwright E2E spec；`docs/` 115 个 Markdown（2026-12-02 实测） |
-| 工作树 | 干净（2026-12-02 实测） |
+| 规模 | `src/views` 下 65 个 `.vue`，71 个单元测试文件（31 `*.test.ts` + 40 `*.spec.ts`），另有 9 个 Playwright E2E spec；`docs/` 133 个 Markdown、文件合计 255（2026-12-07 实测） |
+| 工作树 | 干净（2026-12-07 实测） |
 | 构建 | `npm run build` → `dist/`；Node `>=18` |
 
 ## 2. 与后端的契约面

@@ -1,7 +1,7 @@
 # 记忆卡 · apex-scaffold（后端基座）
 
 > **用法**：新会话 / 换机器先读本卡（约 3 分钟），需要细节再按文末指针进入知识库与文档。
-> **基线**：2026-12-02 实测（源码 + `git log` + `pom.xml`）· 版本 1.3.1 · 根直接聚合 7 组、递归 44 个模块、含根 45 个 reactor 项目；第二阶段叶子物理嵌套于各分组父目录
+> **基线**：2026-12-07 实测（源码 + `git log` + `pom.xml`）· 版本 1.3.1 · 根直接聚合 7 组、递归 44 个模块、含根 45 个 reactor 项目；第二阶段叶子物理嵌套于各分组父目录
 > **仓库基线**：默认工作分支 **`dev`**（长期分支 `master`/`dev`/`test`，`main` 已删除）· 远端 `origin` = `git@github.com:apex-cloud-service/apex-scaffold.git`（固定 SSH 443）· 许可 **MIT** + `LICENSE-COMMERCIAL.md` 商业双轨
 > **权威优先级**：源码 > `AGENTS.md` > `docs/`（含 `docs/reference/ai-knowledge/`，原 `.workbuddy/knowledge/` 已于 11-16 迁入）> 本卡。本卡是**导航与结论**，不是规范原文；私有目录（`.workbuddy/`、`.zcode/`、`.trae/`）不入版本库，只留指针。
 
@@ -70,9 +70,10 @@ mvnd -T4 -B clean verify                  # 全量基线
 | 统一授权「默认开启」判断错误 | 组件库缺省 true，但 `apex-services-bom/apex-system-service/application.yml` 覆盖为 `${APEX_AUTH_CENTER_PERMISSION_ENABLED:false}` → 排查按「运行模块 yml → 环境变量 → 组件默认」 |
 | 集成服务启动即失败 | 连接器/设备子域依赖外部 EMQX；本地无 broker 时需显式关闭 MQTT 并核 `hivemq-mqtt-client` 为 optional |
 
-## 6. 当前状态（2026-12-02）
+## 6. 当前状态（2026-12-07）
 
-- **规模**：主源码 **2261** 个 Java 文件、测试类 **804** 个；启动入口 **13** 个（12 个部署单元含 `apex-knowledge-service` 8100 与 `apex-example` + `apex-boot-all` 组合档）。
+- **规模**：主源码 **2261** 个 Java 文件、测试类 **805** 个；启动入口 **13** 个（12 个部署单元含 `apex-knowledge-service` 8100 与 `apex-example` + `apex-boot-all` 组合档）。
+- **12-03～12-07 交付合规与认证链诊断批次**（`4e57730c` 之后 83 次提交）：BE-083 文档/脚本/配置与代码实现对齐（图表基线统一为 271 SVG / 92 MMD、services-bom 计 11 个运行模块；`mvnd -T4 -B clean verify` 45/45 BUILD SUCCESS、6723 用例 0 失败 34 跳过）；BE-084 目录规划合规整改（零文件搬迁，孤岛文档 498→479）与 BE-085 pre-commit 暂存态活文档指针检查；BE-086 补齐 39 份模块 README 与根级 `SECURITY.md`/`NOTICE`（44/44 模块 README 齐备）；BE-087 交付合规整改（CI 四工作流纳入校验、`charts/` 与 k8s、PMD 阻断、GHCR 镜像发布）；BE-091 dependabot 14 个 PR 首轮门禁（6 全绿 / 8 失败，大版本一律不合并）；BE-092 认证链可观测性加固与 403 归因更正（`TokenServiceImpl` 回退至 `28e10fbc` 形态，真实根因为前端三处联调前置，按「诊断加固 + 归因更正」关闭）。`docs/` Markdown 793→**864**（12 篇：plans/records/reviews/specs 与 12-03 全量验证报告）；主源码/测试类仍 **2261/805**，模块、端口、迁移（288）与启动入口拓扑未变。
 - **12-01～12-02 微服务成熟度整改与 datetime 契约批次**（`1bdea16f`～`4e57730c`，40 次提交）：BE-073 S1 收敛孤儿域表（system **V92** 删表）并隔离 office 文档租户（office **V11**）、S2–S4 多运行时与云原生部署基线；BE-063 缓存可开关（`features.cache=false` 补 `NoOpCacheService`/`NoOpCacheConsistencyService`/`NoOpAuthorizationCache` 降级）与邮件装配收敛；BE-078 datetime 契约（接口新增 datetime 字段、auth **V66** 时间列规范化）；BE-079 能力目录 SLO 告警接线 + API 契约敏感变更门禁 + 能力版本对齐发布版本；BE-080 修复 `OpenAppAdminService` 双构造器致 basic 启动失败；BE-081 SpringDoc 覆盖率整改（错误映射提取 `ConfigDetailErrorMapper` 独立组件）与 CI 红基线修复（`BuildPathContractTest`/`InitBuildEnvTest` 去 `/bin/zsh` 硬编码）。主源码 2255→**2261**、测试类 792→**804**、`docs/` Markdown 779→**793**（14 篇：specs/records/reviews/plans/ops 与 2 篇全项目日报）。未改变模块、端口与启动入口拓扑。
 - **11-26～11-28 治理收尾与 Sentinel 基线批次**（`1246f45a`～`4eeda335`）：BE-066 四切片文档对齐（时序图 90/91 `_v2` 成对修订、脚本索引与注释对齐、环境模板与 Nacos README 口径对齐）；BE-067～BE-070 缺陷整改（清理 `interests` 死白名单与 Sentinel 死规则、修正 aggregation `todo` 配置前缀死键并新增 `TodoPropertiesYmlBindingTest`、system prod 模板管理端口对齐 8083、删除根级 `monitoring/` 重复目录）；BE-071 Sentinel 静态基线逐条路由证据审计清理（13/44 号图 `_v2`）；BE-072 Sentinel 动态种子对齐与模板遮蔽修正（44 号图 `_v2` 计数同步为 6 限流 + 2 熔断）。测试类 791→**792**，`docs/` Markdown 772→**779**（4 篇 `docs/records`、1 篇 `docs/specs`、2 篇全项目日报）。未改变模块、端口与启动入口拓扑。
 - **11-24～11-25 发布聚合与注释整改批次**（`4a0d6782`/`71561a5f`/`4c23c4ac`）：`4a0d6782` 发布工作区更新（新增 20 篇 `docs/specs|plans|records|reviews|archived` 文档，涵盖 BE-063 韧性方案分波、BE-064 构建门禁、BE-065 PMD 规则；auth 的 `OauthConsentPort` 替换旧 `OAuth2ConsentPort`、新增 `PasswordRecoveryOperations`，主源码 2254→**2255**；新增 `LocalCacheServiceTest`、`KubernetesReleaseContractTest`、`MysqlClientTest`，测试类 788→**791**）；`71561a5f` 修复办公字段填充覆盖率并收紧 springdoc 门禁；`4c23c4ac` 按增强 Javadoc 规范整改全仓注释（仅注释，计数不变）。`docs/` Markdown 752→**772**。未改变模块、端口与启动入口拓扑。

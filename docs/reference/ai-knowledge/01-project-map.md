@@ -1,13 +1,13 @@
 # 01 · 项目地图
 
-> 采集：**2026-12-02**（源码 + `pom.xml` + `git log` 实测）。回答「有几个项目、怎么连、东西在哪」。
+> 采集：**2026-12-07**（源码 + `pom.xml` + `git log` 实测）。回答「有几个项目、怎么连、东西在哪」。
 
 ## 1. 三个活跃仓库
 
 | 代号 | 路径 | 一句话定位 | 版本 | 主栈 |
 | --- | --- | --- | --- | --- |
 | **apex** | `/Users/work/apex-scaffold` | Java 后端基座：网关 + 六业务服务 + 任务代理/脱敏 + 可选知识库 + 组合部署档 | 1.3.1 | Java 21 / Spring Boot 3.5.15 / WebFlux / MyBatis-Plus / Flyway |
-| **web** | `/Users/work/apex-admin-web` | 管理后台前端，前后端分离独立工程 | 1.2.0 | Vue 3.5 / Vite 6 / TS 5.7 / Pinia / Element Plus / ECharts |
+| **web** | `/Users/work/apex-admin-web` | 管理后台前端，前后端分离独立工程 | 1.3.0 | Vue 3.5 / Vite 6 / TS 5.7 / Pinia / Element Plus / ECharts |
 | **cold** | `/Users/work/jsd-work-code/cold-chain` | 客户项目：全国冷链数智公共服务平台 | 未打 tag | Java 11 / Spring Boot 2.7.18 / 17 模块单体 + 五端前端 |
 
 `/Users/work` 下其余 50 个左右目录（RuoYi、yudao、keycloak、SpringBoot-Labs 等）是参考资料，**不在活跃范围**。
@@ -80,7 +80,7 @@ Maven 结构：根 POM 直接聚合 `apex-shared-parent`(9) / `apex-components-p
 
 **`apex-system` 仍是四层合一巨库**（`interfaces`/`application`/`domain`/`infrastructure` 同包，Java 包名 `com.apex.scaffold.*`）。方案 D07/C4 决定将 interfaces 层迁往 `apex-system-service`，**尚未执行**。
 
-## 5. 文档入口（按用途；`docs/` 下共 793 个 Markdown，含各期报告）
+## 5. 文档入口（按用途；`docs/` 下共 864 个 Markdown，含各期报告）
 
 | 想知道 | 去哪 |
 | --- | --- |
