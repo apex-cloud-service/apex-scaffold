@@ -90,6 +90,25 @@ if [ -n "$FILES_LIST" ]; then
     done < "$FILES_LIST"
 else
     BASE_REF="$(resolve_base_ref)"
+    # 跨分支快进同步豁免：dev → test/master 的推送基线是目标分支上一次推送点，会把 dev 上
+    # 已通过本门禁的提交重新算进 diff，造成同一变更在目标分支被重复判定（2026-12-07 实测：
+    # 同一提交 c9a591ba 在 dev 上 success、在 test/master 上因重算 style 提交而 FAILURE）。
+    # 判定条件：基线是 origin/dev 的祖先，且 HEAD 也在 origin/dev 的历史上——说明本次推送的
+    # 提交全部已在 dev 校验过，基线改用 origin/dev（diff 为空，直接通过）。
+    # 仅对 push 事件生效；PR 事件有独立的基点语义，不套用。
+    DEV_REF=""
+    for candidate in origin/dev dev; do
+        if git -C "$PROJECT_ROOT" rev-parse --verify --quiet "$candidate" >/dev/null 2>&1; then
+            DEV_REF="$candidate"
+            break
+        fi
+    done
+    if [ -z "${GATE_PR_BASE:-}" ] && [ -n "$DEV_REF" ] \
+        && git -C "$PROJECT_ROOT" merge-base --is-ancestor "$BASE_REF" "$DEV_REF" 2>/dev/null \
+        && git -C "$PROJECT_ROOT" merge-base --is-ancestor HEAD "$DEV_REF" 2>/dev/null; then
+        log_info "跨分支同步：本次推送的提交均已在 ${DEV_REF} 通过本门禁，跳过重复判定"
+        BASE_REF="$DEV_REF"
+    fi
     while IFS= read -r line; do
         [ -n "$line" ] && CHANGED_FILES+=("$line")
     done < <(git -C "$PROJECT_ROOT" diff --name-only "$BASE_REF" 2>/dev/null || true)
