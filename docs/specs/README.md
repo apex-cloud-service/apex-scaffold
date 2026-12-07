@@ -8,6 +8,7 @@
 >
 - [2026-12-01 BE-078 日期时间接口与 MySQL 列迁移](2026-12-01-be078-datetime-migration.md) — auth 正向迁移、API 兼容和双库演练。
 - [2026-12-02 BE-081 SpringDoc 覆盖率整改规格](2026-12-02-be081-springdoc-coverage-repair.md) — ConfigHandler 错误映射提取为独立组件，零语义变更。
+- [2026-12-07 BE-092 租户上下文跨调度器传播规格](2026-12-07-be092-tenant-context-propagation.md) — 受保护接口纯 403 根因收口方案；**待评审**。两版切面补丁端到端均未通过，含 A/B/C 候选方案与「单测假阳性」教训。
 
 > 历史方案仍在既有目录：`docs/08-project-management/plans/`（迁移方案、整改方案）与 `docs/02-architecture/`，不搬迁。
 
