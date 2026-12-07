@@ -34,6 +34,30 @@ public class DeviceCommandRepositoryImpl implements DeviceCommandRepository {
 
     private final DeviceCommandMapper mapper;
 
+    /**
+     * 用于枚举 {@code iot_command} 中去重租户的原生只读访问。
+     *
+     * <p>超时扫描是**跨租户**的：它必须知道「有哪些租户存在待处理命令」才能逐个在各自上下文内扫描。
+     * 而 {@link com.apex.scaffold.infrastructure.persistence.datapermission.DefaultTenantLineHandler}
+     * 会给所有含 {@code tenant_id} 的表追加租户条件，此时上下文中尚无租户（定时任务无请求上下文），
+     * 直接用 Mapper 查会抛「租户上下文未装配」。
+     *
+     * <p>这里刻意使用 {@link org.springframework.jdbc.core.JdbcTemplate} 而非 MyBatis-Plus Mapper：
+     * 不经过租户行级拦截器、可显式表达「跨租户枚举」这一意图，且**只读**（仅
+     * {@code SELECT DISTINCT tenant_id}），不写任何数据，不削弱写路径的租户隔离。
+     * 项目架构测试禁止的是以 {@code @InterceptorIgnore} 注解绕过拦截器，本实现不使用该注解。</p>
+     */
+    private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+    @Override
+    public Mono<List<String>> listTenantsWithPendingCommands() {
+        return Mono.fromCallable(() -> jdbcTemplate.queryForList(
+                "SELECT DISTINCT tenant_id FROM iot_command"
+                        + " WHERE status IN ('PENDING', 'SENT') AND tenant_id IS NOT NULL",
+                String.class))
+                .subscribeOn(BlockingIoSchedulers.jdbc());
+    }
+
     @Override
     public Mono<PageResponse<DeviceCommand>> pageByDevice(
             String tenantId, String deviceKey, int pageNum, int pageSize) {

@@ -123,7 +123,28 @@ public class WorkflowTimeoutHandler {
         });
     }
 
+    /**
+     * 逐租户执行超时扫描。
+     *
+     * <p>{@code wf_task} 参与行级租户隔离，而定时任务没有请求上下文。直接在无租户上下文时查该表，
+     * 租户行级拦截器会抛「租户上下文未装配」。因此先枚举「存在到期待处理任务的租户」，
+     * 再逐租户在各自上下文中扫描与处理（BE-094，与 BE-093 的 device 命令扫描同源），隔离语义不变。
+     *
+     * @return 扫描完成信号
+     */
     private Mono<Void> scan() {
+        return Flux.defer(taskScan::listTenantsWithPendingTasks)
+                .flatMapDelayError(this::scanTenant, 2, 2)
+                .then();
+    }
+
+    /**
+     * 在指定租户上下文内扫描并处理超时任务。
+     *
+     * @param tenantId 待扫描租户
+     * @return 该租户扫描完成信号
+     */
+    private Mono<Void> scanTenant(String tenantId) {
         return Flux.defer(taskScan::findPendingTasks)
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .filter(task ->
@@ -138,7 +159,8 @@ public class WorkflowTimeoutHandler {
                         }),
                         1,
                         1)
-                .then();
+                .then()
+                .contextWrite(TenantContext.withTenant(tenantId));
     }
 
     private Mono<Void> handleTimeoutTask(Task task) {

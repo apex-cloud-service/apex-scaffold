@@ -51,6 +51,7 @@ class WorkflowTimeoutHandlerTest {
     @Test
     void springContextInjectsDependenciesAndDefaultLeaseTtl() {
         ScanLease lease = mock(ScanLease.class);
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks()).thenReturn(Flux.empty());
         when(lease.acquire(eq("workflow-timeout-scan"), anyString(), eq(Duration.ofSeconds(300))))
                 .thenReturn(Mono.just(true));
@@ -75,6 +76,7 @@ class WorkflowTimeoutHandlerTest {
     @Test
     void springContextBindsExternalSchedulingAndConfiguredLeaseTtl() {
         ScanLease lease = mock(ScanLease.class);
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks()).thenReturn(Flux.empty());
         when(lease.acquire(eq("workflow-timeout-scan"), anyString(), eq(Duration.ofSeconds(45))))
                 .thenReturn(Mono.just(true));
@@ -101,11 +103,36 @@ class WorkflowTimeoutHandlerTest {
     }
 
     @Test
+    void scansPerTenantWithTenantContext() {
+        // BE-094：wf_task 参与行级隔离，定时扫描无请求上下文，必须逐租户装配后查询。
+        Task taskA = task(1L, "ESCALATE");
+        taskA.setTenantId("tenant-a");
+        Task taskB = task(2L, "ESCALATE");
+        taskB.setTenantId("tenant-b");
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-a", "tenant-b"));
+        java.util.List<String> observed = new java.util.ArrayList<>();
+        when(repository.findPendingTasks()).thenAnswer(invocation -> Flux.deferContextual(ctx -> {
+            String tenant = ctx.getOrDefault(
+                    com.apex.scaffold.common.context.TenantContext.REACTOR_CONTEXT_KEY, null);
+            observed.add(tenant);
+            return Flux.just("tenant-a".equals(tenant) ? taskA : taskB);
+        }));
+        when(service.handleTimeoutTask(any(Task.class))).thenReturn(Mono.empty());
+
+        StepVerifier.create(handler.scanTimeoutTasks()).verifyComplete();
+
+        // 每次查询都发生在已装配的租户上下文内，且按枚举出的租户逐个执行。
+        assertThat(observed).containsExactlyInAnyOrder("tenant-a", "tenant-b");
+        verify(service, times(2)).handleTimeoutTask(any(Task.class));
+    }
+
+    @Test
     void waitsForAllTasksAndReportsFailureAfterOtherTasks() {
         Task first = task(1L, "ESCALATE");
         Task second = task(2L, "AUTO_COMPLETE");
         Sinks.Empty<Void> completion = Sinks.empty();
         CountDownLatch started = new CountDownLatch(1);
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks()).thenReturn(Flux.just(first, second));
         when(service.handleTimeoutTask(
                         argThat(task -> task != null && task.getId().equals(1L))))
@@ -127,6 +154,7 @@ class WorkflowTimeoutHandlerTest {
     void rejectsConcurrentScanAndReleasesAfterCancellation() {
         CountDownLatch started = new CountDownLatch(1);
         CountDownLatch cancelled = new CountDownLatch(1);
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks())
                 .thenReturn(Flux.<Task>never()
                         .doOnSubscribe(ignored -> started.countDown())
@@ -138,6 +166,7 @@ class WorkflowTimeoutHandlerTest {
                 .verify();
         first.dispose();
         await(cancelled);
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks()).thenReturn(Flux.empty());
         StepVerifier.create(handler.scanTimeoutTasks()).verifyComplete();
     }
@@ -149,6 +178,7 @@ class WorkflowTimeoutHandlerTest {
                 TimeoutTaskScan local = mock(TimeoutTaskScan.class);
                 CountDownLatch scanned = new CountDownLatch(1);
                 if (!(executor && workflow)) {
+                    when(local.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
                     when(local.findPendingTasks())
                             .thenReturn(Flux.<Task>empty().doOnSubscribe(ignored -> scanned.countDown()));
                 }
@@ -169,6 +199,7 @@ class WorkflowTimeoutHandlerTest {
         future.setTimeoutAt(LocalDateTime.now().plusHours(1));
         Task missing = task(2L, "AUTO_COMPLETE");
         missing.setTimeoutAt(null);
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks()).thenReturn(Flux.just(future, missing, task(3L, "NOTIFY")));
         StepVerifier.create(handler.scanTimeoutTasks()).verifyComplete();
         verifyNoInteractions(service);
@@ -176,6 +207,7 @@ class WorkflowTimeoutHandlerTest {
 
     @Test
     void defaultStrategyEscalatesAndUnknownStrategyFails() {
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks()).thenReturn(Flux.just(task(1L, null), task(2L, "UNKNOWN")));
         when(service.handleTimeoutTask(any(Task.class))).thenReturn(Mono.empty());
         StepVerifier.create(handler.scanTimeoutTasks())
@@ -191,6 +223,7 @@ class WorkflowTimeoutHandlerTest {
         first.setTenantId("tenant-A");
         Task second = task(2L, "AUTO_COMPLETE");
         second.setTenantId("tenant-B");
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks()).thenReturn(Flux.just(first, second));
         when(service.handleTimeoutTask(any(Task.class)))
                 .thenAnswer(invocation -> Mono.deferContextual(context -> {
@@ -205,6 +238,7 @@ class WorkflowTimeoutHandlerTest {
     void rejectsTaskWithoutPersistedTenantBeforeMutation() {
         Task invalid = task(1L, "AUTO_COMPLETE");
         invalid.setTenantId(" ");
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks()).thenReturn(Flux.just(invalid));
         StepVerifier.create(handler.scanTimeoutTasks())
                 .expectError(IllegalStateException.class)
@@ -225,6 +259,7 @@ class WorkflowTimeoutHandlerTest {
         when(lease.acquire(anyString(), anyString(), any())).thenReturn(Mono.just(true));
         when(lease.release(anyString(), anyString()))
                 .thenReturn(releaseFinished.asMono().doOnSubscribe(ignored -> releasing.countDown()));
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks())
                 .thenReturn(scanFinished
                         .asMono()
@@ -261,6 +296,7 @@ class WorkflowTimeoutHandlerTest {
                 assertThat(failure.get()).isNull();
             }
         }
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks()).thenReturn(Flux.empty());
         StepVerifier.create(leased.scanTimeoutTasks()).verifyComplete();
         ArgumentCaptor<String> owners = ArgumentCaptor.forClass(String.class);
@@ -331,6 +367,7 @@ class WorkflowTimeoutHandlerTest {
         ScanLease lease = mock(ScanLease.class);
         when(lease.acquire(anyString(), anyString(), any())).thenReturn(Mono.just(true));
         when(lease.release(anyString(), anyString())).thenReturn(Mono.error(new IllegalStateException("释放失败")));
+        when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-default"));
         when(repository.findPendingTasks())
                 .thenReturn(scanFails ? Flux.error(new IllegalStateException("扫描失败")) : Flux.empty());
         WorkflowTimeoutHandler leased = new WorkflowTimeoutHandler(repository, service, lease, false, false, 300);

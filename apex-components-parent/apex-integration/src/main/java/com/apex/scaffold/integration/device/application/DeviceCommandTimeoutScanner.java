@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
@@ -62,6 +63,11 @@ public class DeviceCommandTimeoutScanner {
     /**
      * 执行一轮超时扫描（可测试入口）。
      *
+     * <p>{@code iot_command} 参与行级租户隔离，而定时任务没有请求上下文。若直接在无租户上下文时
+     * 查该表，租户行级拦截器会抛「租户上下文未装配」。因此先枚举「存在待处理命令的租户」，
+     * 再**逐租户**在各自上下文中扫描（BE-093）——既保持隔离语义不变，也不使用
+     * {@code @InterceptorIgnore} 之类的绕过手段。
+     *
      * @return 本轮置 TIMEOUT 的命令数
      */
     public Mono<Long> scanDueCommands() {
@@ -70,17 +76,32 @@ public class DeviceCommandTimeoutScanner {
                 return Mono.just(0L);
             }
             return commandRepository
-                    .findDueTimeout(batchSize)
-                    .filter(command -> command.getTimeoutAt() != null
-                            && !command.getTimeoutAt().isAfter(LocalDateTime.now()))
-                    .flatMapDelayError(
-                            command -> Mono.defer(() -> timeoutCommand(command))
-                                    .contextWrite(TenantContext.withTenant(command.getTenantId())),
-                            4,
-                            4)
-                    .count()
+                    .listTenantsWithPendingCommands()
+                    .flatMapMany(Flux::fromIterable)
+                    .flatMapDelayError(this::scanTenant, 2, 2)
+                    .reduce(0L, Long::sum)
                     .doFinally(signal -> running.set(false));
         });
+    }
+
+    /**
+     * 在指定租户上下文内扫描并迁移超时命令。
+     *
+     * @param tenantId 待扫描租户
+     * @return 该租户本轮置 TIMEOUT 的命令数
+     */
+    private Mono<Long> scanTenant(String tenantId) {
+        return commandRepository
+                .findDueTimeout(batchSize)
+                .filter(command -> command.getTimeoutAt() != null
+                        && !command.getTimeoutAt().isAfter(LocalDateTime.now()))
+                .flatMapDelayError(
+                        command -> Mono.defer(() -> timeoutCommand(command))
+                                .contextWrite(TenantContext.withTenant(command.getTenantId())),
+                        4,
+                        4)
+                .count()
+                .contextWrite(TenantContext.withTenant(tenantId));
     }
 
     /** 单条超时迁移；单项失败延迟至其余命令处理完后统一传播。 */

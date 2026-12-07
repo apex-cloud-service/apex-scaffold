@@ -240,7 +240,9 @@ class WorkflowTimeoutRaceIntegrationTest {
     }
 
     private List<Task> snapshot() {
+        // 修复后 findPendingTasks 要求已装配租户（wf_task 参与行级隔离），测试内显式指定。
         return scan.findPendingTasks()
+                .contextWrite(com.apex.scaffold.common.context.TenantContext.withTenant("1"))
                 .sort(java.util.Comparator.comparing(Task::getId))
                 .collectList()
                 .block(Duration.ofSeconds(10));

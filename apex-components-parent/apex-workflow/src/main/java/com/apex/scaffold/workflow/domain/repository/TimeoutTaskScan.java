@@ -16,7 +16,19 @@ import reactor.core.publisher.Flux;
 public interface TimeoutTaskScan {
 
     /**
-     * 查询所有租户中已到期且仍待处理的任务。
+     * 枚举存在到期待处理任务的租户。
+     *
+     * <p>{@code wf_task} 参与行级租户隔离，定时扫描无请求上下文，须先取得租户集合，
+     * 再逐个在各自上下文中执行 {@link #findPendingTasks()}，避免无租户时直查被拦截。</p>
+     *
+     * @return 去重后的租户标识
+     */
+    Flux<String> listTenantsWithPendingTasks();
+
+    /**
+     * 查询**当前租户**中已到期且仍待处理的任务。
+     *
+     * <p>必须在已装配租户上下文中调用（见 {@link #listTenantsWithPendingTasks()}）。</p>
      *
      * @return 到期任务快照，任务对象包含持久租户标识
      */

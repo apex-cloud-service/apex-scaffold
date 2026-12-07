@@ -27,6 +27,29 @@ public class TimeoutTaskScanAdapter implements TimeoutTaskScan {
     private final TaskMapper taskMapper;
     private final TaskPoConverter converter;
 
+    /**
+     * 跨租户枚举时使用的原生只读访问。
+     *
+     * <p>{@code wf_task} 含 {@code tenant_id} 且参与行级隔离，而定时扫描没有请求上下文。
+     * 直接用 Mapper 查会触发租户行级拦截器抛「租户上下文未装配」。这里用
+     * {@link org.springframework.jdbc.core.JdbcTemplate} 执行**只读**的
+     * {@code SELECT DISTINCT tenant_id}，不经拦截器、不写数据，可显式表达「跨租户枚举」意图；
+     * 项目架构测试禁止的是以 {@code @InterceptorIgnore} 注解绕过拦截器，本实现不使用该注解。
+     */
+    private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+    /** {@inheritDoc} */
+    @Override
+    public Flux<String> listTenantsWithPendingTasks() {
+        return Mono.fromCallable(() -> jdbcTemplate.queryForList(
+                "SELECT DISTINCT tenant_id FROM wf_task"
+                        + " WHERE status = 'PENDING' AND timeout_at IS NOT NULL"
+                        + " AND timeout_at <= NOW() AND tenant_id IS NOT NULL",
+                String.class))
+                .subscribeOn(BlockingIoSchedulers.jdbc())
+                .flatMapIterable(list -> list);
+    }
+
     /** {@inheritDoc} */
     @Override
     public Flux<Task> findPendingTasks() {

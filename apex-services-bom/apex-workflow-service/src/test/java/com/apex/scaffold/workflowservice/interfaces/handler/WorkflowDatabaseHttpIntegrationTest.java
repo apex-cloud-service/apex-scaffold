@@ -367,7 +367,11 @@ class WorkflowDatabaseHttpIntegrationTest {
     void timeoutCannotOverwriteTaskCompletedAfterScan() {
         jdbc.update(
                 "UPDATE wf_task SET timeout_at=DATEADD('HOUR',-1,CURRENT_TIMESTAMP), timeout_strategy='AUTO_COMPLETE' WHERE id=5001");
-        var scanned = timeoutScan.findPendingTasks().collectList().block();
+        var scanned = timeoutScan
+                .findPendingTasks()
+                .contextWrite(TenantContext.withTenant("1"))
+                .collectList()
+                .block();
         service.completeTask(5001L, 100L, "winner")
                 .contextWrite(TenantContext.withTenant("1"))
                 .block();

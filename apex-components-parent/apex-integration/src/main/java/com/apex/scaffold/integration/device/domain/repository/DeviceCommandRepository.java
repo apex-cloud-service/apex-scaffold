@@ -71,10 +71,23 @@ public interface DeviceCommandRepository {
     Mono<Boolean> markTimeout(DeviceCommand command);
 
     /**
+     * 枚举存在待处理命令（PENDING/SENT）的租户。
+     *
+     * <p>超时扫描是跨租户的，但 {@code iot_command} 参与行级租户隔离，定时任务没有请求上下文。
+     * 因此扫描前须先取得租户集合，再逐个在各自租户上下文内执行
+     * {@link #findDueTimeout(int)}，避免在无租户上下文时直查被拦截。
+     *
+     * @return 去重后的租户标识列表（只读）
+     */
+    Mono<java.util.List<String>> listTenantsWithPendingCommands();
+
+    /**
      * 扫描超时未确认命令（PENDING/SENT 且 timeout_at 已过）。
      *
+     * <p>必须在已装配租户上下文中调用（见 {@link #listTenantsWithPendingCommands()}）。
+     *
      * @param limit 单批上限
-     * @return 超时命令列表（跨租户，含租户归属）
+     * @return 超时命令列表（当前租户内，含租户归属）
      */
     reactor.core.publisher.Flux<DeviceCommand> findDueTimeout(int limit);
 }
