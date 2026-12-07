@@ -65,6 +65,46 @@ return Mono.fromCallable(() -> TenantContext.callWithTenant(tenantId, () -> {
 
 **结论**：本文第 4 节的「租户上下文」定位仍然成立（有 `TenantLineInnerInterceptor` 堆栈为证），但**并非每一次 403 都由它引起**；排障时必须先看「有没有『租户上下文未装配』堆栈」来二分。
 
+## 3.2 可观测性缺陷（已修）：`onErrorMap` 把一切拒绝原因吞成同一个 Forbidden
+
+`IntegrationPermissionClient.permissions()` 末尾是 `.onErrorMap(error -> denied())`，**原先没有任何日志**。后果：
+
+| 真实原因 | 对外表现 |
+| --- | --- |
+| reader token 过期 → 授权中心 401 | 无业务码 403，无日志 |
+| 客户端 `.timeout(10s)` 超时 | 无业务码 403，无日志 |
+| 快照 `userId`/`tenantId` 与请求方不匹配 | 无业务码 403，无日志 |
+| WebClient 连接失败 | 无业务码 403，无日志 |
+
+四者完全无法区分。这也是本次排障反复走弯路的直接原因之一——「无堆栈的 403」既可能是 token 过期，也可能是超时或身份不匹配。
+
+**已加的加固**（不改变 fail-closed 语义，仅增加可观测性）：
+
+```java
+.doOnError(error -> {
+    log.warn("授权快照查询失败，统一拒绝访问: tenant={} userId={} error={}",
+            user.tenantId(), user.userId(), error.getClass().getSimpleName());
+})
+.onErrorMap(error -> denied());
+```
+
+只记录**错误类型**与租户/用户标识，不记录 reader 凭据、响应正文或堆栈——满足「凭据不得写入日志」的既有约束。
+
+## 3.3 定时任务噪声（已确证）
+
+`DeviceCommandRepositoryImpl.findDueTimeout(int limit)`（被 `DeviceCommandTimeoutScanner` 每 30 秒调用）**没有** `TenantContext.callWithTenant`：
+
+```java
+return Mono.fromCallable(() -> mapper
+                .selectList(ConditionUtil.lambda(DeviceCommandPO.class).in(...).le(...)))
+        .subscribeOn(BlockingIoSchedulers.jdbc())
+        .flatMapIterable(list -> list);
+```
+
+因此它每次执行都会抛「租户上下文未装配」，在集成服务日志中以 30 秒为周期出现。**这与请求失败无关**，但极易被误读为 connector 403 的原因。排障时须用 `podman logs --since <秒>s` 对齐请求时刻，或按日志中的线程名（`apex.jdbc-*` vs `reactor-http-epoll-*`）区分。
+
+按方案 C，该定时任务应在入口显式装配租户（按租户遍历或使用平台租户），否则持续污染日志。
+
 ## 4. 待定位项（评审后第一步）
 
 堆栈中的 `com.github.pagehelper.PageInterceptor` 是 **PageHelper** 插件，而 `ConnectorConfigRepositoryImpl.page()` 用的是 MyBatis-Plus 的 `Page`（走 `MybatisPlusInterceptor`，非 PageHelper）。两者并存说明异常可能来自：

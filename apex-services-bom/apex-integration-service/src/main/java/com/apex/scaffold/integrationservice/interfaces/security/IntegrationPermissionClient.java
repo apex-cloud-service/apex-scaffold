@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
@@ -23,6 +24,7 @@ import reactor.core.publisher.Mono;
  * @since 1.3.2
  */
 @Component
+@Slf4j
 public class IntegrationPermissionClient {
 
     private static final int MAX_SNAPSHOT_BYTES = 256 * 1024;
@@ -91,6 +93,17 @@ public class IntegrationPermissionClient {
                             .map(data -> List.copyOf(data.permissions()))
                             .switchIfEmpty(Mono.error(denied()))
                             .timeout(timeout);
+                })
+                .doOnError(error -> {
+                    // 只记录错误类型与租户/用户标识，不记录 reader 凭据、响应正文或堆栈细节。
+                    // 此前 onErrorMap 把超时、401、快照不匹配等全部吞成 AccessDeniedException 且无任何日志，
+                    // 导致对外只有一个无业务码 403，无法区分「token 过期」「快照 userId 不匹配」「客户端超时」，
+                    // 排障成本极高（见前端执行记录与 BE-092）。
+                    log.warn(
+                            "授权快照查询失败，统一拒绝访问: tenant={} userId={} error={}",
+                            user.tenantId(),
+                            user.userId(),
+                            error.getClass().getSimpleName());
                 })
                 .onErrorMap(error -> denied());
     }
