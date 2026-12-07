@@ -286,7 +286,8 @@ public class AuthCenterConfig {
                                     // 只记录异常类型、业务码与消息，不记录 token 内容或堆栈正文。
                                     int code = -1;
                                     String message = "-";
-                                    if (error instanceof com.apex.scaffold.common.exception.BusinessException business) {
+                                    if (error
+                                            instanceof com.apex.scaffold.common.exception.BusinessException business) {
                                         code = business.getCode() == null ? -1 : business.getCode();
                                         message = business.getMsg();
                                     }
@@ -294,17 +295,16 @@ public class AuthCenterConfig {
                                     // == 在「非 ResultCode 枚举构造」的 BusinessException 上会静默失效（R5 S1）。
                                     if (Integer.valueOf(com.apex.scaffold.common.result.ResultCode.FORBIDDEN.getCode())
                                             .equals(code)) {
-                                        log.warn(
-                                                "bearer 认证被拒（租户或权限冲突，403）: detail={}:{}",
-                                                code,
-                                                message);
+                                        log.warn("bearer 认证被拒（租户或权限冲突，403）: detail={}:{}", code, message);
                                     } else {
                                         log.warn(
                                                 "bearer 认证失败（令牌无效，401）: error={} cause={} detail={}:{}",
                                                 error.getClass().getSimpleName(),
                                                 error.getCause() == null
                                                         ? "-"
-                                                        : error.getCause().getClass().getSimpleName(),
+                                                        : error.getCause()
+                                                                .getClass()
+                                                                .getSimpleName(),
                                                 code,
                                                 message);
                                     }

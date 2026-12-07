@@ -144,7 +144,8 @@ class DeviceRepositoryTenantIsolationTest {
         DeviceCommandMapper mapper = mock(DeviceCommandMapper.class);
         when(mapper.selectOne(any(Wrapper.class))).thenReturn(null);
         // 新增的 JdbcTemplate 仅用于跨租户枚举去重租户（BE-093），本用例不触达该路径。
-        DeviceCommandRepositoryImpl repository = new DeviceCommandRepositoryImpl(mapper, mock(org.springframework.jdbc.core.JdbcTemplate.class));
+        DeviceCommandRepositoryImpl repository =
+                new DeviceCommandRepositoryImpl(mapper, mock(org.springframework.jdbc.core.JdbcTemplate.class));
 
         StepVerifier.create(repository.findByCommandId("tenant-a", "cmd-1")).verifyComplete();
 

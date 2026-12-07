@@ -55,9 +55,9 @@ public class DeviceCommandRepositoryImpl implements DeviceCommandRepository {
         // 只按状态枚举、不判是否到期：到期判断统一由调用方用 Java LocalDateTime.now() 完成，
         // 与 findDueTimeout 的口径一致，规避数据库时钟与方言差异（R5 复核建议）。
         return Mono.fromCallable(() -> jdbcTemplate.queryForList(
-                "SELECT DISTINCT tenant_id FROM iot_command"
-                        + " WHERE status IN ('PENDING', 'SENT') AND tenant_id IS NOT NULL",
-                String.class))
+                        "SELECT DISTINCT tenant_id FROM iot_command"
+                                + " WHERE status IN ('PENDING', 'SENT') AND tenant_id IS NOT NULL",
+                        String.class))
                 .subscribeOn(BlockingIoSchedulers.jdbc());
     }
 

@@ -64,8 +64,8 @@ public class IntegrationPermissionClient {
      */
     public IntegrationPermissionClient(IntegrationPermissionProperties properties, WebClient.Builder builder) {
         this.properties = properties;
-        WebClient.Builder scoped = builder.clone()
-                .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(MAX_SNAPSHOT_BYTES));
+        WebClient.Builder scoped =
+                builder.clone().codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(MAX_SNAPSHOT_BYTES));
         if (DIAG_EGRESS_ENABLED) {
             scoped = scoped.filter((request, next) -> {
                 String authorization = request.headers().getFirst("Authorization");
@@ -139,10 +139,7 @@ public class IntegrationPermissionClient {
                     // 预期内的拒绝（鉴权/快照校验不通过，最终都会转成 AccessDeniedException）只按 debug 记录，
                     // 避免与真实故障（超时、连接失败）同级别刷 WARN。
                     if (error instanceof AccessDeniedException) {
-                        log.debug(
-                                "授权快照校验未通过（预期内拒绝）: tenant={} userId={}",
-                                user.tenantId(),
-                                user.userId());
+                        log.debug("授权快照校验未通过（预期内拒绝）: tenant={} userId={}", user.tenantId(), user.userId());
                         return;
                     }
                     log.warn(

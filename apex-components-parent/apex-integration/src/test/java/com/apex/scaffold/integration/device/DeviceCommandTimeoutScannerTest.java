@@ -2,7 +2,6 @@ package com.apex.scaffold.integration.device;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -53,12 +52,12 @@ class DeviceCommandTimeoutScannerTest {
         when(repository.listTenantsWithPendingCommands()).thenReturn(Mono.just(List.of("tenant-a", "tenant-b")));
 
         List<String> observedTenants = new ArrayList<>();
-        when(repository.findDueTimeout(any(Integer.class)))
-                .thenAnswer(invocation -> Mono.deferContextual(ctx -> {
+        when(repository.findDueTimeout(any(Integer.class))).thenAnswer(invocation -> Mono.deferContextual(ctx -> {
                     String tenant = ctx.getOrDefault(TenantContext.REACTOR_CONTEXT_KEY, null);
                     observedTenants.add(tenant);
                     return Mono.just(buildCommand(tenant, "cmd-" + tenant, past));
-                }).flux());
+                })
+                .flux());
         when(service.timeout(any(DeviceCommand.class))).thenReturn(Mono.empty());
 
         DeviceCommandTimeoutScanner scanner = new DeviceCommandTimeoutScanner(repository, service, 200);
@@ -97,9 +96,7 @@ class DeviceCommandTimeoutScannerTest {
         assertThat(observedThreadLocal)
                 .as("查询时 ThreadLocal 必须是该租户，否则拦截器会抛『租户上下文未装配』")
                 .containsExactly("tenant-a");
-        assertThat(TenantContext.currentTenantId())
-                .as("扫描结束后必须清理，避免线程复用跨租户泄漏")
-                .isEmpty();
+        assertThat(TenantContext.currentTenantId()).as("扫描结束后必须清理，避免线程复用跨租户泄漏").isEmpty();
     }
 
     @Test
@@ -125,7 +122,8 @@ class DeviceCommandTimeoutScannerTest {
 
         when(repository.listTenantsWithPendingCommands()).thenReturn(Mono.just(List.of("tenant-a")));
         when(repository.findDueTimeout(any(Integer.class)))
-                .thenReturn(Flux.just(buildCommand("tenant-a", "cmd-future", LocalDateTime.now().plusHours(1))));
+                .thenReturn(Flux.just(buildCommand(
+                        "tenant-a", "cmd-future", LocalDateTime.now().plusHours(1))));
 
         DeviceCommandTimeoutScanner scanner = new DeviceCommandTimeoutScanner(repository, service, 200);
 
