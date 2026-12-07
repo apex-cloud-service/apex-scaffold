@@ -52,7 +52,7 @@
     <spring-cloud.version>2025.0.0</spring-cloud.version>
     <spring-cloud-alibaba.version>2025.0.0.0</spring-cloud-alibaba.version>
     <spring-cloud-bootstrap.version>5.0.0</spring-cloud-bootstrap.version>
-    <spring-security.version>6.5.0</spring-security.version>
+    <spring-security.version>6.5.11</spring-security.version>
     <mybatis-plus.version>3.5.10.1</mybatis-plus.version>
     <pagehelper.version>2.1.1</pagehelper.version>
     <druid.version>1.2.25</druid.version>
