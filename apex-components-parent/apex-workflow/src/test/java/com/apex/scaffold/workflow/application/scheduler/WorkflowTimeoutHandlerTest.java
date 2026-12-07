@@ -111,12 +111,13 @@ class WorkflowTimeoutHandlerTest {
         taskB.setTenantId("tenant-b");
         when(repository.listTenantsWithPendingTasks()).thenReturn(Flux.just("tenant-a", "tenant-b"));
         java.util.List<String> observed = new java.util.ArrayList<>();
-        when(repository.findPendingTasks()).thenAnswer(invocation -> Flux.deferContextual(ctx -> {
-            String tenant = ctx.getOrDefault(
-                    com.apex.scaffold.common.context.TenantContext.REACTOR_CONTEXT_KEY, null);
-            observed.add(tenant);
-            return Flux.just("tenant-a".equals(tenant) ? taskA : taskB);
-        }));
+        when(repository.findPendingTasks())
+                .thenAnswer(invocation -> Flux.deferContextual(ctx -> {
+                    String tenant =
+                            ctx.getOrDefault(com.apex.scaffold.common.context.TenantContext.REACTOR_CONTEXT_KEY, null);
+                    observed.add(tenant);
+                    return Flux.just("tenant-a".equals(tenant) ? taskA : taskB);
+                }));
         when(service.handleTimeoutTask(any(Task.class))).thenReturn(Mono.empty());
 
         StepVerifier.create(handler.scanTimeoutTasks()).verifyComplete();

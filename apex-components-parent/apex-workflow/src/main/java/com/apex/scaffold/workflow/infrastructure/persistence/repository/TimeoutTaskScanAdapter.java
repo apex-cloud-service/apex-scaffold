@@ -46,9 +46,9 @@ public class TimeoutTaskScanAdapter implements TimeoutTaskScan {
         // NOW() 与 Java 时钟出现秒级偏差、以及 mysql DATETIME / postgresql TIMESTAMP 的
         // 跨库比较差异导致「枚举到却查不到」或反之（R5 复核指出的方言问题）。
         return Mono.fromCallable(() -> jdbcTemplate.queryForList(
-                "SELECT DISTINCT tenant_id FROM wf_task"
-                        + " WHERE status = 'PENDING' AND timeout_at IS NOT NULL AND tenant_id IS NOT NULL",
-                String.class))
+                        "SELECT DISTINCT tenant_id FROM wf_task"
+                                + " WHERE status = 'PENDING' AND timeout_at IS NOT NULL AND tenant_id IS NOT NULL",
+                        String.class))
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .flatMapIterable(list -> list);
     }
