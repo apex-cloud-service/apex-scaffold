@@ -158,7 +158,7 @@ jobs:
       # 未配置 CODECOV_TOKEN 时跳过，避免把覆盖率上传变成新的 CI 失败点。
       - name: Upload coverage reports
         if: env.HAS_CODECOV_TOKEN == 'true'
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         with:
           files: '**/target/site/jacoco/jacoco.xml'
           flags: unittests
