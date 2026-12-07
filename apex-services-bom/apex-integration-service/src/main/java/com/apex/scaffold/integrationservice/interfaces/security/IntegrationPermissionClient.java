@@ -34,6 +34,15 @@ public class IntegrationPermissionClient {
     /** 出站诊断用：把已配置 token 的长度透传到 exchange 过滤器，便于区分「未带 token」与「token 被替换」。 */
     private static final String DIAG_TOKEN_LENGTH = "apex.authz.diag.tokenLength";
 
+    /**
+     * 出站诊断开关（系统属性 / 环境变量 {@code APEX_AUTHZ_DIAG_EGRESS}）。
+     *
+     * <p>默认<b>关闭</b>：该过滤器每次请求都会打一条 INFO，长期挂在生产链路上会污染日志。
+     * 仅在排查「同一 token 手工请求正常、本类请求异常」这类问题时临时打开。</p>
+     */
+    private static final boolean DIAG_EGRESS_ENABLED =
+            Boolean.parseBoolean(System.getProperty("apex.authz.diag.egress", "false"));
+
     private final IntegrationPermissionProperties properties;
 
     private final WebClient client;
@@ -41,30 +50,33 @@ public class IntegrationPermissionClient {
     /**
      * 使用 Boot 管理的客户端构建器及连接资源，限制授权快照的内存解码大小。
      *
-     * <p>额外挂一个只读诊断过滤器：记录实际出站请求的 URI、{@code Authorization} 头
-     * <b>长度</b>（不记录内容）与配置中 token 长度。用于定位「同一 token 手工请求 200、
-     * 本类 WebClient 请求 401」这类差异——是没带上头、被其它过滤器覆盖，还是读到了旧值。</p>
+     * <p>当 {@code -Dapex.authz.diag.egress=true} 时额外挂一个只读诊断过滤器：记录实际出站请求的 URI、
+     * {@code Authorization} 头<b>长度</b>（不记录内容）与配置中 token 长度。用于定位「同一 token
+     * 手工请求 200、本类 WebClient 请求 401」这类差异——是没带上头、被其它过滤器覆盖，还是读到了旧值。
+     * 默认关闭，避免每请求一条 INFO 污染生产日志。</p>
      *
      * @param properties 本地授权配置及按租户配置的 reader 凭据
      * @param builder Boot 管理的客户端构建器
      */
     public IntegrationPermissionClient(IntegrationPermissionProperties properties, WebClient.Builder builder) {
         this.properties = properties;
-        this.client = builder.clone()
-                .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(MAX_SNAPSHOT_BYTES))
-                .filter((request, next) -> {
-                    String authorization = request.headers().getFirst("Authorization");
-                    Object configured = request.attributes().get(DIAG_TOKEN_LENGTH);
-                    log.info(
-                            "授权快照出站请求: uri={} method={} authHeaderPresent={} authHeaderLength={} configuredTokenLength={}",
-                            request.url(),
-                            request.method(),
-                            authorization != null,
-                            authorization == null ? -1 : authorization.length(),
-                            configured == null ? -1 : configured);
-                    return next.exchange(request);
-                })
-                .build();
+        WebClient.Builder scoped = builder.clone()
+                .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(MAX_SNAPSHOT_BYTES));
+        if (DIAG_EGRESS_ENABLED) {
+            scoped = scoped.filter((request, next) -> {
+                String authorization = request.headers().getFirst("Authorization");
+                Object configured = request.attributes().get(DIAG_TOKEN_LENGTH);
+                log.info(
+                        "授权快照出站请求: uri={} method={} authHeaderPresent={} authHeaderLength={} configuredTokenLength={}",
+                        request.url(),
+                        request.method(),
+                        authorization != null,
+                        authorization == null ? -1 : authorization.length(),
+                        configured == null ? -1 : configured);
+                return next.exchange(request);
+            });
+        }
+        this.client = scoped.build();
     }
 
     /**
@@ -119,6 +131,16 @@ public class IntegrationPermissionClient {
                     // 此前 onErrorMap 把超时、401、快照不匹配等全部吞成 AccessDeniedException 且无任何日志，
                     // 导致对外只有一个无业务码 403，无法区分「token 过期」「快照 userId 不匹配」「客户端超时」，
                     // 排障成本极高（见前端执行记录与 BE-092）。
+                    //
+                    // 预期内的拒绝（鉴权/快照校验不通过，最终都会转成 AccessDeniedException）只按 debug 记录，
+                    // 避免与真实故障（超时、连接失败）同级别刷 WARN。
+                    if (error instanceof AccessDeniedException) {
+                        log.debug(
+                                "授权快照校验未通过（预期内拒绝）: tenant={} userId={}",
+                                user.tenantId(),
+                                user.userId());
+                        return;
+                    }
                     log.warn(
                             "授权快照查询失败，统一拒绝访问: tenant={} userId={} error={}",
                             user.tenantId(),

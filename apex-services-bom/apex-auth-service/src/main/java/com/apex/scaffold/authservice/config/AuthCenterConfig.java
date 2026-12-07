@@ -279,21 +279,32 @@ public class AuthCenterConfig {
                                         .transformDeferred(mono -> TenantContext.withTenant(mono))
                                         .contextWrite(TenantContext.withTenant(token.getTenantId()))))
                                 .onErrorMap(error -> {
-                                    // 该链把「验签失败」「token 字段缺失」「查角色时 SQL/租户上下文异常」
-                                    // 等全部收敛成 401，且原先无任何日志，导致无法区分「token 无效」
-                                    // 与「服务内部故障」。这里记录异常类型、业务码与消息，
-                                    // 不记录 token 内容或堆栈正文。
-                                    String detail = "-";
+                                    // 把「验签失败/声明缺失」（令牌问题，401）与「租户或权限冲突」
+                                    // （FORBIDDEN，403）在日志上分流，避免两者被同一句话掩盖——
+                                    // 此前统一记成「bearer 认证失败」，无法事后区分是 token 无效
+                                    // 还是租户上下文/权限问题（BE-092 复核 M3）。
+                                    // 只记录异常类型、业务码与消息，不记录 token 内容或堆栈正文。
+                                    int code = -1;
+                                    String message = "-";
                                     if (error instanceof com.apex.scaffold.common.exception.BusinessException business) {
-                                        detail = business.getCode() + ":" + business.getMsg();
+                                        code = business.getCode() == null ? -1 : business.getCode();
+                                        message = business.getMsg();
                                     }
-                                    log.warn(
-                                            "bearer 认证失败，统一返回 401: error={} cause={} detail={}",
-                                            error.getClass().getSimpleName(),
-                                            error.getCause() == null
-                                                    ? "-"
-                                                    : error.getCause().getClass().getSimpleName(),
-                                            detail);
+                                    if (code == com.apex.scaffold.common.result.ResultCode.FORBIDDEN.getCode()) {
+                                        log.warn(
+                                                "bearer 认证被拒（租户或权限冲突，403）: detail={}:{}",
+                                                code,
+                                                message);
+                                    } else {
+                                        log.warn(
+                                                "bearer 认证失败（令牌无效，401）: error={} cause={} detail={}:{}",
+                                                error.getClass().getSimpleName(),
+                                                error.getCause() == null
+                                                        ? "-"
+                                                        : error.getCause().getClass().getSimpleName(),
+                                                code,
+                                                message);
+                                    }
                                     return new BadCredentialsException("Unauthorized");
                                 }));
         bearer.setSecurityContextRepository(NoOpServerSecurityContextRepository.getInstance());
