@@ -42,15 +42,18 @@ public class DeviceCommandRepositoryImpl implements DeviceCommandRepository {
      * 会给所有含 {@code tenant_id} 的表追加租户条件，此时上下文中尚无租户（定时任务无请求上下文），
      * 直接用 Mapper 查会抛「租户上下文未装配」。
      *
-     * <p>这里刻意使用 {@link org.springframework.jdbc.core.JdbcTemplate} 而非 MyBatis-Plus Mapper：
-     * 不经过租户行级拦截器、可显式表达「跨租户枚举」这一意图，且**只读**（仅
-     * {@code SELECT DISTINCT tenant_id}），不写任何数据，不削弱写路径的租户隔离。
-     * 项目架构测试禁止的是以 {@code @InterceptorIgnore} 注解绕过拦截器，本实现不使用该注解。</p>
+     * <p>两种绕过拦截器的方式里，本项目选择了**原生只读 SQL**而非 {@code @InterceptorIgnore} 注解：
+     * 架构测试 {@code TenantIsolationArchTest} 禁止后者；这里用
+     * {@link org.springframework.jdbc.core.JdbcTemplate} 直查，语义上是「显式声明的跨租户枚举」，
+     * 且**只读**（仅 {@code SELECT DISTINCT tenant_id}），不写任何数据、不削弱写路径的租户隔离。
+     * 逐租户扫描时仍由 {@code TenantContext.withTenant(Mono)} 装配 ThreadLocal，隔离照常生效。</p>
      */
     private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     @Override
     public Mono<List<String>> listTenantsWithPendingCommands() {
+        // 只按状态枚举、不判是否到期：到期判断统一由调用方用 Java LocalDateTime.now() 完成，
+        // 与 findDueTimeout 的口径一致，规避数据库时钟与方言差异（R5 复核建议）。
         return Mono.fromCallable(() -> jdbcTemplate.queryForList(
                 "SELECT DISTINCT tenant_id FROM iot_command"
                         + " WHERE status IN ('PENDING', 'SENT') AND tenant_id IS NOT NULL",

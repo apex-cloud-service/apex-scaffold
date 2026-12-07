@@ -87,11 +87,17 @@ public class DeviceCommandTimeoutScanner {
     /**
      * 在指定租户上下文内扫描并迁移超时命令。
      *
+     * <p>用 {@link TenantContext#withTenant(reactor.core.publisher.Mono)} 而非裸 {@code contextWrite}：
+     * 后者只把租户写进 Reactor Context，而 MyBatis 租户行级拦截器读的是 **ThreadLocal**。
+     * {@code withTenant(Mono)} 在订阅时把租户 install 到执行线程的 ThreadLocal、结束后 restore，
+     * 从而不依赖 {@code Schedulers.onScheduleHook} 在 {@code subscribeOn(jdbc)} 瞬间的捕获时序
+     * （R5 复核指出的隐式依赖）。
+     *
      * @param tenantId 待扫描租户
      * @return 该租户本轮置 TIMEOUT 的命令数
      */
     private Mono<Long> scanTenant(String tenantId) {
-        return commandRepository
+        Mono<Long> scan = commandRepository
                 .findDueTimeout(batchSize)
                 .filter(command -> command.getTimeoutAt() != null
                         && !command.getTimeoutAt().isAfter(LocalDateTime.now()))
@@ -100,8 +106,8 @@ public class DeviceCommandTimeoutScanner {
                                 .contextWrite(TenantContext.withTenant(command.getTenantId())),
                         4,
                         4)
-                .count()
-                .contextWrite(TenantContext.withTenant(tenantId));
+                .count();
+        return TenantContext.withTenant(scan).contextWrite(TenantContext.withTenant(tenantId));
     }
 
     /** 单条超时迁移；单项失败延迟至其余命令处理完后统一传播。 */

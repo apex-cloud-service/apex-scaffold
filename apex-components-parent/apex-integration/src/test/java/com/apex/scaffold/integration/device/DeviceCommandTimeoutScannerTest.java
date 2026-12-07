@@ -71,6 +71,38 @@ class DeviceCommandTimeoutScannerTest {
     }
 
     @Test
+    @DisplayName("逐租户扫描时 ThreadLocal 已装配（MyBatis 租户拦截器读的是它，非仅 Reactor Context）")
+    void shouldInstallThreadLocalDuringTenantScan() {
+        DeviceCommandRepository repository = mock(DeviceCommandRepository.class);
+        DeviceCommandService service = mock(DeviceCommandService.class);
+
+        LocalDateTime past = LocalDateTime.now().minusMinutes(5);
+        when(repository.listTenantsWithPendingCommands()).thenReturn(Mono.just(List.of("tenant-a")));
+
+        List<String> observedThreadLocal = new ArrayList<>();
+        when(repository.findDueTimeout(any(Integer.class))).thenAnswer(invocation -> Flux.defer(() -> {
+                    // 关键：读 ThreadLocal 而非 Reactor Context，等价于租户行级拦截器的读法。
+                    observedThreadLocal.add(TenantContext.currentTenantId().orElse(null));
+                    return Flux.just(buildCommand("tenant-a", "cmd-1", past));
+                })
+                // 切到 jdbc 调度器执行，真实覆盖「跨线程仍能读到租户」这一路径，
+                // 即 onScheduleHook + withTenant 的协同（R5 指出的隐式依赖）。
+                .subscribeOn(com.apex.scaffold.common.scheduler.BlockingIoSchedulers.jdbc()));
+        when(service.timeout(any(DeviceCommand.class))).thenReturn(Mono.empty());
+
+        DeviceCommandTimeoutScanner scanner = new DeviceCommandTimeoutScanner(repository, service, 200);
+
+        StepVerifier.create(scanner.scanDueCommands()).expectNext(1L).verifyComplete();
+
+        assertThat(observedThreadLocal)
+                .as("查询时 ThreadLocal 必须是该租户，否则拦截器会抛『租户上下文未装配』")
+                .containsExactly("tenant-a");
+        assertThat(TenantContext.currentTenantId())
+                .as("扫描结束后必须清理，避免线程复用跨租户泄漏")
+                .isEmpty();
+    }
+
+    @Test
     @DisplayName("无待处理命令的租户时本轮为 0，且不触发查询")
     void shouldBeNoOpWhenNoTenantHasPendingCommands() {
         DeviceCommandRepository repository = mock(DeviceCommandRepository.class);

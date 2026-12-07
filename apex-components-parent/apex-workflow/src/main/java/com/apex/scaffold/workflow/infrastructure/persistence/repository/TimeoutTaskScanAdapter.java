@@ -41,10 +41,13 @@ public class TimeoutTaskScanAdapter implements TimeoutTaskScan {
     /** {@inheritDoc} */
     @Override
     public Flux<String> listTenantsWithPendingTasks() {
+        // 只按状态与「有截止时间」枚举，**不判是否到期**：到期判定统一由调用方的 Java
+        // LocalDateTime.now() 完成（与 findPendingTasks 的过滤口径一致）。这样避免 SQL 的
+        // NOW() 与 Java 时钟出现秒级偏差、以及 mysql DATETIME / postgresql TIMESTAMP 的
+        // 跨库比较差异导致「枚举到却查不到」或反之（R5 复核指出的方言问题）。
         return Mono.fromCallable(() -> jdbcTemplate.queryForList(
                 "SELECT DISTINCT tenant_id FROM wf_task"
-                        + " WHERE status = 'PENDING' AND timeout_at IS NOT NULL"
-                        + " AND timeout_at <= NOW() AND tenant_id IS NOT NULL",
+                        + " WHERE status = 'PENDING' AND timeout_at IS NOT NULL AND tenant_id IS NOT NULL",
                 String.class))
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .flatMapIterable(list -> list);

@@ -145,7 +145,7 @@ public class WorkflowTimeoutHandler {
      * @return 该租户扫描完成信号
      */
     private Mono<Void> scanTenant(String tenantId) {
-        return Flux.defer(taskScan::findPendingTasks)
+        Mono<Void> scan = Flux.defer(taskScan::findPendingTasks)
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .filter(task ->
                         task.getTimeoutAt() != null && !task.getTimeoutAt().isAfter(LocalDateTime.now()))
@@ -159,8 +159,10 @@ public class WorkflowTimeoutHandler {
                         }),
                         1,
                         1)
-                .then()
-                .contextWrite(TenantContext.withTenant(tenantId));
+                .then();
+        // withTenant(Mono) 在订阅时把租户 install 到 ThreadLocal（MyBatis 租户拦截器读的就是它），
+        // 结束后 restore；不依赖 Schedulers.onScheduleHook 在 subscribeOn(jdbc) 瞬间的捕获时序（R5 复核）。
+        return TenantContext.withTenant(scan).contextWrite(TenantContext.withTenant(tenantId));
     }
 
     private Mono<Void> handleTimeoutTask(Task task) {
