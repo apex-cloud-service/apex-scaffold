@@ -31,12 +31,19 @@ public class IntegrationPermissionClient {
 
     private static final Duration MAX_TIMEOUT = Duration.ofSeconds(30);
 
+    /** 出站诊断用：把已配置 token 的长度透传到 exchange 过滤器，便于区分「未带 token」与「token 被替换」。 */
+    private static final String DIAG_TOKEN_LENGTH = "apex.authz.diag.tokenLength";
+
     private final IntegrationPermissionProperties properties;
 
     private final WebClient client;
 
     /**
      * 使用 Boot 管理的客户端构建器及连接资源，限制授权快照的内存解码大小。
+     *
+     * <p>额外挂一个只读诊断过滤器：记录实际出站请求的 URI、{@code Authorization} 头
+     * <b>长度</b>（不记录内容）与配置中 token 长度。用于定位「同一 token 手工请求 200、
+     * 本类 WebClient 请求 401」这类差异——是没带上头、被其它过滤器覆盖，还是读到了旧值。</p>
      *
      * @param properties 本地授权配置及按租户配置的 reader 凭据
      * @param builder Boot 管理的客户端构建器
@@ -45,6 +52,18 @@ public class IntegrationPermissionClient {
         this.properties = properties;
         this.client = builder.clone()
                 .codecs(codecs -> codecs.defaultCodecs().maxInMemorySize(MAX_SNAPSHOT_BYTES))
+                .filter((request, next) -> {
+                    String authorization = request.headers().getFirst("Authorization");
+                    Object configured = request.attributes().get(DIAG_TOKEN_LENGTH);
+                    log.info(
+                            "授权快照出站请求: uri={} method={} authHeaderPresent={} authHeaderLength={} configuredTokenLength={}",
+                            request.url(),
+                            request.method(),
+                            authorization != null,
+                            authorization == null ? -1 : authorization.length(),
+                            configured == null ? -1 : configured);
+                    return next.exchange(request);
+                })
                 .build();
     }
 
@@ -81,6 +100,7 @@ public class IntegrationPermissionClient {
                             .uri(base.toString().replaceAll("/+$", "") + "/auth/v1/authorization/users/"
                                     + user.userId())
                             .headers(headers -> headers.setBearerAuth(token))
+                            .attribute(DIAG_TOKEN_LENGTH, token.length())
                             .retrieve()
                             .bodyToMono(new ParameterizedTypeReference<Result<Snapshot>>() {})
                             .filter(result -> Integer.valueOf(ResultCode.SUCCESS.getCode())

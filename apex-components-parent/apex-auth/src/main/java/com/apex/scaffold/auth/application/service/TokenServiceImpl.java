@@ -238,23 +238,31 @@ public class TokenServiceImpl implements TokenService {
                         if (existingTenant != null && !existingTenant.equals(tenantId)) {
                             return Mono.error(new BusinessException(ResultCode.FORBIDDEN));
                         }
-                        return tokenRepository
-                                .findByJti(jti)
-                                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.UNAUTHORIZED, "Token不存在")))
-                                .flatMap(entity -> {
-                                    if (!matchesVerifiedToken(entity, tenantId, userId, jti, tokenType, token)) {
-                                        return Mono.error(new BusinessException(ResultCode.UNAUTHORIZED));
-                                    }
-                                    if (entity.isRevoked() && !allowRevoked) {
-                                        return Mono.error(new BusinessException(ResultCode.UNAUTHORIZED, "Token已撤销"));
-                                    }
-                                    if (entity.getExpiresAt() == null
-                                            || !entity.getExpiresAt().isAfter(LocalDateTime.now())) {
-                                        return Mono.error(new BusinessException(ResultCode.UNAUTHORIZED, "Token已过期"));
-                                    }
-                                    return Mono.just(new VerifiedToken(entity, claims));
-                                })
-                                .transformDeferred(TenantContext::withTenant)
+                        // 必须先写入租户上下文再查持久化记录：findByJti 走 JdbcTenantScope.call(null, ...)，
+                        // 该工具要求 Reactor Context（或 ThreadLocal）中已有租户，否则直接抛 FORBIDDEN。
+                        // 原实现把 contextWrite 放在查询链之后，Reactor 的 contextWrite 只对**下游**生效，
+                        // 因此查询执行时上下文仍为空，异常再被 AuthCenterConfig 的 onErrorMap 统一转成 401，
+                        // 表现为「有效 token 被判无效」。这里改为在查询链外层显式写入租户后再订阅。
+                        return Mono.deferContextual(inner -> tokenRepository
+                                        .findByJti(jti)
+                                        .switchIfEmpty(Mono.error(
+                                                new BusinessException(ResultCode.UNAUTHORIZED, "Token不存在")))
+                                        .flatMap(entity -> {
+                                            if (!matchesVerifiedToken(entity, tenantId, userId, jti, tokenType, token)) {
+                                                return Mono.error(new BusinessException(ResultCode.UNAUTHORIZED));
+                                            }
+                                            if (entity.isRevoked() && !allowRevoked) {
+                                                return Mono.error(new BusinessException(
+                                                        ResultCode.UNAUTHORIZED, "Token已撤销"));
+                                            }
+                                            if (entity.getExpiresAt() == null
+                                                    || !entity.getExpiresAt().isAfter(LocalDateTime.now())) {
+                                                return Mono.error(new BusinessException(
+                                                        ResultCode.UNAUTHORIZED, "Token已过期"));
+                                            }
+                                            return Mono.just(new VerifiedToken(entity, claims));
+                                        })
+                                        .transformDeferred(TenantContext::withTenant))
                                 .contextWrite(TenantContext.withTenant(tenantId));
                     });
                 });

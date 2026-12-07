@@ -16,6 +16,7 @@ import com.apex.scaffold.infrastructure.audit.DefaultAuditLogService;
 import com.apex.scaffold.infrastructure.encryption.EncryptionKeyProvider;
 import com.apex.scaffold.infrastructure.security.DefaultEncryptionService;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -47,6 +48,7 @@ import reactor.core.publisher.Mono;
 @Configuration
 @EnableConfigurationProperties({JwtProperties.class, AuthTrustedProxyProperties.class})
 @Import({EncryptionKeyProvider.class, DefaultAuditLogService.class, DefaultEncryptionService.class})
+@Slf4j
 public class AuthCenterConfig {
     /**
      * 资源权限领域服务Bean
@@ -276,7 +278,24 @@ public class AuthCenterConfig {
                                         })
                                         .transformDeferred(mono -> TenantContext.withTenant(mono))
                                         .contextWrite(TenantContext.withTenant(token.getTenantId()))))
-                                .onErrorMap(error -> new BadCredentialsException("Unauthorized")));
+                                .onErrorMap(error -> {
+                                    // 该链把「验签失败」「token 字段缺失」「查角色时 SQL/租户上下文异常」
+                                    // 等全部收敛成 401，且原先无任何日志，导致无法区分「token 无效」
+                                    // 与「服务内部故障」。这里记录异常类型、业务码与消息，
+                                    // 不记录 token 内容或堆栈正文。
+                                    String detail = "-";
+                                    if (error instanceof com.apex.scaffold.common.exception.BusinessException business) {
+                                        detail = business.getCode() + ":" + business.getMsg();
+                                    }
+                                    log.warn(
+                                            "bearer 认证失败，统一返回 401: error={} cause={} detail={}",
+                                            error.getClass().getSimpleName(),
+                                            error.getCause() == null
+                                                    ? "-"
+                                                    : error.getCause().getClass().getSimpleName(),
+                                            detail);
+                                    return new BadCredentialsException("Unauthorized");
+                                }));
         bearer.setSecurityContextRepository(NoOpServerSecurityContextRepository.getInstance());
         bearer.setServerAuthenticationConverter(exchange -> {
             String header = exchange.getRequest().getHeaders().getFirst("Authorization");
