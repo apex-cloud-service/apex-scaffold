@@ -99,7 +99,7 @@
     <!-- 覆盖 Spring Boot BOM 默认的 Testcontainers 版本：与本地 Maven 仓库已缓存版本对齐，保证离线可构建。 -->
     <testcontainers.version>1.20.0</testcontainers.version>
     <keycloak.version>26.0.7</keycloak.version>
-    <junit.version>5.10.2</junit.version>
+    <junit.version>6.1.3</junit.version>
     <junit-platform.version>1.10.2</junit-platform.version>
     <mockito.version>5.11.0</mockito.version>
     <!--
