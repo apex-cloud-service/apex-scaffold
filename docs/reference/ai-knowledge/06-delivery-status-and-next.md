@@ -29,7 +29,7 @@
 | reactor 模块 | 31 → **36**（新增 `apex-boot-all`、`apex-integration`、`apex-integration-service`、`apex-aggregation-service`、`apex-tools-deployment`、`apex-tools-build`）；2026-11-14 两级布局后为根直接 7 组、递归 **44** 个模块、含根 **45** 个 reactor 项目（6 个新 POM + 复用 services-bom 不计业务 JAR） |
 | 运行入口 | 8 → **13**（六业务服务 + 网关 + 只读查询聚合 + 示例 + 任务代理 + 脱敏 + 知识库 + 组合档） |
 | 迁移 | system V75 → **V92**（在 `apex-components-parent/apex-system`）；auth V59 → **V66**；office **V11**、file V7、workflow V6、integration V3、knowledge **V2**；合计 **288** 个双方言文件 |
-| 主源码/测试 | 1842/610 → **2261/804**（git 跟踪口径，2026-12-02） |
+| 主源码/测试 | 1842/610 → **2261/772**（git 跟踪口径 `*/src/main/*.java` 与 `*/src/test/*Test.java`，2026-12-07） |
 | `apex-system` 四层合一 | **未变**，C4/D07 仍待执行 |
 | `apex.tenant.enabled` | 缺省仍 **false**（basic/standard），Enterprise 档开启；B5 起配额守卫与该开关解耦 |
 
@@ -47,7 +47,7 @@
 | 「已完成」 | 必须能指到测试报告目录（`docs/06-testing/jwt-unification/<日期>-<批次>/report.md`） |
 | 全量构建 | 只认 `mvnd -T4 -B clean verify` 的实际输出；单模块构建要说明范围 |
 | Seata 四模式 | 缺 TC/双库时跳过，**不能记为通过** |
-| 工作树在途 | 未跟踪/未提交内容不得计入「已交付」；当前 **16** 项在途（2026-11-14 17:10 实测，全部为已跟踪文件修改），68 项在途改动已于 11-07～11-08 提交、54 项中台整改后续已于 11-10～11-11 提交、11-12～11-14 聚合服务/七组结构/知识库/B5-B6 批次已提交 |
+| 工作树在途 | 未跟踪/未提交内容不得计入「已交付」；当前**干净**（2026-12-07 实测 `git status` 0 项，记忆同步任务自身的文档改动除外），68 项在途改动已于 11-07～11-08 提交、54 项中台整改后续已于 11-10～11-11 提交、11-12～11-14 聚合服务/七组结构/知识库/B5-B6 批次已提交 |
 | 汇报数据 | 禁用 `git log --shortstat` 的 LOC；用提交数 / 模块数 / 测试类数 |
 
 ## 5. 跨项目待办
