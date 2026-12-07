@@ -132,7 +132,12 @@ class WorkflowScanLeaseIntegrationTest {
                 .collectList()
                 .block(Duration.ofSeconds(10));
         WorkflowTimeoutHandler failing = new WorkflowTimeoutHandler(
-                () -> Flux.error(new IllegalStateException("扫描失败")), service, lease, false, false, 300);
+                new StubTimeoutTaskScan(() -> Flux.error(new IllegalStateException("扫描失败"))),
+                service,
+                lease,
+                false,
+                false,
+                300);
 
         var result = failing.scanTimeoutTasks().materialize().block(Duration.ofSeconds(10));
 
@@ -142,7 +147,7 @@ class WorkflowScanLeaseIntegrationTest {
         assertThat(owner()).as("扫描失败后必须释放租约").isEmpty();
 
         // 释放后可立即接管，且快照仍可正常处理，证明失败未污染任务数据。
-        handler(() -> Flux.fromIterable(snapshot)).scanTimeoutTasks().block(Duration.ofSeconds(10));
+        handler(StubTimeoutTaskScan.of(snapshot)).scanTimeoutTasks().block(Duration.ofSeconds(10));
         assertThat(jdbc.queryForList("SELECT status FROM wf_task ORDER BY id", String.class))
                 .containsOnly("COMPLETED");
     }
@@ -177,7 +182,7 @@ class WorkflowScanLeaseIntegrationTest {
             }
         };
         WorkflowTimeoutHandler waiting = new WorkflowTimeoutHandler(
-                () -> Flux.<Task>never().doOnSubscribe(ignored -> scanning.countDown()),
+                new StubTimeoutTaskScan(() -> Flux.<Task>never().doOnSubscribe(ignored -> scanning.countDown())),
                 service,
                 observedLease,
                 false,

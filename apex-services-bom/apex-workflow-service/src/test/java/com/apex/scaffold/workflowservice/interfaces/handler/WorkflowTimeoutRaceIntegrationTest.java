@@ -31,7 +31,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestConstructor;
 import org.springframework.test.util.AopTestUtils;
-import reactor.core.publisher.Flux;
 
 /** 真实H2数据库上的独立扫描器竞争；不使用测试事务或时间等待制造竞争。 */
 @SpringBootTest(
@@ -249,6 +248,6 @@ class WorkflowTimeoutRaceIntegrationTest {
     }
 
     private WorkflowTimeoutHandler handler(List<Task> snapshot, WorkflowService workflow) {
-        return new WorkflowTimeoutHandler(() -> Flux.fromIterable(snapshot), workflow, null, false, false, 300);
+        return new WorkflowTimeoutHandler(StubTimeoutTaskScan.of(snapshot), workflow, null, false, false, 300);
     }
 }

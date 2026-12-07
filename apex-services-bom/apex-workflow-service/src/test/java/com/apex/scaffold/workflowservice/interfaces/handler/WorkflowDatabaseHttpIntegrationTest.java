@@ -376,7 +376,12 @@ class WorkflowDatabaseHttpIntegrationTest {
                 .contextWrite(TenantContext.withTenant("1"))
                 .block();
         var handler = new com.apex.scaffold.workflow.application.scheduler.WorkflowTimeoutHandler(
-                () -> reactor.core.publisher.Flux.fromIterable(scanned), service, null, false, false, 300);
+                new StubTimeoutTaskScan(() -> reactor.core.publisher.Flux.fromIterable(scanned)),
+                service,
+                null,
+                false,
+                false,
+                300);
         StepVerifier.create(handler.scanTimeoutTasks()).verifyComplete();
         assertThat(jdbc.queryForObject("SELECT status FROM wf_task WHERE id=5001", String.class))
                 .as("快照失效属于预期的竞争结果，超时处理应跳过而非覆盖已办结任务")
