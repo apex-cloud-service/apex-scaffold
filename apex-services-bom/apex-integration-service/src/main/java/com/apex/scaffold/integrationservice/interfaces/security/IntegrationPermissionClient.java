@@ -35,13 +35,17 @@ public class IntegrationPermissionClient {
     private static final String DIAG_TOKEN_LENGTH = "apex.authz.diag.tokenLength";
 
     /**
-     * 出站诊断开关（系统属性 / 环境变量 {@code APEX_AUTHZ_DIAG_EGRESS}）。
+     * 出站诊断开关（系统属性 {@code -Dapex.authz.diag.egress=true}，或环境变量
+     * {@code APEX_AUTHZ_DIAG_EGRESS=true}）。
      *
      * <p>默认<b>关闭</b>：该过滤器每次请求都会打一条 INFO，长期挂在生产链路上会污染日志。
      * 仅在排查「同一 token 手工请求正常、本类请求异常」这类问题时临时打开。</p>
+     *
+     * <p>注意：静态字段不受 Spring relaxed binding 影响，故此处显式回退读取环境变量，
+     * 避免文档承诺与实现不符（R5 S2）。</p>
      */
-    private static final boolean DIAG_EGRESS_ENABLED =
-            Boolean.parseBoolean(System.getProperty("apex.authz.diag.egress", "false"));
+    private static final boolean DIAG_EGRESS_ENABLED = Boolean.parseBoolean(System.getProperty(
+            "apex.authz.diag.egress", System.getenv().getOrDefault("APEX_AUTHZ_DIAG_EGRESS", "false")));
 
     private final IntegrationPermissionProperties properties;
 

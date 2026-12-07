@@ -65,7 +65,12 @@ return Mono.fromCallable(() -> TenantContext.callWithTenant(tenantId, () -> {
 
 **结论（2026-12-07 R5 复核后更正）**：本文第 4 节提出的「租户上下文跨调度器传播」定位**未能证实**——独立 R5 用修复前后的真实 `TokenServiceImpl` 做 A/B 对照，两版在 `findByJti` 处**都能读到租户**（`findByJti saw tenant = tenant-alpha`），且回退该改动后前端联调仍 `Connector list: passed` / `EXIT=0`。真正让 connectors 从 403 变为 200 的是前端仓的三处联调前置（JWKS 检查降级、`AUTH_CENTER_AUTHORIZATION_READER_USER_ID` 补齐、重启容器名 `_1` 后缀）。
 
-因此：**方案 A/B/C 暂不实施**。本文档保留作为排查过程与「被否证的假设」留痕；第 3.2 节的可观测性缺陷与第 3.3 节的定时任务噪声仍成立（有代码与日志为证），二者已在 `db798c05` / `37016d3b` 中加固。复核详情见 [评审记录](../reviews/2026-12-07-be092-r5-review.md)。
+因此：**方案 A/B/C 暂不实施**。本文档保留作为排查过程与「被否证的假设」留痕；第 3.2 节的可观测性缺陷与第 3.3 节的定时任务噪声仍成立（有代码与日志为证）。处置现状需分开看（2026-12-07 R5 S3 更正）：
+
+- **§3.2（`onErrorMap` 静默吞掉拒绝原因）已加固**：`db798c05` 增加 `doOnError` 诊断日志，`6be51134` 再按 403/401 分流。
+- **§3.3（`DeviceCommandTimeoutScanner` 定时任务无租户）未处置**：`DeviceCommandRepositoryImpl.findDueTimeout` 仍无 `callWithTenant`，该异常仍以 30 秒周期刷日志——属既有噪声，与本卡无关，可另立任务处理。
+
+复核详情见 [评审记录](../reviews/2026-12-07-be092-r5-review.md)。
 
 ## 3.2 可观测性缺陷（已修）：`onErrorMap` 把一切拒绝原因吞成同一个 Forbidden
 

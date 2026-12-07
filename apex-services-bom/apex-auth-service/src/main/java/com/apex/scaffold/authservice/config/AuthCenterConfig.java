@@ -290,7 +290,10 @@ public class AuthCenterConfig {
                                         code = business.getCode() == null ? -1 : business.getCode();
                                         message = business.getMsg();
                                     }
-                                    if (code == com.apex.scaffold.common.result.ResultCode.FORBIDDEN.getCode()) {
+                                    // 用 equals 比较而非 ==：Integer 超出 -128..127 缓存区间后装箱会产生新实例，
+                                    // == 在「非 ResultCode 枚举构造」的 BusinessException 上会静默失效（R5 S1）。
+                                    if (Integer.valueOf(com.apex.scaffold.common.result.ResultCode.FORBIDDEN.getCode())
+                                            .equals(code)) {
                                         log.warn(
                                                 "bearer 认证被拒（租户或权限冲突，403）: detail={}:{}",
                                                 code,
