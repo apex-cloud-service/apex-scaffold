@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.reactive.function.server.RouterFunction;
 
 /**
@@ -113,7 +114,13 @@ class IotDeviceAutoConfigurationTest {
                 });
     }
 
-    /** 提供核心组件实例化所需的仓储 Mapper 与公共依赖（替代真实 MyBatis 环境）。 */
+    /**
+     * 提供核心组件实例化所需的仓储 Mapper 与公共依赖（替代真实 MyBatis 环境）。
+     *
+     * <p>{@code DeviceCommandRepositoryImpl} 自超时扫描改造（628d8ea8）起额外依赖
+     * {@link JdbcTemplate}——跨租户枚举待处理命令时绕过租户行拦截器做只读查询。
+     * 该依赖与 Mapper 同属持久化设施，测试中同样以 mock 替代。
+     */
     private ApplicationContextRunner componentRunnerWithDependencies() {
         return componentRunner
                 .withBean(DeviceMapper.class, () -> mock(DeviceMapper.class))
@@ -121,6 +128,7 @@ class IotDeviceAutoConfigurationTest {
                 .withBean(DeviceTelemetryMapper.class, () -> mock(DeviceTelemetryMapper.class))
                 .withBean(DeviceCommandMapper.class, () -> mock(DeviceCommandMapper.class))
                 .withBean(DeviceRuleMapper.class, () -> mock(DeviceRuleMapper.class))
+                .withBean(JdbcTemplate.class, () -> mock(JdbcTemplate.class))
                 .withBean(ObjectMapper.class, ObjectMapper::new)
                 .withBean(DomainEventPublisher.class, () -> mock(DomainEventPublisher.class))
                 .withBean(Validator.class, () -> Validation.buildDefaultValidatorFactory()
