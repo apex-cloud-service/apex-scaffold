@@ -26,7 +26,7 @@
 - **模块分组与物理归位**：根 POM 直接聚合七个管理组（`apex-shared-parent`、`apex-components-parent`、`apex-starters-parent`、`apex-services-bom`、`apex-applications-parent`、`apex-tools-parent`、`apex-business-parent`），37 个叶子模块移入所属分组父目录，全量 reactor 为 45 个项目（提交 `63e858b1`、`82c0632e`，2026-11-13 至 11-14）。模块坐标、业务接口与端口不变。
 - **分支模型**：日常开发在 `dev`，`master` 为生产、`test` 为验收，`main` 分支已删除（2026-11-16 治理规范确立）。许可仍为根 `LICENSE` 的 MIT 条款加 `LICENSE-COMMERCIAL.md` 商业条款，该文件自 2026-08-26 起即存在，本段无许可变化。
 - **端口**：workflow 业务端口由 8083 调整为 8093，消除与 system 管理端口的冲突（提交 `22f9534a`，2026-11-08）。
-- **数据库迁移**：system 链现有 92 个版本、auth 23 个（V44–V66）、workflow 6 个、file 7 个、office 11 个、integration 3 个、knowledge 2 个，MySQL 与 PostgreSQL 配对；其中 system V76–V80 为 RBAC 多租户化，V92 清理 31 张孤儿域表。
+- **数据库迁移**：system 链现有 92 个版本、auth 23 个（V44–V66）、workflow 6 个、file 7 个、office 11 个、integration 4 个、knowledge 2 个，MySQL 与 PostgreSQL 配对；其中 system V76–V80 为 RBAC 多租户化，V92 清理 31 张孤儿域表；网关自 BE-088 起自带迁移链 V1（`apex_gateway` 库），integration V4 为 `iot_command` 租户状态组合索引（BE-095）。
 - **持续集成**：触发分支对齐 `dev`/`test`/`master`（BE-030）；JDK 固定为 `21.0.13.0+9-tem`、PMD 改为阻断、治理脚本 `--strict`、`actionlint` 工作流检查与交付包校验接入 CI（BE-087，待推送后实跑验证）。
 
 ### Fixed

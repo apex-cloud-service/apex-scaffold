@@ -37,6 +37,7 @@
 - [2026-12-05 项目交付合规整改计划](./plans/2026-12-05-delivery-compliance-plan.md) — BE-087 分批整改步骤、验证命令与回滚方式。
 - [2026-12-05 项目交付合规评审与整改记录](./records/2026-12-05-be087-delivery-compliance.md) — BE-087 整改内容、独立复核发现与清零、门禁与全量验证证据、未验证项。
 - [2026-12-08 BE-088 网关访问日志库数据所有权收口方案](./specs/2026-12-08-be088-gateway-access-log-ownership.md) — 业主采纳方案 A；保留 system V60/V87 不删、网关新增自有迁移链 V1，两侧幂等并存；含 §4.1 落地裁决与门禁白名单登记理由。
+- [2026-12-08 BE-095 超时扫描租户枚举索引评估](./specs/2026-12-08-be095-timeout-scan-index-evaluation.md) — 真实双库 + 20 万行双轮分布 EXPLAIN 取证；`iot_command` 加 `(tenant_id, status)`，`wf_task` 判定不加。
 
 ## 📖 文档导航
 

@@ -104,10 +104,10 @@
 | workflow | `apex_workflow` | [mysql](../../../apex-services-bom/apex-workflow-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-workflow-service/src/main/resources/db/migration/postgresql/) | V6 |
 | file | `apex_file` | [mysql](../../../apex-services-bom/apex-file-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-file-service/src/main/resources/db/migration/postgresql/) | V7 |
 | office | `apex_office` | [mysql](../../../apex-services-bom/apex-office-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-office-service/src/main/resources/db/migration/postgresql/) | V11（V11 为 2026-12-02 文档租户隔离） |
-| integration | `apex_integration` | [mysql](../../../apex-components-parent/apex-integration/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-components-parent/apex-integration/src/main/resources/db/migration/postgresql/) | V3 |
+| integration | `apex_integration` | [mysql](../../../apex-components-parent/apex-integration/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-components-parent/apex-integration/src/main/resources/db/migration/postgresql/) | V4（V4 为 iot_command 租户状态组合索引，BE-095） |
 | knowledge | `apex_knowledge` | [mysql](../../../apex-services-bom/apex-knowledge-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-knowledge-service/src/main/resources/db/migration/postgresql/) | V2（V2 为文档删除持久清理） |
 
-**基线注意**：上表按工作区当前文件统计（2026-12-05 核对，各域 MySQL 与 PostgreSQL 版本文件数量一致，合计 144 + 144 = 288 个迁移，均已提交入库）。已执行迁移禁止修改或重排，破坏 Flyway checksum 会导致存量环境启动失败。
+**基线注意**：上表按工作区当前文件统计（2026-12-08 核对 integration 增至 V4，各域 MySQL 与 PostgreSQL 版本文件数量一致，合计 145 + 145 = 290 个迁移，均已提交入库）。已执行迁移禁止修改或重排，破坏 Flyway checksum 会导致存量环境启动失败。
 
 ---
 
@@ -169,6 +169,7 @@
 | 2026-11-13 | 第一阶段分组实施（未提交） | 根直接 36 项收拢为七组，新增六个 parent，递归 42 模块/含根 43 项，原 35 个 JAR 与八服务发布集合不变；同步当前说明，验证结果另据实际执行 |
 | 2026-11-14 | `bba338e5`（`main`） | 分组实施入库（`63e858b1`/`bba338e5`，2026-11-13 23:13）；第 4 节数据库基线刷新为六域（system V90、auth V64、workflow V6、file V7、office V10、integration V3）；R-01 关闭（V70～V72 已于 2026-10-31 `0e9dba36` 提交） |
 | 2026-12-05 | `4469936e`（`dev`） | BE-087 复核：分支模型改为 `dev` / `master` / `test`（`main` 已于 2026-11-16 删除）；第 2 节按第二阶段叶子物理归位与 44 / 45 口径重写，可选运行模块单列；第 4 节迁移基线刷新为七域（system V92、auth V66、office V11、knowledge V2，双库 288 个文件配对）；第 5 节补充知识库与设备接入可选依赖 |
+| 2026-12-08 | `34671d31`（`dev`） | BE-088/BE-090/BE-095：网关新增自有迁移链 V1（`apex_gateway` 库），integration 域增至 V4（`iot_command` 租户状态组合索引）；第 4 节同步为七域双库 290 个文件配对 |
 
 ---
 

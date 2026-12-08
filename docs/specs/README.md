@@ -10,6 +10,7 @@
 - [2026-12-02 BE-081 SpringDoc 覆盖率整改规格](2026-12-02-be081-springdoc-coverage-repair.md) — ConfigHandler 错误映射提取为独立组件，零语义变更。
 - [2026-12-07 BE-092 租户上下文跨调度器传播规格](2026-12-07-be092-tenant-context-propagation.md) — 受保护接口纯 403 根因收口方案；**待评审**。两版切面补丁端到端均未通过，含 A/B/C 候选方案与「单测假阳性」教训。
 - [2026-12-08 BE-088 网关访问日志库数据所有权收口方案](2026-12-08-be088-gateway-access-log-ownership.md) — 业主采纳方案 A；§4.1 记录落地裁决：**保留 system V60/V87 不删**（删除已执行迁移会让存量 `apex_system` 库 Flyway validate 失败、服务起不来），网关新增自有迁移链 V1，两侧幂等并存。
+- [2026-12-08 BE-095 超时扫描租户枚举索引评估与落地](2026-12-08-be095-timeout-scan-index-evaluation.md) — 真实 mysql:9.0/pg:15 + 20 万行双轮分布 EXPLAIN 取证：`iot_command` 加 `(tenant_id, status)`（MySQL 1820→108ms / 156→66ms），`wf_task` 实测判定不加。
 
 > 历史方案仍在既有目录：`docs/08-project-management/plans/`（迁移方案、整改方案）与 `docs/02-architecture/`，不搬迁。
 
