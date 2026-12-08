@@ -71,7 +71,24 @@ zsh -c '
 
     case "$2" in
         targeted)
-            mvnd -T4 -B -pl "${(j:,:)${(ps:,,:)3/#/#:}}" -am test
+            # 逐个模块加 zsh 的 :artifactId 前缀再逗号拼接。
+            # 两处旧写法都是错的（BE-089）：
+            #   1) "${(j:,:)${(ps:,,:)3/#/#:}}" —— 嵌套替换会先把数组压成字符串，
+            #      只有首个元素被改写，实测输出 "#:a,b,c" 甚至空串；
+            #   2) ${(ps:,,:)3} —— 分隔符写成 ",," 时并不按逗号分割（实测原样返回
+            #      "a,b,c"），正确的分隔符是 ","。
+            local -a svc_list
+            svc_list=(${(ps:,:)3})
+            local pl_arg=""
+            local one
+            for one in $svc_list; do
+                pl_arg="${pl_arg:+$pl_arg,}:$one"
+            done
+            if [[ -z "$pl_arg" ]]; then
+                print -u2 -- "内部错误：中台模块清单为空"
+                exit 2
+            fi
+            mvnd -T4 -B -pl "$pl_arg" -am test
             ;;
         full)
             mvnd -T4 -B clean verify
