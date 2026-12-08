@@ -75,6 +75,13 @@
 | `check-doc-links.sh` | 4495 链接 0 断裂 |
 | `git diff --check` | 干净 |
 
+**推送后 CI 实跑（`12220d4f`，修复生效的实证）**：
+
+| 项 | 结果 |
+| --- | --- |
+| `dev` / `test` / `master` × 四工作流 | **12 / 12 全 success** |
+| master `Build Podman Image` | **8 / 8 全 success**（含此前偶发失败的 `apex-integration-service`） |
+
 ## 7. 未验证项与复核状态
 
 - **独立 R5 复核未完成**：本轮为执行者自查。
