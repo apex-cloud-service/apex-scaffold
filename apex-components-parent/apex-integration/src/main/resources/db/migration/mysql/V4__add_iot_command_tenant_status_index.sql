@@ -1,0 +1,19 @@
+-- BE-095：为超时扫描的跨租户枚举补组合索引。
+--
+-- 背景：DeviceCommandRepositoryImpl.listTenantsWithPendingCommands() 每 30 秒执行
+--   SELECT DISTINCT tenant_id FROM iot_command
+--    WHERE status IN ('PENDING','SENT') AND tenant_id IS NOT NULL
+-- 加索引前 MySQL 9.0 实测走 uk_iot_command 全索引扫描（20 万行 / 2000 租户）：
+--   目标行占 40% 时 1820ms，占 10%（贴近生产）时 156ms。
+-- 加该索引后分别降到 108ms / 66ms，计划为 Covering index skip scan for deduplication。
+--
+-- 列顺序说明：MySQL 只认 (tenant_id, status) 这个顺序 —— 实测 (status, tenant_id)
+-- 完全不被优化器选中（仍走全索引扫描）；PostgreSQL 两种顺序都能走 Index Only Scan。
+-- 故统一取 (tenant_id, status)，避免为两种方言各建一份索引造成写入放大。
+-- 取证细节见 docs/specs/2026-12-08-be095-timeout-scan-index-evaluation.md。
+--
+-- 与既有索引不冗余：uk_iot_command(tenant_id, command_id)、
+-- idx_iot_command_device(tenant_id, device_key, create_time) 的第二列都不同；
+-- idx_iot_command_timeout(status, timeout_at) 供 findDueTimeout() 的到期扫描使用，保留不动。
+-- wf_task 侧经同一轮取证判定无需加索引（MySQL 优化器不选、PG 仅改善 10%），本迁移不涉及。
+CREATE INDEX idx_iot_command_tenant_status ON iot_command (tenant_id, status);

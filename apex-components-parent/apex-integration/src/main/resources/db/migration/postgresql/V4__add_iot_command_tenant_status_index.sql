@@ -1,0 +1,18 @@
+-- BE-095：为超时扫描的跨租户枚举补组合索引（PostgreSQL）。
+--
+-- 背景：DeviceCommandRepositoryImpl.listTenantsWithPendingCommands() 每 30 秒执行
+--   SELECT DISTINCT tenant_id FROM iot_command
+--    WHERE status IN ('PENDING','SENT') AND tenant_id IS NOT NULL
+-- 加索引前 PostgreSQL 15 实测走 Bitmap Heap Scan on idx_iot_command_timeout（需回表）：
+--   目标行占 40% 时 70ms（shared hit=2983），占 10%（贴近生产）时 24-29ms。
+-- 加该索引后走 Index Only Scan（Heap Fetches=0）：40% 时约 41ms，10% 时与现状持平（无回退）。
+-- 即本索引在 PG 上的主要价值是「高待办占比时有明显改善、低占比时不吃亏」，
+-- 真正的刚需在 MySQL（优化器只接受本列顺序）。
+--
+-- 列顺序说明：PG 下 (status, tenant_id) 略快（实测约 33ms），但 MySQL 完全不接受该顺序
+-- （优化器不选中，仍走全索引扫描）。为保证两库同一定义、避免同一高频写入表挂两份索引，
+-- 统一取 (tenant_id, status)。取证细节见
+-- docs/specs/2026-12-08-be095-timeout-scan-index-evaluation.md。
+--
+-- wf_task 侧经同一轮取证判定无需加索引，本迁移不涉及。
+CREATE INDEX idx_iot_command_tenant_status ON iot_command (tenant_id, status);

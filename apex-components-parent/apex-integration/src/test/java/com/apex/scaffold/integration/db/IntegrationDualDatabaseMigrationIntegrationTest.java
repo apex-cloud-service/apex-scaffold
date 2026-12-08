@@ -13,7 +13,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * 集成域双库迁移真实回归（方案 M5 / 批次 E1–E3）。
  *
  * <p>在真实 MySQL 9 / PostgreSQL 15 容器上执行 {@code apex-integration} 的完整迁移链
- * （V1 集成结构 + V2 IoT 设备结构 + V3 Seata undo_log），并断言关键结构与租户列。
+ * （V1 集成结构 + V2 IoT 设备结构 + V3 Seata undo_log + V4 iot_command 租户状态索引），
+ * 并断言关键结构与租户列。
  *
  * <p>验证要点：
  * <ul>
