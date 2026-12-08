@@ -55,6 +55,32 @@
 | 已有数据 | 需迁出或弃用 | 无影响 |
 | 运维 | 网关启动需迁移就绪 | 无新增运维动作 |
 
+## 4.1 实施裁决与关键约束（2026-12-08 落地时补充）
+
+**采用方案 A，但不删除 system 的 V60/V87。** 原因：
+
+Flyway 的 `validate` 会校验「已执行的迁移文件是否仍存在」。若删除 system 的 V60/V87，
+**所有已部署的 `apex_system` 库启动时会报 `Detected applied migration not resolved locally`，
+服务直接起不来**。这也违反 AGENTS.md「不修改、删除、重排已经执行的历史迁移」。
+
+因此落地形态是**两侧并存**：
+
+| 侧 | 内容 | 说明 |
+| --- | --- | --- |
+| system | 保留 V60/V87 | 已有库的迁移历史完整，不破坏启动 |
+| gateway | 新增 `V1__create_gateway_access_log.sql`（mysql + postgresql） | 幂等建表（`CREATE TABLE IF NOT EXISTS`），与 system 的 V60+V87 等价（16 列 + 4 索引） |
+
+新部署时两边都会建这张表，但都是 `IF NOT EXISTS`，不会冲突。数据所有权门禁会因此把
+`sys_gateway_access_log` 判为「被多个服务迁移链定义」——这是本方案的已知代价，需要在
+门禁的跨服务同名表白名单中登记（或用网关侧的表名区分）。
+
+**网关引入 JDBC + Flyway**：Flyway 只支持 JDBC，故给网关新增 `spring.datasource`（HikariCP，
+最大连接 2）与 Flyway 依赖，与既有 R2DBC 并存、连同一个 `apex_gateway` 库。网关仍是
+WebFlux（`GatewayArchTest` 只禁 `javax.servlet`/`jakarta.servlet`，不涉及 JDBC），171 个测试全部通过。
+
+> 若业主更希望「单一迁移链」，则需改走方案 B（网关默认库指向 `apex_system`，不改迁移链），
+> 或接受删除 system 迁移的启动风险（需同步为所有已部署库做迁移历史清理）。
+
 ## 5. 建议
 
 推荐 **方案 A**（所有权归位），因为：
