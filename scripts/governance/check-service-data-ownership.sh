@@ -36,7 +36,12 @@ warn() { printf '  [WARN] %s\n' "$1"; }
 FAIL=0
 
 # 经文档登记的共享基础设施表（不由单一业务域独占）
-SHARED_TABLES="sys_domain_event_outbox undo_log flyway_schema_history"
+#   sys_gateway_access_log —— BE-088：网关访问日志表。system 迁移链 V60/V87 建在
+#     apex_system 库，网关自有迁移链 V1 建在 apex_gateway 库；两侧并存是刻意的——
+#     删除 system 的已执行迁移会让存量 apex_system 库启动时 Flyway validate 失败。
+#     两处都建表，实际数据只写网关库（R2dbcAccessLogRepository 连 apex_gateway）。
+#     待所有部署库完成迁移历史清理后，再移除 system 侧并从此处删除。
+SHARED_TABLES="sys_domain_event_outbox undo_log flyway_schema_history sys_gateway_access_log"
 
 is_shared() {
   local t="$1"
@@ -48,9 +53,10 @@ is_shared() {
 
 # 已登记例外：声明了数据源但无 Flyway 迁移目录的服务。
 # 每项必须附任务卡；任务关闭后移除。不得新增无任务卡的例外。
-#   apex-gateway —— BE-088：访问日志表 sys_gateway_access_log 仅由 system 迁移链 V60 创建，
-#                   网关默认库 apex_gateway 无建表来源。
-KNOWN_NO_MIGRATION="apex-gateway"
+#   （当前为空。BE-088 关闭时移除了 apex-gateway —— 网关已自带迁移链
+#     db/migration/{mysql,postgresql}/V1__create_gateway_access_log.sql，
+#     访问日志表在 apex_gateway 库有建表来源。）
+KNOWN_NO_MIGRATION=""
 
 is_known_no_migration() {
   local s="$1"

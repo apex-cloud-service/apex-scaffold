@@ -62,6 +62,30 @@ spring:
       max-size: 10
       max-idle-time: 30m
 
+  # Flyway 迁移（BE-088）：网关自有迁移链管理 sys_gateway_access_log。
+  # Flyway 只支持 JDBC，因此另配一个 JDBC 数据源（与上面的 R2DBC 连同一个 apex_gateway 库）。
+  # 迁移只建一张访问日志表，开销极小，连接池给最小配置即可。
+  datasource:
+    url: ${GATEWAY_JDBC_URL:jdbc:mysql://127.0.0.1:3306/apex_gateway?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false}
+    username: ${GATEWAY_DB_USERNAME:root}
+    password: ${GATEWAY_DB_PASSWORD:root}
+    driver-class-name: ${GATEWAY_JDBC_DRIVER:com.mysql.cj.jdbc.Driver}
+    hikari:
+      maximum-pool-size: 2
+      minimum-idle: 0
+      connection-timeout: 5000
+
+  flyway:
+    # 访问日志默认关闭时也建表：表存在但空着，启用后即可写入，
+    # 避免「先关后开」时首次写入因表不存在而失败。
+    # 外部已手工建表、或暂时不想建表时可设 GATEWAY_FLYWAY_ENABLED=false。
+    enabled: ${GATEWAY_FLYWAY_ENABLED:true}
+    # 迁移脚本按方言分目录，与各业务服务同构
+    locations: classpath:db/migration/mysql
+    baseline-on-migrate: true
+    baseline-version: 0
+    validate-on-migrate: true
+
   # ==================== 熔断降级（Resilience4j） ====================
   cloud:
     circuitbreaker:

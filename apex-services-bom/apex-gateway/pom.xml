@@ -89,6 +89,50 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!--
+          Flyway 迁移（BE-088）：网关自有迁移链管理 sys_gateway_access_log。
+          Flyway 只支持 JDBC，因此额外引入一个 JDBC 数据源（spring.datasource），
+          与既有 R2DBC 数据源并存——两者连同一个 apex_gateway 库：迁移走 JDBC，
+          访问日志读写仍走 R2DBC。不引入 Servlet 栈，网关仍是 WebFlux
+          （GatewayArchTest 只禁 javax/jakarta.servlet，不涉及 JDBC）。
+          scope=runtime：迁移只在启动期执行，运行期无需编译期引用。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+            <version>${flyway.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+            <version>${flyway.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+            <version>${flyway.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>${mysql-connector.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- 健康检查与指标 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -139,6 +183,17 @@
                         </goals>
                         <configuration>
                             <classifier>test-support</classifier>
+                            <excludes>
+                                <!--
+                                  只交付类，不交付迁移脚本（BE-088）。
+                                  下游（apex-office-service / apex-aggregation-service）以 test scope
+                                  依赖本 JAR，其双库迁移测试用 `classpath:db/migration/<vendor>` 扫描
+                                  整个测试 classpath；本 JAR 若带 db/migration/mysql/V1__*.sql，
+                                  会与 office 自己的 V1 撞版本，Flyway 报
+                                  "Found more than one migration with version 1"。
+                                -->
+                                <exclude>db/migration/**</exclude>
+                            </excludes>
                         </configuration>
                     </execution>
                 </executions>
