@@ -63,8 +63,15 @@ jobs:
           echo "${JAVA_HOME}/bin" >> "$GITHUB_PATH"
           echo "$HOME/.sdkman/candidates/mvnd/current/bin" >> "$GITHUB_PATH"
 
+      # 用全限定坐标而非 spotless:check 前缀：前缀解析要读 ~/.m2 里的
+      # maven-metadata.xml，而该元数据不在 actions/cache 的缓存范围内——
+      # 缓存命中但缺元数据时会报 "No plugin found for prefix 'spotless'"，
+      # 同一提交在 dev 通过、在 test 失败即为实证（2026-12-08）。
+      # 坐标版本与根 pom 的 spotless.version 保持一致。
       - name: Compile and check code style
-        run: bash scripts/ci/run-mvnd.sh clean compile spotless:check
+        run: >
+          bash scripts/ci/run-mvnd.sh clean compile
+          com.diffplug.spotless:spotless-maven-plugin:3.12.0:check
 
       # PMD（p3c 规则集）是质量门禁的一部分，失败必须阻断，不得用 `|| true` 吞掉。
       # 必须先 install 内部模块：单独跑 pmd:check 既不产出也不安装 jar，依赖它的模块会以
