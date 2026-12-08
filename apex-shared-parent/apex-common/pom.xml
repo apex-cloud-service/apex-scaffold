@@ -196,5 +196,30 @@
                 </executions>
             </plugin>
         </plugins>
+        <!--
+          apex-build.properties 启用 Maven filtering，注入 build.profile.id / project.version（BE-090）。
+
+          为什么放在 apex-common：全部服务模块都依赖它，一处定义即可让所有服务 JAR 自带档位标识。
+          此前该文件只在 apex-system 里，导致发布包 8 个服务 JAR 中只有 apex-system-service
+          （经嵌套的 apex-system）能读到 build.profile.id，交付包校验第 2 项实际只覆盖 1/8。
+          与 apex-system 的配置同构：只对 apex-build.properties 开过滤，其余资源不过滤，
+          避免误把其他资源里的 @xxx@ 当成占位符替换掉。
+        -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>apex-build.properties</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>apex-build.properties</exclude>
+                </excludes>
+            </resource>
+        </resources>
     </build>
 </project>

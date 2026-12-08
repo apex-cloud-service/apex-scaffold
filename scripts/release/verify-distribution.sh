@@ -158,24 +158,28 @@ echo
 echo "== 2. 构建档位标识与预期一致 =="
 # 打印指定 JAR 内的 build.profile.id；找不到则输出为空并返回 1。
 # 标识由资源过滤生成在 classpath 根；Spring Boot 可执行 jar 中，
-# 随依赖 apex-system 打在 BOOT-INF/lib 下，需要二次解包。
+# 随依赖 apex-common 打在 BOOT-INF/lib 下，需要二次解包（BE-090 起标识由 apex-common 提供，
+# 全部服务都依赖它，因此 8 个服务 JAR 都应能读到；兼容 apex-system 内的旧位置）。
 read_build_profile() {
   local jar="$1" entry nested value tmp
   for entry in apex-build.properties BOOT-INF/classes/apex-build.properties; do
     value="$(unzip -p "$jar" "$entry" 2>/dev/null | tr -d '\r' | awk -F= '$1 == "build.profile.id" { print $2; exit }')"
     if [ -n "$value" ]; then printf '%s\n' "$value"; return 0; fi
   done
-  nested="$(unzip -Z1 "$jar" 2>/dev/null | grep -E '^BOOT-INF/lib/apex-system-[^/]*\.jar$' | head -1)"
-  [ -z "$nested" ] && return 1
-  tmp="$(create_temp_file "apex-nested")" || return 1
-  if ! unzip -p "$jar" "$nested" > "$tmp" 2>/dev/null; then rm -f "$tmp"; return 1; fi
-  value="$(unzip -p "$tmp" apex-build.properties 2>/dev/null | tr -d '\r' | awk -F= '$1 == "build.profile.id" { print $2; exit }')"
-  rm -f "$tmp"
-  [ -n "$value" ] && printf '%s\n' "$value"
+  for dep in apex-common apex-system; do
+    nested="$(unzip -Z1 "$jar" 2>/dev/null | grep -E "^BOOT-INF/lib/${dep}-[^/]*\\.jar$" | head -1)"
+    [ -z "$nested" ] && continue
+    tmp="$(create_temp_file "apex-nested")" || return 1
+    if ! unzip -p "$jar" "$nested" > "$tmp" 2>/dev/null; then rm -f "$tmp"; continue; fi
+    value="$(unzip -p "$tmp" apex-build.properties 2>/dev/null | tr -d '\r' | awk -F= '$1 == "build.profile.id" { print $2; exit }')"
+    rm -f "$tmp"
+    if [ -n "$value" ]; then printf '%s\n' "$value"; return 0; fi
+  done
+  return 1
 }
 
 check2_ok=1
-marker_found=0
+missing_profile=""
 jar_total=0
 for svc in $STANDARD_SERVICES; do
   for candidate in "${PKG_DIR}/${svc}"-*.jar; do
@@ -186,24 +190,26 @@ for svc in $STANDARD_SERVICES; do
     jar_total=$((jar_total + 1))
     actual="$(read_build_profile "$candidate")"
     if [ -z "$actual" ]; then
+      echo "  [WARN] ${svc} 未读到 build.profile.id"
+      missing_profile="${missing_profile} ${svc}"
+      check2_ok=0
       continue
     fi
-    marker_found=$((marker_found + 1))
     if [ "$actual" != "$PROFILE_EXPECT" ]; then
       echo "  [WARN] ${svc} 的 build.profile.id=${actual}，与预期 ${PROFILE_EXPECT} 不一致"
       check2_ok=0
     fi
   done
 done
-if [ "$marker_found" -eq 0 ]; then
-  echo "  [WARN] 包内所有 JAR 均未找到 apex-build.properties，无法判定档位"
+if [ "$jar_total" -eq 0 ]; then
+  echo "  [WARN] 包内未找到任何服务 JAR"
   check2_ok=0
+elif [ -n "$missing_profile" ]; then
+  echo "  [INFO] ${jar_total} 个服务 JAR 中，以下未读到档位标识:${missing_profile}"
 else
-  # 标识文件目前只有 apex-system 模块携带，只依赖该库的服务 JAR 才读得到；
-  # 这里把覆盖面打印出来，避免把「1 个 JAR 一致」读成「全部 JAR 一致」
-  echo "  [INFO] 在 ${jar_total} 个服务 JAR 中的 ${marker_found} 个读到档位标识（其余 JAR 不携带 apex-build.properties，未校验）"
+  echo "  [INFO] ${jar_total} 个服务 JAR 全部读到档位标识，且与预期一致"
 fi
-[ "$check2_ok" -eq 1 ] && pass "2 构建档位标识为 ${PROFILE_EXPECT}" || fail "2 构建档位标识缺失或不一致"
+[ "$check2_ok" -eq 1 ] && pass "2 构建档位标识为 ${PROFILE_EXPECT}（${jar_total} 个服务 JAR 全覆盖）" || fail "2 构建档位标识缺失或不一致"
 
 # ---------------------------------------------------------------------------
 # 3-5. 许可相关：无私钥、无卖方工具、有公钥
