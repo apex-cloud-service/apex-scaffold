@@ -51,16 +51,18 @@ public class GenConfigService {
      * @return 创建后的生成配置 DTO
      */
     public Mono<GenConfigDTO> create(GenConfigRequest request) {
-        return tenantGuard.assertActive().then(Mono.defer(() -> tenantId()
-                .flatMap(tenant -> validateOutputPath(request.getOutputPath())
-                        .then(Mono.defer(() -> datasourceRepository.findById(request.getDatasourceId())))
-                        .publishOn(BlockingIoSchedulers.jdbc())
-                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
-                        .flatMap(datasource -> requireTenant(datasource.getTenantId(), tenant))
-                        .then(Mono.defer(() -> {
-                            GenConfigEntity entity = toEntity(request, tenant);
-                            return configRepository.insert(entity).thenReturn(toDTO(entity));
-                        })))));
+        return tenantGuard
+                .assertActive()
+                .then(Mono.defer(() -> tenantId()
+                        .flatMap(tenant -> validateOutputPath(request.getOutputPath())
+                                .then(Mono.defer(() -> datasourceRepository.findById(request.getDatasourceId())))
+                                .publishOn(BlockingIoSchedulers.jdbc())
+                                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
+                                .flatMap(datasource -> requireTenant(datasource.getTenantId(), tenant))
+                                .then(Mono.defer(() -> {
+                                    GenConfigEntity entity = toEntity(request, tenant);
+                                    return configRepository.insert(entity).thenReturn(toDTO(entity));
+                                })))));
     }
 
     /**
@@ -73,18 +75,20 @@ public class GenConfigService {
      * @return 更新后的生成配置 DTO
      */
     public Mono<GenConfigDTO> update(Long id, GenConfigRequest request) {
-        return tenantId().flatMap(tenant -> validateOutputPath(request.getOutputPath())
-                .then(Mono.defer(() -> configRepository.findById(id)))
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "生成配置不存在")))
-                .flatMap(entity -> requireTenant(entity.getTenantId(), tenant).thenReturn(entity))
-                .flatMap(entity -> datasourceRepository
-                        .findById(request.getDatasourceId())
-                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
-                        .flatMap(datasource -> requireTenant(datasource.getTenantId(), tenant))
-                        .then(Mono.defer(() -> {
-                            copy(request, entity, tenant);
-                            return configRepository.updateById(entity).thenReturn(toDTO(entity));
-                        }))));
+        return tenantId()
+                .flatMap(tenant -> validateOutputPath(request.getOutputPath())
+                        .then(Mono.defer(() -> configRepository.findById(id)))
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "生成配置不存在")))
+                        .flatMap(entity ->
+                                requireTenant(entity.getTenantId(), tenant).thenReturn(entity))
+                        .flatMap(entity -> datasourceRepository
+                                .findById(request.getDatasourceId())
+                                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
+                                .flatMap(datasource -> requireTenant(datasource.getTenantId(), tenant))
+                                .then(Mono.defer(() -> {
+                                    copy(request, entity, tenant);
+                                    return configRepository.updateById(entity).thenReturn(toDTO(entity));
+                                }))));
     }
 
     /**
@@ -96,12 +100,14 @@ public class GenConfigService {
      * @return 是否删除成功
      */
     public Mono<Boolean> delete(Long id) {
-        return tenantId().flatMap(tenant -> configRepository
-                .findById(id)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "生成配置不存在")))
-                .flatMap(entity -> requireTenant(entity.getTenantId(), tenant).thenReturn(entity))
-                .then(Mono.defer(() -> configRepository.deleteById(id)))
-                .map(rows -> rows > 0));
+        return tenantId()
+                .flatMap(tenant -> configRepository
+                        .findById(id)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "生成配置不存在")))
+                        .flatMap(entity ->
+                                requireTenant(entity.getTenantId(), tenant).thenReturn(entity))
+                        .then(Mono.defer(() -> configRepository.deleteById(id)))
+                        .map(rows -> rows > 0));
     }
 
     /**
@@ -113,9 +119,11 @@ public class GenConfigService {
      * @return 生成配置 DTO，不存在时返回空 Mono
      */
     public Mono<GenConfigDTO> findById(Long id) {
-        return tenantId().flatMap(tenant -> configRepository
-                .findById(id)
-                .flatMap(entity -> requireTenant(entity.getTenantId(), tenant).thenReturn(toDTO(entity))));
+        return tenantId()
+                .flatMap(tenant -> configRepository
+                        .findById(id)
+                        .flatMap(entity ->
+                                requireTenant(entity.getTenantId(), tenant).thenReturn(toDTO(entity))));
     }
 
     /**
@@ -131,16 +139,17 @@ public class GenConfigService {
      */
     public Mono<PageResponse<GenConfigDTO>> list(String configName, Long datasourceId, int pageNum, int pageSize) {
         validatePage(pageNum, pageSize);
-        return tenantId().flatMap(tenant -> configRepository
-                .search(configName, datasourceId, pageNum, pageSize)
-                .map(page -> PageResponse.of(
-                        page.getRecords().stream()
-                                .filter(item -> tenant.equals(item.getTenantId()))
-                                .map(this::toDTO)
-                                .toList(),
-                        page.getTotal(),
-                        pageNum,
-                        pageSize)));
+        return tenantId()
+                .flatMap(tenant -> configRepository
+                        .search(configName, datasourceId, pageNum, pageSize)
+                        .map(page -> PageResponse.of(
+                                page.getRecords().stream()
+                                        .filter(item -> tenant.equals(item.getTenantId()))
+                                        .map(this::toDTO)
+                                        .toList(),
+                                page.getTotal(),
+                                pageNum,
+                                pageSize)));
     }
 
     /**
@@ -153,16 +162,17 @@ public class GenConfigService {
      */
     public Mono<PageResponse<GenHistoryDTO>> listHistory(Long configId, int pageNum, int pageSize) {
         validatePage(pageNum, pageSize);
-        return findById(configId).flatMap(config -> historyRepository
-                .searchByConfigId(configId, pageNum, pageSize)
-                .map(page -> PageResponse.of(
-                        page.getRecords().stream()
-                                .filter(item -> config.getTenantId().equals(item.getTenantId()))
-                                .map(this::toHistoryDTO)
-                                .toList(),
-                        page.getTotal(),
-                        pageNum,
-                        pageSize)));
+        return findById(configId)
+                .flatMap(config -> historyRepository
+                        .searchByConfigId(configId, pageNum, pageSize)
+                        .map(page -> PageResponse.of(
+                                page.getRecords().stream()
+                                        .filter(item -> config.getTenantId().equals(item.getTenantId()))
+                                        .map(this::toHistoryDTO)
+                                        .toList(),
+                                page.getTotal(),
+                                pageNum,
+                                pageSize)));
     }
 
     private Mono<String> tenantId() {

@@ -159,33 +159,34 @@ public class AdminUserManagementService {
      * @return 用户详情
      */
     private Mono<AdminUserDetailResponse> detailUnchecked(Long userId) {
-        return requiredUser(userId).flatMap(user -> Mono.zip(
-                        roleRepository.findByUserId(userId),
-                        profileService.getMe(user.getOpenId()),
-                        userProfileRepository
-                                .findByUserId(userId)
-                                .defaultIfEmpty(userDefaultsFactory.createDefaultProfile(userId)))
-                .map(data -> new AdminUserDetailResponse(
-                        user.getId(),
-                        user.getNickName(),
-                        user.getAvatarUrl(),
-                        user.getGender(),
-                        user.getBirthday(),
-                        user.getPhone(),
-                        user.getCountry(),
-                        user.getProvince(),
-                        user.getCity(),
-                        user.getStatus(),
-                        user.getOnboardingStatus(),
-                        user.getLanguage(),
-                        activityStatus(user),
-                        user.getLastLoginTime(),
-                        user.getLastHeartbeatTime(),
-                        user.getCreateTime(),
-                        user.getUpdateTime(),
-                        data.getT2(),
-                        toProfile(data.getT3()),
-                        toRoles(data.getT1()))));
+        return requiredUser(userId)
+                .flatMap(user -> Mono.zip(
+                                roleRepository.findByUserId(userId),
+                                profileService.getMe(user.getOpenId()),
+                                userProfileRepository
+                                        .findByUserId(userId)
+                                        .defaultIfEmpty(userDefaultsFactory.createDefaultProfile(userId)))
+                        .map(data -> new AdminUserDetailResponse(
+                                user.getId(),
+                                user.getNickName(),
+                                user.getAvatarUrl(),
+                                user.getGender(),
+                                user.getBirthday(),
+                                user.getPhone(),
+                                user.getCountry(),
+                                user.getProvince(),
+                                user.getCity(),
+                                user.getStatus(),
+                                user.getOnboardingStatus(),
+                                user.getLanguage(),
+                                activityStatus(user),
+                                user.getLastLoginTime(),
+                                user.getLastHeartbeatTime(),
+                                user.getCreateTime(),
+                                user.getUpdateTime(),
+                                data.getT2(),
+                                toProfile(data.getT3()),
+                                toRoles(data.getT1()))));
     }
 
     /**

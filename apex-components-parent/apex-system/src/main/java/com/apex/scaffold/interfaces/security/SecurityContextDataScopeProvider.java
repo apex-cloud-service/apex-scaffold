@@ -117,22 +117,24 @@ public class SecurityContextDataScopeProvider implements ReactiveDataScopeProvid
     }
 
     private Mono<DataScopeInfo> resolveDept(AuthenticatedUser user) {
-        return requireDept(user).flatMap(deptId -> nullSafeMono(() -> deptRepository.findById(deptId))
-                .filter(this::isEnabled)
-                .map(department -> DataScopeInfo.ofDept(deptId))
-                .switchIfEmpty(Mono.error(new IllegalStateException("No enabled department data scope"))));
+        return requireDept(user)
+                .flatMap(deptId -> nullSafeMono(() -> deptRepository.findById(deptId))
+                        .filter(this::isEnabled)
+                        .map(department -> DataScopeInfo.ofDept(deptId))
+                        .switchIfEmpty(Mono.error(new IllegalStateException("No enabled department data scope"))));
     }
 
     private Mono<DataScopeInfo> resolveDeptAndChildren(AuthenticatedUser user) {
-        return requireDept(user).flatMap(deptId -> nullSafeMono(deptRepository::findAll)
-                .switchIfEmpty(Mono.error(new IllegalStateException("No enabled department data scope")))
-                .flatMap(departments -> {
-                    if (!hasEnabledMainDepartment(departments, deptId)) {
-                        return Mono.error(new IllegalStateException("No enabled department data scope"));
-                    }
-                    List<Long> ids = collectEnabledDepartmentIds(departments, deptId);
-                    return Mono.just(DataScopeInfo.ofDeptAndChild(deptId, ids));
-                }));
+        return requireDept(user)
+                .flatMap(deptId -> nullSafeMono(deptRepository::findAll)
+                        .switchIfEmpty(Mono.error(new IllegalStateException("No enabled department data scope")))
+                        .flatMap(departments -> {
+                            if (!hasEnabledMainDepartment(departments, deptId)) {
+                                return Mono.error(new IllegalStateException("No enabled department data scope"));
+                            }
+                            List<Long> ids = collectEnabledDepartmentIds(departments, deptId);
+                            return Mono.just(DataScopeInfo.ofDeptAndChild(deptId, ids));
+                        }));
     }
 
     private boolean hasEnabledMainDepartment(List<DeptEntity> departments, Long deptId) {

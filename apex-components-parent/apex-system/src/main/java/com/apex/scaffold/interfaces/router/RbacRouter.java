@@ -181,12 +181,17 @@ public class RbacRouter {
     @Bean
     public RouterFunction<ServerResponse> adminMenuRoutes(MenuHandler handler) {
         return RouterFunctions.route()
-                .path("/admin-api/v1/menus", routes -> routes.GET("", handler::tree)
-                        .GET("/{menuId}", handler::detail)
-                        .POST("", contentType(MediaType.APPLICATION_JSON), handler::create)
-                        .PUT("/{menuId}", contentType(MediaType.APPLICATION_JSON), handler::update)
-                        .DELETE("/{menuId}", handler::delete)
-                        .PUT("/{menuId}/status", contentType(MediaType.APPLICATION_JSON), handler::updateStatus))
+                .path(
+                        "/admin-api/v1/menus",
+                        routes -> routes.GET("", handler::tree)
+                                .GET("/{menuId}", handler::detail)
+                                .POST("", contentType(MediaType.APPLICATION_JSON), handler::create)
+                                .PUT("/{menuId}", contentType(MediaType.APPLICATION_JSON), handler::update)
+                                .DELETE("/{menuId}", handler::delete)
+                                .PUT(
+                                        "/{menuId}/status",
+                                        contentType(MediaType.APPLICATION_JSON),
+                                        handler::updateStatus))
                 .build();
     }
 

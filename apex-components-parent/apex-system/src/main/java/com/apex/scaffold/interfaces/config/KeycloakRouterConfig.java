@@ -129,12 +129,16 @@ public class KeycloakRouterConfig {
         log.info("Registering Keycloak routes");
 
         return RouterFunctions.route()
-                .path("/api/v1/auth", builder -> builder.GET("/oidc/login", socialLoginHandler::initiateOidcLogin)
-                        .GET("/social/{provider}/login", socialLoginHandler::initiateSocialLogin)
-                        .GET("/oidc/callback", socialLoginHandler::handleOidcCallback))
-                .path("/admin-api/v1/keycloak", builder -> builder.POST("/sync/all", keycloakAdminHandler::syncAllUsers)
-                        .POST("/sync/user/{keycloakSub}", keycloakAdminHandler::syncUser)
-                        .GET("/status", keycloakAdminHandler::getKeycloakStatus))
+                .path(
+                        "/api/v1/auth",
+                        builder -> builder.GET("/oidc/login", socialLoginHandler::initiateOidcLogin)
+                                .GET("/social/{provider}/login", socialLoginHandler::initiateSocialLogin)
+                                .GET("/oidc/callback", socialLoginHandler::handleOidcCallback))
+                .path(
+                        "/admin-api/v1/keycloak",
+                        builder -> builder.POST("/sync/all", keycloakAdminHandler::syncAllUsers)
+                                .POST("/sync/user/{keycloakSub}", keycloakAdminHandler::syncUser)
+                                .GET("/status", keycloakAdminHandler::getKeycloakStatus))
                 .build();
     }
 }

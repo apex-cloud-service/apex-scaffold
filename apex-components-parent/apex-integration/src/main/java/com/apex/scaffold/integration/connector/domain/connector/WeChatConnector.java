@@ -88,12 +88,11 @@ public class WeChatConnector implements IntegrationConnector {
         if (token == null || token.isBlank()) {
             return Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "WECHAT 连接器缺少 access_token"));
         }
-        String uri =
-                switch (operation == null ? "" : operation) {
-                    case "sendMessage" -> SEND_URI;
-                    case "sendTemplate" -> TEMPLATE_SEND_URI;
-                    default -> throw new BusinessException(ResultCode.PARAM_ERROR, "不支持的微信操作: " + operation);
-                };
+        String uri = switch (operation == null ? "" : operation) {
+            case "sendMessage" -> SEND_URI;
+            case "sendTemplate" -> TEMPLATE_SEND_URI;
+            default -> throw new BusinessException(ResultCode.PARAM_ERROR, "不支持的微信操作: " + operation);
+        };
         return call(config, "POST", uri, token, payload == null ? Map.of() : payload)
                 .flatMap(body -> {
                     if (body.containsKey(ERROR_CODE_KEY) && !SUCCESS_CODE.equals(trimCode(body.get(ERROR_CODE_KEY)))) {

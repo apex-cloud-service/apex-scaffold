@@ -40,8 +40,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @RequiredArgsConstructor
 class AuthCenterOpenApiIntegrationTest extends EmbeddedRedisBootTestSupport {
-    private static final String CONTRACTS =
-            """
+    private static final String CONTRACTS = """
             post|/api/mfa/totp/enable|enableTotp||TotpSetupResult|
             post|/api/mfa/totp/activate|activateTotp||TotpActivationResult|code:query:true:string::
             post|/api/mfa/sms/enable|enableSms||ManagedMfaConfigResult|phoneNumber:query:true:string::

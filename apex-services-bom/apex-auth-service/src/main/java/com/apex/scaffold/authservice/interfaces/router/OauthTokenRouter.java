@@ -110,25 +110,37 @@ public class OauthTokenRouter {
                     "authorization_code 需要 code、redirect_uri、code_verifier；password 需要 username、password；refresh_token 需要 refresh_token；未使用 Basic 时需要 client_id、client_secret")
     public record TokenForm(
             @Schema(
-                            name = "grant_type",
-                            requiredMode = Schema.RequiredMode.REQUIRED,
-                            allowableValues = {"authorization_code", "password", "client_credentials", "refresh_token"})
-                    String grantType,
-            @Schema(name = "client_id", description = "表单客户端标识，不得与 Basic 同时提交") String clientId,
+                    name = "grant_type",
+                    requiredMode = Schema.RequiredMode.REQUIRED,
+                    allowableValues = {"authorization_code", "password", "client_credentials", "refresh_token"})
+            String grantType,
+
+            @Schema(name = "client_id", description = "表单客户端标识，不得与 Basic 同时提交")
+            String clientId,
+
             @Schema(name = "client_secret", description = "表单客户端密钥", accessMode = Schema.AccessMode.WRITE_ONLY)
-                    String clientSecret,
+            String clientSecret,
+
             @Schema(description = "以空格分隔的授权范围") String scope,
             @Schema(description = "password 授权的用户名") String username,
-            @Schema(description = "password 授权的密码", accessMode = Schema.AccessMode.WRITE_ONLY) String password,
-            @Schema(description = "authorization_code 授权的授权码") String code,
-            @Schema(name = "redirect_uri", description = "与授权请求一致的回调地址") String redirectUri,
+
+            @Schema(description = "password 授权的密码", accessMode = Schema.AccessMode.WRITE_ONLY)
+            String password,
+
+            @Schema(description = "authorization_code 授权的授权码")
+            String code,
+
+            @Schema(name = "redirect_uri", description = "与授权请求一致的回调地址")
+            String redirectUri,
+
             @Schema(name = "code_verifier", description = "PKCE S256 校验值", pattern = "[A-Za-z0-9._~-]{43,128}")
-                    String codeVerifier,
+            String codeVerifier,
+
             @Schema(
-                            name = "refresh_token",
-                            description = "refresh_token 授权的刷新令牌",
-                            accessMode = Schema.AccessMode.WRITE_ONLY)
-                    String refreshToken) {}
+                    name = "refresh_token",
+                    description = "refresh_token 授权的刷新令牌",
+                    accessMode = Schema.AccessMode.WRITE_ONLY)
+            String refreshToken) {}
 
     /**
      * 原生 OAuth 令牌响应字段。
@@ -140,12 +152,19 @@ public class OauthTokenRouter {
      * @param scope 实际授予的授权范围
      */
     public record TokenResponse(
-            @Schema(name = "access_token", description = "访问令牌") String accessToken,
+            @Schema(name = "access_token", description = "访问令牌")
+            String accessToken,
+
             @Schema(
-                            name = "token_type",
-                            allowableValues = {"Bearer"})
-                    String tokenType,
-            @Schema(name = "expires_in", description = "访问令牌有效秒数", type = "integer", format = "int64") Long expiresIn,
-            @Schema(name = "refresh_token", description = "刷新令牌；client_credentials 不返回此字段") String refreshToken,
+                    name = "token_type",
+                    allowableValues = {"Bearer"})
+            String tokenType,
+
+            @Schema(name = "expires_in", description = "访问令牌有效秒数", type = "integer", format = "int64")
+            Long expiresIn,
+
+            @Schema(name = "refresh_token", description = "刷新令牌；client_credentials 不返回此字段")
+            String refreshToken,
+
             @Schema(description = "实际授予的授权范围") String scope) {}
 }

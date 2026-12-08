@@ -597,13 +597,12 @@ public class HealthReportAssembler {
                 .filter(i -> severity(i.status()) >= severity(STATUS_UNKNOWN))
                 .map(i -> i.name() + "=" + i.status())
                 .toList();
-        String base =
-                switch (overallStatus) {
-                    case STATUS_DOWN -> "存在失败项，当前实例关键能力不可用";
-                    case STATUS_DEGRADED -> "存在降级项，当前实例可服务但存在风险";
-                    case STATUS_UNKNOWN -> "证据不足，存在未知项，不能判定为健康";
-                    default -> "当前实例检查项均正常";
-                };
+        String base = switch (overallStatus) {
+            case STATUS_DOWN -> "存在失败项，当前实例关键能力不可用";
+            case STATUS_DEGRADED -> "存在降级项，当前实例可服务但存在风险";
+            case STATUS_UNKNOWN -> "证据不足，存在未知项，不能判定为健康";
+            default -> "当前实例检查项均正常";
+        };
         return abnormal.isEmpty() ? base : base + "；" + String.join(", ", abnormal);
     }
 

@@ -178,7 +178,8 @@ public class KeycloakAdminHandler {
     public Mono<ServerResponse> getKeycloakStatus(ServerRequest request) {
         log.info("Checking Keycloak integration status");
 
-        return keycloakUserSyncService.status().flatMap(status -> ServerResponse.ok()
-                .bodyValue(Result.success(status)));
+        return keycloakUserSyncService
+                .status()
+                .flatMap(status -> ServerResponse.ok().bodyValue(Result.success(status)));
     }
 }

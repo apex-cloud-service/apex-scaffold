@@ -87,28 +87,29 @@ public class DocumentServiceImpl implements DocumentService {
      */
     @Override
     public Mono<DocumentResponse> update(Long id, DocumentRequest request) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId()).flatMap(tenantId -> documentRepository
-                .findById(id)
-                .switchIfEmpty(Mono.error(new BusinessException("文档不存在")))
-                .flatMap(entity -> {
-                    if (!entity.getTenantId().equals(tenantId)) {
-                        return Mono.error(new BusinessException("无权限操作此文档"));
-                    }
-                    entity.updateInfo(
-                            request.getTitle(),
-                            request.getDocType(),
-                            request.getCategory(),
-                            request.getContent(),
-                            request.getTags());
-                    if (request.getFileUrl() != null) {
-                        entity.attachFile(request.getFileUrl(), request.getFileSize());
-                    }
-                    if (request.getStatus() != null) {
-                        entity.setStatus(request.getStatus());
-                    }
-                    return documentRepository.save(entity);
-                })
-                .map(documentAssembler::toResponse));
+        return Mono.justOrEmpty(TenantContext.currentTenantId())
+                .flatMap(tenantId -> documentRepository
+                        .findById(id)
+                        .switchIfEmpty(Mono.error(new BusinessException("文档不存在")))
+                        .flatMap(entity -> {
+                            if (!entity.getTenantId().equals(tenantId)) {
+                                return Mono.error(new BusinessException("无权限操作此文档"));
+                            }
+                            entity.updateInfo(
+                                    request.getTitle(),
+                                    request.getDocType(),
+                                    request.getCategory(),
+                                    request.getContent(),
+                                    request.getTags());
+                            if (request.getFileUrl() != null) {
+                                entity.attachFile(request.getFileUrl(), request.getFileSize());
+                            }
+                            if (request.getStatus() != null) {
+                                entity.setStatus(request.getStatus());
+                            }
+                            return documentRepository.save(entity);
+                        })
+                        .map(documentAssembler::toResponse));
     }
 
     /**
@@ -148,18 +149,20 @@ public class DocumentServiceImpl implements DocumentService {
      */
     @Override
     public Mono<PageResponse<DocumentResponse>> query(DocumentQueryRequest request) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId()).flatMap(tenantId -> documentRepository
-                .findAll(tenantId)
-                .filter(entity -> matchesFilter(entity, request))
-                .collectList()
-                .map(list -> {
-                    int start = (request.getPageNum() - 1) * request.getPageSize();
-                    int end = Math.min(start + request.getPageSize(), list.size());
-                    List<DocumentResponse> pageList = list.subList(start, end).stream()
-                            .map(documentAssembler::toResponse)
-                            .collect(Collectors.toList());
-                    return PageResponse.of(pageList, (long) list.size(), request.getPageNum(), request.getPageSize());
-                }));
+        return Mono.justOrEmpty(TenantContext.currentTenantId())
+                .flatMap(tenantId -> documentRepository
+                        .findAll(tenantId)
+                        .filter(entity -> matchesFilter(entity, request))
+                        .collectList()
+                        .map(list -> {
+                            int start = (request.getPageNum() - 1) * request.getPageSize();
+                            int end = Math.min(start + request.getPageSize(), list.size());
+                            List<DocumentResponse> pageList = list.subList(start, end).stream()
+                                    .map(documentAssembler::toResponse)
+                                    .collect(Collectors.toList());
+                            return PageResponse.of(
+                                    pageList, (long) list.size(), request.getPageNum(), request.getPageSize());
+                        }));
     }
 
     /**
@@ -172,17 +175,18 @@ public class DocumentServiceImpl implements DocumentService {
      */
     @Override
     public Mono<Void> updateStatus(Long id, Integer status) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId()).flatMap(tenantId -> documentRepository
-                .findById(id)
-                .switchIfEmpty(Mono.error(new BusinessException("文档不存在")))
-                .flatMap(entity -> {
-                    if (!entity.getTenantId().equals(tenantId)) {
-                        return Mono.error(new BusinessException("无权限操作此文档"));
-                    }
-                    entity.setStatus(status);
-                    return documentRepository.save(entity);
-                })
-                .then());
+        return Mono.justOrEmpty(TenantContext.currentTenantId())
+                .flatMap(tenantId -> documentRepository
+                        .findById(id)
+                        .switchIfEmpty(Mono.error(new BusinessException("文档不存在")))
+                        .flatMap(entity -> {
+                            if (!entity.getTenantId().equals(tenantId)) {
+                                return Mono.error(new BusinessException("无权限操作此文档"));
+                            }
+                            entity.setStatus(status);
+                            return documentRepository.save(entity);
+                        })
+                        .then());
     }
 
     /**

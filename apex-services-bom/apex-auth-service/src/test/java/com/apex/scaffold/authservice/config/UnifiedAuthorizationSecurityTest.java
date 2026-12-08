@@ -267,11 +267,13 @@ class UnifiedAuthorizationSecurityTest {
                             Validation.buildDefaultValidatorFactory().getValidator()));
             return RouterFunctions.route()
                     .GET("/auth/v1/authorization/users/{userId}", handler::query)
-                    .GET("/auth/v1/security/authorities", request -> ReactiveSecurityContextHolder.getContext()
-                            .map(context -> context.getAuthentication().getAuthorities().stream()
-                                    .map(authority -> authority.getAuthority())
-                                    .toList())
-                            .flatMap(authorities -> ServerResponse.ok().bodyValue(authorities)))
+                    .GET(
+                            "/auth/v1/security/authorities",
+                            request -> ReactiveSecurityContextHolder.getContext()
+                                    .map(context -> context.getAuthentication().getAuthorities().stream()
+                                            .map(authority -> authority.getAuthority())
+                                            .toList())
+                                    .flatMap(authorities -> ServerResponse.ok().bodyValue(authorities)))
                     .build();
         }
     }

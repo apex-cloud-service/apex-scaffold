@@ -20,9 +20,9 @@ import java.util.List;
 @Schema(description = "组织目录批量解析系统用户请求")
 public record OrgUserResolveRequest(
         @Schema(description = "待解析用户列表，单次最多 200 条", requiredMode = Schema.RequiredMode.REQUIRED)
-                @NotEmpty(message = "待解析用户列表不能为空")
-                @Size(max = 200, message = "单次最多解析 200 个用户")
-                List<@Valid OrgUserRef> users) {
+        @NotEmpty(message = "待解析用户列表不能为空")
+        @Size(max = 200, message = "单次最多解析 200 个用户")
+        List<@Valid OrgUserRef> users) {
 
     /**
      * 单个外部用户引用。
@@ -35,7 +35,9 @@ public record OrgUserResolveRequest(
      */
     @Schema(description = "外部用户引用")
     public record OrgUserRef(
-            @Schema(description = "外部系统用户标识，原样回传", requiredMode = Schema.RequiredMode.REQUIRED) String externalUserId,
+            @Schema(description = "外部系统用户标识，原样回传", requiredMode = Schema.RequiredMode.REQUIRED)
+            String externalUserId,
+
             @Schema(description = "手机号") String mobile,
             @Schema(description = "邮箱") String email,
             @Schema(description = "登录名") String username,

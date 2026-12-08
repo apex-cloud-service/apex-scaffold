@@ -49,8 +49,7 @@ class WorkflowDefinitionGraphTest {
     @Test
     @DisplayName("未知节点类型被拒绝")
     void rejectsUnknownNodeType() {
-        String dag =
-                """
+        String dag = """
                 {"nodes":[{"nodeId":"start","nodeType":"START"},
                 {"nodeId":"parallel","nodeType":"PARALLEL"},
                 {"nodeId":"end","nodeType":"END"}],
@@ -64,8 +63,7 @@ class WorkflowDefinitionGraphTest {
     @Test
     @DisplayName("重复节点ID被拒绝")
     void rejectsDuplicateNodeId() {
-        String dag =
-                """
+        String dag = """
                 {"nodes":[{"nodeId":"start","nodeType":"START"},
                 {"nodeId":"start","nodeType":"END"}]}
                 """;
@@ -85,8 +83,7 @@ class WorkflowDefinitionGraphTest {
     @Test
     @DisplayName("连线指向未知节点被拒绝")
     void rejectsEdgeToUnknownNode() {
-        String dag =
-                """
+        String dag = """
                 {"nodes":[{"nodeId":"start","nodeType":"START"},
                 {"nodeId":"approve","nodeType":"APPROVAL","approverType":"INITIATOR"},
                 {"nodeId":"end","nodeType":"END"}],
@@ -100,8 +97,7 @@ class WorkflowDefinitionGraphTest {
     @Test
     @DisplayName("条件分支（多出边）被拒绝")
     void rejectsMultipleOutgoingEdges() {
-        String dag =
-                """
+        String dag = """
                 {"nodes":[{"nodeId":"start","nodeType":"START"},
                 {"nodeId":"approve","nodeType":"APPROVAL","approverType":"INITIATOR"},
                 {"nodeId":"end1","nodeType":"END"},
@@ -117,8 +113,7 @@ class WorkflowDefinitionGraphTest {
     @Test
     @DisplayName("自连环路被拒绝")
     void rejectsSelfLoop() {
-        String dag =
-                """
+        String dag = """
                 {"nodes":[{"nodeId":"start","nodeType":"START"},
                 {"nodeId":"approve","nodeType":"APPROVAL","approverType":"INITIATOR"},
                 {"nodeId":"end","nodeType":"END"}],
@@ -132,8 +127,7 @@ class WorkflowDefinitionGraphTest {
     @Test
     @DisplayName("不可达节点被拒绝")
     void rejectsUnreachableNode() {
-        String dag =
-                """
+        String dag = """
                 {"nodes":[{"nodeId":"start","nodeType":"START"},
                 {"nodeId":"end","nodeType":"END"},
                 {"nodeId":"a","nodeType":"APPROVAL","approverType":"INITIATOR"},
@@ -149,14 +143,12 @@ class WorkflowDefinitionGraphTest {
     @Test
     @DisplayName("缺少开始或结束节点被拒绝")
     void rejectsMissingStartOrEnd() {
-        String noStart =
-                """
+        String noStart = """
                 {"nodes":[{"nodeId":"approve","nodeType":"APPROVAL","approverType":"INITIATOR"},
                 {"nodeId":"end","nodeType":"END"}],
                 "edges":[{"edgeId":"e1","sourceNodeId":"approve","targetNodeId":"end"}]}
                 """;
-        String noEnd =
-                """
+        String noEnd = """
                 {"nodes":[{"nodeId":"start","nodeType":"START"},
                 {"nodeId":"approve","nodeType":"APPROVAL","approverType":"INITIATOR"}],
                 "edges":[{"edgeId":"e1","sourceNodeId":"start","targetNodeId":"approve"}]}
@@ -169,16 +161,14 @@ class WorkflowDefinitionGraphTest {
     @Test
     @DisplayName("结束节点出边与开始节点入边被拒绝")
     void rejectsEndOutgoingAndStartIncoming() {
-        String endWithEdge =
-                """
+        String endWithEdge = """
                 {"nodes":[{"nodeId":"start","nodeType":"START"},
                 {"nodeId":"end","nodeType":"END"},
                 {"nodeId":"end2","nodeType":"END"}],
                 "edges":[{"edgeId":"e1","sourceNodeId":"start","targetNodeId":"end"},
                 {"edgeId":"e2","sourceNodeId":"end","targetNodeId":"end2"}]}
                 """;
-        String startWithIncoming =
-                """
+        String startWithIncoming = """
                 {"nodes":[{"nodeId":"start","nodeType":"START"},
                 {"nodeId":"approve","nodeType":"APPROVAL","approverType":"INITIATOR"},
                 {"nodeId":"end","nodeType":"END"}],
@@ -193,8 +183,7 @@ class WorkflowDefinitionGraphTest {
     @Test
     @DisplayName("非正数超时小时被拒绝")
     void rejectsNonPositiveTimeoutHours() {
-        String dag =
-                """
+        String dag = """
                 {"nodes":[{"nodeId":"start","nodeType":"START"},
                 {"nodeId":"approve","nodeType":"APPROVAL","approverType":"INITIATOR","timeoutHours":0},
                 {"nodeId":"end","nodeType":"END"}],
@@ -208,8 +197,7 @@ class WorkflowDefinitionGraphTest {
     @Test
     @DisplayName("执行器支持的超时动作与单办理人策略被接受并保留在节点上")
     void acceptsExecutableApprovalFields() {
-        String dag =
-                """
+        String dag = """
                 {"nodes":[{"nodeId":"start","nodeType":"START"},
                 {"nodeId":"approve","nodeType":"APPROVAL","approverType":"SPECIFIED_USER","approverValue":"42",
                 "approvalStrategy":"SINGLE","timeoutHours":24,"timeoutAction":"AUTO_COMPLETE"},

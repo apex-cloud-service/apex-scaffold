@@ -22,7 +22,12 @@ import java.util.List;
 @Schema(name = "ChunkInitResult", description = "分片上传初始化/状态查询结果")
 public record ChunkInitResult(
         @Schema(description = "文件记录主键") Long fileId,
-        @Schema(description = "服务端配置的存储桶名称", example = "apex") String bucketName,
-        @Schema(description = "建议/已使用的分片大小（字节）", example = "5242880") Long chunkSize,
+
+        @Schema(description = "服务端配置的存储桶名称", example = "apex")
+        String bucketName,
+
+        @Schema(description = "建议/已使用的分片大小（字节）", example = "5242880")
+        Long chunkSize,
+
         @Schema(description = "分片总数", example = "20") Integer totalChunks,
         @Schema(description = "已成功上传的分片序号列表（升序）") List<Integer> uploadedChunks) {}

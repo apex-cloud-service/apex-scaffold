@@ -113,18 +113,29 @@ public class WorkflowDefinitionRouter {
     @Bean
     public RouterFunction<ServerResponse> workflowDefinitionRoutes(WorkflowDefinitionHandler handler) {
         return RouterFunctions.route()
-                .path("/api/v2/workflow-definitions", builder -> builder.GET("", handler::listDefinitions)
-                        .POST("", accept(MediaType.APPLICATION_JSON), handler::createDraft)
-                        .GET("/{definitionId}", handler::getDefinition)
-                        .PUT("/{definitionId}", accept(MediaType.APPLICATION_JSON), handler::updateDraft)
-                        .POST(
-                                "/{definitionId}/validate",
-                                accept(MediaType.APPLICATION_JSON),
-                                handler::validateDefinition)
-                        .POST("/{definitionId}/publish", accept(MediaType.APPLICATION_JSON), handler::publishDefinition)
-                        .POST("/{definitionId}/enable", accept(MediaType.APPLICATION_JSON), handler::enableDefinition)
-                        .POST("/{definitionId}/disable", accept(MediaType.APPLICATION_JSON), handler::disableDefinition)
-                        .GET("/{definitionId}/versions", handler::listVersions))
+                .path(
+                        "/api/v2/workflow-definitions",
+                        builder -> builder.GET("", handler::listDefinitions)
+                                .POST("", accept(MediaType.APPLICATION_JSON), handler::createDraft)
+                                .GET("/{definitionId}", handler::getDefinition)
+                                .PUT("/{definitionId}", accept(MediaType.APPLICATION_JSON), handler::updateDraft)
+                                .POST(
+                                        "/{definitionId}/validate",
+                                        accept(MediaType.APPLICATION_JSON),
+                                        handler::validateDefinition)
+                                .POST(
+                                        "/{definitionId}/publish",
+                                        accept(MediaType.APPLICATION_JSON),
+                                        handler::publishDefinition)
+                                .POST(
+                                        "/{definitionId}/enable",
+                                        accept(MediaType.APPLICATION_JSON),
+                                        handler::enableDefinition)
+                                .POST(
+                                        "/{definitionId}/disable",
+                                        accept(MediaType.APPLICATION_JSON),
+                                        handler::disableDefinition)
+                                .GET("/{definitionId}/versions", handler::listVersions))
                 .build();
     }
 }

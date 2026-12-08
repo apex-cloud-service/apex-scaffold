@@ -155,8 +155,9 @@ public class ExampleCapabilityHandler extends BaseHandler {
             saveResponse = false)
     public Mono<ServerResponse> evictCache(ServerRequest request) {
         String key = request.pathVariable("key");
-        return capabilityService.evictCache(key).flatMap(count -> ok().bodyValue(
-                        Result.success(Map.of("deleted", count))));
+        return capabilityService
+                .evictCache(key)
+                .flatMap(count -> ok().bodyValue(Result.success(Map.of("deleted", count))));
     }
 
     /**

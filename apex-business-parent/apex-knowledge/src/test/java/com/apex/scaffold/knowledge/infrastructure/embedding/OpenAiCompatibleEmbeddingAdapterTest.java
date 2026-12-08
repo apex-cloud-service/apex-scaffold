@@ -50,10 +50,7 @@ class OpenAiCompatibleEmbeddingAdapterTest {
     @Test
     void embedsBatchAndPreservesOrder() throws Exception {
         server.enqueue(
-                new MockResponse()
-                        .setHeader("Content-Type", "application/json")
-                        .setBody(
-                                """
+                new MockResponse().setHeader("Content-Type", "application/json").setBody("""
                         {"data":[{"index":0,"embedding":[0.1,0.2,0.3,0.4]},{"index":1,"embedding":[0.5,0.6,0.7,0.8]}]}"""));
 
         StepVerifier.create(adapter.embed(List.of("第一段", "第二段")))
@@ -70,9 +67,8 @@ class OpenAiCompatibleEmbeddingAdapterTest {
 
     @Test
     void dimensionMismatchFailsFast() throws Exception {
-        server.enqueue(new MockResponse()
-                .setHeader("Content-Type", "application/json")
-                .setBody("""
+        server.enqueue(
+                new MockResponse().setHeader("Content-Type", "application/json").setBody("""
                         {"data":[{"index":0,"embedding":[0.1,0.2]}]}"""));
 
         StepVerifier.create(adapter.embed(List.of("文本")))
@@ -116,10 +112,7 @@ class OpenAiCompatibleEmbeddingAdapterTest {
     @Test
     void reordersVectorsByResponseIndex() throws Exception {
         server.enqueue(
-                new MockResponse()
-                        .setHeader("Content-Type", "application/json")
-                        .setBody(
-                                """
+                new MockResponse().setHeader("Content-Type", "application/json").setBody("""
                         {"data":[{"index":1,"embedding":[0.5,0.6,0.7,0.8]},{"index":0,"embedding":[0.1,0.2,0.3,0.4]}]}"""));
 
         StepVerifier.create(adapter.embed(List.of("第一段", "第二段")))
@@ -133,9 +126,8 @@ class OpenAiCompatibleEmbeddingAdapterTest {
 
     @Test
     void fallsBackToResponseOrderWhenIndexMissing() throws Exception {
-        server.enqueue(new MockResponse()
-                .setHeader("Content-Type", "application/json")
-                .setBody("""
+        server.enqueue(
+                new MockResponse().setHeader("Content-Type", "application/json").setBody("""
                         {"data":[{"embedding":[1,0,0,0]},{"embedding":[0,1,0,0]}]}"""));
 
         StepVerifier.create(adapter.embed(List.of("a", "b")))
@@ -150,10 +142,7 @@ class OpenAiCompatibleEmbeddingAdapterTest {
     @Test
     void rejectsDuplicateIndex() throws Exception {
         server.enqueue(
-                new MockResponse()
-                        .setHeader("Content-Type", "application/json")
-                        .setBody(
-                                """
+                new MockResponse().setHeader("Content-Type", "application/json").setBody("""
                         {"data":[{"index":0,"embedding":[1,0,0,0]},{"index":0,"embedding":[0,1,0,0]}]}"""));
 
         StepVerifier.create(adapter.embed(List.of("a", "b")))
@@ -164,10 +153,7 @@ class OpenAiCompatibleEmbeddingAdapterTest {
     @Test
     void rejectsOutOfRangeIndex() throws Exception {
         server.enqueue(
-                new MockResponse()
-                        .setHeader("Content-Type", "application/json")
-                        .setBody(
-                                """
+                new MockResponse().setHeader("Content-Type", "application/json").setBody("""
                         {"data":[{"index":2,"embedding":[1,0,0,0]},{"index":0,"embedding":[0,1,0,0]}]}"""));
 
         StepVerifier.create(adapter.embed(List.of("a", "b")))
@@ -190,10 +176,7 @@ class OpenAiCompatibleEmbeddingAdapterTest {
     @Test
     void rejectsSecondVectorDimensionMismatch() throws Exception {
         server.enqueue(
-                new MockResponse()
-                        .setHeader("Content-Type", "application/json")
-                        .setBody(
-                                """
+                new MockResponse().setHeader("Content-Type", "application/json").setBody("""
                         {"data":[{"index":0,"embedding":[1,0,0,0]},{"index":1,"embedding":[0.1,0.2]}]}"""));
 
         StepVerifier.create(adapter.embed(List.of("a", "b")))
@@ -203,9 +186,8 @@ class OpenAiCompatibleEmbeddingAdapterTest {
 
     @Test
     void rejectsNonNumericVectorElement() throws Exception {
-        server.enqueue(new MockResponse()
-                .setHeader("Content-Type", "application/json")
-                .setBody("""
+        server.enqueue(
+                new MockResponse().setHeader("Content-Type", "application/json").setBody("""
                         {"data":[{"index":0,"embedding":[1,"oops",0,0]}]}"""));
 
         StepVerifier.create(adapter.embed(List.of("a")))

@@ -65,13 +65,7 @@ public class OAuth2JwksHandler {
         @ApiResponse(
                 responseCode = "200",
                 description = "返回JWKS密钥集信息",
-                content =
-                        @Content(
-                                mediaType = "application/json",
-                                examples =
-                                        @ExampleObject(
-                                                value =
-                                                        """
+                content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
                 {
                   "keys": [
                     {

@@ -320,8 +320,7 @@ public class DatabaseConfigService {
 
         String jdbcUrl = buildJdbcUrl(request);
 
-        return String.format(
-                """
+        return String.format("""
                 spring:
                   datasource:
                     url: %s
@@ -334,8 +333,7 @@ public class DatabaseConfigService {
                       connection-timeout: 30000
                       idle-timeout: 600000
                       max-lifetime: 1800000
-                """,
-                jdbcUrl, request.getUsername(), driver);
+                """, jdbcUrl, request.getUsername(), driver);
     }
 
     /**
@@ -351,14 +349,12 @@ public class DatabaseConfigService {
 
         String jdbcUrl = buildJdbcUrl(request);
 
-        return String.format(
-                """
+        return String.format("""
                 DB_URL=%s
                 DB_USERNAME=%s
                 DB_PASSWORD=%s
                 DB_DRIVER=%s
-                """,
-                jdbcUrl, request.getUsername(), "", driver);
+                """, jdbcUrl, request.getUsername(), "", driver);
     }
 
     /**

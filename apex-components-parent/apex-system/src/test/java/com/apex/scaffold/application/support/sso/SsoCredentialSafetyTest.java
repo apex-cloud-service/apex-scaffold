@@ -73,8 +73,9 @@ class SsoCredentialSafetyTest {
             StepVerifier.create(adapter.authenticate(Map.of(), Map.of("code", CODE, "state", STATE)))
                     .expectError(SecurityException.class)
                     .verify();
-            assertThat(appender.list).isNotEmpty().allSatisfy(event -> assertThat(event.getFormattedMessage())
-                    .doesNotContain(STATE, CODE));
+            assertThat(appender.list)
+                    .isNotEmpty()
+                    .allSatisfy(event -> assertThat(event.getFormattedMessage()).doesNotContain(STATE, CODE));
         } finally {
             logger.detachAppender(appender);
             appender.stop();
@@ -103,9 +104,10 @@ class SsoCredentialSafetyTest {
                         String state = (String) result.get("state");
                         assertThat(state).isNotBlank();
                         assertThat(result.get("redirectUrl").toString()).contains("state=" + state);
-                        assertThat(appender.list).isNotEmpty().allSatisfy(event -> assertThat(
-                                        event.getFormattedMessage())
-                                .doesNotContain(state));
+                        assertThat(appender.list)
+                                .isNotEmpty()
+                                .allSatisfy(event ->
+                                        assertThat(event.getFormattedMessage()).doesNotContain(state));
                     })
                     .verifyComplete();
         } finally {
@@ -223,12 +225,11 @@ class SsoCredentialSafetyTest {
                     "https://sso.test/login",
                     "logoutEndpoint",
                     "https://sso.test/logout");
-            Mono<Map<String, Object>> result =
-                    switch (operation) {
-                        case "initiate" -> adapter.initiate(config, "https://app.test/callback");
-                        case "logout" -> adapter.logout(config, SECRET);
-                        default -> adapter.getMetadata(config);
-                    };
+            Mono<Map<String, Object>> result = switch (operation) {
+                case "initiate" -> adapter.initiate(config, "https://app.test/callback");
+                case "logout" -> adapter.logout(config, SECRET);
+                default -> adapter.getMetadata(config);
+            };
             StepVerifier.create(result)
                     .expectErrorSatisfies(error -> {
                         assertThat(error.getMessage()).doesNotContain(SECRET);

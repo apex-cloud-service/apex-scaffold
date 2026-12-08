@@ -111,20 +111,22 @@ public class ConfigService {
      * @throws BusinessException 当键名已存在时抛出 {@code CONFIG_KEY_EXISTS}
      */
     public Mono<ConfigEntity> createConfig(ConfigRequest request) {
-        return tenantGuard.assertActive().then(Mono.defer(() -> configRepository
-                .existsByKey(request.getConfigKey(), null)
-                .flatMap(exists -> {
-                    if (exists) {
-                        return Mono.error(new BusinessException(ResultCode.CONFIG_KEY_EXISTS));
-                    }
-                    ConfigEntity entity = ConfigEntity.create(
-                            request.getConfigName(), request.getConfigKey(), request.getConfigValue());
-                    entity.setRemark(request.getRemark());
-                    return configRepository.insert(entity).map(rows -> {
-                        log.info("创建参数配置成功，key: {}", entity.getConfigKey());
-                        return entity;
-                    });
-                })));
+        return tenantGuard
+                .assertActive()
+                .then(Mono.defer(() -> configRepository
+                        .existsByKey(request.getConfigKey(), null)
+                        .flatMap(exists -> {
+                            if (exists) {
+                                return Mono.error(new BusinessException(ResultCode.CONFIG_KEY_EXISTS));
+                            }
+                            ConfigEntity entity = ConfigEntity.create(
+                                    request.getConfigName(), request.getConfigKey(), request.getConfigValue());
+                            entity.setRemark(request.getRemark());
+                            return configRepository.insert(entity).map(rows -> {
+                                log.info("创建参数配置成功，key: {}", entity.getConfigKey());
+                                return entity;
+                            });
+                        })));
     }
 
     /**

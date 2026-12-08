@@ -59,12 +59,14 @@ public class SessionRouter {
     @SessionOperations
     public RouterFunction<ServerResponse> sessionRoutes() {
         return RouterFunctions.route()
-                .path("/auth/v1/sessions", builder -> builder.GET("/user/{userId}", sessionHandler::getUserSessions)
-                        .DELETE("/user/{userId}", sessionHandler::terminateUserSessions)
-                        .GET("/online", sessionHandler::getOnlineUsers)
-                        .GET("/statistics", sessionHandler::getOnlineStatistics)
-                        .DELETE("/{sessionId}", sessionHandler::terminateSession)
-                        .GET("/{sessionId}", sessionHandler::getSessionById))
+                .path(
+                        "/auth/v1/sessions",
+                        builder -> builder.GET("/user/{userId}", sessionHandler::getUserSessions)
+                                .DELETE("/user/{userId}", sessionHandler::terminateUserSessions)
+                                .GET("/online", sessionHandler::getOnlineUsers)
+                                .GET("/statistics", sessionHandler::getOnlineStatistics)
+                                .DELETE("/{sessionId}", sessionHandler::terminateSession)
+                                .GET("/{sessionId}", sessionHandler::getSessionById))
                 .build();
     }
 

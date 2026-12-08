@@ -226,15 +226,16 @@ public abstract class AbstractStorageService implements StorageService {
      * @return 文件内容的字节数组
      */
     protected Mono<byte[]> downloadFileAsBytes(String bucketName, String fileName) {
-        return download(bucketName, fileName).flatMap(stream -> Mono.fromCallable(() -> stream.readAllBytes())
-                .subscribeOn(BlockingIoSchedulers.storage())
-                .doFinally(s -> {
-                    try {
-                        stream.close();
-                    } catch (Exception e) {
-                        log.warn("关闭输入流异常", e);
-                    }
-                }));
+        return download(bucketName, fileName)
+                .flatMap(stream -> Mono.fromCallable(() -> stream.readAllBytes())
+                        .subscribeOn(BlockingIoSchedulers.storage())
+                        .doFinally(s -> {
+                            try {
+                                stream.close();
+                            } catch (Exception e) {
+                                log.warn("关闭输入流异常", e);
+                            }
+                        }));
     }
 
     /**

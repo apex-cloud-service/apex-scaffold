@@ -35,7 +35,10 @@ public record HealthReportResponse(
         @Schema(description = "采集范围，当前固定 INSTANCE") String scope,
         @Schema(description = "范围说明：单实例结果不代表全栈") String scopeNotice,
         @Schema(description = "判定规则版本") String ruleVersion,
-        @Schema(description = "总体结论 UP/DEGRADED/DOWN/UNKNOWN") String overallStatus,
+
+        @Schema(description = "总体结论 UP/DEGRADED/DOWN/UNKNOWN")
+        String overallStatus,
+
         @Schema(description = "总体结论说明") String summary,
         @Schema(description = "各状态检查项计数") StatusCounts counts,
         @Schema(description = "分组检查结果") List<HealthGroup> groups) {
@@ -78,7 +81,9 @@ public record HealthReportResponse(
      */
     @Schema(description = "分组检查结果")
     public record HealthGroup(
-            @Schema(description = "分组编码 LIVENESS/DEPENDENCY/BUSINESS_RISK/CAPACITY") String category,
+            @Schema(description = "分组编码 LIVENESS/DEPENDENCY/BUSINESS_RISK/CAPACITY")
+            String category,
+
             @Schema(description = "分组名称") String title,
             @Schema(description = "分组结论（取组内最差状态）") String status,
             @Schema(description = "分组检查项") List<HealthCheckItem> items) {}
@@ -102,7 +107,10 @@ public record HealthReportResponse(
     public record HealthCheckItem(
             @Schema(description = "检查项标识") String id,
             @Schema(description = "检查项名称") String name,
-            @Schema(description = "状态 UP/DEGRADED/DOWN/UNKNOWN/NOT_CONFIGURED") String status,
+
+            @Schema(description = "状态 UP/DEGRADED/DOWN/UNKNOWN/NOT_CONFIGURED")
+            String status,
+
             @Schema(description = "采集范围（INSTANCE）") String scope,
             @Schema(description = "服务名") String service,
             @Schema(description = "实例标识") String instance,

@@ -133,9 +133,14 @@ public class TenantPackageService {
     @Schema(name = "CapabilitySnapshot", description = "租户能力订阅快照（内部端点契约）")
     public record CapabilitySnapshot(
             @Schema(description = "租户编码", example = "T001") String tenantCode,
-            @Schema(description = "租户是否存在（未知租户 fail-closed 返回 false）") boolean exists,
+
+            @Schema(description = "租户是否存在（未知租户 fail-closed 返回 false）")
+            boolean exists,
+
             @Schema(description = "是否不限量租户（仅平台租户可为 true）") boolean unbounded,
-            @Schema(description = "已订阅特性编码（空集合表示未订阅任何能力；全量须 unbounded=true 表达）") java.util.Set<String> features) {}
+
+            @Schema(description = "已订阅特性编码（空集合表示未订阅任何能力；全量须 unbounded=true 表达）")
+            java.util.Set<String> features) {}
 
     /**
      * 按编码查询套餐。

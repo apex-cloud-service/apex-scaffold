@@ -20,35 +20,43 @@ import java.time.LocalDateTime;
 @Schema(name = "KbDocumentCleanup", description = "管理端文档清理进度；不暴露租户、对象定位、认领 owner 或密钥")
 public record KnowledgeDocumentCleanupDTO(
         @Schema(
-                        description = "文档 ID；上传失败同样拥有预分配 ID",
-                        example = "1",
-                        type = "integer",
-                        format = "int64",
-                        requiredMode = Schema.RequiredMode.REQUIRED)
-                Long documentId,
-        @Schema(description = "文档标题", example = "产品需求说明书.docx") String title,
+                description = "文档 ID；上传失败同样拥有预分配 ID",
+                example = "1",
+                type = "integer",
+                format = "int64",
+                requiredMode = Schema.RequiredMode.REQUIRED)
+        Long documentId,
+
+        @Schema(description = "文档标题", example = "产品需求说明书.docx")
+        String title,
+
         @Schema(
-                        description = "清理状态",
-                        example = "PROCESSING",
-                        allowableValues = {"PENDING", "PROCESSING", "COMPLETED", "FAILED"},
-                        requiredMode = Schema.RequiredMode.REQUIRED)
-                String status,
-        @Schema(description = "安全错误摘要；无错误时为 null", example = "对象定位快照缺失") String errorMessage,
+                description = "清理状态",
+                example = "PROCESSING",
+                allowableValues = {"PENDING", "PROCESSING", "COMPLETED", "FAILED"},
+                requiredMode = Schema.RequiredMode.REQUIRED)
+        String status,
+
+        @Schema(description = "安全错误摘要；无错误时为 null", example = "对象定位快照缺失")
+        String errorMessage,
+
         @Schema(
-                        description = "累计清理尝试次数",
-                        example = "2",
-                        type = "integer",
-                        format = "int32",
-                        requiredMode = Schema.RequiredMode.REQUIRED)
-                int attempts,
+                description = "累计清理尝试次数",
+                example = "2",
+                type = "integer",
+                format = "int32",
+                requiredMode = Schema.RequiredMode.REQUIRED)
+        int attempts,
+
         @Schema(description = "最近变更时间", example = "2026-11-22T10:15:30", type = "string", format = "date-time")
-                LocalDateTime updatedAt,
+        LocalDateTime updatedAt,
+
         @Schema(
-                        description = "下次自动重试时间；清理完成或达到重试上限时为 null，tombstone 仍按内部复核周期定向清理",
-                        example = "2026-11-22T11:15:30",
-                        type = "string",
-                        format = "date-time")
-                LocalDateTime nextRetryAt) {
+                description = "下次自动重试时间；清理完成或达到重试上限时为 null，tombstone 仍按内部复核周期定向清理",
+                example = "2026-11-22T11:15:30",
+                type = "string",
+                format = "date-time")
+        LocalDateTime nextRetryAt) {
 
     /**
      * 将领域清理凭证映射为管理端展示 DTO。

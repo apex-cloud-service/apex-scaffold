@@ -213,20 +213,22 @@ public class UserHandler extends BaseHandler {
             saveResponse = false)
     public Mono<ServerResponse> listUsers(ServerRequest request) {
         String traceId = TraceIdUtil.getTraceId();
-        return requestHandlerUtil.handleRequestBody(request, PageRequest.class).flatMap(body -> userService
-                .findPage(body.getPageNum(), body.getPageSize(), body.getOrderBy(), body.getIsAsc())
-                .map(data -> {
-                    PageResponse<UserDTO> response = new PageResponse<>();
-                    response.setList(userAssembler.toDTOList(data.getList()));
-                    response.setTotal(data.getTotal());
-                    response.setPageNum(data.getPageNum());
-                    response.setPageSize(data.getPageSize());
-                    response.setPages(data.getPages());
-                    response.setHasNext(data.getHasNext());
-                    return response;
-                })
-                .map(data -> Result.success(data, traceId))
-                .flatMap(this::buildOk));
+        return requestHandlerUtil
+                .handleRequestBody(request, PageRequest.class)
+                .flatMap(body -> userService
+                        .findPage(body.getPageNum(), body.getPageSize(), body.getOrderBy(), body.getIsAsc())
+                        .map(data -> {
+                            PageResponse<UserDTO> response = new PageResponse<>();
+                            response.setList(userAssembler.toDTOList(data.getList()));
+                            response.setTotal(data.getTotal());
+                            response.setPageNum(data.getPageNum());
+                            response.setPageSize(data.getPageSize());
+                            response.setPages(data.getPages());
+                            response.setHasNext(data.getHasNext());
+                            return response;
+                        })
+                        .map(data -> Result.success(data, traceId))
+                        .flatMap(this::buildOk));
     }
 
     /**

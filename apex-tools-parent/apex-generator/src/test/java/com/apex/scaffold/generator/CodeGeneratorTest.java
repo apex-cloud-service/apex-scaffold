@@ -132,9 +132,7 @@ class CodeGeneratorTest {
     @Test
     @DisplayName("tenantAware - 开启后实体、PO 与迁移统一生成租户字段")
     void tenantAware_RendersTenantIsolationContract() throws Exception {
-        TableDefinition tenantDefinition = new ObjectMapper()
-                .readValue(
-                        """
+        TableDefinition tenantDefinition = new ObjectMapper().readValue("""
                 {
                   "module": "order",
                   "entityName": "Order",
@@ -145,8 +143,7 @@ class CodeGeneratorTest {
                     {"name": "orderName", "type": "String", "comment": "订单名称", "required": true}
                   ]
                 }
-                """,
-                        TableDefinition.class);
+                """, TableDefinition.class);
 
         new CodeGenerator().generate(tenantDefinition, tempDir, 8);
 
@@ -167,9 +164,7 @@ class CodeGeneratorTest {
     @Test
     @DisplayName("stateMachine - 开启后生成实体流转、应用服务与测试骨架")
     void stateMachine_RendersEntityServiceAndTestContract() throws Exception {
-        TableDefinition statefulDefinition = new ObjectMapper()
-                .readValue(
-                        """
+        TableDefinition statefulDefinition = new ObjectMapper().readValue("""
                 {
                   "module": "order",
                   "entityName": "Order",
@@ -188,8 +183,7 @@ class CodeGeneratorTest {
                     {"name": "status", "type": "String", "comment": "订单状态", "required": true}
                   ]
                 }
-                """,
-                        TableDefinition.class);
+                """, TableDefinition.class);
 
         List<String> files = new CodeGenerator().generate(statefulDefinition, tempDir, 9);
 
@@ -447,9 +441,7 @@ class CodeGeneratorTest {
     }
 
     private static TableDefinition statefulDefinition() throws Exception {
-        return new ObjectMapper()
-                .readValue(
-                        """
+        return new ObjectMapper().readValue("""
                 {
                   "module": "order",
                   "entityName": "Order",
@@ -467,8 +459,7 @@ class CodeGeneratorTest {
                     {"name": "status", "type": "String", "comment": "订单状态", "required": true}
                   ]
                 }
-                """,
-                        TableDefinition.class);
+                """, TableDefinition.class);
     }
 
     /**

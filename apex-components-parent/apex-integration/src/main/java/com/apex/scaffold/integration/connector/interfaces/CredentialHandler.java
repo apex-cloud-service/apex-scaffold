@@ -161,9 +161,10 @@ public class CredentialHandler {
         return request.bodyToMono(CredentialRegisterRequest.class)
                 .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体不能为空")))
                 .flatMap(body -> IntegrationResponses.validate(body, validator))
-                .flatMap(body -> IntegrationResponses.currentTenant(request).flatMap(tenantId -> manageService
-                        .register(tenantId, body.getCredentialKey(), body.getCredentialType(), body.getSecret())
-                        .map(CredentialResponse::from)))
+                .flatMap(body -> IntegrationResponses.currentTenant(request)
+                        .flatMap(tenantId -> manageService
+                                .register(tenantId, body.getCredentialKey(), body.getCredentialType(), body.getSecret())
+                                .map(CredentialResponse::from)))
                 .flatMap(response -> ServerResponse.ok().bodyValue(Result.success(response)))
                 .onErrorResume(IntegrationResponses::error);
     }
@@ -213,9 +214,10 @@ public class CredentialHandler {
         return request.bodyToMono(CredentialRotateRequest.class)
                 .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体不能为空")))
                 .flatMap(body -> IntegrationResponses.validate(body, validator))
-                .flatMap(body -> IntegrationResponses.currentTenant(request).flatMap(tenantId -> manageService
-                        .rotate(tenantId, Long.valueOf(request.pathVariable("id")), body.getSecret())
-                        .map(CredentialResponse::from)))
+                .flatMap(body -> IntegrationResponses.currentTenant(request)
+                        .flatMap(tenantId -> manageService
+                                .rotate(tenantId, Long.valueOf(request.pathVariable("id")), body.getSecret())
+                                .map(CredentialResponse::from)))
                 .flatMap(response -> ServerResponse.ok().bodyValue(Result.success(response)))
                 .onErrorResume(IntegrationResponses::error);
     }

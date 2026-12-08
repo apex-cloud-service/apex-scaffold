@@ -171,12 +171,12 @@ public class DataSourcePoolManager {
      * @return 限流后的信号
      */
     private <T> Mono<T> limitConcurrency(Mono<T> source) {
-        return source.defer(
-                () -> Mono.fromCallable(() -> connectionGate.tryAcquire(GATE_ACQUIRE_SECONDS, TimeUnit.SECONDS))
-                        .subscribeOn(BlockingIoSchedulers.jdbc())
-                        .flatMap(acquired -> acquired
-                                ? source.doFinally(signal -> connectionGate.release())
-                                : Mono.error(new BusinessException(ResultCode.SYSTEM_BUSY, "代码生成数据源连接繁忙，请稍后重试"))));
+        return source.defer(() -> Mono.fromCallable(
+                        () -> connectionGate.tryAcquire(GATE_ACQUIRE_SECONDS, TimeUnit.SECONDS))
+                .subscribeOn(BlockingIoSchedulers.jdbc())
+                .flatMap(acquired -> acquired
+                        ? source.doFinally(signal -> connectionGate.release())
+                        : Mono.error(new BusinessException(ResultCode.SYSTEM_BUSY, "代码生成数据源连接繁忙，请稍后重试"))));
     }
 
     /**

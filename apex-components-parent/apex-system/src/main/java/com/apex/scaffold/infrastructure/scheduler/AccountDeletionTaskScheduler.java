@@ -54,10 +54,11 @@ public class AccountDeletionTaskScheduler {
         LocalDateTime staleBefore = LocalDateTime.now().minusMinutes(10);
         Mono.fromCallable(() -> taskMapper.findNextCandidate(staleBefore))
                 .subscribeOn(jdbc())
-                .flatMap(candidate -> claim(candidate, staleBefore).flatMap(claimed -> accountDeletionPort
-                        .cleanup(new AccountDeletionPort.DeletionTask(claimed.getId(), claimed.getUserId()))
-                        .then(markCompleted(claimed.getId()))
-                        .onErrorResume(error -> markFailed(claimed.getId(), error))))
+                .flatMap(candidate -> claim(candidate, staleBefore)
+                        .flatMap(claimed -> accountDeletionPort
+                                .cleanup(new AccountDeletionPort.DeletionTask(claimed.getId(), claimed.getUserId()))
+                                .then(markCompleted(claimed.getId()))
+                                .onErrorResume(error -> markFailed(claimed.getId(), error))))
                 .subscribe(null, error -> log.error("账号注销异步清理调度失败", error));
     }
 

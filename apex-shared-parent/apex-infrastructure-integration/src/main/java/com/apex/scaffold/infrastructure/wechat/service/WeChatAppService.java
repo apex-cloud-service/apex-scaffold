@@ -440,38 +440,40 @@ public class WeChatAppService {
      */
     public Mono<Map<String, Object>> getPhoneNumber(String phoneCode) {
         log.info("获取微信手机号, phoneCode: {}", phoneCode);
-        return getGlobalAccessToken().flatMap(accessToken -> webClient
-                .post()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/wxa/business/getuserphonenumber")
-                        .queryParam("access_token", accessToken)
-                        .build())
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(Map.of("code", phoneCode))
-                .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
-                .map(result -> WeChatApiResponse.from(result).requireSuccess("获取微信手机号"))
-                .map(result -> {
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> phoneInfo = (Map<String, Object>) result.get("phone_info");
-                    if (phoneInfo == null) {
-                        log.error("微信手机号接口返回数据中缺少 phone_info 字段");
-                        throw new WeChatApiException(-1, "获取手机号失败：响应中缺少 phone_info");
-                    }
-                    String phoneNumber = (String) phoneInfo.get("purePhoneNumber");
-                    String countryCode = (String) phoneInfo.get("countryCode");
-                    log.info("获取微信手机号成功");
-                    Map<String, Object> phoneResult = new java.util.HashMap<>();
-                    phoneResult.put("phone", phoneNumber != null ? phoneNumber : (String) phoneInfo.get("phoneNumber"));
-                    if (countryCode != null) {
-                        phoneResult.put("countryCode", countryCode);
-                    }
-                    return phoneResult;
-                })
-                .doOnError(e -> {
-                    if (!(e instanceof WeChatApiException)) {
-                        log.error("获取微信手机号请求失败", e);
-                    }
-                }));
+        return getGlobalAccessToken()
+                .flatMap(accessToken -> webClient
+                        .post()
+                        .uri(uriBuilder -> uriBuilder
+                                .path("/wxa/business/getuserphonenumber")
+                                .queryParam("access_token", accessToken)
+                                .build())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .bodyValue(Map.of("code", phoneCode))
+                        .retrieve()
+                        .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                        .map(result -> WeChatApiResponse.from(result).requireSuccess("获取微信手机号"))
+                        .map(result -> {
+                            @SuppressWarnings("unchecked")
+                            Map<String, Object> phoneInfo = (Map<String, Object>) result.get("phone_info");
+                            if (phoneInfo == null) {
+                                log.error("微信手机号接口返回数据中缺少 phone_info 字段");
+                                throw new WeChatApiException(-1, "获取手机号失败：响应中缺少 phone_info");
+                            }
+                            String phoneNumber = (String) phoneInfo.get("purePhoneNumber");
+                            String countryCode = (String) phoneInfo.get("countryCode");
+                            log.info("获取微信手机号成功");
+                            Map<String, Object> phoneResult = new java.util.HashMap<>();
+                            phoneResult.put(
+                                    "phone", phoneNumber != null ? phoneNumber : (String) phoneInfo.get("phoneNumber"));
+                            if (countryCode != null) {
+                                phoneResult.put("countryCode", countryCode);
+                            }
+                            return phoneResult;
+                        })
+                        .doOnError(e -> {
+                            if (!(e instanceof WeChatApiException)) {
+                                log.error("获取微信手机号请求失败", e);
+                            }
+                        }));
     }
 }

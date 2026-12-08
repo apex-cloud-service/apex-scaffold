@@ -82,10 +82,12 @@ public class InternalOpenAppRegistryHandler {
         @ApiResponse(responseCode = "403", description = FORBIDDEN_DESC)
     })
     public Mono<ServerResponse> create(ServerRequest request) {
-        return trusted(request, identity -> request.bodyToMono(OpenAppRegistrationRequest.class)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体缺失")))
-                .flatMap(body -> registry.create(body))
-                .flatMap(this::ok));
+        return trusted(
+                request,
+                identity -> request.bodyToMono(OpenAppRegistrationRequest.class)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体缺失")))
+                        .flatMap(body -> registry.create(body))
+                        .flatMap(this::ok));
     }
 
     /**
@@ -124,10 +126,12 @@ public class InternalOpenAppRegistryHandler {
         @ApiResponse(responseCode = "403", description = FORBIDDEN_DESC)
     })
     public Mono<ServerResponse> update(ServerRequest request) {
-        return trusted(request, identity -> request.bodyToMono(OpenAppRegistrationRequest.class)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体缺失")))
-                .flatMap(body -> registry.update(request.pathVariable("clientId"), body))
-                .flatMap(this::ok));
+        return trusted(
+                request,
+                identity -> request.bodyToMono(OpenAppRegistrationRequest.class)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体缺失")))
+                        .flatMap(body -> registry.update(request.pathVariable("clientId"), body))
+                        .flatMap(this::ok));
     }
 
     /**
@@ -158,8 +162,9 @@ public class InternalOpenAppRegistryHandler {
         @ApiResponse(responseCode = "403", description = FORBIDDEN_DESC)
     })
     public Mono<ServerResponse> get(ServerRequest request) {
-        return trusted(request, identity -> registry.get(request.pathVariable("clientId"))
-                .flatMap(this::ok));
+        return trusted(
+                request,
+                identity -> registry.get(request.pathVariable("clientId")).flatMap(this::ok));
     }
 
     /**
@@ -237,10 +242,12 @@ public class InternalOpenAppRegistryHandler {
         @ApiResponse(responseCode = "403", description = FORBIDDEN_DESC)
     })
     public Mono<ServerResponse> status(ServerRequest request) {
-        return trusted(request, identity -> request.bodyToMono(OpenAppStatusRequest.class)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体缺失")))
-                .flatMap(body -> registry.status(request.pathVariable("clientId"), body.getEnabled()))
-                .flatMap(this::ok));
+        return trusted(
+                request,
+                identity -> request.bodyToMono(OpenAppStatusRequest.class)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体缺失")))
+                        .flatMap(body -> registry.status(request.pathVariable("clientId"), body.getEnabled()))
+                        .flatMap(this::ok));
     }
 
     /**
@@ -271,8 +278,10 @@ public class InternalOpenAppRegistryHandler {
         @ApiResponse(responseCode = "403", description = FORBIDDEN_DESC)
     })
     public Mono<ServerResponse> rotateSecret(ServerRequest request) {
-        return trusted(request, identity -> registry.rotateSecret(request.pathVariable("clientId"))
-                .flatMap(this::ok));
+        return trusted(
+                request,
+                identity ->
+                        registry.rotateSecret(request.pathVariable("clientId")).flatMap(this::ok));
     }
 
     /**
@@ -300,8 +309,9 @@ public class InternalOpenAppRegistryHandler {
         @ApiResponse(responseCode = "403", description = FORBIDDEN_DESC)
     })
     public Mono<ServerResponse> delete(ServerRequest request) {
-        return trusted(request, identity -> registry.delete(request.pathVariable("clientId"))
-                .then(ok(Result.success())));
+        return trusted(
+                request,
+                identity -> registry.delete(request.pathVariable("clientId")).then(ok(Result.success())));
     }
 
     /**
@@ -333,10 +343,12 @@ public class InternalOpenAppRegistryHandler {
         @ApiResponse(responseCode = "403", description = FORBIDDEN_DESC)
     })
     public Mono<ServerResponse> importApp(ServerRequest request) {
-        return trusted(request, identity -> request.bodyToMono(OpenAppImportRequest.class)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体缺失")))
-                .flatMap(body -> registry.importApp(body))
-                .flatMap(this::ok));
+        return trusted(
+                request,
+                identity -> request.bodyToMono(OpenAppImportRequest.class)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体缺失")))
+                        .flatMap(body -> registry.importApp(body))
+                        .flatMap(this::ok));
     }
 
     private <T> Mono<ServerResponse> trusted(

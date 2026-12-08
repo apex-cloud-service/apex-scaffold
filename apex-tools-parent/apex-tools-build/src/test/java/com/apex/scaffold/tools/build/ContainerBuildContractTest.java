@@ -32,20 +32,17 @@ class ContainerBuildContractTest {
     void incompleteOrIncorrectPomCopiesFail(String scenario) throws Exception {
         MavenModuleInventory.Inventory inventory = inventory();
         String copies = "COPY pom.xml .\nCOPY group/pom.xml group/\n";
-        String content =
-                switch (scenario) {
-                    case "missing" -> copies + offline();
-                    case "late" -> copies + offline() + "COPY group/child/pom.xml group/child/\n";
-                    case "duplicate" -> copies
-                            + "COPY group/child/pom.xml group/child/\nCOPY group/child/pom.xml group/child/\n"
-                            + offline();
-                    case "extra" -> copies + "COPY group/child/pom.xml group/child/\nCOPY stale/pom.xml stale/\n"
-                            + offline();
-                    case "wrong-destination" -> copies + "COPY group/child/pom.xml group/\n" + offline();
-                    case "no-boundary" -> copies + "COPY group/child/pom.xml group/child/\n";
-                    case "early-source" -> copies + "COPY group/child/pom.xml group/child/\nCOPY . .\n" + offline();
-                    default -> throw new IllegalArgumentException(scenario);
-                };
+        String content = switch (scenario) {
+            case "missing" -> copies + offline();
+            case "late" -> copies + offline() + "COPY group/child/pom.xml group/child/\n";
+            case "duplicate" ->
+                copies + "COPY group/child/pom.xml group/child/\nCOPY group/child/pom.xml group/child/\n" + offline();
+            case "extra" -> copies + "COPY group/child/pom.xml group/child/\nCOPY stale/pom.xml stale/\n" + offline();
+            case "wrong-destination" -> copies + "COPY group/child/pom.xml group/\n" + offline();
+            case "no-boundary" -> copies + "COPY group/child/pom.xml group/child/\n";
+            case "early-source" -> copies + "COPY group/child/pom.xml group/child/\nCOPY . .\n" + offline();
+            default -> throw new IllegalArgumentException(scenario);
+        };
         Path file = containerfile(content);
         assertThrows(
                 AssertionError.class, () -> ContainerBuildContract.assertPomCopies(inventory, Files.readString(file)));
@@ -61,15 +58,15 @@ class ContainerBuildContractTest {
     @ParameterizedTest
     @ValueSource(strings = {"missing-directory", "missing-jar", "early", "wrong-jar", "reexcluded"})
     void incompletePrebuiltAllowlistFails(String scenario) throws Exception {
-        String content =
-                switch (scenario) {
-                    case "missing-directory" -> "**/target\n**/classes\n!aggregate/target/aggregate-*.jar\n";
-                    case "missing-jar" -> "**/target\n**/classes\n!aggregate/target/\n";
-                    case "early" -> "!aggregate/target/\n!aggregate/target/aggregate-*.jar\n**/target\n**/classes\n";
-                    case "wrong-jar" -> "**/target\n**/classes\n!aggregate/target/\n!aggregate/target/gateway-*.jar\n";
-                    case "reexcluded" -> "**/target\n**/classes\n!aggregate/target/\n!aggregate/target/aggregate-*.jar\naggregate/target/\n";
-                    default -> throw new IllegalArgumentException(scenario);
-                };
+        String content = switch (scenario) {
+            case "missing-directory" -> "**/target\n**/classes\n!aggregate/target/aggregate-*.jar\n";
+            case "missing-jar" -> "**/target\n**/classes\n!aggregate/target/\n";
+            case "early" -> "!aggregate/target/\n!aggregate/target/aggregate-*.jar\n**/target\n**/classes\n";
+            case "wrong-jar" -> "**/target\n**/classes\n!aggregate/target/\n!aggregate/target/gateway-*.jar\n";
+            case "reexcluded" ->
+                "**/target\n**/classes\n!aggregate/target/\n!aggregate/target/aggregate-*.jar\naggregate/target/\n";
+            default -> throw new IllegalArgumentException(scenario);
+        };
         Path file = ignore(content);
         AssertionError error = assertThrows(
                 AssertionError.class,

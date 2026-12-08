@@ -59,27 +59,29 @@ public class RequirePermissionAspect {
         Class<?> returnType = signature.getReturnType();
 
         if (Mono.class.isAssignableFrom(returnType)) {
-            return authorize(requirePermission).flatMap(user -> Mono.defer(() -> {
-                        try {
-                            return (Mono<?>) joinPoint.proceed();
-                        } catch (Throwable e) {
-                            return Mono.error(e);
-                        }
-                    })
-                    .transformDeferred(mono -> TenantContext.withTenant(mono))
-                    .contextWrite(TenantContext.withTenant(user.tenantId())));
+            return authorize(requirePermission)
+                    .flatMap(user -> Mono.defer(() -> {
+                                try {
+                                    return (Mono<?>) joinPoint.proceed();
+                                } catch (Throwable e) {
+                                    return Mono.error(e);
+                                }
+                            })
+                            .transformDeferred(mono -> TenantContext.withTenant(mono))
+                            .contextWrite(TenantContext.withTenant(user.tenantId())));
         }
 
         if (Flux.class.isAssignableFrom(returnType)) {
-            return authorize(requirePermission).flatMapMany(user -> Flux.defer(() -> {
-                        try {
-                            return (Flux<?>) joinPoint.proceed();
-                        } catch (Throwable e) {
-                            return Flux.error(e);
-                        }
-                    })
-                    .transformDeferred(flux -> TenantContext.withTenant(flux))
-                    .contextWrite(TenantContext.withTenant(user.tenantId())));
+            return authorize(requirePermission)
+                    .flatMapMany(user -> Flux.defer(() -> {
+                                try {
+                                    return (Flux<?>) joinPoint.proceed();
+                                } catch (Throwable e) {
+                                    return Flux.error(e);
+                                }
+                            })
+                            .transformDeferred(flux -> TenantContext.withTenant(flux))
+                            .contextWrite(TenantContext.withTenant(user.tenantId())));
         }
 
         throw new BusinessException(ResultCode.FORBIDDEN);

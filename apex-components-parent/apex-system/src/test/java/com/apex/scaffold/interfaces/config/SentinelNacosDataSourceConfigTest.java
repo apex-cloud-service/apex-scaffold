@@ -46,8 +46,9 @@ class SentinelNacosDataSourceConfigTest {
     @Test
     @DisplayName("enabled=false 时不装配 Nacos 数据源")
     void shouldNotRegisterWhenExplicitlyDisabled() {
-        contextRunner.withPropertyValues("apex.sentinel.nacos.enabled=false").run(context -> assertThat(context)
-                .doesNotHaveBean(SentinelNacosDataSourceConfig.class));
+        contextRunner
+                .withPropertyValues("apex.sentinel.nacos.enabled=false")
+                .run(context -> assertThat(context).doesNotHaveBean(SentinelNacosDataSourceConfig.class));
     }
 
     /**

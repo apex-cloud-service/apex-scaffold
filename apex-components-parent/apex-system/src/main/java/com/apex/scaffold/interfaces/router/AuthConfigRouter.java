@@ -111,111 +111,136 @@ public class AuthConfigRouter {
     @SuppressWarnings("PMD.MethodTooLongRule")
     public RouterFunction<ServerResponse> authConfigRoutes(AuthConfigHandler handler) {
         return SpringdocRouteBuilder.route()
-                .GET("/admin-api/v1/auth/config/jwt", handler::getJwtConfig, ops -> ops.operationId("getJwtConfig")
-                        .summary("查询 JWT 配置")
-                        .tag("后台-认证授权配置")
-                        .response(responseBuilder().responseCode("200").description("查询成功")))
-                .PUT("/admin-api/v1/auth/config/jwt", handler::updateJwtConfig, ops -> ops.operationId(
-                                "updateJwtConfig")
-                        .summary("更新 JWT 配置")
-                        .tag("后台-认证授权配置")
-                        .requestBody(requestBodyBuilder()
-                                .description("JWT 配置更新请求")
-                                .required(true)
-                                .content(Builder.contentBuilder().mediaType(MediaType.APPLICATION_JSON_VALUE)))
-                        .response(responseBuilder().responseCode("200").description("更新成功")))
-                .GET("/admin-api/v1/auth/config/session", handler::getSessionConfig, ops -> ops.operationId(
-                                "getSessionConfig")
-                        .summary("查询会话配置")
-                        .tag("后台-认证授权配置")
-                        .response(responseBuilder().responseCode("200").description("查询成功")))
-                .PUT("/admin-api/v1/auth/config/session", handler::updateSessionConfig, ops -> ops.operationId(
-                                "updateSessionConfig")
-                        .summary("更新会话配置")
-                        .tag("后台-认证授权配置")
-                        .requestBody(requestBodyBuilder()
-                                .description("会话配置更新请求")
-                                .required(true)
-                                .content(Builder.contentBuilder().mediaType(MediaType.APPLICATION_JSON_VALUE)))
-                        .response(responseBuilder().responseCode("200").description("更新成功")))
-                .GET("/admin-api/v1/auth/config/security", handler::getSecurityPolicy, ops -> ops.operationId(
-                                "getSecurityPolicy")
-                        .summary("查询安全策略")
-                        .tag("后台-认证授权配置")
-                        .response(responseBuilder().responseCode("200").description("查询成功")))
-                .PUT("/admin-api/v1/auth/config/security", handler::updateSecurityPolicy, ops -> ops.operationId(
-                                "updateSecurityPolicy")
-                        .summary("更新安全策略")
-                        .tag("后台-认证授权配置")
-                        .requestBody(requestBodyBuilder()
-                                .description("安全策略配置更新请求")
-                                .required(true)
-                                .content(Builder.contentBuilder().mediaType(MediaType.APPLICATION_JSON_VALUE)))
-                        .response(responseBuilder().responseCode("200").description("更新成功")))
-                .POST("/admin-api/v1/auth/config/permissions/sync", handler::syncPermissions, ops -> ops.operationId(
-                                "syncPermissions")
-                        .summary("同步权限码")
-                        .tag("后台-认证授权配置")
-                        .response(responseBuilder().responseCode("200").description("同步成功")))
-                .GET("/admin-api/v1/auth/config/sessions", handler::listOnlineSessions, ops -> ops.operationId(
-                                "listOnlineSessionsAlias")
-                        .summary("查询在线会话列表")
-                        .tag("后台-认证授权配置")
-                        .parameter(parameterBuilder()
-                                .name("page")
-                                .description("页码")
-                                .in(ParameterIn.QUERY)
-                                .example("1"))
-                        .parameter(parameterBuilder()
-                                .name("size")
-                                .description("每页数量")
-                                .in(ParameterIn.QUERY)
-                                .example("20"))
-                        .response(responseBuilder().responseCode("200").description("查询成功")))
-                .POST("/admin-api/v1/auth/config/sessions/kickout", handler::kickoutSession, ops -> ops.operationId(
-                                "kickoutSessionAlias")
-                        .summary("踢出会话")
-                        .tag("后台-认证授权配置")
-                        .response(responseBuilder().responseCode("200").description("踢出成功")))
-                .GET("/admin-api/v1/auth/config/login-logs", handler::listLoginLogs, ops -> ops.operationId(
-                                "listLoginLogsAlias")
-                        .summary("查询登录日志列表")
-                        .tag("后台-认证授权配置")
-                        .parameter(parameterBuilder()
-                                .name("page")
-                                .description("页码")
-                                .in(ParameterIn.QUERY)
-                                .example("1"))
-                        .parameter(parameterBuilder()
-                                .name("size")
-                                .description("每页数量")
-                                .in(ParameterIn.QUERY)
-                                .example("20"))
-                        .parameter(parameterBuilder()
-                                .name("username")
-                                .description("登录账号")
-                                .in(ParameterIn.QUERY))
-                        .parameter(parameterBuilder()
-                                .name("status")
-                                .description("登录状态")
-                                .in(ParameterIn.QUERY))
-                        .response(responseBuilder().responseCode("200").description("查询成功")))
-                .GET("/admin-api/v1/auth/config/permissions", handler::listPermissions, ops -> ops.operationId(
-                                "listPermissionsAlias")
-                        .summary("查询权限列表")
-                        .tag("后台-认证授权配置")
-                        .response(responseBuilder().responseCode("200").description("查询成功")))
-                .POST("/admin-api/v1/auth/config/jwt/test", handler::testJwtConfig, ops -> ops.operationId(
-                                "testJwtConfig")
-                        .summary("测试 JWT 配置")
-                        .description("根据指定的 JWT 配置生成、验证和解码 Token，用于测试 JWT 配置的正确性")
-                        .tag("后台-认证授权配置")
-                        .requestBody(requestBodyBuilder()
-                                .description("JWT 测试请求参数")
-                                .required(true)
-                                .content(Builder.contentBuilder().mediaType(MediaType.APPLICATION_JSON_VALUE)))
-                        .response(responseBuilder().responseCode("200").description("测试成功，返回生成的 Token 及验证结果"))
-                        .response(responseBuilder().responseCode("400").description("测试失败，配置错误或参数无效")))
+                .GET(
+                        "/admin-api/v1/auth/config/jwt",
+                        handler::getJwtConfig,
+                        ops -> ops.operationId("getJwtConfig")
+                                .summary("查询 JWT 配置")
+                                .tag("后台-认证授权配置")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .PUT(
+                        "/admin-api/v1/auth/config/jwt",
+                        handler::updateJwtConfig,
+                        ops -> ops.operationId("updateJwtConfig")
+                                .summary("更新 JWT 配置")
+                                .tag("后台-认证授权配置")
+                                .requestBody(requestBodyBuilder()
+                                        .description("JWT 配置更新请求")
+                                        .required(true)
+                                        .content(Builder.contentBuilder().mediaType(MediaType.APPLICATION_JSON_VALUE)))
+                                .response(responseBuilder().responseCode("200").description("更新成功")))
+                .GET(
+                        "/admin-api/v1/auth/config/session",
+                        handler::getSessionConfig,
+                        ops -> ops.operationId("getSessionConfig")
+                                .summary("查询会话配置")
+                                .tag("后台-认证授权配置")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .PUT(
+                        "/admin-api/v1/auth/config/session",
+                        handler::updateSessionConfig,
+                        ops -> ops.operationId("updateSessionConfig")
+                                .summary("更新会话配置")
+                                .tag("后台-认证授权配置")
+                                .requestBody(requestBodyBuilder()
+                                        .description("会话配置更新请求")
+                                        .required(true)
+                                        .content(Builder.contentBuilder().mediaType(MediaType.APPLICATION_JSON_VALUE)))
+                                .response(responseBuilder().responseCode("200").description("更新成功")))
+                .GET(
+                        "/admin-api/v1/auth/config/security",
+                        handler::getSecurityPolicy,
+                        ops -> ops.operationId("getSecurityPolicy")
+                                .summary("查询安全策略")
+                                .tag("后台-认证授权配置")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .PUT(
+                        "/admin-api/v1/auth/config/security",
+                        handler::updateSecurityPolicy,
+                        ops -> ops.operationId("updateSecurityPolicy")
+                                .summary("更新安全策略")
+                                .tag("后台-认证授权配置")
+                                .requestBody(requestBodyBuilder()
+                                        .description("安全策略配置更新请求")
+                                        .required(true)
+                                        .content(Builder.contentBuilder().mediaType(MediaType.APPLICATION_JSON_VALUE)))
+                                .response(responseBuilder().responseCode("200").description("更新成功")))
+                .POST(
+                        "/admin-api/v1/auth/config/permissions/sync",
+                        handler::syncPermissions,
+                        ops -> ops.operationId("syncPermissions")
+                                .summary("同步权限码")
+                                .tag("后台-认证授权配置")
+                                .response(responseBuilder().responseCode("200").description("同步成功")))
+                .GET(
+                        "/admin-api/v1/auth/config/sessions",
+                        handler::listOnlineSessions,
+                        ops -> ops.operationId("listOnlineSessionsAlias")
+                                .summary("查询在线会话列表")
+                                .tag("后台-认证授权配置")
+                                .parameter(parameterBuilder()
+                                        .name("page")
+                                        .description("页码")
+                                        .in(ParameterIn.QUERY)
+                                        .example("1"))
+                                .parameter(parameterBuilder()
+                                        .name("size")
+                                        .description("每页数量")
+                                        .in(ParameterIn.QUERY)
+                                        .example("20"))
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .POST(
+                        "/admin-api/v1/auth/config/sessions/kickout",
+                        handler::kickoutSession,
+                        ops -> ops.operationId("kickoutSessionAlias")
+                                .summary("踢出会话")
+                                .tag("后台-认证授权配置")
+                                .response(responseBuilder().responseCode("200").description("踢出成功")))
+                .GET(
+                        "/admin-api/v1/auth/config/login-logs",
+                        handler::listLoginLogs,
+                        ops -> ops.operationId("listLoginLogsAlias")
+                                .summary("查询登录日志列表")
+                                .tag("后台-认证授权配置")
+                                .parameter(parameterBuilder()
+                                        .name("page")
+                                        .description("页码")
+                                        .in(ParameterIn.QUERY)
+                                        .example("1"))
+                                .parameter(parameterBuilder()
+                                        .name("size")
+                                        .description("每页数量")
+                                        .in(ParameterIn.QUERY)
+                                        .example("20"))
+                                .parameter(parameterBuilder()
+                                        .name("username")
+                                        .description("登录账号")
+                                        .in(ParameterIn.QUERY))
+                                .parameter(parameterBuilder()
+                                        .name("status")
+                                        .description("登录状态")
+                                        .in(ParameterIn.QUERY))
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .GET(
+                        "/admin-api/v1/auth/config/permissions",
+                        handler::listPermissions,
+                        ops -> ops.operationId("listPermissionsAlias")
+                                .summary("查询权限列表")
+                                .tag("后台-认证授权配置")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .POST(
+                        "/admin-api/v1/auth/config/jwt/test",
+                        handler::testJwtConfig,
+                        ops -> ops.operationId("testJwtConfig")
+                                .summary("测试 JWT 配置")
+                                .description("根据指定的 JWT 配置生成、验证和解码 Token，用于测试 JWT 配置的正确性")
+                                .tag("后台-认证授权配置")
+                                .requestBody(requestBodyBuilder()
+                                        .description("JWT 测试请求参数")
+                                        .required(true)
+                                        .content(Builder.contentBuilder().mediaType(MediaType.APPLICATION_JSON_VALUE)))
+                                .response(responseBuilder().responseCode("200").description("测试成功，返回生成的 Token 及验证结果"))
+                                .response(responseBuilder().responseCode("400").description("测试失败，配置错误或参数无效")))
                 .build();
     }
 
@@ -242,10 +267,12 @@ public class AuthConfigRouter {
             beanMethod = "listOauth2Clients")
     public RouterFunction<ServerResponse> legacyOauth2ClientAliasRoutes(AuthConfigHandler handler) {
         return SpringdocRouteBuilder.route()
-                .GET("/admin-api/v1/auth/config/oauth2/clients", handler::listOauth2Clients, ops -> ops.operationId(
-                                "listOAuth2ClientsAlias")
-                        .summary("查询 OAuth2 客户端列表（旧别名，V92 后默认下线）")
-                        .tag("后台-认证授权配置"))
+                .GET(
+                        "/admin-api/v1/auth/config/oauth2/clients",
+                        handler::listOauth2Clients,
+                        ops -> ops.operationId("listOAuth2ClientsAlias")
+                                .summary("查询 OAuth2 客户端列表（旧别名，V92 后默认下线）")
+                                .tag("后台-认证授权配置"))
                 .build();
     }
 }

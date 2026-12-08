@@ -109,35 +109,37 @@ public abstract class AbstractPhoneLoginStrategy implements LoginStrategy {
     @Override
     public Mono<LoginResponse> login(LoginRequest request) {
         String deviceId = request.getDeviceId();
-        return authenticate(request).flatMap(phone -> userService
-                .getByPhone(phone)
-                .flatMap(existing -> postAuthentication(existing, request)
-                        .then(Mono.defer(() -> buildLoginResponse(existing, phone, false, deviceId, request))))
-                .switchIfEmpty(Mono.defer(
-                        () -> userService.assertPhoneRegistrationAllowed(phone).then(Mono.defer(() -> {
-                            AuthTicketPayload payload = new AuthTicketPayload();
-                            payload.setType(AuthTicketType.REGISTRATION);
-                            payload.setDeviceId(deviceId);
-                            payload.setPhone(phone);
-                            // 记录注册来源：注册落库时写入 sys_user.register_channel
-                            payload.setRegisterChannel(
-                                    RegisterChannelResolver.resolve(request).name());
-                            return authTicketService.issue(payload).map(ticket -> {
-                                // 签发与 authTicket 有效期一致的临时 accessToken，
-                                // 确保新用户在注册流程中不会因 Token 缺失而被 401 强制登出
-                                String tempAccessToken = tokenService.generateAccessToken(phone, deviceId);
-                                tokenService.storeAccessToken(
-                                        phone, tempAccessToken, (int) AuthTicketService.EXPIRES_IN_SECONDS);
-                                LoginResponse response = new LoginResponse();
-                                response.setNextAction(AuthNextAction.REGISTER_REQUIRED.name());
-                                response.setAuthTicket(ticket);
-                                response.setAuthTicketExpiresIn(AuthTicketService.EXPIRES_IN_SECONDS);
-                                response.setAccessToken(tempAccessToken);
-                                response.setTokenType("Bearer");
-                                response.setExpiresIn((long) AuthTicketService.EXPIRES_IN_SECONDS);
-                                return response;
-                            });
-                        })))));
+        return authenticate(request)
+                .flatMap(phone -> userService
+                        .getByPhone(phone)
+                        .flatMap(existing -> postAuthentication(existing, request)
+                                .then(Mono.defer(() -> buildLoginResponse(existing, phone, false, deviceId, request))))
+                        .switchIfEmpty(Mono.defer(() -> userService
+                                .assertPhoneRegistrationAllowed(phone)
+                                .then(Mono.defer(() -> {
+                                    AuthTicketPayload payload = new AuthTicketPayload();
+                                    payload.setType(AuthTicketType.REGISTRATION);
+                                    payload.setDeviceId(deviceId);
+                                    payload.setPhone(phone);
+                                    // 记录注册来源：注册落库时写入 sys_user.register_channel
+                                    payload.setRegisterChannel(RegisterChannelResolver.resolve(request)
+                                            .name());
+                                    return authTicketService.issue(payload).map(ticket -> {
+                                        // 签发与 authTicket 有效期一致的临时 accessToken，
+                                        // 确保新用户在注册流程中不会因 Token 缺失而被 401 强制登出
+                                        String tempAccessToken = tokenService.generateAccessToken(phone, deviceId);
+                                        tokenService.storeAccessToken(
+                                                phone, tempAccessToken, (int) AuthTicketService.EXPIRES_IN_SECONDS);
+                                        LoginResponse response = new LoginResponse();
+                                        response.setNextAction(AuthNextAction.REGISTER_REQUIRED.name());
+                                        response.setAuthTicket(ticket);
+                                        response.setAuthTicketExpiresIn(AuthTicketService.EXPIRES_IN_SECONDS);
+                                        response.setAccessToken(tempAccessToken);
+                                        response.setTokenType("Bearer");
+                                        response.setExpiresIn((long) AuthTicketService.EXPIRES_IN_SECONDS);
+                                        return response;
+                                    });
+                                })))));
     }
 
     /**

@@ -254,8 +254,7 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
         @Test
         @DisplayName("提交引导答案应返回成功")
         void submitGuideAnswers_shouldReturnSuccess() {
-            String requestBody =
-                    """
+            String requestBody = """
                     {
                         "scene": "REGISTRATION",
                         "answers": [
@@ -285,8 +284,7 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
         @Test
         @DisplayName("提交空答案列表应返回400")
         void submitEmptyAnswers_shouldReturn400() {
-            String requestBody =
-                    """
+            String requestBody = """
                     {
                         "scene": "REGISTRATION",
                         "answers": []
@@ -333,8 +331,7 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
         @Test
         @DisplayName("未认证用户提交引导答案应返回401")
         void submitGuideAnswers_withoutToken_shouldReturn401() {
-            String requestBody =
-                    """
+            String requestBody = """
                     {
                         "scene": "REGISTRATION",
                         "answers": [
@@ -441,8 +438,7 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
         @Test
         @DisplayName("提交不存在对局的投票应返回404")
         void submitVote_nonexistentBattle_shouldReturn404() {
-            String requestBody =
-                    """
+            String requestBody = """
                     {
                         "selectedPhotoIds": ["photo-001", "photo-002"],
                         "voteTimeMs": 1500,
@@ -471,8 +467,7 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
         @Test
         @DisplayName("提交空照片列表应返回400")
         void submitVote_withEmptyPhotoIds_shouldReturn400() {
-            String requestBody =
-                    """
+            String requestBody = """
                     {
                         "selectedPhotoIds": [],
                         "voteTimeMs": 1500
@@ -691,8 +686,7 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
         @Order(3)
         @DisplayName("步骤3 - 提交引导答案")
         void step3_submitGuideAnswers() {
-            String requestBody =
-                    """
+            String requestBody = """
                     {
                         "scene": "REGISTRATION",
                         "answers": [
@@ -804,14 +798,12 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
          */
         private int submitVote(Long targetBattleId) {
             // 二选一（CHOICE_2 系列）对局必须选择 1 张照片
-            String requestBody = String.format(
-                    """
+            String requestBody = String.format("""
                     {
                         "selectedPhotoIds": ["%s"],
                         "voteTimeMs": 2500,
                         "clientRequestId": "e2e-fullflow-%d"
-                    }""",
-                    battlePhotoIds.get(0), System.currentTimeMillis());
+                    }""", battlePhotoIds.get(0), System.currentTimeMillis());
 
             Map<String, String> antiReplay = antiReplayHeaders();
             return webTestClient

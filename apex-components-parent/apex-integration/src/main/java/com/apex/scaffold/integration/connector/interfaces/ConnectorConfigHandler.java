@@ -174,14 +174,15 @@ public class ConnectorConfigHandler {
                 .switchIfEmpty(Mono.error(new com.apex.scaffold.common.exception.BusinessException(
                         com.apex.scaffold.common.result.ResultCode.PARAM_ERROR, "请求体不能为空")))
                 .flatMap(body -> IntegrationResponses.validate(body, validator))
-                .flatMap(body -> IntegrationResponses.currentTenant(request).flatMap(tenantId -> manageService
-                        .create(
-                                tenantId,
-                                body.getConnectorType(),
-                                body.getConfigKey(),
-                                body.getConfigValue(),
-                                body.getRemark())
-                        .map(ConnectorConfigResponse::from)))
+                .flatMap(body -> IntegrationResponses.currentTenant(request)
+                        .flatMap(tenantId -> manageService
+                                .create(
+                                        tenantId,
+                                        body.getConnectorType(),
+                                        body.getConfigKey(),
+                                        body.getConfigValue(),
+                                        body.getRemark())
+                                .map(ConnectorConfigResponse::from)))
                 .flatMap(response -> ServerResponse.ok().bodyValue(Result.success(response)))
                 .onErrorResume(IntegrationResponses::error);
     }
@@ -228,14 +229,15 @@ public class ConnectorConfigHandler {
                 .switchIfEmpty(Mono.error(new com.apex.scaffold.common.exception.BusinessException(
                         com.apex.scaffold.common.result.ResultCode.PARAM_ERROR, "请求体不能为空")))
                 .flatMap(body -> IntegrationResponses.validate(body, validator))
-                .flatMap(body -> IntegrationResponses.currentTenant(request).flatMap(tenantId -> manageService
-                        .update(
-                                tenantId,
-                                Long.valueOf(request.pathVariable("id")),
-                                body.getConfigValue(),
-                                body.getRemark(),
-                                body.getVersion())
-                        .map(ConnectorConfigResponse::from)))
+                .flatMap(body -> IntegrationResponses.currentTenant(request)
+                        .flatMap(tenantId -> manageService
+                                .update(
+                                        tenantId,
+                                        Long.valueOf(request.pathVariable("id")),
+                                        body.getConfigValue(),
+                                        body.getRemark(),
+                                        body.getVersion())
+                                .map(ConnectorConfigResponse::from)))
                 .flatMap(response -> ServerResponse.ok().bodyValue(Result.success(response)))
                 .onErrorResume(IntegrationResponses::error);
     }

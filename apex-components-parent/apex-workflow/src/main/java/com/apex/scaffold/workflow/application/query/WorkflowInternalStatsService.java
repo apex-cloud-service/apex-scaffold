@@ -38,11 +38,12 @@ public class WorkflowInternalStatsService {
      * @throws IllegalStateException 当可信租户上下文缺失时
      */
     public Mono<Long> countInProgressInstances() {
-        return requireTenant().flatMap(tenant -> Mono.fromCallable(() -> {
-                    Integer count = processInstanceMapper.countByStatus(tenant, STATUS_RUNNING);
-                    return count == null ? 0L : count.longValue();
-                })
-                .subscribeOn(BlockingIoSchedulers.jdbc()));
+        return requireTenant()
+                .flatMap(tenant -> Mono.fromCallable(() -> {
+                            Integer count = processInstanceMapper.countByStatus(tenant, STATUS_RUNNING);
+                            return count == null ? 0L : count.longValue();
+                        })
+                        .subscribeOn(BlockingIoSchedulers.jdbc()));
     }
 
     /**

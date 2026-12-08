@@ -281,8 +281,9 @@ class AuthRegistrationServiceTest {
         prepareGeneratedTokenLogin();
 
         StepVerifier.create(service.register(request)).expectNextCount(1).verifyComplete();
-        verify(userService).create(org.mockito.ArgumentMatchers.argThat(user -> user.getNickName()
-                .matches("Apex用户\\d{8}")));
+        verify(userService)
+                .create(org.mockito.ArgumentMatchers.argThat(
+                        user -> user.getNickName().matches("Apex用户\\d{8}")));
     }
 
     /**

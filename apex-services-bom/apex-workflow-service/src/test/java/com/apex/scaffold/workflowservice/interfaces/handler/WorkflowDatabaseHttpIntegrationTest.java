@@ -57,8 +57,9 @@ class WorkflowDatabaseHttpIntegrationTest {
     /** 为真实验签过滤器配置本测试生成的 RSA 公钥。 */
     @DynamicPropertySource
     static void configureJwtPublicKey(DynamicPropertyRegistry registry) {
-        registry.add("workflow.security.jwt-public-key-base64", () -> Base64.getEncoder()
-                .encodeToString(RSA.getPublic().getEncoded()));
+        registry.add(
+                "workflow.security.jwt-public-key-base64",
+                () -> Base64.getEncoder().encodeToString(RSA.getPublic().getEncoded()));
     }
 
     /** 为指定测试用户签发短期有效的 ACCESS 凭证。 */
@@ -285,14 +286,13 @@ class WorkflowDatabaseHttpIntegrationTest {
                         .findById(5001L);
                 var racingService = new com.apex.scaffold.workflow.application.service.WorkflowService(
                         definitions, instances, racingTasks, racingTransaction(winner));
-                reactor.core.publisher.Mono<Void> result =
-                        switch (operation) {
-                            case "complete" -> racingService.completeTask(5001L, 100L, "race");
-                            case "reject" -> racingService.rejectTask(5001L, 100L, "race");
-                            case "rollback" -> racingService.rollbackToNode(5001L, "previous", 100L, "race");
-                            case "transfer" -> racingService.transferTask(5001L, 200L, 100L, "race");
-                            default -> racingService.delegateTask(5001L, 200L, 100L, "race");
-                        };
+                reactor.core.publisher.Mono<Void> result = switch (operation) {
+                    case "complete" -> racingService.completeTask(5001L, 100L, "race");
+                    case "reject" -> racingService.rejectTask(5001L, 100L, "race");
+                    case "rollback" -> racingService.rollbackToNode(5001L, "previous", 100L, "race");
+                    case "transfer" -> racingService.transferTask(5001L, 200L, 100L, "race");
+                    default -> racingService.delegateTask(5001L, 200L, 100L, "race");
+                };
                 StepVerifier.create(result.contextWrite(TenantContext.withTenant("1")))
                         .expectError(IllegalStateException.class)
                         .verify();

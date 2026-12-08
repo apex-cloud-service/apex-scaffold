@@ -37,9 +37,9 @@ class MethodNotAllowedRouterTest {
     @Test
     @DisplayName("已注册路径使用错误方法时应返回 405")
     void shouldReturn405WhenPathExistsForAnotherMethod() {
-        RouterFunction<ServerResponse> postRoute =
-                route(POST("/api/v1/explore/battles/{battleId}/submit"), request -> ServerResponse.ok()
-                        .build());
+        RouterFunction<ServerResponse> postRoute = route(
+                POST("/api/v1/explore/battles/{battleId}/submit"),
+                request -> ServerResponse.ok().build());
         MethodNotAllowedRouter fallback = new MethodNotAllowedRouter(List.of(postRoute));
 
         WebTestClient.bindToRouterFunction(postRoute.andOther(fallback))
@@ -67,8 +67,9 @@ class MethodNotAllowedRouterTest {
     void shouldNotRecapturePathVariableOnOriginalRequest() {
         RouterFunction<ServerResponse> nestedRoute = nest(
                 org.springframework.web.reactive.function.server.RequestPredicates.path("/api/v1/explore"),
-                route(POST("/battles/{battleId}/submit"), request -> ServerResponse.ok()
-                        .build()));
+                route(
+                        POST("/battles/{battleId}/submit"),
+                        request -> ServerResponse.ok().build()));
         MethodNotAllowedRouter fallback = new MethodNotAllowedRouter(List.of(nestedRoute));
         MockServerWebExchange exchange = MockServerWebExchange.from(
                 MockServerHttpRequest.post("/api/v1/explore/battles/2084564840815366146/submit")

@@ -222,11 +222,13 @@ public class DatabaseConfigRouter {
                         contentType(MediaType.APPLICATION_JSON),
                         handler::generateConfig)
                 .GET("/admin-api/v1/database/current", handler::getCurrentInfo)
-                .path("/admin-api/v1/database/datasources", routes -> routes.GET("", handler::listDataSources)
-                        .POST("", contentType(MediaType.APPLICATION_JSON), handler::createDataSource)
-                        .PUT("/{id}", contentType(MediaType.APPLICATION_JSON), handler::updateDataSource)
-                        .DELETE("/{id}", handler::deleteDataSource)
-                        .GET("/{id}/metrics", handler::getDataSourceMetrics))
+                .path(
+                        "/admin-api/v1/database/datasources",
+                        routes -> routes.GET("", handler::listDataSources)
+                                .POST("", contentType(MediaType.APPLICATION_JSON), handler::createDataSource)
+                                .PUT("/{id}", contentType(MediaType.APPLICATION_JSON), handler::updateDataSource)
+                                .DELETE("/{id}", handler::deleteDataSource)
+                                .GET("/{id}/metrics", handler::getDataSourceMetrics))
                 .build();
     }
 }

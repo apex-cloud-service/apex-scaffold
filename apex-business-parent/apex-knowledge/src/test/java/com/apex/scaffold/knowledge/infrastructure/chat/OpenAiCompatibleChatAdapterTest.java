@@ -47,11 +47,9 @@ class OpenAiCompatibleChatAdapterTest {
 
     @Test
     void streamsDeltasAndStopsAtDone() throws Exception {
-        server.enqueue(
-                new MockResponse()
-                        .setHeader("Content-Type", "text/event-stream")
-                        .setBody(
-                                """
+        server.enqueue(new MockResponse()
+                .setHeader("Content-Type", "text/event-stream")
+                .setBody("""
                         data: {"choices":[{"delta":{"content":"质量方针"}}]}
 
                         data: {"choices":[{"delta":{"content":"是以客户为中心"}}]}
@@ -74,11 +72,9 @@ class OpenAiCompatibleChatAdapterTest {
 
     @Test
     void nonDeltaFramesAreIgnored() {
-        server.enqueue(
-                new MockResponse()
-                        .setHeader("Content-Type", "text/event-stream")
-                        .setBody(
-                                """
+        server.enqueue(new MockResponse()
+                .setHeader("Content-Type", "text/event-stream")
+                .setBody("""
                         data: {"choices":[{"delta":{"role":"assistant"}}]}
 
                         data: {"usage":{"total_tokens":10}}
@@ -117,11 +113,9 @@ class OpenAiCompatibleChatAdapterTest {
 
     @Test
     void sseParseFailureFramesAreSkipped() {
-        server.enqueue(
-                new MockResponse()
-                        .setHeader("Content-Type", "text/event-stream")
-                        .setBody(
-                                """
+        server.enqueue(new MockResponse()
+                .setHeader("Content-Type", "text/event-stream")
+                .setBody("""
                         data: not-json
 
                         data: {"choices":[{"delta":{"content":"可用片段"}}]}

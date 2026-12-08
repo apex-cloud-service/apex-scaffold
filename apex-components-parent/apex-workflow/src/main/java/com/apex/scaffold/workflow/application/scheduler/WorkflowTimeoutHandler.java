@@ -167,15 +167,14 @@ public class WorkflowTimeoutHandler {
 
     private Mono<Void> handleTimeoutTask(Task task) {
         String strategy = task.getTimeoutStrategy() == null ? "ESCALATE" : task.getTimeoutStrategy();
-        Mono<Void> result =
-                switch (strategy) {
-                    case "ESCALATE", "AUTO_COMPLETE" -> workflowService.handleTimeoutTask(task);
-                    case "NOTIFY" -> {
-                        log.info("超时任务仅通知策略尚未接入通知通道，taskId={}", task.getId());
-                        yield Mono.empty();
-                    }
-                    default -> Mono.error(new IllegalArgumentException("未知的超时策略: " + strategy));
-                };
+        Mono<Void> result = switch (strategy) {
+            case "ESCALATE", "AUTO_COMPLETE" -> workflowService.handleTimeoutTask(task);
+            case "NOTIFY" -> {
+                log.info("超时任务仅通知策略尚未接入通知通道，taskId={}", task.getId());
+                yield Mono.empty();
+            }
+            default -> Mono.error(new IllegalArgumentException("未知的超时策略: " + strategy));
+        };
         return result;
     }
 

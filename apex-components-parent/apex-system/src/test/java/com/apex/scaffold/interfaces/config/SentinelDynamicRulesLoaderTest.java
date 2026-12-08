@@ -46,8 +46,7 @@ class SentinelDynamicRulesLoaderTest {
     @DisplayName("应成功加载完整的规则配置文件")
     void shouldLoadCompleteRulesFile() throws IOException {
         // Given
-        String jsonContent =
-                """
+        String jsonContent = """
                 {
                   "flowRules": [
                     {
@@ -113,8 +112,7 @@ class SentinelDynamicRulesLoaderTest {
     @DisplayName("应正确解析流控规则的所有字段")
     void shouldParseAllFlowRuleFields() throws IOException {
         // Given
-        String jsonContent =
-                """
+        String jsonContent = """
                 {
                   "flowRules": [
                     {

@@ -75,8 +75,8 @@ public class UnifiedAuthorizationService {
                     .filter(value -> value.expiresAt() > System.currentTimeMillis()
                             && validAuthorization(value.authorization(), tenant, userId))
                     .map(CachedAuthorization::authorization)
-                    .switchIfEmpty(
-                            Mono.defer(() -> loadAuthorization(tenant, userId).flatMap(data -> cache.set(
+                    .switchIfEmpty(Mono.defer(() -> loadAuthorization(tenant, userId)
+                            .flatMap(data -> cache.set(
                                             key,
                                             new CachedAuthorization(
                                                     data, System.currentTimeMillis() + cacheSeconds * 1000),
@@ -121,14 +121,15 @@ public class UnifiedAuthorizationService {
      * @return 权限实体列表
      */
     public Mono<List<PermissionEntity>> permissions(Long userId) {
-        return query(userId).map(data -> data.permissions().stream()
-                .map(code -> {
-                    PermissionEntity entity = new PermissionEntity();
-                    entity.setCode(code);
-                    entity.setName(code);
-                    return entity;
-                })
-                .toList());
+        return query(userId)
+                .map(data -> data.permissions().stream()
+                        .map(code -> {
+                            PermissionEntity entity = new PermissionEntity();
+                            entity.setCode(code);
+                            entity.setName(code);
+                            return entity;
+                        })
+                        .toList());
     }
 
     /**
@@ -140,20 +141,21 @@ public class UnifiedAuthorizationService {
      * @return 角色实体列表
      */
     public Mono<List<RoleEntity>> roles(Long userId) {
-        return query(userId).map(data -> data.roles().stream()
-                .map(role -> {
-                    RoleEntity entity = new RoleEntity();
-                    entity.setCode(role.code());
-                    entity.setName(role.code());
-                    entity.setStatus(1);
-                    DataScopeType scope = DataScopeType.fromName(role.dataScope());
-                    if (scope == null || scope == DataScopeType.CUSTOM) {
-                        throw new IllegalStateException("Unmapped central data scope");
-                    }
-                    entity.setDataScope(scope);
-                    return entity;
-                })
-                .toList());
+        return query(userId)
+                .map(data -> data.roles().stream()
+                        .map(role -> {
+                            RoleEntity entity = new RoleEntity();
+                            entity.setCode(role.code());
+                            entity.setName(role.code());
+                            entity.setStatus(1);
+                            DataScopeType scope = DataScopeType.fromName(role.dataScope());
+                            if (scope == null || scope == DataScopeType.CUSTOM) {
+                                throw new IllegalStateException("Unmapped central data scope");
+                            }
+                            entity.setDataScope(scope);
+                            return entity;
+                        })
+                        .toList());
     }
 
     /**

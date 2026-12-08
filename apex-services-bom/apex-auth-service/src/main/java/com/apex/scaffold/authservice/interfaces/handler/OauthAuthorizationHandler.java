@@ -311,8 +311,10 @@ public class OauthAuthorizationHandler {
                     + "（HTTP Basic 或表单 client_secret_post）后方可撤销指定令牌，成功返回空 JSON 对象")
     public Mono<ServerResponse> revoke(ServerRequest request) {
         return withClient(
-                "REVOKE", request, (values, clientId, tenant) -> service.revoke(values.get("token"), clientId, tenant)
-                        .then(ok(Map.of())));
+                "REVOKE",
+                request,
+                (values, clientId, tenant) ->
+                        service.revoke(values.get("token"), clientId, tenant).then(ok(Map.of())));
     }
 
     /**
@@ -336,9 +338,11 @@ public class OauthAuthorizationHandler {
             description = "对应 POST /oauth2/introspect 端点（RFC 7662）。需通过客户端凭据校验"
                     + "（HTTP Basic 或表单 client_secret_post）后查询令牌当前状态，返回令牌状态 JSON 响应")
     public Mono<ServerResponse> introspect(ServerRequest request) {
-        return withClient("INTROSPECT", request, (values, clientId, tenant) -> service.introspect(
-                        values.get("token"), clientId, tenant)
-                .flatMap(this::ok));
+        return withClient(
+                "INTROSPECT",
+                request,
+                (values, clientId, tenant) -> service.introspect(values.get("token"), clientId, tenant)
+                        .flatMap(this::ok));
     }
 
     /**

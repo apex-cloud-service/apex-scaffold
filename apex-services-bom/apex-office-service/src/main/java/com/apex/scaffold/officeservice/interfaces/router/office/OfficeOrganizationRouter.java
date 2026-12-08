@@ -70,12 +70,13 @@ public class OfficeOrganizationRouter {
     @Bean
     public RouterFunction<ServerResponse> officeOrganizationRoutes() {
         return RouterFunctions.route()
-                .path(BASE_PATH, builder -> builder.POST(
-                                "/sync", accept(MediaType.APPLICATION_JSON), handler::syncOrganization)
-                        .GET("/mappings/department/{platform}/{externalOrgId}", handler::getDepartmentMapping)
-                        .GET("/mappings/member/{platform}/{externalUserId}", handler::getMemberMapping)
-                        .GET("/mappings", handler::listOrganizationMappings)
-                        .GET("/sync/tasks", handler::listSyncTasks))
+                .path(
+                        BASE_PATH,
+                        builder -> builder.POST("/sync", accept(MediaType.APPLICATION_JSON), handler::syncOrganization)
+                                .GET("/mappings/department/{platform}/{externalOrgId}", handler::getDepartmentMapping)
+                                .GET("/mappings/member/{platform}/{externalUserId}", handler::getMemberMapping)
+                                .GET("/mappings", handler::listOrganizationMappings)
+                                .GET("/sync/tasks", handler::listSyncTasks))
                 .build();
     }
 }

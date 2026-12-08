@@ -313,9 +313,11 @@ class SeataSagaIntegrationTest {
                         + "WHERE c.machine_inst_id=? AND c.service_method='restore' AND f.name=?",
                 xid,
                 forwardState));
-        assertThat(rows).singleElement().satisfies(row -> assertThat(row)
-                .containsEntry("status", "SU")
-                .containsEntry("state_id_compensated_for", row.get("forward_id")));
+        assertThat(rows)
+                .singleElement()
+                .satisfies(row -> assertThat(row)
+                        .containsEntry("status", "SU")
+                        .containsEntry("state_id_compensated_for", row.get("forward_id")));
     }
 
     private static void assertPersistedInstance(Map<String, Object> snapshot, String key) {

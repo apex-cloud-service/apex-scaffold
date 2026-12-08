@@ -301,15 +301,16 @@ final class OpenApiDocumentationCustomizer {
         openApi.setComponents(components);
         registerResponseSchemas(components);
 
-        openApi.getPaths().forEach((path, pathItem) -> pathItem.readOperations().forEach(operation -> {
-            OpenApiOperationContext context = new OpenApiOperationContext(
-                    path,
-                    "/oauth2/authorize".equals(path) ? "oauth2Authorize" : operation.getOperationId(),
-                    operation,
-                    components,
-                    publicPath.test(path));
-            contributors.forEach(contributor -> contributor.contribute(context));
-        }));
+        openApi.getPaths()
+                .forEach((path, pathItem) -> pathItem.readOperations().forEach(operation -> {
+                    OpenApiOperationContext context = new OpenApiOperationContext(
+                            path,
+                            "/oauth2/authorize".equals(path) ? "oauth2Authorize" : operation.getOperationId(),
+                            operation,
+                            components,
+                            publicPath.test(path));
+                    contributors.forEach(contributor -> contributor.contribute(context));
+                }));
     }
 
     /**
@@ -509,8 +510,10 @@ final class OpenApiDocumentationCustomizer {
                 properties.put("scope", new StringSchema().description("client_credentials/password 模式作用域"));
                 yield objectSchema(properties, Set.of("grant_type"));
             }
-            case "oauth2Revoke" -> objectSchema(
-                    Map.of("token", new StringSchema(), "client_id", new StringSchema()), Set.of("token", "client_id"));
+            case "oauth2Revoke" ->
+                objectSchema(
+                        Map.of("token", new StringSchema(), "client_id", new StringSchema()),
+                        Set.of("token", "client_id"));
             case "oauth2Introspect" -> objectSchema(Map.of("token", new StringSchema()), Set.of("token"));
             case "oauth2Consent" -> {
                 StringSchema approved = new StringSchema();

@@ -91,15 +91,16 @@ public class IotRuleHandler {
         return request.bodyToMono(RuleCreateRequest.class)
                 .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体不能为空")))
                 .flatMap(body -> IotResponses.validate(body, validator))
-                .flatMap(body -> IotResponses.currentTenant(request).flatMap(tenantId -> manageService
-                        .create(
-                                tenantId,
-                                body.getRuleName(),
-                                body.getConditionJson(),
-                                body.getActionType(),
-                                body.getActionConfig(),
-                                body.getEnabled() == null || body.getEnabled())
-                        .map(RuleResponse::from)))
+                .flatMap(body -> IotResponses.currentTenant(request)
+                        .flatMap(tenantId -> manageService
+                                .create(
+                                        tenantId,
+                                        body.getRuleName(),
+                                        body.getConditionJson(),
+                                        body.getActionType(),
+                                        body.getActionConfig(),
+                                        body.getEnabled() == null || body.getEnabled())
+                                .map(RuleResponse::from)))
                 .flatMap(response -> ServerResponse.ok().bodyValue(Result.success(response)))
                 .onErrorResume(IotResponses::error);
     }

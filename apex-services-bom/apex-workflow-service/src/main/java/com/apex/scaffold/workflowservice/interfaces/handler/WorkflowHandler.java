@@ -374,9 +374,11 @@ public class WorkflowHandler {
     public Mono<ServerResponse> getInstanceDetail(ServerRequest request) {
         Long instanceId = Long.valueOf(request.pathVariable("instanceId"));
 
-        return workflowQueryService.getInstanceDetail(instanceId).flatMap(data -> ServerResponse.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(Result.success(data)));
+        return workflowQueryService
+                .getInstanceDetail(instanceId)
+                .flatMap(data -> ServerResponse.ok()
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .bodyValue(Result.success(data)));
     }
 
     /**

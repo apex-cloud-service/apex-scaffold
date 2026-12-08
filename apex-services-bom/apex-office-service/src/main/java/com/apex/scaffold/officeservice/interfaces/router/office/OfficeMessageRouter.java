@@ -66,11 +66,12 @@ public class OfficeMessageRouter {
     @Bean
     public RouterFunction<ServerResponse> messageRoutes() {
         return RouterFunctions.route()
-                .path("/api/office/messages", builder -> builder.POST(
-                                "", accept(MediaType.APPLICATION_JSON), messageHandler::sendMessage)
-                        .GET("/{messageId}", messageHandler::getMessageStatus)
-                        .POST("/{messageId}/resend", messageHandler::resendMessage)
-                        .DELETE("/{messageId}", messageHandler::recallMessage))
+                .path(
+                        "/api/office/messages",
+                        builder -> builder.POST("", accept(MediaType.APPLICATION_JSON), messageHandler::sendMessage)
+                                .GET("/{messageId}", messageHandler::getMessageStatus)
+                                .POST("/{messageId}/resend", messageHandler::resendMessage)
+                                .DELETE("/{messageId}", messageHandler::recallMessage))
                 .build();
     }
 }

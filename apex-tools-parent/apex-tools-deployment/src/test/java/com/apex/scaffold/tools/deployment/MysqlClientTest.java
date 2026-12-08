@@ -18,16 +18,11 @@ class MysqlClientTest {
     @Test
     @Timeout(value = 15, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     void drainsBothOutputPipesBeforeChildReadsInput() throws Exception {
-        MysqlClient client = new MysqlClient(
-                List.of(
-                        "/bin/sh",
-                        "-c",
-                        """
+        MysqlClient client = new MysqlClient(List.of("/bin/sh", "-c", """
                         awk 'BEGIN { for (i = 0; i < 262144; i++) printf "E" }' >&2
                         awk 'BEGIN { for (i = 0; i < 262144; i++) printf "O" }'
                         wc -c | tr -d ' '
-                        """),
-                "test");
+                        """), "test");
 
         assertEquals("O".repeat(PIPE_PAYLOAD_SIZE) + PIPE_PAYLOAD_SIZE, client.execute("Q".repeat(PIPE_PAYLOAD_SIZE)));
     }

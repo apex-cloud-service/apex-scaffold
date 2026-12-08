@@ -78,13 +78,15 @@ public class ChartRouter {
     @Bean
     public RouterFunction<ServerResponse> chartRoutes(ChartHandler handler) {
         return RouterFunctions.route()
-                .path("/admin-api/v1/charts", builder -> builder.GET("", accept(APPLICATION_JSON), handler::query)
-                        .POST("", accept(APPLICATION_JSON), handler::create)
-                        .GET("/{id}", accept(APPLICATION_JSON), handler::getById)
-                        .GET("/{id}/data", accept(APPLICATION_JSON), handler::getChartData)
-                        .PUT("/{id}", accept(APPLICATION_JSON), handler::update)
-                        .DELETE("/{id}", accept(APPLICATION_JSON), handler::delete)
-                        .PUT("/{id}/status", accept(APPLICATION_JSON), handler::updateStatus))
+                .path(
+                        "/admin-api/v1/charts",
+                        builder -> builder.GET("", accept(APPLICATION_JSON), handler::query)
+                                .POST("", accept(APPLICATION_JSON), handler::create)
+                                .GET("/{id}", accept(APPLICATION_JSON), handler::getById)
+                                .GET("/{id}/data", accept(APPLICATION_JSON), handler::getChartData)
+                                .PUT("/{id}", accept(APPLICATION_JSON), handler::update)
+                                .DELETE("/{id}", accept(APPLICATION_JSON), handler::delete)
+                                .PUT("/{id}/status", accept(APPLICATION_JSON), handler::updateStatus))
                 .build();
     }
 }

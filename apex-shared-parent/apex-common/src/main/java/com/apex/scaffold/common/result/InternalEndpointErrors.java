@@ -50,13 +50,12 @@ public final class InternalEndpointErrors {
     public static Mono<ServerResponse> toResponse(Throwable error, String failureMessage) {
         if (error instanceof BusinessException businessException) {
             int code = businessException.getCode() == null ? ResultCode.ERROR.getCode() : businessException.getCode();
-            HttpStatus status =
-                    switch (code) {
-                        case 400, 40001 -> HttpStatus.BAD_REQUEST;
-                        case 401 -> HttpStatus.UNAUTHORIZED;
-                        case 403 -> HttpStatus.FORBIDDEN;
-                        default -> HttpStatus.OK;
-                    };
+            HttpStatus status = switch (code) {
+                case 400, 40001 -> HttpStatus.BAD_REQUEST;
+                case 401 -> HttpStatus.UNAUTHORIZED;
+                case 403 -> HttpStatus.FORBIDDEN;
+                default -> HttpStatus.OK;
+            };
             return ServerResponse.status(status).bodyValue(Result.error(code, businessException.getMsg()));
         }
         log.error(failureMessage, error);

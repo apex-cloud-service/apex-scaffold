@@ -147,8 +147,9 @@ public class CreditService {
     public Mono<Boolean> addCredit(Long userId, Long amount, String reason) {
         log.debug("增加积分, userId={}, amount={}, reason={}", userId, amount, reason);
 
-        return Mono.defer(
-                        () -> creditAccountRepository.createIfNotExists(userId).flatMap(account -> {
+        return Mono.defer(() -> creditAccountRepository
+                        .createIfNotExists(userId)
+                        .flatMap(account -> {
                             long currentBalance = account.getBalance() != null ? account.getBalance() : 0L;
                             long increment = Math.min(amount, Math.max(0L, MAX_BALANCE - currentBalance));
                             if (increment <= 0L) {

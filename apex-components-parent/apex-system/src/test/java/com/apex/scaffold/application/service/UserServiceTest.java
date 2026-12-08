@@ -409,23 +409,21 @@ class UserServiceTest {
         appender.start();
         logger.addAppender(appender);
         try {
-            Mono<?> result =
-                    switch (operation) {
-                        case "create" -> userService.create(testUser);
-                        case "update" -> userService.update(testUser);
-                        case "token" -> userService.updateTokenInfo(1L, "private-access", "private-refresh", null);
-                        case "login" -> userService.updateLoginInfo(1L, "127.0.0.1");
-                        case "id" -> {
-                            when(userRepository.findById(1L)).thenReturn(Mono.error(failure));
-                            yield userService.getById(1L);
-                        }
-                        case "openId" -> {
-                            when(userRepository.findByOpenId(testUser.getOpenId()))
-                                    .thenReturn(Mono.error(failure));
-                            yield userService.getByOpenId(testUser.getOpenId());
-                        }
-                        default -> throw new IllegalArgumentException(operation);
-                    };
+            Mono<?> result = switch (operation) {
+                case "create" -> userService.create(testUser);
+                case "update" -> userService.update(testUser);
+                case "token" -> userService.updateTokenInfo(1L, "private-access", "private-refresh", null);
+                case "login" -> userService.updateLoginInfo(1L, "127.0.0.1");
+                case "id" -> {
+                    when(userRepository.findById(1L)).thenReturn(Mono.error(failure));
+                    yield userService.getById(1L);
+                }
+                case "openId" -> {
+                    when(userRepository.findByOpenId(testUser.getOpenId())).thenReturn(Mono.error(failure));
+                    yield userService.getByOpenId(testUser.getOpenId());
+                }
+                default -> throw new IllegalArgumentException(operation);
+            };
             StepVerifier.create(result)
                     .expectErrorSatisfies(error ->
                             org.assertj.core.api.Assertions.assertThat(error).isSameAs(failure))

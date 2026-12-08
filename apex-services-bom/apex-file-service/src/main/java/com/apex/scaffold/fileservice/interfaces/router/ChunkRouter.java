@@ -58,15 +58,23 @@ public class ChunkRouter {
     @Bean
     public RouterFunction<ServerResponse> chunkRoutes(ChunkHandler handler) {
         return RouterFunctions.route()
-                .path("/api/v1/file/chunk", builder -> builder.POST(
-                                "/init", contentType(APPLICATION_JSON).and(accept(APPLICATION_JSON)), handler::init)
-                        .POST(
-                                "/upload",
-                                contentType(MediaType.APPLICATION_OCTET_STREAM).and(accept(APPLICATION_JSON)),
-                                handler::uploadChunk)
-                        .POST("/merge", contentType(APPLICATION_JSON).and(accept(APPLICATION_JSON)), handler::merge)
-                        .POST("/cleanup/{fileId}/retry", accept(APPLICATION_JSON), handler::retryCleanup)
-                        .GET("/status/{fileId}", accept(APPLICATION_JSON), handler::status))
+                .path(
+                        "/api/v1/file/chunk",
+                        builder -> builder.POST(
+                                        "/init",
+                                        contentType(APPLICATION_JSON).and(accept(APPLICATION_JSON)),
+                                        handler::init)
+                                .POST(
+                                        "/upload",
+                                        contentType(MediaType.APPLICATION_OCTET_STREAM)
+                                                .and(accept(APPLICATION_JSON)),
+                                        handler::uploadChunk)
+                                .POST(
+                                        "/merge",
+                                        contentType(APPLICATION_JSON).and(accept(APPLICATION_JSON)),
+                                        handler::merge)
+                                .POST("/cleanup/{fileId}/retry", accept(APPLICATION_JSON), handler::retryCleanup)
+                                .GET("/status/{fileId}", accept(APPLICATION_JSON), handler::status))
                 .build();
     }
 }

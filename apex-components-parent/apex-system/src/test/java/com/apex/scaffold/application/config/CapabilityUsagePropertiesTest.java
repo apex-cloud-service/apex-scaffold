@@ -59,9 +59,11 @@ class CapabilityUsagePropertiesTest {
 
         List<String> actualRoutes = actualOpenApiRoutes();
         assertThat(actualRoutes).as("开放 Router 源文件应至少提取到实际端点").isNotEmpty();
-        assertThat(actualRoutes).as("每个服务侧开放路由都必须命中至少一个默认计量前缀").allSatisfy(route -> assertThat(prefixes)
-                .as("开放路由 %s 未被任何能力计量前缀覆盖", route)
-                .anySatisfy(prefix -> assertThat(route).startsWith(prefix)));
+        assertThat(actualRoutes)
+                .as("每个服务侧开放路由都必须命中至少一个默认计量前缀")
+                .allSatisfy(route -> assertThat(prefixes)
+                        .as("开放路由 %s 未被任何能力计量前缀覆盖", route)
+                        .anySatisfy(prefix -> assertThat(route).startsWith(prefix)));
     }
 
     /**
@@ -77,9 +79,10 @@ class CapabilityUsagePropertiesTest {
         Set<String> capabilityCodes = properties.getMappings().keySet();
 
         assertThat(capabilityCodes).containsExactlyInAnyOrder("file-storage", "workflow", "user-org", "office-message");
-        assertThat(capabilityCodes).allSatisfy(code -> assertThat(CapabilityCatalog.find(code))
-                .as("计量映射引用的能力 %s 必须在能力目录登记", code)
-                .isNotNull());
+        assertThat(capabilityCodes)
+                .allSatisfy(code -> assertThat(CapabilityCatalog.find(code))
+                        .as("计量映射引用的能力 %s 必须在能力目录登记", code)
+                        .isNotNull());
     }
 
     /**

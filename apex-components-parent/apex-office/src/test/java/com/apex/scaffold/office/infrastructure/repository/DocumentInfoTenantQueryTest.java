@@ -60,8 +60,9 @@ class DocumentInfoTenantQueryTest {
     void missingOrInvalidTenantDoesNotReachJdbc() {
         StepVerifier.create(repository.findByOwner("owner"))
                 .expectErrorSatisfies(error -> assertThat(error)
-                        .isInstanceOfSatisfying(BusinessException.class, failure -> assertThat(failure.getCode())
-                                .isEqualTo(ResultCode.FORBIDDEN.getCode())))
+                        .isInstanceOfSatisfying(
+                                BusinessException.class,
+                                failure -> assertThat(failure.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
                 .verify();
         StepVerifier.create(repository.findByParentFolder("folder").contextWrite(TenantContext.withTenant("bad code")))
                 .expectError(BusinessException.class)

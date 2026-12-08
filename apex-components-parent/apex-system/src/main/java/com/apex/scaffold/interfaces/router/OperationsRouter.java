@@ -194,15 +194,17 @@ public class OperationsRouter {
     @Bean
     public RouterFunction<ServerResponse> operationsHealthRoutes(OperationsHealthHandler handler) {
         return RouterFunctions.route()
-                .path("/api/v2/operations", routes -> routes.GET("/health-report", handler::healthReport)
-                        .POST("/health-snapshots", handler::captureSnapshot)
-                        .GET("/health-snapshots", handler::listSnapshots)
-                        .GET("/health-snapshots/export", handler::exportSnapshots)
-                        .POST("/health-snapshots/export-tasks", handler::submitExportTask)
-                        .GET("/health-snapshots/export-tasks/{id}", handler::getExportTask)
-                        .GET("/health-snapshots/export-tasks/{id}/download", handler::downloadExportTask)
-                        .GET("/health-trend", handler::trend)
-                        .GET("/tenant-health-summary", handler::tenantSummary))
+                .path(
+                        "/api/v2/operations",
+                        routes -> routes.GET("/health-report", handler::healthReport)
+                                .POST("/health-snapshots", handler::captureSnapshot)
+                                .GET("/health-snapshots", handler::listSnapshots)
+                                .GET("/health-snapshots/export", handler::exportSnapshots)
+                                .POST("/health-snapshots/export-tasks", handler::submitExportTask)
+                                .GET("/health-snapshots/export-tasks/{id}", handler::getExportTask)
+                                .GET("/health-snapshots/export-tasks/{id}/download", handler::downloadExportTask)
+                                .GET("/health-trend", handler::trend)
+                                .GET("/tenant-health-summary", handler::tenantSummary))
                 .build();
     }
 }

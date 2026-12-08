@@ -38,9 +38,10 @@ class DataScopeJdbcBridgeTest {
         DataScopeContext.Scope all = new DataScopeContext.Scope(DataScopeInfo.all(), DataScopeConfig.defaults());
 
         try (AutoCloseable ignored = DataScopeContext.install(previous)) {
-            Mono<DataScopeContext.Scope> result = Mono.deferContextual(contextView -> Mono.fromCallable(
-                            DataScopeJdbcBridge.required(contextView, () -> DataScopeContext.currentScope()
-                                    .orElseThrow())))
+            Mono<DataScopeContext.Scope> result = Mono.deferContextual(
+                            contextView -> Mono.fromCallable(DataScopeJdbcBridge.required(
+                                    contextView,
+                                    () -> DataScopeContext.currentScope().orElseThrow())))
                     .contextWrite(context -> context.put(DataScopeJdbcBridge.CONTEXT_KEY, all));
 
             StepVerifier.create(result).expectNext(all).verifyComplete();

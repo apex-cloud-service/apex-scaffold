@@ -195,8 +195,8 @@ public class CodeGenerator {
         static DatabaseProfile of(String dbType) {
             return switch (dbType) {
                 case "mysql" -> new DatabaseProfile("mysql", "com.mysql.cj.jdbc.Driver", "jdbc:mysql://", "SELECT 1");
-                case "postgresql" -> new DatabaseProfile(
-                        "postgresql", "org.postgresql.Driver", "jdbc:postgresql://", "SELECT 1");
+                case "postgresql" ->
+                    new DatabaseProfile("postgresql", "org.postgresql.Driver", "jdbc:postgresql://", "SELECT 1");
                 default -> throw new IllegalArgumentException("不支持的数据库类型: " + dbType);
             };
         }

@@ -43,10 +43,7 @@ class BaiduTextModerationAdapterTest {
      */
     @Test
     void mapsCompliantResponseToPass() throws Exception {
-        var result = adapter.mapResponse(
-                JsonUtil.getObjectMapper()
-                        .readTree(
-                                """
+        var result = adapter.mapResponse(JsonUtil.getObjectMapper().readTree("""
                         {"log_id":123,"conclusion":"合规","conclusionType":1}
                         """));
 
@@ -66,10 +63,7 @@ class BaiduTextModerationAdapterTest {
      */
     @Test
     void mapsPornTextToBlockWithSceneAndRate() throws Exception {
-        var result = adapter.mapResponse(
-                JsonUtil.getObjectMapper()
-                        .readTree(
-                                """
+        var result = adapter.mapResponse(JsonUtil.getObjectMapper().readTree("""
                         {
                           "log_id":456,
                           "conclusion":"不合规",
@@ -100,10 +94,7 @@ class BaiduTextModerationAdapterTest {
      */
     @Test
     void mapsSpamContactToBlockWithContactScene() throws Exception {
-        var result = adapter.mapResponse(
-                JsonUtil.getObjectMapper()
-                        .readTree(
-                                """
+        var result = adapter.mapResponse(JsonUtil.getObjectMapper().readTree("""
                         {
                           "log_id":789,
                           "conclusion":"不合规",
@@ -120,8 +111,9 @@ class BaiduTextModerationAdapterTest {
                         """));
 
         assertThat(result.decision()).isEqualTo(ModerationDecision.BLOCK);
-        assertThat(result.findings()).singleElement().satisfies(finding -> assertThat(finding.scene())
-                .isEqualTo("contact"));
+        assertThat(result.findings())
+                .singleElement()
+                .satisfies(finding -> assertThat(finding.scene()).isEqualTo("contact"));
     }
 
     /**
@@ -131,10 +123,7 @@ class BaiduTextModerationAdapterTest {
      */
     @Test
     void mapsSuspectedToReview() throws Exception {
-        var result = adapter.mapResponse(
-                JsonUtil.getObjectMapper()
-                        .readTree(
-                                """
+        var result = adapter.mapResponse(JsonUtil.getObjectMapper().readTree("""
                         {
                           "log_id":321,
                           "conclusion":"疑似",
@@ -165,10 +154,7 @@ class BaiduTextModerationAdapterTest {
      */
     @Test
     void mapsLiveObservedScenesForDatingInvitationAndContact() throws Exception {
-        var result = adapter.mapResponse(
-                JsonUtil.getObjectMapper()
-                        .readTree(
-                                """
+        var result = adapter.mapResponse(JsonUtil.getObjectMapper().readTree("""
                         {
                           "log_id":700,
                           "conclusion":"不合规",
@@ -198,10 +184,7 @@ class BaiduTextModerationAdapterTest {
      */
     @Test
     void mapsLiveObservedAttackScene() throws Exception {
-        var result = adapter.mapResponse(
-                JsonUtil.getObjectMapper()
-                        .readTree(
-                                """
+        var result = adapter.mapResponse(JsonUtil.getObjectMapper().readTree("""
                         {
                           "log_id":701,
                           "conclusion":"不合规",
@@ -225,11 +208,7 @@ class BaiduTextModerationAdapterTest {
      */
     @Test
     void failsWhenBaiduReportsAuditFailure() throws Exception {
-        assertThatThrownBy(
-                        () -> adapter.mapResponse(
-                                JsonUtil.getObjectMapper()
-                                        .readTree(
-                                                """
+        assertThatThrownBy(() -> adapter.mapResponse(JsonUtil.getObjectMapper().readTree("""
                                 {"log_id":654,"conclusion":"审核失败","conclusionType":4}
                                 """)))
                 .isInstanceOf(IllegalStateException.class)

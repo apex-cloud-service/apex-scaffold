@@ -31,8 +31,10 @@ class StateTransitionMachineTest {
                 .build();
 
         assertThatThrownBy(() -> machine.transition("PENDING", "DONE"))
-                .isInstanceOfSatisfying(BusinessException.class, exception -> assertThat(exception.getCode())
-                        .isEqualTo(ErrorCode.OPERATION_NOT_ALLOWED.getCode()));
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        exception ->
+                                assertThat(exception.getCode()).isEqualTo(ErrorCode.OPERATION_NOT_ALLOWED.getCode()));
         assertThat(machine.canTransition("PENDING", "DONE")).isFalse();
     }
 

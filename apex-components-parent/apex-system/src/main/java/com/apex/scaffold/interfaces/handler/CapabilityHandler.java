@@ -100,9 +100,11 @@ public class CapabilityHandler {
                     if (tenant == null || tenant.isBlank()) {
                         return Mono.error(new IllegalStateException("缺少可信租户上下文"));
                     }
-                    return tenantPackageService.resolveScope(tenant).map(scope -> CapabilityCatalog.all().stream()
-                            .filter(capability -> scope.allowsCapability(capability.code()))
-                            .toList());
+                    return tenantPackageService
+                            .resolveScope(tenant)
+                            .map(scope -> CapabilityCatalog.all().stream()
+                                    .filter(capability -> scope.allowsCapability(capability.code()))
+                                    .toList());
                 })
                 .flatMap(capabilities -> ServerResponse.ok().bodyValue(Result.success(capabilities)))
                 .onErrorResume(error -> {

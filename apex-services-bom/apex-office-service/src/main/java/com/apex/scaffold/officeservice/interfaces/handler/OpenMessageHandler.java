@@ -125,25 +125,29 @@ public class OpenMessageHandler {
     @Schema(name = "OpenSendMessageRequest", description = "开放消息请求体；字段收敛到文本消息所需最小集")
     public record SendRequest(
             @Schema(
-                            description = "平台编码，取值见 OfficePlatform（大小写不敏感）",
-                            example = "DINGTALK",
-                            allowableValues = {"DINGTALK", "WECHAT_WORK", "FEISHU", "WECOM"},
-                            requiredMode = Schema.RequiredMode.REQUIRED)
-                    String platform,
+                    description = "平台编码，取值见 OfficePlatform（大小写不敏感）",
+                    example = "DINGTALK",
+                    allowableValues = {"DINGTALK", "WECHAT_WORK", "FEISHU", "WECOM"},
+                    requiredMode = Schema.RequiredMode.REQUIRED)
+            String platform,
+
             @Schema(
-                            description = "目标类型：USER=按用户投递，GROUP=按群组投递；缺省 USER",
-                            example = "USER",
-                            allowableValues = {"USER", "GROUP"},
-                            defaultValue = "USER")
-                    String targetType,
+                    description = "目标类型：USER=按用户投递，GROUP=按群组投递；缺省 USER",
+                    example = "USER",
+                    allowableValues = {"USER", "GROUP"},
+                    defaultValue = "USER")
+            String targetType,
+
             @ArraySchema(
-                            arraySchema = @Schema(description = "目标用户 ID 列表；targetType=USER 时必填"),
-                            schema = @Schema(type = "string", example = "u1001"))
-                    List<String> userIds,
+                    arraySchema = @Schema(description = "目标用户 ID 列表；targetType=USER 时必填"),
+                    schema = @Schema(type = "string", example = "u1001"))
+            List<String> userIds,
+
             @ArraySchema(
-                            arraySchema = @Schema(description = "目标群组 ID 列表；targetType=GROUP 时必填"),
-                            schema = @Schema(type = "string", example = "g2001"))
-                    List<String> groupIds,
+                    arraySchema = @Schema(description = "目标群组 ID 列表；targetType=GROUP 时必填"),
+                    schema = @Schema(type = "string", example = "g2001"))
+            List<String> groupIds,
+
             @Schema(description = "文本内容，不能为空白", example = "您的审批单已通过", requiredMode = Schema.RequiredMode.REQUIRED)
-                    String text) {}
+            String text) {}
 }

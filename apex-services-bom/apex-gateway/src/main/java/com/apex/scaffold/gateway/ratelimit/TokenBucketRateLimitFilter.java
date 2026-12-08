@@ -71,8 +71,7 @@ public class TokenBucketRateLimitFilter {
      * {@code ARGV[1]} 容量、{@code ARGV[2]} 补充速率（令牌/秒）、{@code ARGV[3]} 当前毫秒时间戳、
      * {@code ARGV[4]} 请求令牌数、{@code ARGV[5]} 过期秒数。返回 1 成功、0 拒绝。
      */
-    private static final String LUA_SCRIPT =
-            """
+    private static final String LUA_SCRIPT = """
             local tokensKey = KEYS[1]
             local timeKey = KEYS[2]
             local capacity = tonumber(ARGV[1])

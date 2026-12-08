@@ -187,9 +187,11 @@ public class OAuth2ClientManagementHandler {
             saveResponse = false)
     public Mono<ServerResponse> getClient(ServerRequest request) {
         String clientId = request.pathVariable("clientId");
-        return clientManagementService.getClient(clientId).flatMap(response -> ServerResponse.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(Result.success(response)));
+        return clientManagementService
+                .getClient(clientId)
+                .flatMap(response -> ServerResponse.ok()
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .bodyValue(Result.success(response)));
     }
 
     /**

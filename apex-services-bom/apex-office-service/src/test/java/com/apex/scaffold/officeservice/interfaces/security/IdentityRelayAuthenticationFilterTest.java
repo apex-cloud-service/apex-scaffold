@@ -33,9 +33,11 @@ class IdentityRelayAuthenticationFilterTest {
                 .header("X-User-Id", "7")
                 .header("X-Tenant-Id", "other"));
         AtomicReference<Object> seen = new AtomicReference<>();
-        filter.filter(exchange, ignored -> ReactiveSecurityContextHolder.getContext()
-                        .doOnNext(context -> seen.set(context.getAuthentication()))
-                        .then())
+        filter.filter(
+                        exchange,
+                        ignored -> ReactiveSecurityContextHolder.getContext()
+                                .doOnNext(context -> seen.set(context.getAuthentication()))
+                                .then())
                 .block();
         assertThat(seen.get()).isNull();
     }
@@ -55,10 +57,12 @@ class IdentityRelayAuthenticationFilterTest {
                 .header("X-User-Id", "99")
                 .header("X-Tenant-Id", "forged"));
         AtomicReference<AuthenticatedUser> seen = new AtomicReference<>();
-        filter.filter(exchange, ignored -> ReactiveSecurityContextHolder.getContext()
-                        .doOnNext(context -> seen.set(
-                                (AuthenticatedUser) context.getAuthentication().getPrincipal()))
-                        .then())
+        filter.filter(
+                        exchange,
+                        ignored -> ReactiveSecurityContextHolder.getContext()
+                                .doOnNext(context -> seen.set((AuthenticatedUser)
+                                        context.getAuthentication().getPrincipal()))
+                                .then())
                 .block();
         assertThat(seen.get()).isEqualTo(new AuthenticatedUser(7L, null, "trusted"));
     }
@@ -178,10 +182,12 @@ class IdentityRelayAuthenticationFilterTest {
         var exchange = MockServerWebExchange.from(
                 MockServerHttpRequest.get("/api/v1/messages/inbox").header("Authorization", "Bearer " + jwt));
         AtomicReference<AuthenticatedUser> seen = new AtomicReference<>();
-        target.filter(exchange, ignored -> ReactiveSecurityContextHolder.getContext()
-                        .doOnNext(context -> seen.set(
-                                (AuthenticatedUser) context.getAuthentication().getPrincipal()))
-                        .then())
+        target.filter(
+                        exchange,
+                        ignored -> ReactiveSecurityContextHolder.getContext()
+                                .doOnNext(context -> seen.set((AuthenticatedUser)
+                                        context.getAuthentication().getPrincipal()))
+                                .then())
                 .block();
         return seen.get();
     }
@@ -203,9 +209,11 @@ class IdentityRelayAuthenticationFilterTest {
             var exchange = MockServerWebExchange.from(
                     MockServerHttpRequest.get("/api/v1/messages/inbox").header("Authorization", "Bearer " + jwt));
             AtomicReference<Object> seen = new AtomicReference<>();
-            filter.filter(exchange, ignored -> ReactiveSecurityContextHolder.getContext()
-                            .doOnNext(context -> seen.set(context.getAuthentication()))
-                            .then())
+            filter.filter(
+                            exchange,
+                            ignored -> ReactiveSecurityContextHolder.getContext()
+                                    .doOnNext(context -> seen.set(context.getAuthentication()))
+                                    .then())
                     .block();
             assertThat(seen.get()).isNull();
         }

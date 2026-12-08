@@ -444,8 +444,9 @@ class PermissionHandlerIntegrationTest {
                 .expectBody()
                 .jsonPath("$.code")
                 .isEqualTo(0);
-        org.mockito.Mockito.verify(permissionAssembler).toEntity(org.mockito.ArgumentMatchers.argThat(dto -> dto.getId()
-                .equals(1L)));
+        org.mockito.Mockito.verify(permissionAssembler)
+                .toEntity(
+                        org.mockito.ArgumentMatchers.argThat(dto -> dto.getId().equals(1L)));
     }
 
     @Test

@@ -234,8 +234,10 @@ public class TokenRepositoryImpl implements TokenRepository {
      * @return 事务提交后的结果信号
      */
     private <T> Mono<T> transactional(String tenant, Function<String, T> action) {
-        return JdbcTenantScope.call(tenant, t -> new TransactionTemplate(new DataSourceTransactionManager(dataSource))
-                .execute(status -> action.apply(t)));
+        return JdbcTenantScope.call(
+                tenant,
+                t -> new TransactionTemplate(new DataSourceTransactionManager(dataSource))
+                        .execute(status -> action.apply(t)));
     }
 
     private int revokeUserTokens(String tenant, Long userId, String revokedBy, String reason) {

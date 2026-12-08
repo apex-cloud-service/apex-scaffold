@@ -55,8 +55,9 @@ class RequirePermissionAspectTest {
     void synchronousReturnMustBeForbiddenWithoutExecutingTarget() throws Throwable {
         ProceedingJoinPoint point = joinPoint(String.class, "value");
         assertThatThrownBy(() -> aspect.around(point, annotation("single")))
-                .isInstanceOfSatisfying(BusinessException.class, error -> assertThat(error.getCode())
-                        .isEqualTo(ResultCode.FORBIDDEN.getCode()));
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        error -> assertThat(error.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode()));
         verify(point, never()).proceed();
     }
 
@@ -239,8 +240,10 @@ class RequirePermissionAspectTest {
     }
 
     private void assertCode(Throwable error, ResultCode code) {
-        assertThat(error).isInstanceOfSatisfying(BusinessException.class, exception -> assertThat(exception.getCode())
-                .isEqualTo(code.getCode()));
+        assertThat(error)
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        exception -> assertThat(exception.getCode()).isEqualTo(code.getCode()));
     }
 
     private PermissionEntity permission(String code) {

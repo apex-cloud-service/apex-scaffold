@@ -152,18 +152,24 @@ public abstract class OfficeMessageConverter {
             JsonNode node = objectMapper.readTree(po.getContent());
             JsonNode data = node.has("data") ? node.get("data") : node;
             return switch (type) {
-                case TEXT -> TextMessageContent.builder()
-                        .text(data.has("text") ? data.get("text").asText() : data.asText())
-                        .build();
-                case MARKDOWN -> MarkdownMessageContent.builder()
-                        .markdown(data.has("markdown") ? data.get("markdown").asText() : data.asText())
-                        .title(data.has("title") ? data.get("title").asText() : null)
-                        .build();
-                case CARD -> CardMessageContent.builder()
-                        .cardJson(data.has("cardJson") ? data.get("cardJson").asText() : data.asText())
-                        .title(data.has("title") ? data.get("title").asText() : null)
-                        .cardType(data.has("cardType") ? data.get("cardType").asText() : null)
-                        .build();
+                case TEXT ->
+                    TextMessageContent.builder()
+                            .text(data.has("text") ? data.get("text").asText() : data.asText())
+                            .build();
+                case MARKDOWN ->
+                    MarkdownMessageContent.builder()
+                            .markdown(
+                                    data.has("markdown") ? data.get("markdown").asText() : data.asText())
+                            .title(data.has("title") ? data.get("title").asText() : null)
+                            .build();
+                case CARD ->
+                    CardMessageContent.builder()
+                            .cardJson(
+                                    data.has("cardJson") ? data.get("cardJson").asText() : data.asText())
+                            .title(data.has("title") ? data.get("title").asText() : null)
+                            .cardType(
+                                    data.has("cardType") ? data.get("cardType").asText() : null)
+                            .build();
             };
         } catch (Exception e) {
             throw new IllegalArgumentException("办公消息内容格式无效", e);

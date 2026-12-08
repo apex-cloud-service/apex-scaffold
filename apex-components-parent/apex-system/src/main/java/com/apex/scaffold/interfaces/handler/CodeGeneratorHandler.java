@@ -288,15 +288,17 @@ public class CodeGeneratorHandler extends BaseHandler {
     })
     public Mono<ServerResponse> download(ServerRequest request) {
         long artifactId = requirePositiveId(request);
-        return generatorWizardService.download(artifactId).flatMap(file -> ServerResponse.ok()
-                .contentType(MediaType.parseMediaType(file.contentType()))
-                .header(
-                        "Content-Disposition",
-                        ContentDisposition.attachment()
-                                .filename(file.fileName(), StandardCharsets.UTF_8)
-                                .build()
-                                .toString())
-                .bodyValue(file.content()));
+        return generatorWizardService
+                .download(artifactId)
+                .flatMap(file -> ServerResponse.ok()
+                        .contentType(MediaType.parseMediaType(file.contentType()))
+                        .header(
+                                "Content-Disposition",
+                                ContentDisposition.attachment()
+                                        .filename(file.fileName(), StandardCharsets.UTF_8)
+                                        .build()
+                                        .toString())
+                        .bodyValue(file.content()));
     }
 
     /**

@@ -418,28 +418,30 @@ class RouterOpenApiCoverageTest {
 
         new SpringDocConfig().openApiCustomizer().customise(openApi);
 
-        openApi.getPaths().forEach((path, pathItem) -> pathItem.readOperations().forEach(operation -> {
-            assertThat(operation.getDescription()).as(path).isNotBlank();
-            String successCode = ASYNC_ACCEPTED_OPERATION_IDS.contains(operation.getOperationId()) ? "202" : "200";
-            assertThat(operation.getResponses()).as(path).containsKeys(successCode, "400", "429", "500");
-            assertThat(operation.getResponses().get(successCode).getContent())
-                    .as(path)
-                    .isNotEmpty();
-            for (String status : List.of("400", "429", "500")) {
-                assertThat(operation.getResponses().get(status).getContent())
-                        .as(path + " " + status)
-                        .containsKey("application/json");
-            }
-            Matcher variables = Pattern.compile("\\{([^}/]+)}").matcher(path);
-            while (variables.find()) {
-                String name = variables.group(1);
-                assertThat(operation.getParameters())
-                        .as(path + " path parameter " + name)
-                        .anyMatch(parameter -> name.equals(parameter.getName())
-                                && "path".equals(parameter.getIn())
-                                && Boolean.TRUE.equals(parameter.getRequired()));
-            }
-        }));
+        openApi.getPaths()
+                .forEach((path, pathItem) -> pathItem.readOperations().forEach(operation -> {
+                    assertThat(operation.getDescription()).as(path).isNotBlank();
+                    String successCode =
+                            ASYNC_ACCEPTED_OPERATION_IDS.contains(operation.getOperationId()) ? "202" : "200";
+                    assertThat(operation.getResponses()).as(path).containsKeys(successCode, "400", "429", "500");
+                    assertThat(operation.getResponses().get(successCode).getContent())
+                            .as(path)
+                            .isNotEmpty();
+                    for (String status : List.of("400", "429", "500")) {
+                        assertThat(operation.getResponses().get(status).getContent())
+                                .as(path + " " + status)
+                                .containsKey("application/json");
+                    }
+                    Matcher variables = Pattern.compile("\\{([^}/]+)}").matcher(path);
+                    while (variables.find()) {
+                        String name = variables.group(1);
+                        assertThat(operation.getParameters())
+                                .as(path + " path parameter " + name)
+                                .anyMatch(parameter -> name.equals(parameter.getName())
+                                        && "path".equals(parameter.getIn())
+                                        && Boolean.TRUE.equals(parameter.getRequired()));
+                    }
+                }));
     }
 
     /**

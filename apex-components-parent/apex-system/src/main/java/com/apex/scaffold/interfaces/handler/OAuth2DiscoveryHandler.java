@@ -107,13 +107,7 @@ public class OAuth2DiscoveryHandler {
         @ApiResponse(
                 responseCode = "200",
                 description = "返回OAuth2服务器元数据,包含所有支持的端点、授权类型和作用域",
-                content =
-                        @Content(
-                                mediaType = "application/json",
-                                examples =
-                                        @ExampleObject(
-                                                value =
-                                                        """
+                content = @Content(mediaType = "application/json", examples = @ExampleObject(value = """
                 {
                   "issuer": "http://localhost:8080",
                   "authorization_endpoint": "http://localhost:8080/oauth2/authorize",

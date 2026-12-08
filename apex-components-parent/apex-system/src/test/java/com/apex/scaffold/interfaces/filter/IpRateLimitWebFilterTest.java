@@ -118,8 +118,10 @@ class IpRateLimitWebFilterTest {
                 StepVerifier.create(filter.filter(exchange, chain)).verifyComplete();
                 assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
             }
-            assertThat(appender.list).hasSize(10).allSatisfy(event -> assertThat(event.getFormattedMessage())
-                    .doesNotContain("secret-value", "10.0.0.1"));
+            assertThat(appender.list)
+                    .hasSize(10)
+                    .allSatisfy(event ->
+                            assertThat(event.getFormattedMessage()).doesNotContain("secret-value", "10.0.0.1"));
             verify(securityMetricsRecorder, times(16)).recordRateLimitRejected();
             verify(securityMetricsRecorder, times(16)).recordIpBlocked();
             verify(chain, never()).filter(any());
@@ -151,8 +153,9 @@ class IpRateLimitWebFilterTest {
                 StepVerifier.create(filter.filter(exchange, chain)).verifyComplete();
                 assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
             }
-            assertThat(appender.list).hasSize(5).allSatisfy(event -> assertThat(event.getFormattedMessage())
-                    .doesNotContain("10.0.0.1"));
+            assertThat(appender.list)
+                    .hasSize(5)
+                    .allSatisfy(event -> assertThat(event.getFormattedMessage()).doesNotContain("10.0.0.1"));
             verify(chain, never()).filter(any());
         } finally {
             logger.detachAppender(appender);

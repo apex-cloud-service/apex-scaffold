@@ -125,10 +125,13 @@ public class MfaHandler {
     public Mono<ServerResponse> setupMfa(ServerRequest request) {
         return requestHandlerUtil
                 .validateAndMap(request, MfaSetupRequest.class)
-                .flatMap(req -> trustedIdentity().flatMap(identity -> requireSelf(
-                                identity, req.getUserId(), req.getTenantId())
-                        .then(Mono.defer(() -> totpService.generateSecret(
-                                identity.userId(), identity.tenantId(), req.getIssuer(), req.getAccountName())))))
+                .flatMap(req -> trustedIdentity()
+                        .flatMap(identity -> requireSelf(identity, req.getUserId(), req.getTenantId())
+                                .then(Mono.defer(() -> totpService.generateSecret(
+                                        identity.userId(),
+                                        identity.tenantId(),
+                                        req.getIssuer(),
+                                        req.getAccountName())))))
                 .map(result -> MfaSetupResponse.builder()
                         .secret(result.secret())
                         .otpAuthUrl(result.otpAuthUrl())

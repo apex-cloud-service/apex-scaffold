@@ -102,27 +102,28 @@ public class FileShareService {
      * @return 含明文令牌与失效时间的创建结果
      */
     public Mono<FileShareCreated> create(Long fileId, Integer expireSeconds) {
-        return FileAccessContext.current().flatMap(identity -> fileRepository
-                .findById(fileId)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "文件记录不存在")))
-                .flatMap(file -> {
-                    identity.authorize(file);
-                    if (!STORED.equals(file.getStorageStatus())) {
-                        return Mono.error(new BusinessException(ResultCode.FORBIDDEN, "文件尚不可分享"));
-                    }
-                    String token = generateToken();
-                    FileShareEntity share = new FileShareEntity();
-                    share.setFileId(file.getId());
-                    share.setTenantId(file.getTenantId());
-                    share.setCreatorId(identity.userId());
-                    share.setTokenHash(sha256Hex(token));
-                    share.setExpireAt(LocalDateTime.now().plusSeconds(resolveExpireSeconds(expireSeconds)));
-                    share.setStatus(FileShareEntity.STATUS_ACTIVE);
-                    return fileShareRepository
-                            .save(share)
-                            .map(saved ->
-                                    new FileShareCreated(saved.getId(), saved.getFileId(), token, saved.getExpireAt()));
-                }));
+        return FileAccessContext.current()
+                .flatMap(identity -> fileRepository
+                        .findById(fileId)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "文件记录不存在")))
+                        .flatMap(file -> {
+                            identity.authorize(file);
+                            if (!STORED.equals(file.getStorageStatus())) {
+                                return Mono.error(new BusinessException(ResultCode.FORBIDDEN, "文件尚不可分享"));
+                            }
+                            String token = generateToken();
+                            FileShareEntity share = new FileShareEntity();
+                            share.setFileId(file.getId());
+                            share.setTenantId(file.getTenantId());
+                            share.setCreatorId(identity.userId());
+                            share.setTokenHash(sha256Hex(token));
+                            share.setExpireAt(LocalDateTime.now().plusSeconds(resolveExpireSeconds(expireSeconds)));
+                            share.setStatus(FileShareEntity.STATUS_ACTIVE);
+                            return fileShareRepository
+                                    .save(share)
+                                    .map(saved -> new FileShareCreated(
+                                            saved.getId(), saved.getFileId(), token, saved.getExpireAt()));
+                        }));
     }
 
     /**
@@ -144,26 +145,32 @@ public class FileShareService {
                 && !FileShareEntity.STATUS_REVOKED.equals(normalizedStatus)) {
             return Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "状态取值不合法"));
         }
-        return FileAccessContext.current().flatMap(identity -> fileRepository
-                .findById(fileId)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "文件记录不存在")))
-                .flatMap(file -> {
-                    identity.authorize(file);
-                    return fileShareRepository.listByFile(
-                            fileId, identity.tenantId(), identity.userId(), normalizedStatus, safePage, safeSize);
-                })
-                .map(result -> PageResponse.of(
-                        result.records().stream()
-                                .map(share -> new FileShareItem(
-                                        share.getId(),
-                                        share.getFileId(),
-                                        share.getStatus(),
-                                        share.getExpireAt(),
-                                        share.getCreateTime()))
-                                .toList(),
-                        result.total(),
-                        result.page(),
-                        result.size())));
+        return FileAccessContext.current()
+                .flatMap(identity -> fileRepository
+                        .findById(fileId)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "文件记录不存在")))
+                        .flatMap(file -> {
+                            identity.authorize(file);
+                            return fileShareRepository.listByFile(
+                                    fileId,
+                                    identity.tenantId(),
+                                    identity.userId(),
+                                    normalizedStatus,
+                                    safePage,
+                                    safeSize);
+                        })
+                        .map(result -> PageResponse.of(
+                                result.records().stream()
+                                        .map(share -> new FileShareItem(
+                                                share.getId(),
+                                                share.getFileId(),
+                                                share.getStatus(),
+                                                share.getExpireAt(),
+                                                share.getCreateTime()))
+                                        .toList(),
+                                result.total(),
+                                result.page(),
+                                result.size())));
     }
 
     /**
@@ -172,14 +179,15 @@ public class FileShareService {
      * @param shareId 分享记录编号
      */
     public Mono<Void> revoke(Long shareId) {
-        return FileAccessContext.current().flatMap(identity -> fileShareRepository
-                .markRevoked(shareId, identity.tenantId(), identity.userId(), LocalDateTime.now())
-                .flatMap(revoked -> {
-                    if (Boolean.TRUE.equals(revoked)) {
-                        return Mono.empty();
-                    }
-                    return assertRevocableBy(shareId, identity);
-                }));
+        return FileAccessContext.current()
+                .flatMap(identity -> fileShareRepository
+                        .markRevoked(shareId, identity.tenantId(), identity.userId(), LocalDateTime.now())
+                        .flatMap(revoked -> {
+                            if (Boolean.TRUE.equals(revoked)) {
+                                return Mono.empty();
+                            }
+                            return assertRevocableBy(shareId, identity);
+                        }));
     }
 
     /**

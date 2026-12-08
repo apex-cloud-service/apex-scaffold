@@ -186,8 +186,9 @@ class SystemDualDatabaseMigrationIntegrationTest {
                     }
                 }
                 var expectedKeys = java.util.List.of(parts[1].split(","));
-                assertThat(indexes.values()).as(specification).anySatisfy(keys -> assertThat(keys)
-                        .startsWith(expectedKeys.toArray(String[]::new)));
+                assertThat(indexes.values())
+                        .as(specification)
+                        .anySatisfy(keys -> assertThat(keys).startsWith(expectedKeys.toArray(String[]::new)));
             }
             String schema = mysql ? "DATABASE()" : "'public'";
             // BE-073 S1：V92 已收敛删除 biometric_auth / device_trust / ip_access_control /

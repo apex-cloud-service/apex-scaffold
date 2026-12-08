@@ -220,16 +220,19 @@ public class OauthTokenHandler {
                             .header(HttpHeaders.CACHE_CONTROL, "no-store")
                             .header(HttpHeaders.PRAGMA, "no-cache")
                             .bodyValue(body))
-                    .onErrorResume(OAuthException.class, exception -> auditService
-                            .logOAuth2Event(
-                                    "TOKEN",
-                                    null,
-                                    tenantId,
-                                    finalClientId,
-                                    clientIp,
-                                    false,
-                                    new LinkedHashMap<>(Map.of("grantType", grant, "error", exception.getMessage())))
-                            .then(error(status(exception), exception.getMessage())));
+                    .onErrorResume(
+                            OAuthException.class,
+                            exception -> auditService
+                                    .logOAuth2Event(
+                                            "TOKEN",
+                                            null,
+                                            tenantId,
+                                            finalClientId,
+                                            clientIp,
+                                            false,
+                                            new LinkedHashMap<>(
+                                                    Map.of("grantType", grant, "error", exception.getMessage())))
+                                    .then(error(status(exception), exception.getMessage())));
         });
     }
 

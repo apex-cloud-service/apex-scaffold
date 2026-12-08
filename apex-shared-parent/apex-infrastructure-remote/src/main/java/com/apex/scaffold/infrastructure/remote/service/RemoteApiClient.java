@@ -906,16 +906,18 @@ public class RemoteApiClient {
     private <T> WebClient.RequestHeadersSpec<?> applyBody(RequestBodySpec spec, RemoteRequest<T> request) {
         return switch (request.bodyKind()) {
             case NONE -> spec;
-            case JSON -> spec.contentType(MediaType.APPLICATION_JSON)
-                    .bodyValue(Optional.ofNullable(request.body()).orElse(Map.of()));
+            case JSON ->
+                spec.contentType(MediaType.APPLICATION_JSON)
+                        .bodyValue(Optional.ofNullable(request.body()).orElse(Map.of()));
             case FORM -> {
                 MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
                 Map<String, String> values = (Map<String, String>) request.body();
                 values.forEach(form::add);
                 yield spec.contentType(MediaType.APPLICATION_FORM_URLENCODED).body(BodyInserters.fromFormData(form));
             }
-            case MULTIPART -> spec.body(BodyInserters.fromMultipartData(
-                    (MultiValueMap<String, org.springframework.http.HttpEntity<?>>) request.body()));
+            case MULTIPART ->
+                spec.body(BodyInserters.fromMultipartData(
+                        (MultiValueMap<String, org.springframework.http.HttpEntity<?>>) request.body()));
         };
     }
 

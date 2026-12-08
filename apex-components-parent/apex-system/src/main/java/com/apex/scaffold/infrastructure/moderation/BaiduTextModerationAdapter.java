@@ -464,20 +464,21 @@ public class BaiduTextModerationAdapter implements TextModerationPort {
     private String scene(int type, int subType) {
         return switch (type) {
             case 11 -> "political";
-            case 12 -> switch (subType) {
-                case 0 -> "spam";
-                case 1 -> "prohibited";
-                case 2 -> "porn";
-                case 3 -> "sensitive";
-                case 4 -> "ad";
-                case 5 -> "abuse";
-                case 6 -> "contact";
-                case 7 -> "ad";
-                default -> "text_type_12_" + subType;
-            };
+            case 12 ->
+                switch (subType) {
+                    case 0 -> "spam";
+                    case 1 -> "prohibited";
+                    case 2 -> "porn";
+                    case 3 -> "sensitive";
+                    case 4 -> "ad";
+                    case 5 -> "abuse";
+                    case 6 -> "contact";
+                    case 7 -> "ad";
+                    default -> "text_type_12_" + subType;
+                };
             case 13 -> "custom_blacklist";
             case 14 -> "custom_whitelist";
-                // 实测命中：33 不良性邀约/色情资源名称、34 人身攻击、36 微信号等联系方式引流。
+            // 实测命中：33 不良性邀约/色情资源名称、34 人身攻击、36 微信号等联系方式引流。
             case 33 -> "dating_invitation";
             case 34 -> "attack";
             case 36 -> "contact";

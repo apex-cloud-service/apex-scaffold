@@ -52,14 +52,12 @@ public class OfficeStateService implements OfficeState {
      * <p>只有当 key 存在且 value 完全匹配时才删除，返回 1；否则返回 0。
      * 确保错误的租户、平台或回调地址不会删除 state。
      */
-    private static final RedisScript<Long> CONSUME = RedisScript.of(
-            """
+    private static final RedisScript<Long> CONSUME = RedisScript.of("""
             if redis.call('GET', KEYS[1]) == ARGV[1] then
                 return redis.call('DEL', KEYS[1])
             end
             return 0
-            """,
-            Long.class);
+            """, Long.class);
 
     private final ReactiveStringRedisTemplate redisTemplate;
 

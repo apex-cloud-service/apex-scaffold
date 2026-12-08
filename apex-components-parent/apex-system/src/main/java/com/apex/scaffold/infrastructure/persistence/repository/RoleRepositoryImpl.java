@@ -161,8 +161,8 @@ public class RoleRepositoryImpl implements RoleRepository {
         if (roleIds == null || roleIds.isEmpty()) {
             return Mono.just(List.of());
         }
-        return Mono.fromCallable(
-                        () -> roleDeptMapper
+        return Mono.fromCallable(() ->
+                        roleDeptMapper
                                 .selectList(ConditionUtil.lambda(RoleDeptPO.class)
                                         .inIfPresent(RoleDeptPO::getRoleId, roleIds))
                                 .stream()

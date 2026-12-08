@@ -71,18 +71,20 @@ class UserMessageDlqRegistrationConfigTest {
     @Test
     @DisplayName("DLQ开关关闭时上下文应正常装配")
     void shouldAssembleWhenDlqDisabled() {
-        runner.withPropertyValues("apex.mq.dlq.enabled=false").run(context -> assertThat(context)
-                .hasNotFailed()
-                .getBean(REGISTRAR_BEAN)
-                .isNotNull());
+        runner.withPropertyValues("apex.mq.dlq.enabled=false")
+                .run(context -> assertThat(context)
+                        .hasNotFailed()
+                        .getBean(REGISTRAR_BEAN)
+                        .isNotNull());
     }
 
     @Test
     @DisplayName("MQ消费开关关闭时上下文应装配成功")
     void shouldAssembleWhenConsumerDisabled() {
-        runner.withPropertyValues("apex.mq.consumer.enabled=false").run(context -> assertThat(context)
-                .hasNotFailed()
-                .getBean(REGISTRAR_BEAN)
-                .isNotNull());
+        runner.withPropertyValues("apex.mq.consumer.enabled=false")
+                .run(context -> assertThat(context)
+                        .hasNotFailed()
+                        .getBean(REGISTRAR_BEAN)
+                        .isNotNull());
     }
 }

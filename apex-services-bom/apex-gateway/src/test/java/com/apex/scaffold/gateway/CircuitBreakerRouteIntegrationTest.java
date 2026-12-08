@@ -83,11 +83,13 @@ class CircuitBreakerRouteIntegrationTest {
         @Bean
         RouteLocator unreachableDownstreamRouteLocator(RouteLocatorBuilder builder) {
             return builder.routes()
-                    .route("cb-it-unreachable", route -> route.order(0)
-                            .path("/api/example/cb-it/**")
-                            .filters(filter -> filter.circuitBreaker(config ->
-                                    config.setName(CB_INSTANCE_NAME).setFallbackUri("forward:/__gateway/fallback")))
-                            .uri(UNREACHABLE_DOWNSTREAM_URI))
+                    .route(
+                            "cb-it-unreachable",
+                            route -> route.order(0)
+                                    .path("/api/example/cb-it/**")
+                                    .filters(filter -> filter.circuitBreaker(config -> config.setName(CB_INSTANCE_NAME)
+                                            .setFallbackUri("forward:/__gateway/fallback")))
+                                    .uri(UNREACHABLE_DOWNSTREAM_URI))
                     .build();
         }
     }

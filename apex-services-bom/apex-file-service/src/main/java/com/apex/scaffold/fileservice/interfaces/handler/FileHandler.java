@@ -192,8 +192,7 @@ public class FileHandler {
             operationId = "fileUpload",
             summary = "上传图片",
             deprecated = true,
-            description =
-                    """
+            description = """
                     已过时的兼容上传入口。普通图片请使用 POST /api/v1/files/generic。
                     该入口将在客户端完成迁移后移除。
                     """,
@@ -268,8 +267,7 @@ public class FileHandler {
     @Operation(
             operationId = "uploadGenericFile",
             summary = "上传普通图片",
-            description =
-                    """
+            description = """
                     普通图片上传的独立接口。对象存储前依次执行百度云图片审核和
                     Python FGCLIP 违规检测；审核通过后仅写入普通对象存储。
                     sex 必填：1=男（AM 目录），2=女（AF 目录）。接口仅解析 file 和 sex。

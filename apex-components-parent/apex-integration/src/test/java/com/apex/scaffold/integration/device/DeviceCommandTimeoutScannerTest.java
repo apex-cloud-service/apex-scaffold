@@ -52,12 +52,13 @@ class DeviceCommandTimeoutScannerTest {
         when(repository.listTenantsWithPendingCommands()).thenReturn(Mono.just(List.of("tenant-a", "tenant-b")));
 
         List<String> observedTenants = new ArrayList<>();
-        when(repository.findDueTimeout(any(Integer.class))).thenAnswer(invocation -> Mono.deferContextual(ctx -> {
-                    String tenant = ctx.getOrDefault(TenantContext.REACTOR_CONTEXT_KEY, null);
-                    observedTenants.add(tenant);
-                    return Mono.just(buildCommand(tenant, "cmd-" + tenant, past));
-                })
-                .flux());
+        when(repository.findDueTimeout(any(Integer.class)))
+                .thenAnswer(invocation -> Mono.deferContextual(ctx -> {
+                            String tenant = ctx.getOrDefault(TenantContext.REACTOR_CONTEXT_KEY, null);
+                            observedTenants.add(tenant);
+                            return Mono.just(buildCommand(tenant, "cmd-" + tenant, past));
+                        })
+                        .flux());
         when(service.timeout(any(DeviceCommand.class))).thenReturn(Mono.empty());
 
         DeviceCommandTimeoutScanner scanner = new DeviceCommandTimeoutScanner(repository, service, 200);
@@ -79,14 +80,16 @@ class DeviceCommandTimeoutScannerTest {
         when(repository.listTenantsWithPendingCommands()).thenReturn(Mono.just(List.of("tenant-a")));
 
         List<String> observedThreadLocal = new ArrayList<>();
-        when(repository.findDueTimeout(any(Integer.class))).thenAnswer(invocation -> Flux.defer(() -> {
-                    // 关键：读 ThreadLocal 而非 Reactor Context，等价于租户行级拦截器的读法。
-                    observedThreadLocal.add(TenantContext.currentTenantId().orElse(null));
-                    return Flux.just(buildCommand("tenant-a", "cmd-1", past));
-                })
-                // 切到 jdbc 调度器执行，真实覆盖「跨线程仍能读到租户」这一路径，
-                // 即 onScheduleHook + withTenant 的协同（R5 指出的隐式依赖）。
-                .subscribeOn(com.apex.scaffold.common.scheduler.BlockingIoSchedulers.jdbc()));
+        when(repository.findDueTimeout(any(Integer.class)))
+                .thenAnswer(invocation -> Flux.defer(() -> {
+                            // 关键：读 ThreadLocal 而非 Reactor Context，等价于租户行级拦截器的读法。
+                            observedThreadLocal.add(
+                                    TenantContext.currentTenantId().orElse(null));
+                            return Flux.just(buildCommand("tenant-a", "cmd-1", past));
+                        })
+                        // 切到 jdbc 调度器执行，真实覆盖「跨线程仍能读到租户」这一路径，
+                        // 即 onScheduleHook + withTenant 的协同（R5 指出的隐式依赖）。
+                        .subscribeOn(com.apex.scaffold.common.scheduler.BlockingIoSchedulers.jdbc()));
         when(service.timeout(any(DeviceCommand.class))).thenReturn(Mono.empty());
 
         DeviceCommandTimeoutScanner scanner = new DeviceCommandTimeoutScanner(repository, service, 200);

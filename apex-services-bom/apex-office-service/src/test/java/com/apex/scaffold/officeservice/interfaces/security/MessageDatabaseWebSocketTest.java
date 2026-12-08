@@ -121,16 +121,22 @@ class MessageDatabaseWebSocketTest {
                     context);
             context.register(MessageWebSocketTest.WebConfig.class, MessageWebSocketConfig.class);
             context.registerBean(MessageSocketRegistry.class, () -> registry);
-            context.registerBean("messageRoutes", RouterFunction.class, () -> new MessageRouter()
-                    .messageRoutes(new MessageHandler(service, new RequestHandlerUtil(validator))));
+            context.registerBean(
+                    "messageRoutes",
+                    RouterFunction.class,
+                    () -> new MessageRouter()
+                            .messageRoutes(new MessageHandler(service, new RequestHandlerUtil(validator))));
             context.registerBean(
                     IdentityRelayAuthenticationFilter.class,
                     () -> IdentityRelayAuthenticationFilter.forTesting(
                             "", SECRET, registry, List.of("https://app.example")));
-            context.registerBean(SecurityWebFilterChain.class, () -> ServerHttpSecurity.http()
-                    .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                    .authorizeExchange(exchanges -> exchanges.anyExchange().authenticated())
-                    .build());
+            context.registerBean(
+                    SecurityWebFilterChain.class,
+                    () -> ServerHttpSecurity.http()
+                            .csrf(ServerHttpSecurity.CsrfSpec::disable)
+                            .authorizeExchange(
+                                    exchanges -> exchanges.anyExchange().authenticated())
+                            .build());
             context.refresh();
             var server = HttpServer.create()
                     .host("127.0.0.1")

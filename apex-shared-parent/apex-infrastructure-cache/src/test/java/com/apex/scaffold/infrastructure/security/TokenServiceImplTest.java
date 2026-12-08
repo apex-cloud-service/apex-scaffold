@@ -526,8 +526,9 @@ class TokenServiceImplTest {
 
         ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
         verify(redissonClient, times(2)).getBucket(keyCaptor.capture(), any());
-        assertThat(keyCaptor.getAllValues()).hasSize(2).allSatisfy(key -> assertThat(key)
-                .contains(":sess-1"));
+        assertThat(keyCaptor.getAllValues())
+                .hasSize(2)
+                .allSatisfy(key -> assertThat(key).contains(":sess-1"));
         verify(sessionsSet).addAsync("sess-1");
     }
 

@@ -67,9 +67,10 @@ public class RemoteStorageQuotaAdapter implements StorageQuotaPort {
         if (baseUrl.isBlank() || tenantCode == null || tenantCode.isBlank()) {
             return Mono.empty();
         }
-        return Mono.defer(() -> currentUsage(tenantCode).flatMap(usedBytes -> fetchLimitMb(tenantCode)
-                .doOnNext(limitMb -> assertWithinQuota(tenantCode, usedBytes, incrementBytes, limitMb))
-                .then()));
+        return Mono.defer(() -> currentUsage(tenantCode)
+                .flatMap(usedBytes -> fetchLimitMb(tenantCode)
+                        .doOnNext(limitMb -> assertWithinQuota(tenantCode, usedBytes, incrementBytes, limitMb))
+                        .then()));
     }
 
     /** 本租户已用字节（缓存窗口内直读缓存）。 */

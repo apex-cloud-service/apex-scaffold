@@ -98,7 +98,7 @@ public final class RegisterChannelResolver {
             case MINI_PROGRAM -> RegisterChannel.MINI_PROGRAM;
             case APP_ANDROID -> RegisterChannel.APP_ANDROID;
             case APP_IOS -> RegisterChannel.APP_IOS;
-                // harmony 无 ClientType 常量，由 platform 推导分支兜底（APP_HARMONY）
+            // harmony 无 ClientType 常量，由 platform 推导分支兜底（APP_HARMONY）
             case H5 -> RegisterChannel.H5;
             case UNKNOWN -> null;
         };

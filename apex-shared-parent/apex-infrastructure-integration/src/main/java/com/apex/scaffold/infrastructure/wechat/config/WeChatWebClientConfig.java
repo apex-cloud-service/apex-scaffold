@@ -215,8 +215,7 @@ public class WeChatWebClientConfig {
                     }
                     if (throwable
                             instanceof
-                            org.springframework.web.reactive.function.client.WebClientResponseException
-                            wcre) {
+                            org.springframework.web.reactive.function.client.WebClientResponseException wcre) {
                         return wcre.getStatusCode().is5xxServerError();
                     }
                     return false;

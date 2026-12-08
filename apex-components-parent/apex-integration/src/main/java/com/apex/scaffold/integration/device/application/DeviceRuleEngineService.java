@@ -111,8 +111,9 @@ public class DeviceRuleEngineService {
         return switch (rule.getActionType() == null ? "" : rule.getActionType()) {
             case DeviceRule.ACTION_NOTIFY -> doNotify(rule, deviceKey);
             case DeviceRule.ACTION_WEBHOOK -> doWebhook(rule, deviceKey, metricJson);
-            case DeviceRule.ACTION_EVENT -> eventPublisher.publish(new DeviceRuleTriggered(
-                    rule.getTenantId(), rule.getId(), rule.getRuleName(), deviceKey, metricJson));
+            case DeviceRule.ACTION_EVENT ->
+                eventPublisher.publish(new DeviceRuleTriggered(
+                        rule.getTenantId(), rule.getId(), rule.getRuleName(), deviceKey, metricJson));
             default -> {
                 log.warn("未知规则动作类型（跳过）: rule={}, actionType={}", rule.getRuleName(), rule.getActionType());
                 yield Mono.empty();

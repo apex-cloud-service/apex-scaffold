@@ -101,16 +101,17 @@ public class MessageRouter {
     @Bean(name = "internalMessageRoutes")
     public RouterFunction<ServerResponse> messageRoutes(MessageHandler handler) {
         return RouterFunctions.route()
-                .path("/api/v1/messages", routes -> routes.POST(
-                                "", contentType(MediaType.APPLICATION_JSON), handler::sendMessage)
-                        .GET("/inbox", handler::getInbox)
-                        .GET("/inbox/cursor", handler::getInboxCursor)
-                        .GET("/sent", handler::getSentMessages)
-                        .GET("/{messageId}", handler::getMessageDetail)
-                        .GET("/{messageId}/deliveries", handler::getMessageDeliveries)
-                        .PUT("/{messageId}/read", handler::markAsRead)
-                        .PUT("/read-all", handler::markAllAsRead)
-                        .GET("/unread/count", handler::getUnreadCount))
+                .path(
+                        "/api/v1/messages",
+                        routes -> routes.POST("", contentType(MediaType.APPLICATION_JSON), handler::sendMessage)
+                                .GET("/inbox", handler::getInbox)
+                                .GET("/inbox/cursor", handler::getInboxCursor)
+                                .GET("/sent", handler::getSentMessages)
+                                .GET("/{messageId}", handler::getMessageDetail)
+                                .GET("/{messageId}/deliveries", handler::getMessageDeliveries)
+                                .PUT("/{messageId}/read", handler::markAsRead)
+                                .PUT("/read-all", handler::markAllAsRead)
+                                .GET("/unread/count", handler::getUnreadCount))
                 .build();
     }
 
@@ -157,11 +158,13 @@ public class MessageRouter {
     @Bean
     public RouterFunction<ServerResponse> messageTemplateRoutes(MessageTemplateHandler handler) {
         return RouterFunctions.route()
-                .path("/admin-api/v1/message-templates", routes -> routes.GET("", handler::getEnabledTemplates)
-                        .POST("", contentType(MediaType.APPLICATION_JSON), handler::createTemplate)
-                        .GET("/{templateCode}", handler::getTemplateByCode)
-                        .PUT("/{templateId}", contentType(MediaType.APPLICATION_JSON), handler::updateTemplate)
-                        .DELETE("/{templateId}", handler::deleteTemplate))
+                .path(
+                        "/admin-api/v1/message-templates",
+                        routes -> routes.GET("", handler::getEnabledTemplates)
+                                .POST("", contentType(MediaType.APPLICATION_JSON), handler::createTemplate)
+                                .GET("/{templateCode}", handler::getTemplateByCode)
+                                .PUT("/{templateId}", contentType(MediaType.APPLICATION_JSON), handler::updateTemplate)
+                                .DELETE("/{templateId}", handler::deleteTemplate))
                 .build();
     }
 }

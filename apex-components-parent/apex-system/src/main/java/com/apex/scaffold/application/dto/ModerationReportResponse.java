@@ -15,5 +15,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(description = "举报工单结果")
 public record ModerationReportResponse(
-        @Schema(description = "举报工单 ID", example = "ticket_abc123") String ticketId,
+        @Schema(description = "举报工单 ID", example = "ticket_abc123")
+        String ticketId,
+
         @Schema(description = "工单状态", example = "PENDING") String status) {}

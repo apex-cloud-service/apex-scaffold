@@ -158,9 +158,7 @@ class BuildPathContractTest {
             Files.writeString(configuration, "# no repository override\n");
         }
         Path settings = root.resolve(".mvn/settings.xml");
-        Files.writeString(
-                settings,
-                """
+        Files.writeString(settings, """
                 <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
                   <localRepository>${session.rootDirectory}/target/project-local-repo</localRepository>
                   <servers><server><password>must-not-be-printed</password></server></servers>

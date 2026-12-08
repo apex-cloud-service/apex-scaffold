@@ -28,8 +28,7 @@ class RevocationCacheServiceTest {
     @DisplayName("撤销增量入缓存并按 jti 命中，游标单调推进")
     void recordsRevocationsAndAdvancesCursor() {
         RevocationCacheService service = new RevocationCacheService(enabledProperties());
-        service.consume(
-                """
+        service.consume("""
                 {"code":0,"data":{"revocations":[
                   {"jti":"jti-a","revokedAt":1000},
                   {"jti":"jti-b","revokedAt":2000}],

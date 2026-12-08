@@ -197,15 +197,17 @@ public class OAuth2AuthorizationRepository implements OauthAuthorizationPort {
      * @return 授权记录；未命中时为空 {@link Mono}
      */
     private Mono<OAuth2Authorization> findByHash(String tenant, String column, String hash) {
-        return JdbcTenantScope.call(tenant, ignored -> jdbcTemplate
-                        .queryForList(
-                                "SELECT * FROM oauth2_authorization WHERE tenant_id = ? AND " + column + " = ?",
-                                tenant,
-                                hash)
-                        .stream()
-                        .findFirst()
-                        .map(OAuth2AuthorizationRepository::toAuthorization)
-                        .orElse(null))
+        return JdbcTenantScope.call(
+                        tenant,
+                        ignored -> jdbcTemplate
+                                .queryForList(
+                                        "SELECT * FROM oauth2_authorization WHERE tenant_id = ? AND " + column + " = ?",
+                                        tenant,
+                                        hash)
+                                .stream()
+                                .findFirst()
+                                .map(OAuth2AuthorizationRepository::toAuthorization)
+                                .orElse(null))
                 .map(Mono::just)
                 .defaultIfEmpty(Mono.empty())
                 .flatMap(mono -> mono);

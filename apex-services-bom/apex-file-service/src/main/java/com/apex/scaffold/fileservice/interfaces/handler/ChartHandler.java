@@ -299,8 +299,9 @@ public class ChartHandler {
                 .pageSize(request.queryParam("size").map(Integer::parseInt).orElse(20))
                 .build();
 
-        return chartService.query(queryRequest).flatMap(result -> ServerResponse.ok()
-                .bodyValue(Result.success(result)));
+        return chartService
+                .query(queryRequest)
+                .flatMap(result -> ServerResponse.ok().bodyValue(Result.success(result)));
     }
 
     /**

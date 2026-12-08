@@ -149,11 +149,13 @@ public class PlatformTenantRouter {
     @Bean
     public RouterFunction<ServerResponse> platformTenantRoutes(PlatformTenantHandler handler) {
         return RouterFunctions.route()
-                .path("/api/v2/platform/tenants", routes -> routes.GET("", handler::page)
-                        .POST("", contentType(MediaType.APPLICATION_JSON), handler::create)
-                        .GET("/{id}", handler::detail)
-                        .POST("/{id}/actions", contentType(MediaType.APPLICATION_JSON), handler::changeStatus)
-                        .PUT("/{id}/quota", contentType(MediaType.APPLICATION_JSON), handler::updateQuota))
+                .path(
+                        "/api/v2/platform/tenants",
+                        routes -> routes.GET("", handler::page)
+                                .POST("", contentType(MediaType.APPLICATION_JSON), handler::create)
+                                .GET("/{id}", handler::detail)
+                                .POST("/{id}/actions", contentType(MediaType.APPLICATION_JSON), handler::changeStatus)
+                                .PUT("/{id}/quota", contentType(MediaType.APPLICATION_JSON), handler::updateQuota))
                 .build();
     }
 }

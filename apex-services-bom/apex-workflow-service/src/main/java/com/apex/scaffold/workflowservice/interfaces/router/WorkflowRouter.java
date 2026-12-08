@@ -84,10 +84,12 @@ public class WorkflowRouter {
     @Bean
     public RouterFunction<ServerResponse> adminWorkflowQueryRoutes(WorkflowHandler handler) {
         return RouterFunctions.route()
-                .path("/admin-api/v1/workflows", builder -> builder.GET("/instances", handler::listInstances)
-                        .GET("/instances/{instanceId}", handler::getInstanceDetail)
-                        .GET("/statistics", handler::getStatistics)
-                        .GET("/statistics/trend", handler::getTrend))
+                .path(
+                        "/admin-api/v1/workflows",
+                        builder -> builder.GET("/instances", handler::listInstances)
+                                .GET("/instances/{instanceId}", handler::getInstanceDetail)
+                                .GET("/statistics", handler::getStatistics)
+                                .GET("/statistics/trend", handler::getTrend))
                 .build();
     }
 
@@ -117,12 +119,17 @@ public class WorkflowRouter {
     @Bean
     public RouterFunction<ServerResponse> workflowApiRoutes(WorkflowHandler handler) {
         return RouterFunctions.route()
-                .path("/api/v1/workflows", builder -> builder.POST(
-                                "/{workflowCode}/instances",
-                                accept(MediaType.APPLICATION_JSON),
-                                handler::startProcessInstance)
-                        .GET("/tasks/pending", handler::listPendingTasks)
-                        .POST("/tasks/{taskId}/complete", accept(MediaType.APPLICATION_JSON), handler::completeTask))
+                .path(
+                        "/api/v1/workflows",
+                        builder -> builder.POST(
+                                        "/{workflowCode}/instances",
+                                        accept(MediaType.APPLICATION_JSON),
+                                        handler::startProcessInstance)
+                                .GET("/tasks/pending", handler::listPendingTasks)
+                                .POST(
+                                        "/tasks/{taskId}/complete",
+                                        accept(MediaType.APPLICATION_JSON),
+                                        handler::completeTask))
                 .build();
     }
 
@@ -162,18 +169,28 @@ public class WorkflowRouter {
     @Bean
     public RouterFunction<ServerResponse> workflowRoutes(WorkflowHandler handler) {
         return RouterFunctions.route()
-                .path("/api/workflow", builder -> builder.POST(
-                                "/tasks/{taskId}/rollback", accept(MediaType.APPLICATION_JSON), handler::rollbackTask)
-                        .POST("/tasks/{taskId}/transfer", accept(MediaType.APPLICATION_JSON), handler::transferTask)
-                        .POST("/tasks/{taskId}/delegate", accept(MediaType.APPLICATION_JSON), handler::delegateTask)
-                        .POST(
-                                "/instances/{instanceId}/suspend",
-                                accept(MediaType.APPLICATION_JSON),
-                                handler::suspendInstance)
-                        .POST(
-                                "/instances/{instanceId}/resume",
-                                accept(MediaType.APPLICATION_JSON),
-                                handler::resumeInstance))
+                .path(
+                        "/api/workflow",
+                        builder -> builder.POST(
+                                        "/tasks/{taskId}/rollback",
+                                        accept(MediaType.APPLICATION_JSON),
+                                        handler::rollbackTask)
+                                .POST(
+                                        "/tasks/{taskId}/transfer",
+                                        accept(MediaType.APPLICATION_JSON),
+                                        handler::transferTask)
+                                .POST(
+                                        "/tasks/{taskId}/delegate",
+                                        accept(MediaType.APPLICATION_JSON),
+                                        handler::delegateTask)
+                                .POST(
+                                        "/instances/{instanceId}/suspend",
+                                        accept(MediaType.APPLICATION_JSON),
+                                        handler::suspendInstance)
+                                .POST(
+                                        "/instances/{instanceId}/resume",
+                                        accept(MediaType.APPLICATION_JSON),
+                                        handler::resumeInstance))
                 .build();
     }
 }

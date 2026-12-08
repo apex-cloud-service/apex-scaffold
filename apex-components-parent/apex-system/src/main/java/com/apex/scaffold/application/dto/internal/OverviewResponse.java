@@ -22,10 +22,14 @@ import java.util.Map;
  */
 @Schema(name = "OverviewResponse", description = "跨域只读聚合门面响应；单源降级不影响其他数据源")
 public record OverviewResponse(
-        @Schema(description = "租户标识（查询范围）", example = "T001") String tenantId,
+        @Schema(description = "租户标识（查询范围）", example = "T001")
+        String tenantId,
+
         @Schema(description = "聚合生成时间") LocalDateTime generatedAt,
         @Schema(description = "是否存在降级数据源") boolean degraded,
-        @Schema(description = "数据源名称 → 单源结果（file/workflow/integration）") Map<String, SourceResult> sources) {
+
+        @Schema(description = "数据源名称 → 单源结果（file/workflow/integration）")
+        Map<String, SourceResult> sources) {
 
     /**
      * 单数据源结果。
@@ -36,8 +40,12 @@ public record OverviewResponse(
      */
     @Schema(name = "OverviewSourceResult", description = "单数据源结果")
     public record SourceResult(
-            @Schema(description = "状态：UP-成功，DEGRADED-超时/不可达/解析失败", example = "UP") String status,
-            @Schema(description = "下游 Result.data 原始负载；降级时为 null") JsonNode data,
+            @Schema(description = "状态：UP-成功，DEGRADED-超时/不可达/解析失败", example = "UP")
+            String status,
+
+            @Schema(description = "下游 Result.data 原始负载；降级时为 null")
+            JsonNode data,
+
             @Schema(description = "降级原因摘要；成功时为 null") String error) {
 
         /**

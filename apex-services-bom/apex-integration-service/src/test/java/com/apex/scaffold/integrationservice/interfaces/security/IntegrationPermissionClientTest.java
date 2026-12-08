@@ -44,12 +44,10 @@ class IntegrationPermissionClientTest {
     @Test
     void strictMapperAcceptsAuthRolesAndUnknownFutureFields() throws Exception {
         ObjectMapper mapper = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-        var snapshot = mapper.readValue(
-                """
+        var snapshot = mapper.readValue("""
                 {"tenantId":"t-1","userId":7,"permissions":["iot:device:read"],
                  "roles":[{"code":"ADMIN","dataScope":"ALL"}],"futureField":{"version":2}}
-                """,
-                IntegrationPermissionClient.Snapshot.class);
+                """, IntegrationPermissionClient.Snapshot.class);
         assertThat(snapshot)
                 .isEqualTo(new IntegrationPermissionClient.Snapshot("t-1", 7L, java.util.List.of("iot:device:read")));
     }

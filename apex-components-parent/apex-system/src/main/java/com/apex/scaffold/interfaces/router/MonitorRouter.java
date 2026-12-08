@@ -121,11 +121,13 @@ public class MonitorRouter {
     @Bean
     public RouterFunction<ServerResponse> adminMonitorRoutes(MonitorDashboardHandler handler) {
         return RouterFunctions.route()
-                .path("/admin-api/v1/monitor", routes -> routes.GET("/overview", handler::overview)
-                        .GET("/system", handler::system)
-                        .GET("/middleware", handler::middleware)
-                        .GET("/governance", handler::governance)
-                        .GET("/business", handler::business))
+                .path(
+                        "/admin-api/v1/monitor",
+                        routes -> routes.GET("/overview", handler::overview)
+                                .GET("/system", handler::system)
+                                .GET("/middleware", handler::middleware)
+                                .GET("/governance", handler::governance)
+                                .GET("/business", handler::business))
                 .build();
     }
 

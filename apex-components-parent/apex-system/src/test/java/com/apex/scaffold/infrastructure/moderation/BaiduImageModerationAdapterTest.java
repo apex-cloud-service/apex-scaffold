@@ -42,10 +42,7 @@ class BaiduImageModerationAdapterTest {
      */
     @Test
     void mapsCompliantResponseToPass() throws Exception {
-        var result = adapter.mapResponse(
-                JsonUtil.getObjectMapper()
-                        .readTree(
-                                """
+        var result = adapter.mapResponse(JsonUtil.getObjectMapper().readTree("""
                 {"log_id":123,"conclusion":"合规","conclusionType":1,"isHitMd5":false}
                 """));
 
@@ -65,10 +62,7 @@ class BaiduImageModerationAdapterTest {
      */
     @Test
     void mapsSuspectedCelebrityAndKeepsStarDetails() throws Exception {
-        var result = adapter.mapResponse(
-                JsonUtil.getObjectMapper()
-                        .readTree(
-                                """
+        var result = adapter.mapResponse(JsonUtil.getObjectMapper().readTree("""
                 {
                   "log_id":456,
                   "conclusion":"疑似",
@@ -100,10 +94,7 @@ class BaiduImageModerationAdapterTest {
      */
     @Test
     void mapsPoliticalViolationToBlock() throws Exception {
-        var result = adapter.mapResponse(
-                JsonUtil.getObjectMapper()
-                        .readTree(
-                                """
+        var result = adapter.mapResponse(JsonUtil.getObjectMapper().readTree("""
                 {"log_id":789,"conclusion":"不合规","conclusionType":2,
                  "data":[{"type":42,"subType":420501,"conclusionType":2,
                            "msg":"存在涉政不合规","probability":0.99}]}

@@ -60,13 +60,15 @@ public class PermissionRouter {
     @PermissionOperations
     public RouterFunction<ServerResponse> permissionRoutes() {
         return RouterFunctions.route()
-                .path("/auth/v1/permissions", builder -> builder.POST(
-                                "", accept(MediaType.APPLICATION_JSON), permissionHandler::createPermission)
-                        .GET("", accept(MediaType.APPLICATION_JSON), permissionHandler::listPermissions)
-                        .GET("/resource/{resource}", permissionHandler::getPermissionsByResource)
-                        .PUT("/{id}", accept(MediaType.APPLICATION_JSON), permissionHandler::updatePermission)
-                        .DELETE("/{id}", permissionHandler::deletePermission)
-                        .GET("/{id}", permissionHandler::getPermissionById))
+                .path(
+                        "/auth/v1/permissions",
+                        builder -> builder.POST(
+                                        "", accept(MediaType.APPLICATION_JSON), permissionHandler::createPermission)
+                                .GET("", accept(MediaType.APPLICATION_JSON), permissionHandler::listPermissions)
+                                .GET("/resource/{resource}", permissionHandler::getPermissionsByResource)
+                                .PUT("/{id}", accept(MediaType.APPLICATION_JSON), permissionHandler::updatePermission)
+                                .DELETE("/{id}", permissionHandler::deletePermission)
+                                .GET("/{id}", permissionHandler::getPermissionById))
                 .build();
     }
 

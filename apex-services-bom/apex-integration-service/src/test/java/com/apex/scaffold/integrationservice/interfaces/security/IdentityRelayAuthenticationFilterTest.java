@@ -280,9 +280,11 @@ class IdentityRelayAuthenticationFilterTest {
 
     private Authentication capture(IdentityRelayAuthenticationFilter target, MockServerWebExchange exchange) {
         AtomicReference<Authentication> authentication = new AtomicReference<>();
-        StepVerifier.create(target.filter(exchange, ignored -> ReactiveSecurityContextHolder.getContext()
-                        .doOnNext(context -> authentication.set(context.getAuthentication()))
-                        .then()))
+        StepVerifier.create(target.filter(
+                        exchange,
+                        ignored -> ReactiveSecurityContextHolder.getContext()
+                                .doOnNext(context -> authentication.set(context.getAuthentication()))
+                                .then()))
                 .verifyComplete();
         return authentication.get();
     }

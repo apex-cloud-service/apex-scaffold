@@ -39,16 +39,26 @@ public final class CapabilityCatalog {
      */
     @Schema(name = "Capability", description = "能力目录条目（平台级登记，展示顺序 = 登记顺序）")
     public record Capability(
-            @Schema(description = "能力编码（与套餐 features 取值一致）", example = "file-storage") String code,
+            @Schema(description = "能力编码（与套餐 features 取值一致）", example = "file-storage")
+            String code,
+
             @Schema(description = "能力名称", example = "文件存储") String name,
-            @Schema(description = "归属能力中心", example = "文件中心") String center,
-            @Schema(description = "提供该能力的组件（Maven 模块名）", example = "apex-file-service") String component,
+
+            @Schema(description = "归属能力中心", example = "文件中心")
+            String center,
+
+            @Schema(description = "提供该能力的组件（Maven 模块名）", example = "apex-file-service")
+            String component,
+
             @Schema(description = "能力负责人") String owner,
             @Schema(description = "能力目录版本") String version,
             @Schema(description = "已登记消费方") Set<String> consumers,
             @Schema(description = "服务等级目标") String slo,
             @Schema(description = "生命周期状态") String lifecycle,
-            @Schema(description = "对外可申请的开放 scope（空集合 = 不对外开放）") Set<String> openScopes,
+
+            @Schema(description = "对外可申请的开放 scope（空集合 = 不对外开放）")
+            Set<String> openScopes,
+
             @Schema(description = "能力说明") String description) {}
 
     /** 能力目录（插入顺序稳定，便于文档与前端展示）。 */

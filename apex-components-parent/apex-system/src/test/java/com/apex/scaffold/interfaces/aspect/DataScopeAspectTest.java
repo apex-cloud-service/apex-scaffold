@@ -48,8 +48,10 @@ class DataScopeAspectTest {
     void shouldHaveSingleConstructorForSpringInjection() {
         Constructor<?>[] constructors = DataScopeAspect.class.getDeclaredConstructors();
 
-        assertThat(constructors).singleElement().satisfies(constructor -> assertThat(constructor.getParameterTypes())
-                .containsExactly(DataScopeProvider.class, ReactiveDataScopeProvider.class));
+        assertThat(constructors)
+                .singleElement()
+                .satisfies(constructor -> assertThat(constructor.getParameterTypes())
+                        .containsExactly(DataScopeProvider.class, ReactiveDataScopeProvider.class));
     }
 
     @Test

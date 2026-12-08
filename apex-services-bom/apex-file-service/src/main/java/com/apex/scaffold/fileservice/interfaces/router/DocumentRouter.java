@@ -66,13 +66,15 @@ public class DocumentRouter {
     @Bean
     public RouterFunction<ServerResponse> documentRoutes(DocumentHandler handler) {
         return RouterFunctions.route()
-                .path("/admin-api/v1/documents", builder -> builder.GET("", accept(APPLICATION_JSON), handler::query)
-                        .POST("", accept(APPLICATION_JSON), handler::create)
-                        .GET("/{id}", accept(APPLICATION_JSON), handler::getById)
-                        .PUT("/{id}", accept(APPLICATION_JSON), handler::update)
-                        .DELETE("/{id}", accept(APPLICATION_JSON), handler::delete)
-                        .PUT("/{id}/status", accept(APPLICATION_JSON), handler::updateStatus)
-                        .GET("/{id}/download", accept(APPLICATION_JSON), handler::download))
+                .path(
+                        "/admin-api/v1/documents",
+                        builder -> builder.GET("", accept(APPLICATION_JSON), handler::query)
+                                .POST("", accept(APPLICATION_JSON), handler::create)
+                                .GET("/{id}", accept(APPLICATION_JSON), handler::getById)
+                                .PUT("/{id}", accept(APPLICATION_JSON), handler::update)
+                                .DELETE("/{id}", accept(APPLICATION_JSON), handler::delete)
+                                .PUT("/{id}/status", accept(APPLICATION_JSON), handler::updateStatus)
+                                .GET("/{id}/download", accept(APPLICATION_JSON), handler::download))
                 .build();
     }
 }

@@ -197,10 +197,10 @@ public final class LocalDeployment {
             case "compose" -> new Command(name, Set.of(), Set.of("--env-file"), options);
             case "preflight" -> new Command(name, Set.of("--target"), Set.of("--target"), options);
             case "prepare" -> new Command(name, Set.of("--input", "--output"), Set.of("--input", "--output"), options);
-            case "rollback" -> new Command(
-                    name, Set.of("--bundle", "--output"), Set.of("--bundle", "--output"), options);
-            case "test-report" -> new Command(
-                    name, Set.of("--root", "--output"), Set.of("--root", "--output"), options);
+            case "rollback" ->
+                new Command(name, Set.of("--bundle", "--output"), Set.of("--bundle", "--output"), options);
+            case "test-report" ->
+                new Command(name, Set.of("--root", "--output"), Set.of("--root", "--output"), options);
             default -> null;
         };
     }

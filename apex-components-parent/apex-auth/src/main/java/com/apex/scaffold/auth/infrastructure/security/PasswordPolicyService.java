@@ -223,8 +223,7 @@ public class PasswordPolicyService {
      * @return 密码策略说明文本
      */
     public String getPasswordPolicyDescription() {
-        return String.format(
-                """
+        return String.format("""
             密码安全策略：
             1. 长度要求：%d-%d位
             2. 复杂度要求：
@@ -237,8 +236,7 @@ public class PasswordPolicyService {
             5. 不能包含3个或更多连续相同字符
             6. 不能包含4个或更多连续递增/递减字符
             7. 不能与最近3次历史密码相同
-            """,
-                MIN_LENGTH, MAX_LENGTH);
+            """, MIN_LENGTH, MAX_LENGTH);
     }
 
     // ========== 私有辅助方法 ==========

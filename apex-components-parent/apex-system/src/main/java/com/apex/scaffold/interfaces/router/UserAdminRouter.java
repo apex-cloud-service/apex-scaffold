@@ -222,13 +222,15 @@ public class UserAdminRouter {
     public RouterFunction<ServerResponse> adminUserManagementRoutes(AdminUserManagementHandler handler) {
         return RouterFunctions.route()
                 .GET("/admin-api/v1/staff-roles", handler::roles)
-                .path("/admin-api/v1/users", routes -> routes.GET("", handler::list)
-                        .POST("", contentType(MediaType.APPLICATION_JSON), handler::create)
-                        .GET("/{userId}", handler::detail)
-                        .PUT("/{userId}", contentType(MediaType.APPLICATION_JSON), handler::update)
-                        .POST("/{userId}/sessions/revoke", handler::revokeSessions)
-                        .PUT("/{userId}/status", contentType(MediaType.APPLICATION_JSON), handler::updateStatus)
-                        .PUT("/{userId}/roles", contentType(MediaType.APPLICATION_JSON), handler::replaceRoles))
+                .path(
+                        "/admin-api/v1/users",
+                        routes -> routes.GET("", handler::list)
+                                .POST("", contentType(MediaType.APPLICATION_JSON), handler::create)
+                                .GET("/{userId}", handler::detail)
+                                .PUT("/{userId}", contentType(MediaType.APPLICATION_JSON), handler::update)
+                                .POST("/{userId}/sessions/revoke", handler::revokeSessions)
+                                .PUT("/{userId}/status", contentType(MediaType.APPLICATION_JSON), handler::updateStatus)
+                                .PUT("/{userId}/roles", contentType(MediaType.APPLICATION_JSON), handler::replaceRoles))
                 .build();
     }
 }

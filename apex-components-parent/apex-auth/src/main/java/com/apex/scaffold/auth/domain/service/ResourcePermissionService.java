@@ -437,9 +437,10 @@ public class ResourcePermissionService {
         }
 
         return switch (requiredPermission) {
-            case "READ" -> userPermissions.contains("READ")
-                    || userPermissions.contains("WRITE")
-                    || userPermissions.contains("DELETE");
+            case "READ" ->
+                userPermissions.contains("READ")
+                        || userPermissions.contains("WRITE")
+                        || userPermissions.contains("DELETE");
             case "WRITE" -> userPermissions.contains("WRITE") || userPermissions.contains("DELETE");
             case "DELETE" -> userPermissions.contains("DELETE");
             case "MANAGE" -> userPermissions.contains("MANAGE");

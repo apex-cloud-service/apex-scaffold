@@ -313,15 +313,17 @@ public class DeviceTrustServiceImpl implements DeviceTrustService {
 
                     device.downgradeTrustLevel();
                     device.setStatus(DeviceTrust.TrustStatus.LOCKED);
-                    return deviceTrustRepository.save(device).flatMap(saved -> auditLogService
-                            .log(
-                                    userId,
-                                    saved.getTenantId(),
-                                    "检测到设备异常: " + saved.getDeviceName(),
-                                    "DEVICE_ANOMALY_DETECTED",
-                                    "FAILURE",
-                                    null)
-                            .thenReturn(true));
+                    return deviceTrustRepository
+                            .save(device)
+                            .flatMap(saved -> auditLogService
+                                    .log(
+                                            userId,
+                                            saved.getTenantId(),
+                                            "检测到设备异常: " + saved.getDeviceName(),
+                                            "DEVICE_ANOMALY_DETECTED",
+                                            "FAILURE",
+                                            null)
+                                    .thenReturn(true));
                 })
                 .defaultIfEmpty(false);
     }

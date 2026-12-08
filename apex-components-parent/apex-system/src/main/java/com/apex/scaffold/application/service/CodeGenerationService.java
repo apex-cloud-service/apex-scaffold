@@ -81,15 +81,16 @@ public class CodeGenerationService {
     public Flux<String> getTables(Long datasourceId) {
         log.debug("获取数据源表列表: datasourceId={}", datasourceId);
         return tenantId()
-                .flatMapMany(tenant -> datasourceForTenant(datasourceId).flatMapMany(datasource -> dataSourcePoolManager
-                        .getOrCreateDataSource(
-                                tenant,
-                                datasourceId,
-                                datasource.getParams(),
-                                datasource.getUsername(),
-                                encryptionService.decrypt(datasource.getPassword()))
-                        .flatMapMany(pool -> metadataReader.getTables(
-                                pool, datasource.getDbType().name().toLowerCase()))));
+                .flatMapMany(tenant -> datasourceForTenant(datasourceId)
+                        .flatMapMany(datasource -> dataSourcePoolManager
+                                .getOrCreateDataSource(
+                                        tenant,
+                                        datasourceId,
+                                        datasource.getParams(),
+                                        datasource.getUsername(),
+                                        encryptionService.decrypt(datasource.getPassword()))
+                                .flatMapMany(pool -> metadataReader.getTables(
+                                        pool, datasource.getDbType().name().toLowerCase()))));
     }
 
     /**
@@ -103,17 +104,18 @@ public class CodeGenerationService {
      */
     public Mono<TableInfoDTO> getTableColumns(Long datasourceId, String tableName) {
         log.debug("获取表列信息(缓存未命中): datasourceId={}, tableName={}", datasourceId, tableName);
-        return tenantId().flatMap(tenant -> datasourceForTenant(datasourceId)
-                .flatMap(datasource -> dataSourcePoolManager
-                        .getOrCreateDataSource(
-                                tenant,
-                                datasourceId,
-                                datasource.getParams(),
-                                datasource.getUsername(),
-                                encryptionService.decrypt(datasource.getPassword()))
-                        .flatMap(pool -> metadataReader.getTableColumns(
-                                pool, datasource.getDbType().name().toLowerCase(), tableName)))
-                .cache(Duration.ofMinutes(10)));
+        return tenantId()
+                .flatMap(tenant -> datasourceForTenant(datasourceId)
+                        .flatMap(datasource -> dataSourcePoolManager
+                                .getOrCreateDataSource(
+                                        tenant,
+                                        datasourceId,
+                                        datasource.getParams(),
+                                        datasource.getUsername(),
+                                        encryptionService.decrypt(datasource.getPassword()))
+                                .flatMap(pool -> metadataReader.getTableColumns(
+                                        pool, datasource.getDbType().name().toLowerCase(), tableName)))
+                        .cache(Duration.ofMinutes(10)));
     }
 
     /**
@@ -125,22 +127,25 @@ public class CodeGenerationService {
      */
     public Mono<List<GeneratedFileDTO>> generate(Long configId) {
         log.info("开始代码生成: configId={}", configId);
-        return tenantId().flatMap(tenant -> configRepository
-                .findById(configId)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "生成配置不存在")))
-                .flatMap(config -> requireTenant(config.getTenantId(), tenant).thenReturn(config))
-                .flatMap(config -> datasourceForTenant(config.getDatasourceId()).flatMap(datasource -> templates(
-                                config.getTemplateIds(), tenant)
-                        .flatMap(templateList -> tables(config.getTableNames())
-                                .flatMapMany(Flux::fromIterable)
-                                .concatMap(table -> getTableColumns(config.getDatasourceId(), table)
-                                        .flatMap(info -> executeGeneration(config, datasource, templateList, info)))
-                                .flatMapIterable(files -> files)
-                                .collectList()
-                                .flatMap(files ->
-                                        saveHistory(config, tenant, files).thenReturn(files)))
-                        .onErrorResume(
-                                error -> saveFailure(config, tenant, error).then(Mono.error(error))))));
+        return tenantId()
+                .flatMap(tenant -> configRepository
+                        .findById(configId)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "生成配置不存在")))
+                        .flatMap(config ->
+                                requireTenant(config.getTenantId(), tenant).thenReturn(config))
+                        .flatMap(config -> datasourceForTenant(config.getDatasourceId())
+                                .flatMap(datasource -> templates(config.getTemplateIds(), tenant)
+                                        .flatMap(templateList -> tables(config.getTableNames())
+                                                .flatMapMany(Flux::fromIterable)
+                                                .concatMap(table -> getTableColumns(config.getDatasourceId(), table)
+                                                        .flatMap(info -> executeGeneration(
+                                                                config, datasource, templateList, info)))
+                                                .flatMapIterable(files -> files)
+                                                .collectList()
+                                                .flatMap(files -> saveHistory(config, tenant, files)
+                                                        .thenReturn(files)))
+                                        .onErrorResume(error -> saveFailure(config, tenant, error)
+                                                .then(Mono.error(error))))));
     }
 
     /**
@@ -259,10 +264,12 @@ public class CodeGenerationService {
     }
 
     private Mono<GenDatasourceEntity> datasourceForTenant(Long id) {
-        return tenantId().flatMap(tenant -> datasourceRepository
-                .findById(id)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
-                .flatMap(entity -> requireTenant(entity.getTenantId(), tenant).thenReturn(entity)));
+        return tenantId()
+                .flatMap(tenant -> datasourceRepository
+                        .findById(id)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
+                        .flatMap(entity ->
+                                requireTenant(entity.getTenantId(), tenant).thenReturn(entity)));
     }
 
     private Mono<String> tenantId() {

@@ -17,11 +17,16 @@ import java.util.List;
 @Schema(description = "中心授权快照")
 public record UnifiedAuthorizationResponse(
         @Schema(description = "Token 所属中心租户", example = "center", requiredMode = Schema.RequiredMode.REQUIRED)
-                String tenantId,
-        @Schema(description = "中心用户 ID", example = "99", requiredMode = Schema.RequiredMode.REQUIRED) Long userId,
+        String tenantId,
+
+        @Schema(description = "中心用户 ID", example = "99", requiredMode = Schema.RequiredMode.REQUIRED)
+        Long userId,
+
         @Schema(description = "有效权限编码", example = "[\"user:read\"]", requiredMode = Schema.RequiredMode.REQUIRED)
-                List<String> permissions,
-        @Schema(description = "有效角色及数据范围", requiredMode = Schema.RequiredMode.REQUIRED) List<Role> roles) {
+        List<String> permissions,
+
+        @Schema(description = "有效角色及数据范围", requiredMode = Schema.RequiredMode.REQUIRED)
+        List<Role> roles) {
     /** 紧凑构造器：将权限与角色复制为不可变列表，避免调用方后续修改影响快照。 */
     public UnifiedAuthorizationResponse {
         permissions = List.copyOf(permissions);
@@ -41,11 +46,17 @@ public record UnifiedAuthorizationResponse(
      */
     @Schema(name = "UnifiedAuthorizationResult", description = "Result 封装的中心授权快照")
     public record UnifiedAuthorizationResult(
-            @Schema(description = "业务响应码", example = "0", requiredMode = Schema.RequiredMode.REQUIRED) Integer code,
-            @Schema(description = "响应消息", example = "success", requiredMode = Schema.RequiredMode.REQUIRED) String msg,
+            @Schema(description = "业务响应码", example = "0", requiredMode = Schema.RequiredMode.REQUIRED)
+            Integer code,
+
+            @Schema(description = "响应消息", example = "success", requiredMode = Schema.RequiredMode.REQUIRED)
+            String msg,
+
             @Schema(description = "授权快照", requiredMode = Schema.RequiredMode.REQUIRED)
-                    UnifiedAuthorizationResponse data,
-            @Schema(description = "请求追踪标识", requiredMode = Schema.RequiredMode.REQUIRED) String traceId) {}
+            UnifiedAuthorizationResponse data,
+
+            @Schema(description = "请求追踪标识", requiredMode = Schema.RequiredMode.REQUIRED)
+            String traceId) {}
 
     /**
      * 中心角色及其数据范围声明。
@@ -58,6 +69,9 @@ public record UnifiedAuthorizationResponse(
      */
     @Schema(description = "中心角色")
     public record Role(
-            @Schema(description = "角色编码", example = "ADMIN", requiredMode = Schema.RequiredMode.REQUIRED) String code,
-            @Schema(description = "数据范围：SELF、ALL、DEPT 或 DEPT_AND_CHILD；其他值拒绝授权", example = "SELF") String dataScope) {}
+            @Schema(description = "角色编码", example = "ADMIN", requiredMode = Schema.RequiredMode.REQUIRED)
+            String code,
+
+            @Schema(description = "数据范围：SELF、ALL、DEPT 或 DEPT_AND_CHILD；其他值拒绝授权", example = "SELF")
+            String dataScope) {}
 }

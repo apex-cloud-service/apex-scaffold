@@ -50,7 +50,10 @@ public record MonitorOverviewResponse(
         @Schema(description = "运行状态 UP/DOWN") String status,
         @Schema(description = "进程已运行时长（秒）") long uptimeSeconds,
         @Schema(description = "进程启动时间") String startTime,
-        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true) long timestamp,
+
+        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true)
+        long timestamp,
+
         @Schema(description = "堆内存已用（字节）") double heapUsed,
         @Schema(description = "堆内存最大值（字节）") double heapMax,
         @Schema(description = "堆内存使用率 0~1") double heapUsedPercent,

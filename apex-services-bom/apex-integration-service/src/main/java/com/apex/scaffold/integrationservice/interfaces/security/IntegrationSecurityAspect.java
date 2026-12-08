@@ -81,10 +81,11 @@ public class IntegrationSecurityAspect {
     Mono<Object> execute(Method method, Mono<Object> invocation) {
         RequirePermission required = method.getAnnotation(RequirePermission.class);
         OperationLog operation = method.getAnnotation(OperationLog.class);
-        return identity().flatMap(user -> authorize(user, required)
-                .then(Mono.defer(() -> operation == null
-                        ? withTenant(user, invocation)
-                        : withTenant(user, audit(user, operation, method, invocation)))));
+        return identity()
+                .flatMap(user -> authorize(user, required)
+                        .then(Mono.defer(() -> operation == null
+                                ? withTenant(user, invocation)
+                                : withTenant(user, audit(user, operation, method, invocation)))));
     }
 
     /**
@@ -119,8 +120,9 @@ public class IntegrationSecurityAspect {
      * @return 审计后的原信号
      */
     private Mono<Object> audit(AuthenticatedUser user, OperationLog operation, Method method, Mono<Object> invocation) {
-        return invocation.materialize().flatMap(signal -> record(user, operation, method, signal)
-                .then(Mono.defer(() -> resume(signal))));
+        return invocation
+                .materialize()
+                .flatMap(signal -> record(user, operation, method, signal).then(Mono.defer(() -> resume(signal))));
     }
 
     /**

@@ -116,16 +116,15 @@ public class SocialLoginHandler {
         String provider = request.pathVariable("provider");
         log.info("Initiating social login: provider={}", provider);
 
-        String redirectUrl =
-                switch (provider.toLowerCase()) {
-                    case "github" -> "/oauth2/authorization/github";
-                    case "google" -> "/oauth2/authorization/google";
-                    case "wechat" -> "/oauth2/authorization/wechat";
-                    default -> {
-                        log.warn("Unsupported social login provider: {}", provider);
-                        yield null;
-                    }
-                };
+        String redirectUrl = switch (provider.toLowerCase()) {
+            case "github" -> "/oauth2/authorization/github";
+            case "google" -> "/oauth2/authorization/google";
+            case "wechat" -> "/oauth2/authorization/wechat";
+            default -> {
+                log.warn("Unsupported social login provider: {}", provider);
+                yield null;
+            }
+        };
 
         if (redirectUrl == null) {
             return ServerResponse.badRequest()

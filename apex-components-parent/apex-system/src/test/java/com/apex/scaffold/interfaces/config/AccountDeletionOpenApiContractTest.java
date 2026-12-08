@@ -170,9 +170,11 @@ class AccountDeletionOpenApiContractTest {
                     .summary(source.summary())
                     .description(source.description())
                     .responses(new ApiResponses());
-            Arrays.stream(source.responses()).forEach(response -> operation
-                    .getResponses()
-                    .addApiResponse(response.responseCode(), new ApiResponse().description(response.description())));
+            Arrays.stream(source.responses())
+                    .forEach(response -> operation
+                            .getResponses()
+                            .addApiResponse(
+                                    response.responseCode(), new ApiResponse().description(response.description())));
             PathItem pathItem = paths.computeIfAbsent(route.path(), ignored -> new PathItem());
             Arrays.stream(route.method())
                     .forEach(method -> pathItem.operation(PathItem.HttpMethod.valueOf(method.name()), operation));

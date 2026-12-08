@@ -23,7 +23,9 @@ import java.time.Instant;
  */
 @Schema(description = "中间件监控（MySQL/Redis/消息中间件/SkyWalking）")
 public record MonitorMiddlewareResponse(
-        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true) long timestamp,
+        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true)
+        long timestamp,
+
         @Schema(description = "MySQL 指标") MysqlStats mysql,
         @Schema(description = "Redis 指标") RedisStats redis,
         @Schema(description = "消息中间件指标") MqStats mq,

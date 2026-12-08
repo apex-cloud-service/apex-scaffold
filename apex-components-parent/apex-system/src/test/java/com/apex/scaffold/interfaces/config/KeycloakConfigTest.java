@@ -89,7 +89,8 @@ class KeycloakConfigTest {
     /** 验证启用集成但必填属性为空时绑定失败。 */
     @Test
     void missingRequiredPropertyFailsBinding() {
-        contextRunner.withPropertyValues("keycloak.realm=").run(context -> assertThat(context)
-                .hasFailed());
+        contextRunner
+                .withPropertyValues("keycloak.realm=")
+                .run(context -> assertThat(context).hasFailed());
     }
 }

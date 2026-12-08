@@ -13,5 +13,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "OpenAppRateLimitTierResponse", description = "开放应用限流档内部查询响应")
 public record OpenAppRateLimitTierResponse(
-        @Schema(description = "客户端 ID", example = "partner-app") String clientId,
-        @Schema(description = "限流档编码；未声明/未知客户端为 default（fail-open 兜底）", example = "standard") String rateLimitTier) {}
+        @Schema(description = "客户端 ID", example = "partner-app")
+        String clientId,
+
+        @Schema(description = "限流档编码；未声明/未知客户端为 default（fail-open 兜底）", example = "standard")
+        String rateLimitTier) {}

@@ -35,12 +35,11 @@ abstract class AbstractOfficeClient implements OfficeOAuthClient, OfficePlatform
     @Override
     public Mono<String> authorizationUrl(com.apex.scaffold.office.domain.OfficePlatformApp app, String state) {
         return Mono.fromSupplier(() -> {
-            String endpoint =
-                    switch (platform()) {
-                        case FEISHU -> "https://accounts.feishu.cn/open-apis/authen/v1/authorize";
-                        case DINGTALK -> "https://login.dingtalk.com/oauth2/auth";
-                        case WECOM -> "https://open.weixin.qq.com/connect/oauth2/authorize";
-                    };
+            String endpoint = switch (platform()) {
+                case FEISHU -> "https://accounts.feishu.cn/open-apis/authen/v1/authorize";
+                case DINGTALK -> "https://login.dingtalk.com/oauth2/auth";
+                case WECOM -> "https://open.weixin.qq.com/connect/oauth2/authorize";
+            };
             String idKey = platform() == com.apex.scaffold.office.domain.OfficePlatform.WECOM ? "appid" : "client_id";
             org.springframework.web.util.UriComponentsBuilder builder =
                     org.springframework.web.util.UriComponentsBuilder.fromUriString(endpoint)
@@ -63,64 +62,67 @@ abstract class AbstractOfficeClient implements OfficeOAuthClient, OfficePlatform
                     String secret =
                             required(System.getenv(required(app.getSecretReference(), "secret reference")), "secret");
                     return switch (platform()) {
-                        case FEISHU -> jsonPost(
-                                        "/open-apis/authen/v2/oauth/token",
-                                        Map.of(
-                                                "grant_type",
-                                                "authorization_code",
-                                                "client_id",
-                                                app.getAppId(),
-                                                "client_secret",
-                                                secret,
-                                                "code",
-                                                code,
-                                                "redirect_uri",
-                                                app.getRedirectUri()))
-                                .map(this::token)
-                                .flatMap(token -> webClient
-                                        .get()
-                                        .uri("/open-apis/authen/v1/user_info")
-                                        .headers(headers -> headers.setBearerAuth(token))
-                                        .retrieve()
-                                        .bodyToMono(Map.class))
-                                .map(body -> identity(body, "open_id", true));
-                        case DINGTALK -> jsonPost(
-                                        "/v1.0/oauth2/userAccessToken",
-                                        Map.of(
-                                                "clientId",
-                                                app.getAppId(),
-                                                "clientSecret",
-                                                secret,
-                                                "code",
-                                                code,
-                                                "grantType",
-                                                "authorization_code"))
-                                .map(this::token)
-                                .flatMap(token -> webClient
-                                        .get()
-                                        .uri("/v1.0/contact/users/me")
-                                        .header("x-acs-dingtalk-access-token", token)
-                                        .retrieve()
-                                        .bodyToMono(Map.class))
-                                .map(body -> identity(body, "unionId", false));
-                        case WECOM -> webClient
-                                .get()
-                                .uri(builder -> builder.path("/cgi-bin/gettoken")
-                                        .queryParam("corpid", app.getAppId())
-                                        .queryParam("corpsecret", secret)
-                                        .build())
-                                .retrieve()
-                                .bodyToMono(Map.class)
-                                .map(this::token)
-                                .flatMap(token -> webClient
-                                        .get()
-                                        .uri(builder -> builder.path("/cgi-bin/auth/getuserinfo")
-                                                .queryParam("access_token", token)
-                                                .queryParam("code", code)
-                                                .build())
-                                        .retrieve()
-                                        .bodyToMono(Map.class))
-                                .map(body -> identity(body, "UserId", false));
+                        case FEISHU ->
+                            jsonPost(
+                                            "/open-apis/authen/v2/oauth/token",
+                                            Map.of(
+                                                    "grant_type",
+                                                    "authorization_code",
+                                                    "client_id",
+                                                    app.getAppId(),
+                                                    "client_secret",
+                                                    secret,
+                                                    "code",
+                                                    code,
+                                                    "redirect_uri",
+                                                    app.getRedirectUri()))
+                                    .map(this::token)
+                                    .flatMap(token -> webClient
+                                            .get()
+                                            .uri("/open-apis/authen/v1/user_info")
+                                            .headers(headers -> headers.setBearerAuth(token))
+                                            .retrieve()
+                                            .bodyToMono(Map.class))
+                                    .map(body -> identity(body, "open_id", true));
+                        case DINGTALK ->
+                            jsonPost(
+                                            "/v1.0/oauth2/userAccessToken",
+                                            Map.of(
+                                                    "clientId",
+                                                    app.getAppId(),
+                                                    "clientSecret",
+                                                    secret,
+                                                    "code",
+                                                    code,
+                                                    "grantType",
+                                                    "authorization_code"))
+                                    .map(this::token)
+                                    .flatMap(token -> webClient
+                                            .get()
+                                            .uri("/v1.0/contact/users/me")
+                                            .header("x-acs-dingtalk-access-token", token)
+                                            .retrieve()
+                                            .bodyToMono(Map.class))
+                                    .map(body -> identity(body, "unionId", false));
+                        case WECOM ->
+                            webClient
+                                    .get()
+                                    .uri(builder -> builder.path("/cgi-bin/gettoken")
+                                            .queryParam("corpid", app.getAppId())
+                                            .queryParam("corpsecret", secret)
+                                            .build())
+                                    .retrieve()
+                                    .bodyToMono(Map.class)
+                                    .map(this::token)
+                                    .flatMap(token -> webClient
+                                            .get()
+                                            .uri(builder -> builder.path("/cgi-bin/auth/getuserinfo")
+                                                    .queryParam("access_token", token)
+                                                    .queryParam("code", code)
+                                                    .build())
+                                            .retrieve()
+                                            .bodyToMono(Map.class))
+                                    .map(body -> identity(body, "UserId", false));
                     };
                 })
                 .timeout(timeout)

@@ -96,8 +96,9 @@ class SeataAtHttpsIntegrationTest {
         var trust = SslContextBuilder.forClient()
                 .trustManager((X509Certificate) loadKeys(store).getCertificate("branch"))
                 .build();
-        var transport = HttpClient.create().secure(ssl -> ssl.sslContext(trust)
-                .handlerConfigurator(HttpClientSecurityUtils.HOSTNAME_VERIFICATION_CONFIGURER));
+        var transport = HttpClient.create()
+                .secure(ssl -> ssl.sslContext(trust)
+                        .handlerConfigurator(HttpClientSecurityUtils.HOSTNAME_VERIFICATION_CONFIGURER));
         tlsOnly = WebClient.builder()
                 .baseUrl(origin)
                 .clientConnector(new ReactorClientHttpConnector(transport))
@@ -381,9 +382,11 @@ class SeataAtHttpsIntegrationTest {
                     System.getenv("APEX_SEATA_IT_USER"),
                     System.getenv("APEX_SEATA_IT_PASSWORD")));
             var router = RouterFunctions.route()
-                    .POST(BRANCH_PATH, request -> executor.branch(account::debit)
-                            .flatMap(xid -> ServerResponse.status(HttpStatus.OK)
-                                    .bodyValue(ProcessHandle.current().pid() + " " + xid)))
+                    .POST(
+                            BRANCH_PATH,
+                            request -> executor.branch(account::debit)
+                                    .flatMap(xid -> ServerResponse.status(HttpStatus.OK)
+                                            .bodyValue(ProcessHandle.current().pid() + " " + xid)))
                     .build();
             var handler = WebHttpHandlerBuilder.webHandler(RouterFunctions.toWebHandler(router))
                     .filter(new SeataXidPropagation(properties).inbound())

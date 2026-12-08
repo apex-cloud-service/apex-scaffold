@@ -82,10 +82,11 @@ class OfficeMeetingRoomRouterTest {
     @Test
     @DisplayName("静态路径 /available 命中可用性路由")
     void shouldRouteAvailableToAvailabilityQuery() {
-        expectUnauthorized(client.get().uri(builder -> builder.path(BASE_PATH + "/available")
-                .queryParam("startTime", "2026-10-28T09:00:00")
-                .queryParam("endTime", "2026-10-28T10:00:00")
-                .build()));
+        expectUnauthorized(client.get()
+                .uri(builder -> builder.path(BASE_PATH + "/available")
+                        .queryParam("startTime", "2026-10-28T09:00:00")
+                        .queryParam("endTime", "2026-10-28T10:00:00")
+                        .build()));
 
         verifyNoInteractions(meetingRoomService);
     }

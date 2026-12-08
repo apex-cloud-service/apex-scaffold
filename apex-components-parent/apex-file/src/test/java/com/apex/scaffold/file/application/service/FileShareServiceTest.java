@@ -135,8 +135,9 @@ class FileShareServiceTest {
                 .expectNextCount(1)
                 .verifyComplete();
 
-        verify(shareRepository).save(org.mockito.ArgumentMatchers.argThat(share -> share.getExpireAt()
-                .isBefore(LocalDateTime.now().plusSeconds(604801))));
+        verify(shareRepository)
+                .save(org.mockito.ArgumentMatchers.argThat(share ->
+                        share.getExpireAt().isBefore(LocalDateTime.now().plusSeconds(604801))));
     }
 
     @Test

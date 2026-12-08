@@ -151,8 +151,9 @@ public class DeviceCommandService {
         command.setPayload(payloadJson);
         command.setStatus(DeviceCommand.STATUS_PENDING);
         command.setTimeoutAt(LocalDateTime.now().plus(resolveTimeout(timeoutSeconds)));
-        return commandRepository.insert(command).flatMap(saved -> publishDownlink(saved)
-                .thenReturn(new CommandResult(saved, false)));
+        return commandRepository
+                .insert(command)
+                .flatMap(saved -> publishDownlink(saved).thenReturn(new CommandResult(saved, false)));
     }
 
     /** 下行端口缺失或发布失败均不阻断受理：命令保持 PENDING，由超时扫描兜底。 */

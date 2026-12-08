@@ -219,9 +219,10 @@ class UserMessageBrokerIntegrationTest {
             @Override
             public void consumeMessageAfter(ConsumeMessageContext result) {
                 if (result.isSuccess()) {
-                    result.getMsgList().forEach(message -> ACKS.computeIfAbsent(
-                                    deliveredIdentity(message), key -> new AtomicInteger())
-                            .incrementAndGet());
+                    result.getMsgList()
+                            .forEach(message -> ACKS.computeIfAbsent(
+                                            deliveredIdentity(message), key -> new AtomicInteger())
+                                    .incrementAndGet());
                 }
             }
         });

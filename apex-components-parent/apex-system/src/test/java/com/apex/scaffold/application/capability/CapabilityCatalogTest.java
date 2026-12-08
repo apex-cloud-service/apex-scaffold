@@ -39,9 +39,10 @@ class CapabilityCatalogTest {
     @Test
     @DisplayName("全部能力均已投入运行，包括集成中心两项能力")
     void allCapabilitiesAreActive() {
-        assertThat(CapabilityCatalog.all()).allSatisfy(capability -> assertThat(capability.lifecycle())
-                .as("能力 %s 的生命周期", capability.code())
-                .isEqualTo("active"));
+        assertThat(CapabilityCatalog.all())
+                .allSatisfy(capability -> assertThat(capability.lifecycle())
+                        .as("能力 %s 的生命周期", capability.code())
+                        .isEqualTo("active"));
         assertThat(CapabilityCatalog.find("integration-connector").lifecycle())
                 .as("系统集成连接器已投入运行")
                 .isEqualTo("active");

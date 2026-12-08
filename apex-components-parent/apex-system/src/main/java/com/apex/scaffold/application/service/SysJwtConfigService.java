@@ -134,87 +134,89 @@ public class SysJwtConfigService {
     public Mono<JwtTestResponse> testJwt(JwtTestRequest request) {
         log.info("开始测试 JWT 配置，payload keys: {}", request.getPayload().keySet());
 
-        return getByTenantId().flatMap(config -> Mono.fromCallable(() -> {
-                    try {
-                        // 1. 获取签名算法
-                        Algorithm algorithm = getAlgorithm(config);
+        return getByTenantId()
+                .flatMap(config -> Mono.fromCallable(() -> {
+                            try {
+                                // 1. 获取签名算法
+                                Algorithm algorithm = getAlgorithm(config);
 
-                        // 2. 构建 JWT Token
-                        JWTCreator.Builder builder = JWT.create().withIssuer(config.getIssuer());
+                                // 2. 构建 JWT Token
+                                JWTCreator.Builder builder = JWT.create().withIssuer(config.getIssuer());
 
-                        // 3. 添加自定义 Payload
-                        request.getPayload().forEach((key, value) -> {
-                            if (value instanceof String) {
-                                builder.withClaim(key, (String) value);
-                            } else if (value instanceof Integer) {
-                                builder.withClaim(key, (Integer) value);
-                            } else if (value instanceof Long) {
-                                builder.withClaim(key, (Long) value);
-                            } else if (value instanceof Boolean) {
-                                builder.withClaim(key, (Boolean) value);
-                            } else if (value != null) {
-                                // 其他类型转为字符串
-                                builder.withClaim(key, value.toString());
+                                // 3. 添加自定义 Payload
+                                request.getPayload().forEach((key, value) -> {
+                                    if (value instanceof String) {
+                                        builder.withClaim(key, (String) value);
+                                    } else if (value instanceof Integer) {
+                                        builder.withClaim(key, (Integer) value);
+                                    } else if (value instanceof Long) {
+                                        builder.withClaim(key, (Long) value);
+                                    } else if (value instanceof Boolean) {
+                                        builder.withClaim(key, (Boolean) value);
+                                    } else if (value != null) {
+                                        // 其他类型转为字符串
+                                        builder.withClaim(key, value.toString());
+                                    }
+                                });
+
+                                // 4. 设置时间信息
+                                LocalDateTime issuedAt = LocalDateTime.now();
+                                long expiresIn = request.getExpiresIn() != null
+                                        ? request.getExpiresIn()
+                                        : (config.getAccessTokenExpiration() != null
+                                                ? config.getAccessTokenExpiration()
+                                                : 3600);
+                                LocalDateTime expiresAt = issuedAt.plusSeconds(expiresIn);
+
+                                builder.withIssuedAt(Date.from(issuedAt.atZone(ZoneId.systemDefault())
+                                                .toInstant()))
+                                        .withExpiresAt(Date.from(expiresAt
+                                                .atZone(ZoneId.systemDefault())
+                                                .toInstant()));
+
+                                // 5. 生成 Token
+                                String token = builder.sign(algorithm);
+                                log.info("JWT Token 生成成功，长度: {}", token.length());
+
+                                // 6. 验证 Token
+                                JWTVerifier verifier = JWT.require(algorithm)
+                                        .withIssuer(config.getIssuer())
+                                        .build();
+                                DecodedJWT decoded = verifier.verify(token);
+
+                                // 7. 提取解码后的 Payload
+                                Map<String, Object> decodedPayload = new HashMap<>(16);
+                                decoded.getClaims().forEach((key, claim) -> {
+                                    if (!claim.isNull()) {
+                                        // 尝试获取不同类型的值
+                                        try {
+                                            decodedPayload.put(key, claim.asString());
+                                        } catch (Exception e) {
+                                            // 如果不是字符串，尝试其他类型
+                                            decodedPayload.put(key, claim.toString());
+                                        }
+                                    }
+                                });
+
+                                // 8. 构建响应
+                                return JwtTestResponse.builder()
+                                        .token(token)
+                                        .decoded(decodedPayload)
+                                        .isValid(true)
+                                        .expiresAt(expiresAt)
+                                        .issuedAt(issuedAt)
+                                        .issuer(config.getIssuer())
+                                        .build();
+
+                            } catch (Exception e) {
+                                log.error("JWT 测试失败", e);
+                                // 解析失败不抛出，返回 isValid=false 的降级响应
+                                return JwtTestResponse.builder().isValid(false).build();
                             }
-                        });
-
-                        // 4. 设置时间信息
-                        LocalDateTime issuedAt = LocalDateTime.now();
-                        long expiresIn = request.getExpiresIn() != null
-                                ? request.getExpiresIn()
-                                : (config.getAccessTokenExpiration() != null
-                                        ? config.getAccessTokenExpiration()
-                                        : 3600);
-                        LocalDateTime expiresAt = issuedAt.plusSeconds(expiresIn);
-
-                        builder.withIssuedAt(Date.from(
-                                        issuedAt.atZone(ZoneId.systemDefault()).toInstant()))
-                                .withExpiresAt(Date.from(
-                                        expiresAt.atZone(ZoneId.systemDefault()).toInstant()));
-
-                        // 5. 生成 Token
-                        String token = builder.sign(algorithm);
-                        log.info("JWT Token 生成成功，长度: {}", token.length());
-
-                        // 6. 验证 Token
-                        JWTVerifier verifier = JWT.require(algorithm)
-                                .withIssuer(config.getIssuer())
-                                .build();
-                        DecodedJWT decoded = verifier.verify(token);
-
-                        // 7. 提取解码后的 Payload
-                        Map<String, Object> decodedPayload = new HashMap<>(16);
-                        decoded.getClaims().forEach((key, claim) -> {
-                            if (!claim.isNull()) {
-                                // 尝试获取不同类型的值
-                                try {
-                                    decodedPayload.put(key, claim.asString());
-                                } catch (Exception e) {
-                                    // 如果不是字符串，尝试其他类型
-                                    decodedPayload.put(key, claim.toString());
-                                }
-                            }
-                        });
-
-                        // 8. 构建响应
-                        return JwtTestResponse.builder()
-                                .token(token)
-                                .decoded(decodedPayload)
-                                .isValid(true)
-                                .expiresAt(expiresAt)
-                                .issuedAt(issuedAt)
-                                .issuer(config.getIssuer())
-                                .build();
-
-                    } catch (Exception e) {
-                        log.error("JWT 测试失败", e);
-                        // 解析失败不抛出，返回 isValid=false 的降级响应
-                        return JwtTestResponse.builder().isValid(false).build();
-                    }
-                })
-                // JWT 签名与验证为 CPU 密集型计算，统一调度到通用后台线程池，
-                // 避免占用事件循环线程（严禁直接使用 Schedulers.boundedElastic()）
-                .subscribeOn(BlockingIoSchedulers.general()));
+                        })
+                        // JWT 签名与验证为 CPU 密集型计算，统一调度到通用后台线程池，
+                        // 避免占用事件循环线程（严禁直接使用 Schedulers.boundedElastic()）
+                        .subscribeOn(BlockingIoSchedulers.general()));
     }
 
     /**

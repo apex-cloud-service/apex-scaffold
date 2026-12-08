@@ -264,34 +264,39 @@ public class ChunkUploadService {
 
     /** @param request 合并参数 @return 完整文件定位，缺失任何对象时失败 */
     public Mono<ChunkMergeResult> merge(ChunkMergeRequest request) {
-        return authorized(request.getFileId()).flatMap(file -> chunks.findByFileIdOrderByIndex(file.getId())
-                .collectList()
-                .flatMap(parts -> merge(file, parts, request)));
+        return authorized(request.getFileId())
+                .flatMap(file -> chunks.findByFileIdOrderByIndex(file.getId())
+                        .collectList()
+                        .flatMap(parts -> merge(file, parts, request)));
     }
 
     /** @param fileId 文件记录编号 @return 仅向文件所有者返回上传进度 */
     public Mono<ChunkInitResult> status(Long fileId) {
-        return authorized(fileId).flatMap(file -> chunks.findByFileIdOrderByIndex(fileId)
-                .collectList()
-                .map(parts -> {
-                    parts.forEach(part -> validateChunk(file, part));
-                    return new ChunkInitResult(
-                            fileId,
-                            file.getBucketName(),
-                            file.getChunkSize(),
-                            file.getTotalChunks(),
-                            parts.stream().map(FileChunkEntity::getChunkIndex).toList());
-                }));
+        return authorized(fileId)
+                .flatMap(file -> chunks.findByFileIdOrderByIndex(fileId)
+                        .collectList()
+                        .map(parts -> {
+                            parts.forEach(part -> validateChunk(file, part));
+                            return new ChunkInitResult(
+                                    fileId,
+                                    file.getBucketName(),
+                                    file.getChunkSize(),
+                                    file.getTotalChunks(),
+                                    parts.stream()
+                                            .map(FileChunkEntity::getChunkIndex)
+                                            .toList());
+                        }));
     }
 
     /** @param id 文件编号 @return 已完成租户、用户和历史归属验证的记录 */
     private Mono<FileEntity> authorized(Long id) {
-        return FileAccessContext.current().flatMap(identity -> files.findById(id)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "文件记录不存在")))
-                .map(file -> {
-                    identity.authorize(file);
-                    return file;
-                }));
+        return FileAccessContext.current()
+                .flatMap(identity -> files.findById(id)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "文件记录不存在")))
+                        .map(file -> {
+                            identity.authorize(file);
+                            return file;
+                        }));
     }
 
     /** @param file 主记录 @param part 分片记录 @throws BusinessException 归属或实际存储定位不一致 */

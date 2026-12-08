@@ -36,16 +36,14 @@ import reactor.test.StepVerifier;
 class UnifiedTodoAggregationServiceTest {
 
     /** workflow 分页桩响应；注意 PageResponse 序列化键为 {@code list}。 */
-    private static final String WORKFLOW_BODY =
-            """
+    private static final String WORKFLOW_BODY = """
             {"code":0,"data":{"list":[{"itemType":"workflow_task","title":"审批报销",\
             "link":"/workflow/1","occurredAt":"2026-11-12T10:00:00","status":"PENDING","refId":"t-1"}],\
             "total":1}}
             """;
 
     /** office 待办桩响应：待审批 1 条 + 未读站内信 1 条。 */
-    private static final String OFFICE_BODY =
-            """
+    private static final String OFFICE_BODY = """
             {"code":0,"data":{"approvals":[{"itemType":"office_approval","title":"请假","status":"PENDING",\
             "refId":"a-1"}],"messages":[{"itemType":"office_message","title":"通知","status":"UNREAD",\
             "refId":"m-1"}],"approvalTotal":1,"unreadTotal":1}}

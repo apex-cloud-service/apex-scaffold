@@ -71,13 +71,15 @@ public class FileRouter {
     @Bean
     public RouterFunction<ServerResponse> fileRoutes(FileHandler handler) {
         return RouterFunctions.route()
-                .path("/api/v1/file", builder -> builder.POST("/upload", handler::upload)
-                        .GET("/content", handler::content)
-                        .GET("/preview", handler::preview)
-                        .GET("/url", handler::getUrl)
-                        .DELETE("/delete", handler::delete)
-                        .POST("/orphan/{fileId}/retry", handler::retryOrphanCleanup)
-                        .GET("/exists", handler::exists))
+                .path(
+                        "/api/v1/file",
+                        builder -> builder.POST("/upload", handler::upload)
+                                .GET("/content", handler::content)
+                                .GET("/preview", handler::preview)
+                                .GET("/url", handler::getUrl)
+                                .DELETE("/delete", handler::delete)
+                                .POST("/orphan/{fileId}/retry", handler::retryOrphanCleanup)
+                                .GET("/exists", handler::exists))
                 .path(
                         "/api/v1/files",
                         builder -> builder.POST(

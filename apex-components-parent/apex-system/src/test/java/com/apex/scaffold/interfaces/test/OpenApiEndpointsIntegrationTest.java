@@ -72,7 +72,10 @@ class OpenApiEndpointsIntegrationTest {
     @Test
     void swaggerUiIsServed() {
         // springdoc 默认将 /swagger-ui.html 重定向到 /swagger-ui/index.html（WebFlux 下为 302）
-        client().get().uri("/swagger-ui.html").exchange().expectStatus().value(status -> assertThat(status)
-                .isIn(302, 200));
+        client().get()
+                .uri("/swagger-ui.html")
+                .exchange()
+                .expectStatus()
+                .value(status -> assertThat(status).isIn(302, 200));
     }
 }

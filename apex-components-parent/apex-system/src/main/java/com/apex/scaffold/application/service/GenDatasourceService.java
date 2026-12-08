@@ -48,15 +48,20 @@ public class GenDatasourceService {
      * @return 创建后的数据源 DTO
      */
     public Mono<GenDatasourceDTO> create(GenDatasourceRequest request) {
-        return tenantGuard.assertActive().then(Mono.defer(() -> tenantId()
-                .flatMap(tenant -> testConnection(request.getJdbcUrl(), request.getUsername(), request.getPassword())
-                        .filter(Boolean.TRUE::equals)
-                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.DB_ERROR, "数据库连接测试失败，请检查连接配置")))
-                        .then(datasourceRepository.findByNameAndTenantId(request.getName(), tenant))
-                        .flatMap(existing -> existing.isPresent()
-                                ? Mono.error(new BusinessException(ResultCode.BUSINESS_ERROR, "数据源名称已存在"))
-                                : Mono.just(toEntity(request, tenant)))
-                        .flatMap(entity -> datasourceRepository.insert(entity).thenReturn(toDTO(entity))))));
+        return tenantGuard
+                .assertActive()
+                .then(Mono.defer(() -> tenantId()
+                        .flatMap(tenant -> testConnection(
+                                        request.getJdbcUrl(), request.getUsername(), request.getPassword())
+                                .filter(Boolean.TRUE::equals)
+                                .switchIfEmpty(
+                                        Mono.error(new BusinessException(ResultCode.DB_ERROR, "数据库连接测试失败，请检查连接配置")))
+                                .then(datasourceRepository.findByNameAndTenantId(request.getName(), tenant))
+                                .flatMap(existing -> existing.isPresent()
+                                        ? Mono.error(new BusinessException(ResultCode.BUSINESS_ERROR, "数据源名称已存在"))
+                                        : Mono.just(toEntity(request, tenant)))
+                                .flatMap(entity ->
+                                        datasourceRepository.insert(entity).thenReturn(toDTO(entity))))));
     }
 
     /**
@@ -69,24 +74,28 @@ public class GenDatasourceService {
      * @return 更新后的数据源 DTO
      */
     public Mono<GenDatasourceDTO> update(Long id, GenDatasourceRequest request) {
-        return tenantId().flatMap(tenant -> datasourceRepository
-                .findById(id)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
-                .flatMap(entity -> requireTenant(entity.getTenantId(), tenant).thenReturn(entity))
-                .flatMap(entity -> {
-                    String password = MASKED_PASSWORD.equals(request.getPassword())
-                            ? encryptionService.decrypt(entity.getPassword())
-                            : request.getPassword();
-                    return testConnection(request.getJdbcUrl(), request.getUsername(), password)
-                            .filter(Boolean.TRUE::equals)
-                            .switchIfEmpty(Mono.error(new BusinessException(ResultCode.DB_ERROR, "数据库连接测试失败，请检查连接配置")))
-                            .then(Mono.fromSupplier(() -> {
-                                copy(request, entity, tenant, password);
-                                return entity;
-                            }));
-                })
-                .flatMap(entity -> datasourceRepository.updateById(entity).thenReturn(toDTO(entity)))
-                .doOnSuccess(value -> dataSourcePoolManager.closeDataSource(tenant, id)));
+        return tenantId()
+                .flatMap(tenant -> datasourceRepository
+                        .findById(id)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
+                        .flatMap(entity ->
+                                requireTenant(entity.getTenantId(), tenant).thenReturn(entity))
+                        .flatMap(entity -> {
+                            String password = MASKED_PASSWORD.equals(request.getPassword())
+                                    ? encryptionService.decrypt(entity.getPassword())
+                                    : request.getPassword();
+                            return testConnection(request.getJdbcUrl(), request.getUsername(), password)
+                                    .filter(Boolean.TRUE::equals)
+                                    .switchIfEmpty(
+                                            Mono.error(new BusinessException(ResultCode.DB_ERROR, "数据库连接测试失败，请检查连接配置")))
+                                    .then(Mono.fromSupplier(() -> {
+                                        copy(request, entity, tenant, password);
+                                        return entity;
+                                    }));
+                        })
+                        .flatMap(entity ->
+                                datasourceRepository.updateById(entity).thenReturn(toDTO(entity)))
+                        .doOnSuccess(value -> dataSourcePoolManager.closeDataSource(tenant, id)));
     }
 
     /**
@@ -98,15 +107,16 @@ public class GenDatasourceService {
      * @return 是否删除成功
      */
     public Mono<Boolean> delete(Long id) {
-        return tenantId().flatMap(tenant -> datasourceRepository
-                .findById(id)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
-                .flatMap(entity -> requireTenant(entity.getTenantId(), tenant))
-                .then(configRepository.findByDatasourceId(id))
-                .flatMap(configs -> configs.isEmpty()
-                        ? datasourceRepository.deleteById(id).map(rows -> rows > 0)
-                        : Mono.error(new BusinessException(ResultCode.BUSINESS_ERROR, "数据源仍被生成配置引用")))
-                .doOnSuccess(deleted -> dataSourcePoolManager.closeDataSource(tenant, id)));
+        return tenantId()
+                .flatMap(tenant -> datasourceRepository
+                        .findById(id)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
+                        .flatMap(entity -> requireTenant(entity.getTenantId(), tenant))
+                        .then(configRepository.findByDatasourceId(id))
+                        .flatMap(configs -> configs.isEmpty()
+                                ? datasourceRepository.deleteById(id).map(rows -> rows > 0)
+                                : Mono.error(new BusinessException(ResultCode.BUSINESS_ERROR, "数据源仍被生成配置引用")))
+                        .doOnSuccess(deleted -> dataSourcePoolManager.closeDataSource(tenant, id)));
     }
 
     /**
@@ -118,10 +128,12 @@ public class GenDatasourceService {
      * @return 数据源 DTO（密码已脱敏），不存在时返回错误信号
      */
     public Mono<GenDatasourceDTO> findById(Long id) {
-        return tenantId().flatMap(tenant -> datasourceRepository
-                .findById(id)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
-                .flatMap(entity -> requireTenant(entity.getTenantId(), tenant).thenReturn(toDTO(entity))));
+        return tenantId()
+                .flatMap(tenant -> datasourceRepository
+                        .findById(id)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
+                        .flatMap(entity ->
+                                requireTenant(entity.getTenantId(), tenant).thenReturn(toDTO(entity))));
     }
 
     /**
@@ -133,18 +145,20 @@ public class GenDatasourceService {
      * @return 数据源分页结果
      */
     public Mono<PageResponse<GenDatasourceDTO>> list(String name, int pageNum, int pageSize) {
-        return tenantId().flatMap(tenant -> datasourceRepository
-                .findByTenantId(tenant)
-                .map(items -> items.stream()
-                        .filter(item ->
-                                name == null || name.isBlank() || item.getName().contains(name))
-                        .map(this::toDTO)
-                        .toList())
-                .map(items -> {
-                    int from = Math.min(Math.max(pageNum - 1, 0) * pageSize, items.size());
-                    int to = Math.min(from + pageSize, items.size());
-                    return PageResponse.of(items.subList(from, to), (long) items.size(), pageNum, pageSize);
-                }));
+        return tenantId()
+                .flatMap(tenant -> datasourceRepository
+                        .findByTenantId(tenant)
+                        .map(items -> items.stream()
+                                .filter(item -> name == null
+                                        || name.isBlank()
+                                        || item.getName().contains(name))
+                                .map(this::toDTO)
+                                .toList())
+                        .map(items -> {
+                            int from = Math.min(Math.max(pageNum - 1, 0) * pageSize, items.size());
+                            int to = Math.min(from + pageSize, items.size());
+                            return PageResponse.of(items.subList(from, to), (long) items.size(), pageNum, pageSize);
+                        }));
     }
 
     /**
@@ -154,14 +168,15 @@ public class GenDatasourceService {
      * @return 连接成功返回 true，失败或超时返回 false
      */
     public Mono<Boolean> testConnection(Long id) {
-        return tenantId().flatMap(tenant -> datasourceRepository
-                .findById(id)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
-                .flatMap(entity -> requireTenant(entity.getTenantId(), tenant)
-                        .then(testConnection(
-                                entity.getParams(),
-                                entity.getUsername(),
-                                encryptionService.decrypt(entity.getPassword())))));
+        return tenantId()
+                .flatMap(tenant -> datasourceRepository
+                        .findById(id)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "数据源不存在")))
+                        .flatMap(entity -> requireTenant(entity.getTenantId(), tenant)
+                                .then(testConnection(
+                                        entity.getParams(),
+                                        entity.getUsername(),
+                                        encryptionService.decrypt(entity.getPassword())))));
     }
 
     private Mono<Boolean> testConnection(String jdbcUrl, String username, String password) {

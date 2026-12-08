@@ -219,14 +219,15 @@ public class IotInternalHandler {
         return request.bodyToMono(CommandDispatchRequest.class)
                 .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体不能为空")))
                 .flatMap(body -> IotResponses.validate(body, validator))
-                .flatMap(body -> IotResponses.currentTenant(request).flatMap(tenantId -> commandService
-                        .dispatch(
-                                tenantId,
-                                deviceKey,
-                                body.getCommandId(),
-                                serializePayload(body.getPayload()),
-                                body.getTimeoutSeconds())
-                        .map(result -> CommandResponse.from(result.command(), result.duplicate()))))
+                .flatMap(body -> IotResponses.currentTenant(request)
+                        .flatMap(tenantId -> commandService
+                                .dispatch(
+                                        tenantId,
+                                        deviceKey,
+                                        body.getCommandId(),
+                                        serializePayload(body.getPayload()),
+                                        body.getTimeoutSeconds())
+                                .map(result -> CommandResponse.from(result.command(), result.duplicate()))))
                 .flatMap(response -> ServerResponse.ok().bodyValue(Result.success(response)))
                 .onErrorResume(IotResponses::error);
     }

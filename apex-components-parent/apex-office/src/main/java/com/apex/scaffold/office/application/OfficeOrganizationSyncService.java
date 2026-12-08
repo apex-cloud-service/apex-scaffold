@@ -312,18 +312,19 @@ public class OfficeOrganizationSyncService {
                                 Mono<Map<String, Long>> bindings = member
                                         ? resolveMemberBindings(tenantId, collectedMembers)
                                         : Mono.just(Map.of());
-                                return bindings.defaultIfEmpty(Map.of()).flatMap(resolved -> finishSync(
-                                                tenantId,
-                                                platform,
-                                                member,
-                                                collectedDepartments,
-                                                resolved,
-                                                taskRef.get(),
-                                                result)
-                                        .map(updatedTask -> SyncTaskResult.success(
-                                                updatedTask.getId(),
-                                                result.syncedCount(),
-                                                member ? "成员同步完成" : "部门同步完成")));
+                                return bindings.defaultIfEmpty(Map.of())
+                                        .flatMap(resolved -> finishSync(
+                                                        tenantId,
+                                                        platform,
+                                                        member,
+                                                        collectedDepartments,
+                                                        resolved,
+                                                        taskRef.get(),
+                                                        result)
+                                                .map(updatedTask -> SyncTaskResult.success(
+                                                        updatedTask.getId(),
+                                                        result.syncedCount(),
+                                                        member ? "成员同步完成" : "部门同步完成")));
                             })
                             .onErrorResume(error -> {
                                 log.error("同步失败，租户：{}，平台：{}，类型：{}", tenantId, platform, syncType, error);
@@ -658,8 +659,8 @@ public class OfficeOrganizationSyncService {
             String tenantId, OfficePlatform platform, OfficeDepartment dept) {
         return officeRepository
                 .findDepartmentMapping(tenantId, platform, dept.getExternalDeptId())
-                .switchIfEmpty(Mono.defer(
-                        () -> upsertDepartment(tenantId, platform, dept).flatMap(entity -> {
+                .switchIfEmpty(Mono.defer(() -> upsertDepartment(tenantId, platform, dept)
+                        .flatMap(entity -> {
                             OfficeOrganizationMapping mapping = OfficeOrganizationMapping.builder()
                                     .tenantId(tenantId)
                                     .platform(platform)
@@ -830,8 +831,8 @@ public class OfficeOrganizationSyncService {
             String tenantId, OfficePlatform platform, OfficeMember member) {
         return officeRepository
                 .findMemberMapping(tenantId, platform, member.getExternalUserId())
-                .switchIfEmpty(Mono.defer(
-                        () -> upsertEmployee(tenantId, platform, member).flatMap(entity -> {
+                .switchIfEmpty(Mono.defer(() -> upsertEmployee(tenantId, platform, member)
+                        .flatMap(entity -> {
                             OfficeOrganizationMapping mapping = OfficeOrganizationMapping.builder()
                                     .tenantId(tenantId)
                                     .platform(platform)

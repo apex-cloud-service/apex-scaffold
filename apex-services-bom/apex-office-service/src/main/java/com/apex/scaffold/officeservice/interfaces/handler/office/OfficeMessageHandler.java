@@ -138,14 +138,16 @@ public class OfficeMessageHandler {
 
                     MessageContent content = buildMessageContent(req);
 
-                    return messageService.sendMessage(platform, target, content).flatMap(messageId -> messageService
-                            .getMessageStatus(messageId)
-                            .map(message -> SendMessageResponse.builder()
-                                    .messageId(message.getId())
-                                    .sendStatus(message.getSendStatus())
-                                    .platformMessageId(message.getPlatformMessageId())
-                                    .failureReason(message.getFailureReason())
-                                    .build()));
+                    return messageService
+                            .sendMessage(platform, target, content)
+                            .flatMap(messageId -> messageService
+                                    .getMessageStatus(messageId)
+                                    .map(message -> SendMessageResponse.builder()
+                                            .messageId(message.getId())
+                                            .sendStatus(message.getSendStatus())
+                                            .platformMessageId(message.getPlatformMessageId())
+                                            .failureReason(message.getFailureReason())
+                                            .build()));
                 })
                 .flatMap(response -> requestHandlerUtil.ok(Result.success(response)))
                 .onErrorResume(e -> requestHandlerUtil.handleError(e));
@@ -344,18 +346,19 @@ public class OfficeMessageHandler {
      */
     private MessageContent buildMessageContent(SendMessageRequest request) {
         return switch (request.getMessageType()) {
-            case "TEXT" -> TextMessageContent.builder()
-                    .text(request.getContent())
-                    .build();
-            case "MARKDOWN" -> MarkdownMessageContent.builder()
-                    .markdown(request.getContent())
-                    .title(request.getTitle())
-                    .build();
-            case "CARD" -> CardMessageContent.builder()
-                    .title(request.getTitle())
-                    .cardJson(request.getCardJson() != null ? request.getCardJson() : request.getContent())
-                    .cardType("interactive")
-                    .build();
+            case "TEXT" ->
+                TextMessageContent.builder().text(request.getContent()).build();
+            case "MARKDOWN" ->
+                MarkdownMessageContent.builder()
+                        .markdown(request.getContent())
+                        .title(request.getTitle())
+                        .build();
+            case "CARD" ->
+                CardMessageContent.builder()
+                        .title(request.getTitle())
+                        .cardJson(request.getCardJson() != null ? request.getCardJson() : request.getContent())
+                        .cardType("interactive")
+                        .build();
             default -> throw new IllegalArgumentException("不支持的消息类型：" + request.getMessageType());
         };
     }

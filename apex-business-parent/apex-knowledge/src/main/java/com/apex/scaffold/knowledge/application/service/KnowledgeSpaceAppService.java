@@ -78,11 +78,13 @@ public class KnowledgeSpaceAppService {
      * @return 删除结果
      */
     public Mono<Boolean> delete(Long id) {
-        return requireSpace(id).flatMap(existing -> documentRepository
-                .findPage(existing.getId(), null, null, 1, 1)
-                .flatMap(page -> page.getList() != null && !page.getList().isEmpty()
-                        ? Mono.error(new BusinessException(ResultCode.BUSINESS_ERROR, "空间下仍有文档，请先清理"))
-                        : spaceRepository.deleteById(id)));
+        return requireSpace(id)
+                .flatMap(existing -> documentRepository
+                        .findPage(existing.getId(), null, null, 1, 1)
+                        .flatMap(page ->
+                                page.getList() != null && !page.getList().isEmpty()
+                                        ? Mono.error(new BusinessException(ResultCode.BUSINESS_ERROR, "空间下仍有文档，请先清理"))
+                                        : spaceRepository.deleteById(id)));
     }
 
     /**

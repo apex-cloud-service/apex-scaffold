@@ -312,18 +312,28 @@ public class ConfigRouter {
     @Bean
     public RouterFunction<ServerResponse> adminDictRoutes(DictHandler handler) {
         return RouterFunctions.route()
-                .path("/admin-api/v1/dict/types", types -> types.GET("", handler::listTypes)
-                        .GET("/{id}", handler::getType)
-                        .POST("", contentType(MediaType.APPLICATION_JSON), handler::createType)
-                        .PUT("/{id}", contentType(MediaType.APPLICATION_JSON), handler::updateType)
-                        .DELETE("/{id}", handler::deleteType)
-                        .PUT("/{id}/status", contentType(MediaType.APPLICATION_JSON), handler::updateTypeStatus))
-                .path("/admin-api/v1/dict/data", data -> data.GET("", handler::listData)
-                        .GET("/{id}", handler::getData)
-                        .POST("", contentType(MediaType.APPLICATION_JSON), handler::createData)
-                        .PUT("/{id}", contentType(MediaType.APPLICATION_JSON), handler::updateData)
-                        .DELETE("/{id}", handler::deleteData)
-                        .PUT("/{id}/status", contentType(MediaType.APPLICATION_JSON), handler::updateDataStatus))
+                .path(
+                        "/admin-api/v1/dict/types",
+                        types -> types.GET("", handler::listTypes)
+                                .GET("/{id}", handler::getType)
+                                .POST("", contentType(MediaType.APPLICATION_JSON), handler::createType)
+                                .PUT("/{id}", contentType(MediaType.APPLICATION_JSON), handler::updateType)
+                                .DELETE("/{id}", handler::deleteType)
+                                .PUT(
+                                        "/{id}/status",
+                                        contentType(MediaType.APPLICATION_JSON),
+                                        handler::updateTypeStatus))
+                .path(
+                        "/admin-api/v1/dict/data",
+                        data -> data.GET("", handler::listData)
+                                .GET("/{id}", handler::getData)
+                                .POST("", contentType(MediaType.APPLICATION_JSON), handler::createData)
+                                .PUT("/{id}", contentType(MediaType.APPLICATION_JSON), handler::updateData)
+                                .DELETE("/{id}", handler::deleteData)
+                                .PUT(
+                                        "/{id}/status",
+                                        contentType(MediaType.APPLICATION_JSON),
+                                        handler::updateDataStatus))
                 .build();
     }
 
@@ -479,13 +489,18 @@ public class ConfigRouter {
     public RouterFunction<ServerResponse> adminConfigRoutes(
             ConfigHandler handler, ConfigDetailErrorMapper detailErrorMapper) {
         return RouterFunctions.route()
-                .path("/admin-api/v1/configs", routes -> routes.GET("", handler::list)
-                        .GET("/{id}", request -> handler.detail(request)
-                                .onErrorResume(BusinessException.class, detailErrorMapper::handleDetailError))
-                        .POST("", contentType(MediaType.APPLICATION_JSON), handler::create)
-                        .PUT("/{id}", contentType(MediaType.APPLICATION_JSON), handler::update)
-                        .DELETE("/{id}", handler::delete)
-                        .PUT("/{id}/status", contentType(MediaType.APPLICATION_JSON), handler::updateStatus))
+                .path(
+                        "/admin-api/v1/configs",
+                        routes -> routes.GET("", handler::list)
+                                .GET(
+                                        "/{id}",
+                                        request -> handler.detail(request)
+                                                .onErrorResume(
+                                                        BusinessException.class, detailErrorMapper::handleDetailError))
+                                .POST("", contentType(MediaType.APPLICATION_JSON), handler::create)
+                                .PUT("/{id}", contentType(MediaType.APPLICATION_JSON), handler::update)
+                                .DELETE("/{id}", handler::delete)
+                                .PUT("/{id}/status", contentType(MediaType.APPLICATION_JSON), handler::updateStatus))
                 .build();
     }
 }

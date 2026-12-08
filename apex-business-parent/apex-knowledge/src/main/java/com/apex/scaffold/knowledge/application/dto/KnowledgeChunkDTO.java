@@ -14,9 +14,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "KbChunk", description = "知识分块预览（管理端诊断用，不含向量）")
 public record KnowledgeChunkDTO(
-        @Schema(description = "分块 ID", example = "1", type = "integer", format = "int64") Long id,
-        @Schema(description = "分块序号，按升序排列", example = "1", type = "integer", format = "int32") Integer seq,
+        @Schema(description = "分块 ID", example = "1", type = "integer", format = "int64")
+        Long id,
+
+        @Schema(description = "分块序号，按升序排列", example = "1", type = "integer", format = "int32")
+        Integer seq,
+
         @Schema(description = "分块正文", example = "本产品面向企业知识管理场景……", requiredMode = Schema.RequiredMode.REQUIRED)
-                String content,
+        String content,
+
         @Schema(description = "预估 token 数", example = "256", type = "integer", format = "int32")
-                Integer tokenEstimate) {}
+        Integer tokenEstimate) {}

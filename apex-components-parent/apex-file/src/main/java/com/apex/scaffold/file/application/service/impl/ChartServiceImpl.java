@@ -91,26 +91,27 @@ public class ChartServiceImpl implements ChartService {
      */
     @Override
     public Mono<ChartResponse> update(Long id, ChartRequest request) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId()).flatMap(tenantId -> chartRepository
-                .findById(id)
-                .switchIfEmpty(Mono.error(new BusinessException("图表不存在")))
-                .flatMap(entity -> {
-                    if (!entity.getTenantId().equals(tenantId)) {
-                        return Mono.error(new BusinessException("无权限操作此图表"));
-                    }
-                    entity.updateInfo(
-                            request.getChartName(),
-                            request.getChartType(),
-                            request.getCategory(),
-                            request.getDescription(),
-                            request.getDataSource(),
-                            request.getConfig());
-                    if (request.getStatus() != null) {
-                        entity.setStatus(request.getStatus());
-                    }
-                    return chartRepository.save(entity);
-                })
-                .map(chartAssembler::toResponse));
+        return Mono.justOrEmpty(TenantContext.currentTenantId())
+                .flatMap(tenantId -> chartRepository
+                        .findById(id)
+                        .switchIfEmpty(Mono.error(new BusinessException("图表不存在")))
+                        .flatMap(entity -> {
+                            if (!entity.getTenantId().equals(tenantId)) {
+                                return Mono.error(new BusinessException("无权限操作此图表"));
+                            }
+                            entity.updateInfo(
+                                    request.getChartName(),
+                                    request.getChartType(),
+                                    request.getCategory(),
+                                    request.getDescription(),
+                                    request.getDataSource(),
+                                    request.getConfig());
+                            if (request.getStatus() != null) {
+                                entity.setStatus(request.getStatus());
+                            }
+                            return chartRepository.save(entity);
+                        })
+                        .map(chartAssembler::toResponse));
     }
 
     /**
@@ -150,18 +151,20 @@ public class ChartServiceImpl implements ChartService {
      */
     @Override
     public Mono<PageResponse<ChartResponse>> query(ChartQueryRequest request) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId()).flatMap(tenantId -> chartRepository
-                .findAll(tenantId)
-                .filter(entity -> matchesFilter(entity, request))
-                .collectList()
-                .map(list -> {
-                    int start = (request.getPageNum() - 1) * request.getPageSize();
-                    int end = Math.min(start + request.getPageSize(), list.size());
-                    List<ChartResponse> pageList = list.subList(start, end).stream()
-                            .map(chartAssembler::toResponse)
-                            .collect(Collectors.toList());
-                    return PageResponse.of(pageList, (long) list.size(), request.getPageNum(), request.getPageSize());
-                }));
+        return Mono.justOrEmpty(TenantContext.currentTenantId())
+                .flatMap(tenantId -> chartRepository
+                        .findAll(tenantId)
+                        .filter(entity -> matchesFilter(entity, request))
+                        .collectList()
+                        .map(list -> {
+                            int start = (request.getPageNum() - 1) * request.getPageSize();
+                            int end = Math.min(start + request.getPageSize(), list.size());
+                            List<ChartResponse> pageList = list.subList(start, end).stream()
+                                    .map(chartAssembler::toResponse)
+                                    .collect(Collectors.toList());
+                            return PageResponse.of(
+                                    pageList, (long) list.size(), request.getPageNum(), request.getPageSize());
+                        }));
     }
 
     /**
@@ -174,17 +177,18 @@ public class ChartServiceImpl implements ChartService {
      */
     @Override
     public Mono<Void> updateStatus(Long id, Integer status) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId()).flatMap(tenantId -> chartRepository
-                .findById(id)
-                .switchIfEmpty(Mono.error(new BusinessException("图表不存在")))
-                .flatMap(entity -> {
-                    if (!entity.getTenantId().equals(tenantId)) {
-                        return Mono.error(new BusinessException("无权限操作此图表"));
-                    }
-                    entity.setStatus(status);
-                    return chartRepository.save(entity);
-                })
-                .then());
+        return Mono.justOrEmpty(TenantContext.currentTenantId())
+                .flatMap(tenantId -> chartRepository
+                        .findById(id)
+                        .switchIfEmpty(Mono.error(new BusinessException("图表不存在")))
+                        .flatMap(entity -> {
+                            if (!entity.getTenantId().equals(tenantId)) {
+                                return Mono.error(new BusinessException("无权限操作此图表"));
+                            }
+                            entity.setStatus(status);
+                            return chartRepository.save(entity);
+                        })
+                        .then());
     }
 
     /**

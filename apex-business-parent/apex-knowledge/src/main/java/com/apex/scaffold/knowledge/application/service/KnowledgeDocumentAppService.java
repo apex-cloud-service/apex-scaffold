@@ -179,11 +179,12 @@ public class KnowledgeDocumentAppService {
      * @return 详情 DTO；文档不存在发出 {@code NOT_FOUND} 错误信号，查询失败传播相应错误
      */
     public Mono<KnowledgeDocumentDetailDTO> findById(Long id) {
-        return requireDocument(id).flatMap(document -> chunkRepository
-                .findByDocument(document.getId())
-                .map(chunks -> new KnowledgeDocumentDetailDTO(
-                        assembler.toDocumentDTO(document),
-                        chunks.stream().map(assembler::toChunkDTO).toList())));
+        return requireDocument(id)
+                .flatMap(document -> chunkRepository
+                        .findByDocument(document.getId())
+                        .map(chunks -> new KnowledgeDocumentDetailDTO(
+                                assembler.toDocumentDTO(document),
+                                chunks.stream().map(assembler::toChunkDTO).toList())));
     }
 
     /**

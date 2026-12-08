@@ -121,9 +121,10 @@ class MqConsumerBrokerIntegrationTest {
             @Override
             public void consumeMessageAfter(ConsumeMessageContext context) {
                 if (context.isSuccess()) {
-                    context.getMsgList().forEach(message -> ACKS.computeIfAbsent(
-                                    group + ":" + message.getKeys(), ignored -> new AtomicInteger())
-                            .incrementAndGet());
+                    context.getMsgList()
+                            .forEach(message -> ACKS.computeIfAbsent(
+                                            group + ":" + message.getKeys(), ignored -> new AtomicInteger())
+                                    .incrementAndGet());
                 }
             }
         });

@@ -152,15 +152,16 @@ class HealthReportAssemblerTest {
         assertThat(report.generatedAt()).isNotBlank();
         assertThat(report.instance()).isNotBlank();
         assertThat(report.scopeNotice()).contains("不代表集群其他实例");
-        report.groups().forEach(group -> group.items().forEach(item -> {
-            assertThat(item.scope()).isEqualTo(HealthReportAssembler.SCOPE_INSTANCE);
-            assertThat(item.service()).isEqualTo(report.service());
-            assertThat(item.instance()).isEqualTo(report.instance());
-            assertThat(item.sampledAt()).isNotBlank();
-            assertThat(item.source()).isNotBlank();
-            assertThat(item.evidence()).isNotBlank();
-            assertThat(item.ruleVersion()).isEqualTo(HealthReportAssembler.RULE_VERSION);
-        }));
+        report.groups()
+                .forEach(group -> group.items().forEach(item -> {
+                    assertThat(item.scope()).isEqualTo(HealthReportAssembler.SCOPE_INSTANCE);
+                    assertThat(item.service()).isEqualTo(report.service());
+                    assertThat(item.instance()).isEqualTo(report.instance());
+                    assertThat(item.sampledAt()).isNotBlank();
+                    assertThat(item.source()).isNotBlank();
+                    assertThat(item.evidence()).isNotBlank();
+                    assertThat(item.ruleVersion()).isEqualTo(HealthReportAssembler.RULE_VERSION);
+                }));
         assertThat(item(report, "capacity.disk").evidence()).doesNotContain("/private/host/mount");
     }
 

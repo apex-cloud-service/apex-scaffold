@@ -130,12 +130,11 @@ public class RequestHandlerUtil {
         if (throwable instanceof BusinessException businessException) {
             String traceId = TraceIdUtil.getTraceId();
             Result<Void> result = Result.error(businessException.getCode(), businessException.getMessage(), traceId);
-            org.springframework.http.HttpStatus status =
-                    switch (businessException.getCode()) {
-                        case 401 -> org.springframework.http.HttpStatus.UNAUTHORIZED;
-                        case 403 -> org.springframework.http.HttpStatus.FORBIDDEN;
-                        default -> org.springframework.http.HttpStatus.BAD_REQUEST;
-                    };
+            org.springframework.http.HttpStatus status = switch (businessException.getCode()) {
+                case 401 -> org.springframework.http.HttpStatus.UNAUTHORIZED;
+                case 403 -> org.springframework.http.HttpStatus.FORBIDDEN;
+                default -> org.springframework.http.HttpStatus.BAD_REQUEST;
+            };
             return ServerResponse.status(status)
                     .contentType(MediaType.APPLICATION_JSON)
                     .bodyValue(result);

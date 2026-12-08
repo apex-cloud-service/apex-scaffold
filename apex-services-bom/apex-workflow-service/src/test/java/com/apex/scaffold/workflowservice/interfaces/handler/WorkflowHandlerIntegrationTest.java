@@ -709,33 +709,36 @@ class WorkflowHandlerIntegrationTest {
         task.setNodeCode("node_1");
         task.setAssigneeId(200L);
         switch (operation) {
-            case "complete" -> when(workflowService.completeTask(eq(5001L), eq(USER_ID), eq("同意"), any()))
-                    .thenAnswer(call -> {
-                        @SuppressWarnings("unchecked")
-                        java.util.function.BiFunction<
-                                        com.apex.scaffold.workflow.domain.model.Task,
-                                        ProcessInstance,
-                                        com.apex.scaffold.common.event.AbstractDomainEvent>
-                                factory = call.getArgument(3);
-                        built.set(factory.apply(task, testInstance));
-                        return Mono.empty();
-                    });
-            case "rollback" -> when(workflowService.rollbackToNode(
-                            eq(5001L), eq("node_1"), eq(USER_ID), eq("原因"), any()))
-                    .thenAnswer(call -> {
-                        built.set(applyTaskFactory(call, task));
-                        return Mono.empty();
-                    });
-            case "transfer" -> when(workflowService.transferTask(eq(5001L), eq(200L), eq(USER_ID), eq("原因"), any()))
-                    .thenAnswer(call -> {
-                        built.set(applyTaskFactory(call, task));
-                        return Mono.empty();
-                    });
-            case "delegate" -> when(workflowService.delegateTask(eq(5001L), eq(200L), eq(USER_ID), eq("原因"), any()))
-                    .thenAnswer(call -> {
-                        built.set(applyTaskFactory(call, task));
-                        return Mono.empty();
-                    });
+            case "complete" ->
+                when(workflowService.completeTask(eq(5001L), eq(USER_ID), eq("同意"), any()))
+                        .thenAnswer(call -> {
+                            @SuppressWarnings("unchecked")
+                            java.util.function.BiFunction<
+                                            com.apex.scaffold.workflow.domain.model.Task,
+                                            ProcessInstance,
+                                            com.apex.scaffold.common.event.AbstractDomainEvent>
+                                    factory = call.getArgument(3);
+                            built.set(factory.apply(task, testInstance));
+                            return Mono.empty();
+                        });
+            case "rollback" ->
+                when(workflowService.rollbackToNode(eq(5001L), eq("node_1"), eq(USER_ID), eq("原因"), any()))
+                        .thenAnswer(call -> {
+                            built.set(applyTaskFactory(call, task));
+                            return Mono.empty();
+                        });
+            case "transfer" ->
+                when(workflowService.transferTask(eq(5001L), eq(200L), eq(USER_ID), eq("原因"), any()))
+                        .thenAnswer(call -> {
+                            built.set(applyTaskFactory(call, task));
+                            return Mono.empty();
+                        });
+            case "delegate" ->
+                when(workflowService.delegateTask(eq(5001L), eq(200L), eq(USER_ID), eq("原因"), any()))
+                        .thenAnswer(call -> {
+                            built.set(applyTaskFactory(call, task));
+                            return Mono.empty();
+                        });
             default -> throw new IllegalArgumentException(operation);
         }
     }
@@ -752,15 +755,18 @@ class WorkflowHandlerIntegrationTest {
 
     private void stubTaskOperation(String operation, Mono<Void> result) {
         switch (operation) {
-            case "complete" -> when(workflowService.completeTask(eq(5001L), eq(USER_ID), eq("同意"), any()))
-                    .thenReturn(result);
-            case "rollback" -> when(workflowService.rollbackToNode(
-                            eq(5001L), eq("node_1"), eq(USER_ID), eq("原因"), any()))
-                    .thenReturn(result);
-            case "transfer" -> when(workflowService.transferTask(eq(5001L), eq(200L), eq(USER_ID), eq("原因"), any()))
-                    .thenReturn(result);
-            case "delegate" -> when(workflowService.delegateTask(eq(5001L), eq(200L), eq(USER_ID), eq("原因"), any()))
-                    .thenReturn(result);
+            case "complete" ->
+                when(workflowService.completeTask(eq(5001L), eq(USER_ID), eq("同意"), any()))
+                        .thenReturn(result);
+            case "rollback" ->
+                when(workflowService.rollbackToNode(eq(5001L), eq("node_1"), eq(USER_ID), eq("原因"), any()))
+                        .thenReturn(result);
+            case "transfer" ->
+                when(workflowService.transferTask(eq(5001L), eq(200L), eq(USER_ID), eq("原因"), any()))
+                        .thenReturn(result);
+            case "delegate" ->
+                when(workflowService.delegateTask(eq(5001L), eq(200L), eq(USER_ID), eq("原因"), any()))
+                        .thenReturn(result);
             default -> throw new IllegalArgumentException(operation);
         }
     }
@@ -769,25 +775,28 @@ class WorkflowHandlerIntegrationTest {
         WorkflowHandler handler = new WorkflowHandler(
                 workflowService, workflowQueryService, workflowStatisticsService, requestHandlerUtil);
         ObjectMapper mapper = new ObjectMapper();
-        Mono<ServerResponse> response =
-                switch (operation) {
-                    case "complete" -> handler.completeTask(MockServerRequest.builder()
-                            .pathVariable("taskId", "5001")
-                            .body(Mono.just(mapper.convertValue(Map.of("comment", "同意"), CompleteTaskRequest.class))));
-                    case "rollback" -> handler.rollbackTask(MockServerRequest.builder()
-                            .pathVariable("taskId", "5001")
-                            .body(Mono.just(mapper.convertValue(
-                                    Map.of("targetNodeCode", "node_1", "reason", "原因"), RollbackTaskRequest.class))));
-                    case "transfer" -> handler.transferTask(MockServerRequest.builder()
-                            .pathVariable("taskId", "5001")
-                            .body(Mono.just(mapper.convertValue(
-                                    Map.of("newAssigneeId", 200L, "reason", "原因"), TransferTaskRequest.class))));
-                    case "delegate" -> handler.delegateTask(MockServerRequest.builder()
-                            .pathVariable("taskId", "5001")
-                            .body(Mono.just(mapper.convertValue(
-                                    Map.of("delegateToId", 200L, "reason", "原因"), DelegateTaskRequest.class))));
-                    default -> throw new IllegalArgumentException(operation);
-                };
+        Mono<ServerResponse> response = switch (operation) {
+            case "complete" ->
+                handler.completeTask(MockServerRequest.builder()
+                        .pathVariable("taskId", "5001")
+                        .body(Mono.just(mapper.convertValue(Map.of("comment", "同意"), CompleteTaskRequest.class))));
+            case "rollback" ->
+                handler.rollbackTask(MockServerRequest.builder()
+                        .pathVariable("taskId", "5001")
+                        .body(Mono.just(mapper.convertValue(
+                                Map.of("targetNodeCode", "node_1", "reason", "原因"), RollbackTaskRequest.class))));
+            case "transfer" ->
+                handler.transferTask(MockServerRequest.builder()
+                        .pathVariable("taskId", "5001")
+                        .body(Mono.just(mapper.convertValue(
+                                Map.of("newAssigneeId", 200L, "reason", "原因"), TransferTaskRequest.class))));
+            case "delegate" ->
+                handler.delegateTask(MockServerRequest.builder()
+                        .pathVariable("taskId", "5001")
+                        .body(Mono.just(mapper.convertValue(
+                                Map.of("delegateToId", 200L, "reason", "原因"), DelegateTaskRequest.class))));
+            default -> throw new IllegalArgumentException(operation);
+        };
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                 new AuthenticatedUser(USER_ID, "openid-1", "tenant-events"), "", List.of());
         return response.contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication))

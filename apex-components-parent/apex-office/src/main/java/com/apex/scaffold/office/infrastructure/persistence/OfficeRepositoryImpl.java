@@ -98,14 +98,16 @@ public class OfficeRepositoryImpl implements OfficeRepository {
 
     @Override
     public Mono<java.util.List<OfficePlatformApp>> listApps(String tenantId) {
-        return scoped(tenantId, () -> apps
-                .selectList(new QueryWrapper<OfficeAppPO>()
-                        .eq("tenant_id", tenantId)
-                        .eq("deleted", 0)
-                        .orderByAsc("platform"))
-                .stream()
-                .map(converter::toApp)
-                .toList());
+        return scoped(
+                tenantId,
+                () -> apps
+                        .selectList(new QueryWrapper<OfficeAppPO>()
+                                .eq("tenant_id", tenantId)
+                                .eq("deleted", 0)
+                                .orderByAsc("platform"))
+                        .stream()
+                        .map(converter::toApp)
+                        .toList());
     }
 
     @Override

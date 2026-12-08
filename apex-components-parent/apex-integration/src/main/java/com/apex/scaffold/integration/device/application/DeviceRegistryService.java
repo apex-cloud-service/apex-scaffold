@@ -71,13 +71,15 @@ public class DeviceRegistryService {
             device.setFirmwareVersion(firmwareVersion);
             device.setStatus(Device.STATUS_OFFLINE);
             device.setLabels(labels);
-            return deviceRepository.insert(device).flatMap(saved -> shadowRepository
-                    .insert(shadowOf(saved))
-                    .onErrorResume(e -> {
-                        log.warn("设备影子创建失败，设备保留: tenant={}, device={}", tenantId, saved.getDeviceKey(), e);
-                        return Mono.just(emptyShadow(saved));
-                    })
-                    .thenReturn(new DeviceRegistration(saved, plainSecret, false)));
+            return deviceRepository
+                    .insert(device)
+                    .flatMap(saved -> shadowRepository
+                            .insert(shadowOf(saved))
+                            .onErrorResume(e -> {
+                                log.warn("设备影子创建失败，设备保留: tenant={}, device={}", tenantId, saved.getDeviceKey(), e);
+                                return Mono.just(emptyShadow(saved));
+                            })
+                            .thenReturn(new DeviceRegistration(saved, plainSecret, false)));
         });
     }
 

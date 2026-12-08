@@ -190,9 +190,10 @@ class FileHandlerIntegrationTest {
         });
 
         // 成功响应：HTTP 200 + Result.success(data)。
-        when(requestHandlerUtil.buildSuccessResponse(any())).thenAnswer(invocation -> ServerResponse.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(Result.success(invocation.getArgument(0))));
+        when(requestHandlerUtil.buildSuccessResponse(any()))
+                .thenAnswer(invocation -> ServerResponse.ok()
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .bodyValue(Result.success(invocation.getArgument(0))));
 
         // 错误响应（int code）：HTTP 400 + Result.error(code, message)。
         when(requestHandlerUtil.buildErrorResponse(anyInt(), anyString()))

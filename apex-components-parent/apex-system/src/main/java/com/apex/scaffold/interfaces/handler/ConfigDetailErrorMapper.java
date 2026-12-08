@@ -52,8 +52,10 @@ public class ConfigDetailErrorMapper {
         if (!code.getCode().equals(error.getCode())) {
             return Mono.error(error);
         }
-        return messageUtils.get(code.getMessageKey()).flatMap(message -> ServerResponse.status(HttpStatus.NOT_FOUND)
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(Result.error(code.getCode(), message, TraceIdUtil.getTraceId())));
+        return messageUtils
+                .get(code.getMessageKey())
+                .flatMap(message -> ServerResponse.status(HttpStatus.NOT_FOUND)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .bodyValue(Result.error(code.getCode(), message, TraceIdUtil.getTraceId())));
     }
 }

@@ -94,9 +94,7 @@ class DocLinksCheckerTest {
 
     @Test
     void linksInsideCodeAndCommentsAreIgnored() throws Exception {
-        write(
-                "docs/c.md",
-                """
+        write("docs/c.md", """
                 ```bash
                 echo "[假链接](gone.md)"
                 ```

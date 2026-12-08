@@ -87,8 +87,9 @@ class LicenseAutoConfigurationTest {
     @Test
     @DisplayName("recheck-interval=0 时调度器为空操作（Bean 仍注册）")
     void schedulerIsNoOpWhenRecheckDisabled() {
-        contextRunner.withPropertyValues("apex.license.recheck-interval=0").run(context -> assertThat(context)
-                .hasSingleBean(LicenseRevalidationScheduler.class));
+        contextRunner
+                .withPropertyValues("apex.license.recheck-interval=0")
+                .run(context -> assertThat(context).hasSingleBean(LicenseRevalidationScheduler.class));
     }
 
     // ==================== @ConditionalOnLicenseFeature 条件装配 ====================

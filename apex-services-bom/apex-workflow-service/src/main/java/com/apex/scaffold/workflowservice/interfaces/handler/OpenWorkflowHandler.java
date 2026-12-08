@@ -166,10 +166,14 @@ public class OpenWorkflowHandler {
     public Mono<ServerResponse> start(ServerRequest request) {
         return request.bodyToMono(StartRequest.class)
                 .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体缺失")))
-                .flatMap(body -> currentSubject().flatMap(subject -> workflows
-                        .startProcessInstance(
-                                request.pathVariable("workflowCode"), body.businessKey(), subject, body.contextJson())
-                        .flatMap(instance -> ServerResponse.ok().bodyValue(Result.success(instance)))));
+                .flatMap(body -> currentSubject()
+                        .flatMap(subject -> workflows
+                                .startProcessInstance(
+                                        request.pathVariable("workflowCode"),
+                                        body.businessKey(),
+                                        subject,
+                                        body.contextJson())
+                                .flatMap(instance -> ServerResponse.ok().bodyValue(Result.success(instance)))));
     }
 
     /**
@@ -240,10 +244,11 @@ public class OpenWorkflowHandler {
     @Schema(name = "OpenStartWorkflowRequest", description = "开放平台发起流程请求体")
     public record StartRequest(
             @Schema(
-                            description = "调用方业务单据主键，用于关联外部业务数据",
-                            example = "LEAVE-2026-11-0001",
-                            requiredMode = Schema.RequiredMode.REQUIRED)
-                    String businessKey,
+                    description = "调用方业务单据主键，用于关联外部业务数据",
+                    example = "LEAVE-2026-11-0001",
+                    requiredMode = Schema.RequiredMode.REQUIRED)
+            String businessKey,
+
             @Schema(description = "流程上下文 JSON 字符串，作为流程变量传入", example = "{\"days\":3,\"reason\":\"探亲\"}")
-                    String contextJson) {}
+            String contextJson) {}
 }

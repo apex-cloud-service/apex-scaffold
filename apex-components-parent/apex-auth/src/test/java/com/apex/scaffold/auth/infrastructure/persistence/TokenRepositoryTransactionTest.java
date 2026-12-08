@@ -60,16 +60,14 @@ class TokenRepositoryTransactionTest {
         dataSource = new DriverManagerDataSource(
                 "jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=5000", "sa", "");
         jdbc = new JdbcTemplate(dataSource);
-        jdbc.execute(
-                """
+        jdbc.execute("""
                 CREATE TABLE auth_user (
                     id BIGINT PRIMARY KEY, tenant_id VARCHAR(64), username VARCHAR(128), email VARCHAR(128),
                     phone VARCHAR(32), password_hash VARCHAR(256), open_id VARCHAR(128), account_id BIGINT,
                     status INT, last_login_at TIMESTAMP, last_login_ip VARCHAR(64), failed_login_attempts INT,
                     locked_until TIMESTAMP, created_at TIMESTAMP, updated_at TIMESTAMP, deleted INT DEFAULT 0)
                 """);
-        jdbc.execute(
-                """
+        jdbc.execute("""
                 CREATE TABLE auth_token (
                     id BIGINT PRIMARY KEY, tenant_id VARCHAR(64) NOT NULL, user_id BIGINT NOT NULL,
                     token_type VARCHAR(16), token_value VARCHAR(1024) CHECK (token_value <> 'fail'),
@@ -359,21 +357,20 @@ class TokenRepositoryTransactionTest {
         await(inserted);
         CountDownLatch competing = new CountDownLatch(1);
         secondHook.beforeLock = competing::countDown;
-        Mono<?> revoke =
-                switch (path) {
-                    case "jti" -> second.revokeByJti(child.getJti());
-                    case "jti-reason" -> second.revokeByJti(child.getJti(), "admin", "manual");
-                    case "token" -> second.revokeByToken(child.getTokenValue());
-                    case "family" -> second.revokeByTokenFamily(child.getTokenFamily(), "system", "security");
-                    case "user" -> second.revokeByUserId(9L, TENANT);
-                    case "user-reason" -> second.revokeByUserId(9L, TENANT, "system", "security");
-                    case "update" -> {
-                        child.setRevoked(1);
-                        child.setRevokeReason("manual");
-                        yield second.update(child);
-                    }
-                    default -> throw new IllegalArgumentException(path);
-                };
+        Mono<?> revoke = switch (path) {
+            case "jti" -> second.revokeByJti(child.getJti());
+            case "jti-reason" -> second.revokeByJti(child.getJti(), "admin", "manual");
+            case "token" -> second.revokeByToken(child.getTokenValue());
+            case "family" -> second.revokeByTokenFamily(child.getTokenFamily(), "system", "security");
+            case "user" -> second.revokeByUserId(9L, TENANT);
+            case "user-reason" -> second.revokeByUserId(9L, TENANT, "system", "security");
+            case "update" -> {
+                child.setRevoked(1);
+                child.setRevokeReason("manual");
+                yield second.update(child);
+            }
+            default -> throw new IllegalArgumentException(path);
+        };
         var revoking = scoped(revoke).materialize().toFuture();
         await(competing);
         assertThat(revoking.isDone()).isFalse();

@@ -45,13 +45,15 @@ class MessageSocketLifecycleTest {
                                             .then()))
                     .block(Duration.ofSeconds(5));
             new ReactorNettyWebSocketClient()
-                    .execute(uri, session -> session.send(Mono.just(session.textMessage("界".repeat(341) + "xy")))
-                            .then(session.receive().then())
-                            .then(Mono.defer(session::closeStatus)
-                                    .switchIfEmpty(Mono.error(new AssertionError("必须收到关闭状态")))
-                                    .doOnNext(status ->
-                                            assertThat(status.getCode()).isEqualTo(1009))
-                                    .then()))
+                    .execute(
+                            uri,
+                            session -> session.send(Mono.just(session.textMessage("界".repeat(341) + "xy")))
+                                    .then(session.receive().then())
+                                    .then(Mono.defer(session::closeStatus)
+                                            .switchIfEmpty(Mono.error(new AssertionError("必须收到关闭状态")))
+                                            .doOnNext(status ->
+                                                    assertThat(status.getCode()).isEqualTo(1009))
+                                            .then()))
                     .block(Duration.ofSeconds(5));
         });
     }
@@ -62,25 +64,31 @@ class MessageSocketLifecycleTest {
         run(Duration.ofMillis(600), Duration.ofSeconds(3), uri -> {
             var pings = new AtomicInteger();
             new ReactorNettyWebSocketClient()
-                    .execute(uri, session -> session.receive()
-                            .doOnNext(frame -> pings.incrementAndGet())
-                            .then()
-                            .then(Mono.defer(session::closeStatus)
-                                    .switchIfEmpty(Mono.error(new AssertionError("失活连接必须收到关闭状态")))
-                                    .doOnNext(status -> assertThat(status).isEqualTo(CloseStatus.POLICY_VIOLATION))
-                                    .then()))
+                    .execute(
+                            uri,
+                            session -> session.receive()
+                                    .doOnNext(frame -> pings.incrementAndGet())
+                                    .then()
+                                    .then(Mono.defer(session::closeStatus)
+                                            .switchIfEmpty(Mono.error(new AssertionError("失活连接必须收到关闭状态")))
+                                            .doOnNext(status ->
+                                                    assertThat(status).isEqualTo(CloseStatus.POLICY_VIOLATION))
+                                            .then()))
                     .block(Duration.ofSeconds(5));
             assertThat(pings.get()).isPositive();
             var replies = new AtomicInteger();
             new ReactorNettyWebSocketClient()
-                    .execute(uri, session -> session.send(session.receive().map(frame -> {
-                                replies.incrementAndGet();
-                                return session.textMessage("pong");
-                            }))
-                            .then(Mono.defer(session::closeStatus)
-                                    .switchIfEmpty(Mono.error(new AssertionError("寿命到期必须收到关闭状态")))
-                                    .doOnNext(status -> assertThat(status).isEqualTo(CloseStatus.NORMAL))
-                                    .then()))
+                    .execute(
+                            uri,
+                            session -> session.send(session.receive().map(frame -> {
+                                        replies.incrementAndGet();
+                                        return session.textMessage("pong");
+                                    }))
+                                    .then(Mono.defer(session::closeStatus)
+                                            .switchIfEmpty(Mono.error(new AssertionError("寿命到期必须收到关闭状态")))
+                                            .doOnNext(
+                                                    status -> assertThat(status).isEqualTo(CloseStatus.NORMAL))
+                                            .then()))
                     .block(Duration.ofSeconds(5));
             assertThat(replies.get()).isGreaterThan(8);
         });
@@ -89,25 +97,30 @@ class MessageSocketLifecycleTest {
     /** 在真实连接内集中写满提示队列，验证溢出关闭及连接释放。 */
     @Test
     void closesSocketWhenNotificationQueueOverflows() {
-        run(Duration.ofSeconds(10), Duration.ofSeconds(20), (uri, registry) -> new ReactorNettyWebSocketClient()
-                .execute(uri, session -> Mono.defer(
-                                () -> registry.connectionCount() == 1 ? Mono.just(true) : Mono.empty())
-                        .repeatWhenEmpty(repeat -> repeat.delayElements(Duration.ofMillis(10)))
-                        .then(Mono.defer(() -> {
-                            synchronized (registry) {
-                                for (long id = 1; id <= 65; id++) {
-                                    registry.publish("a", 7L, id);
-                                }
-                            }
-                            return Mono.when(
-                                    session.receive().then(),
-                                    session.closeStatus()
-                                            .switchIfEmpty(Mono.error(new AssertionError("必须收到关闭状态")))
-                                            .doOnNext(status ->
-                                                    assertThat(status.getCode()).isEqualTo(1008))
-                                            .then());
-                        })))
-                .block(Duration.ofSeconds(5)));
+        run(
+                Duration.ofSeconds(10),
+                Duration.ofSeconds(20),
+                (uri, registry) -> new ReactorNettyWebSocketClient()
+                        .execute(
+                                uri,
+                                session -> Mono.defer(
+                                                () -> registry.connectionCount() == 1 ? Mono.just(true) : Mono.empty())
+                                        .repeatWhenEmpty(repeat -> repeat.delayElements(Duration.ofMillis(10)))
+                                        .then(Mono.defer(() -> {
+                                            synchronized (registry) {
+                                                for (long id = 1; id <= 65; id++) {
+                                                    registry.publish("a", 7L, id);
+                                                }
+                                            }
+                                            return Mono.when(
+                                                    session.receive().then(),
+                                                    session.closeStatus()
+                                                            .switchIfEmpty(Mono.error(new AssertionError("必须收到关闭状态")))
+                                                            .doOnNext(status -> assertThat(status.getCode())
+                                                                    .isEqualTo(1008))
+                                                            .then());
+                                        })))
+                        .block(Duration.ofSeconds(5)));
     }
 
     /** 在独立 Netty 服务执行场景并检查所有连接最终释放。 */

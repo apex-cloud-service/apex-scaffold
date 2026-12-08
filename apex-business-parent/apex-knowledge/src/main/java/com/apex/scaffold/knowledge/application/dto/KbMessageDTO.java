@@ -19,21 +19,29 @@ import java.util.List;
  */
 @Schema(name = "KbMessage", description = "知识问答消息；引用溯源仅回答消息返回")
 public record KbMessageDTO(
-        @Schema(description = "消息 ID", example = "1", type = "integer", format = "int64") Long id,
-        @Schema(description = "会话 ID", example = "1", type = "integer", format = "int64") Long conversationId,
+        @Schema(description = "消息 ID", example = "1", type = "integer", format = "int64")
+        Long id,
+
+        @Schema(description = "会话 ID", example = "1", type = "integer", format = "int64")
+        Long conversationId,
+
         @Schema(
-                        description = "角色：USER=用户提问，ASSISTANT=助手回答",
-                        example = "ASSISTANT",
-                        allowableValues = {"USER", "ASSISTANT"},
-                        requiredMode = Schema.RequiredMode.REQUIRED)
-                String role,
-        @Schema(description = "消息正文", example = "退款流程分为申请、审核与退款三步……") String content,
+                description = "角色：USER=用户提问，ASSISTANT=助手回答",
+                example = "ASSISTANT",
+                allowableValues = {"USER", "ASSISTANT"},
+                requiredMode = Schema.RequiredMode.REQUIRED)
+        String role,
+
+        @Schema(description = "消息正文", example = "退款流程分为申请、审核与退款三步……")
+        String content,
+
         @ArraySchema(
-                        arraySchema = @Schema(description = "引用溯源条目；仅回答消息返回，用户消息为空数组"),
-                        schema = @Schema(implementation = CitationDTO.class))
-                List<CitationDTO> citations,
+                arraySchema = @Schema(description = "引用溯源条目；仅回答消息返回，用户消息为空数组"),
+                schema = @Schema(implementation = CitationDTO.class))
+        List<CitationDTO> citations,
+
         @Schema(description = "创建时间", example = "2026-11-22T10:15:30", type = "string", format = "date-time")
-                LocalDateTime createTime) {
+        LocalDateTime createTime) {
 
     /**
      * 引用溯源条目。
@@ -47,10 +55,21 @@ public record KbMessageDTO(
      */
     @Schema(name = "KbCitation", description = "回答引用的溯源条目")
     public record CitationDTO(
-            @Schema(description = "引用序号，从 1 开始", example = "1", type = "integer", format = "int32") int index,
-            @Schema(description = "分块 ID", example = "1001", type = "integer", format = "int64") Long chunkId,
-            @Schema(description = "文档 ID", example = "1", type = "integer", format = "int64") Long documentId,
-            @Schema(description = "文档标题", example = "产品需求说明书.docx") String documentTitle,
-            @Schema(description = "空间 ID", example = "1", type = "integer", format = "int64") Long spaceId,
-            @Schema(description = "命中片段", example = "退款流程分为申请、审核与退款三步") String snippet) {}
+            @Schema(description = "引用序号，从 1 开始", example = "1", type = "integer", format = "int32")
+            int index,
+
+            @Schema(description = "分块 ID", example = "1001", type = "integer", format = "int64")
+            Long chunkId,
+
+            @Schema(description = "文档 ID", example = "1", type = "integer", format = "int64")
+            Long documentId,
+
+            @Schema(description = "文档标题", example = "产品需求说明书.docx")
+            String documentTitle,
+
+            @Schema(description = "空间 ID", example = "1", type = "integer", format = "int64")
+            Long spaceId,
+
+            @Schema(description = "命中片段", example = "退款流程分为申请、审核与退款三步")
+            String snippet) {}
 }

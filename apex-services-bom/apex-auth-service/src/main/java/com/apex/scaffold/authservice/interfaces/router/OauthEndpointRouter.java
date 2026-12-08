@@ -194,7 +194,8 @@ public class OauthEndpointRouter {
      */
     @Schema(description = "原生 OAuth 错误响应，不含 Result 字段")
     public record OAuthError(
-            @Schema(description = "OAuth 协议错误码", requiredMode = Schema.RequiredMode.REQUIRED) String error) {}
+            @Schema(description = "OAuth 协议错误码", requiredMode = Schema.RequiredMode.REQUIRED)
+            String error) {}
 
     /**
      * 撤销和内省共用的表单文档模型。
@@ -205,10 +206,14 @@ public class OauthEndpointRouter {
      */
     @Schema(description = "token 必填；未使用 HTTP Basic 时 client_id 与 client_secret 必填")
     public record TokenActionForm(
-            @Schema(description = "访问令牌或刷新令牌", requiredMode = Schema.RequiredMode.REQUIRED) String token,
-            @Schema(name = "client_id", description = "表单客户端标识；不得与 HTTP Basic 同时提交") String clientId,
+            @Schema(description = "访问令牌或刷新令牌", requiredMode = Schema.RequiredMode.REQUIRED)
+            String token,
+
+            @Schema(name = "client_id", description = "表单客户端标识；不得与 HTTP Basic 同时提交")
+            String clientId,
+
             @Schema(name = "client_secret", description = "表单客户端密钥", accessMode = Schema.AccessMode.WRITE_ONLY)
-                    String clientSecret) {}
+            String clientSecret) {}
 
     /**
      * 原生内省结果，除 active 外的字段仅在令牌有效时返回。
@@ -222,14 +227,21 @@ public class OauthEndpointRouter {
      */
     @Schema(description = "令牌内省结果")
     public record IntrospectionResponse(
-            @Schema(description = "令牌是否有效", requiredMode = Schema.RequiredMode.REQUIRED) Boolean active,
-            @Schema(name = "client_id", description = "客户端标识") String clientId,
+            @Schema(description = "令牌是否有效", requiredMode = Schema.RequiredMode.REQUIRED)
+            Boolean active,
+
+            @Schema(name = "client_id", description = "客户端标识")
+            String clientId,
+
             @Schema(description = "令牌主体") String sub,
             @Schema(description = "授权范围") String scope,
+
             @Schema(
-                            name = "token_type",
-                            description = "令牌类型",
-                            allowableValues = {"Bearer"})
-                    String tokenType,
-            @Schema(description = "过期时间，UTC Unix 秒", type = "integer", format = "int64") Long exp) {}
+                    name = "token_type",
+                    description = "令牌类型",
+                    allowableValues = {"Bearer"})
+            String tokenType,
+
+            @Schema(description = "过期时间，UTC Unix 秒", type = "integer", format = "int64")
+            Long exp) {}
 }

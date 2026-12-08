@@ -17,8 +17,11 @@ import java.util.List;
  */
 @Schema(description = "按租户授权的固定版本执行批量脱敏；不接受自定义规则")
 public record MaskingRequest(
-        @NotBlank @Size(max = 64) @Schema(description = "服务配置的规则版本", example = "v1") String version,
-        @NotNull @Size(min = 1, max = 100) @Schema(description = "最多一百个 JSON 文档") List<@NotNull JsonNode> documents) {
+        @NotBlank @Size(max = 64) @Schema(description = "服务配置的规则版本", example = "v1")
+        String version,
+
+        @NotNull @Size(min = 1, max = 100) @Schema(description = "最多一百个 JSON 文档")
+        List<@NotNull JsonNode> documents) {
     /** 返回不含原文的安全描述。 @return 固定描述 */
     @Override
     public String toString() {

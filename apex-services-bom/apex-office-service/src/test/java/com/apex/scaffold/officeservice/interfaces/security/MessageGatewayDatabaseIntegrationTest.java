@@ -141,17 +141,23 @@ class MessageGatewayDatabaseIntegrationTest {
                     office);
             office.register(MessageWebSocketTest.WebConfig.class, MessageWebSocketConfig.class);
             office.registerBean(MessageSocketRegistry.class, () -> registry);
-            office.registerBean("messageRoutes", RouterFunction.class, () -> new MessageRouter()
-                    .messageRoutes(new MessageHandler(service, new RequestHandlerUtil(validator))));
+            office.registerBean(
+                    "messageRoutes",
+                    RouterFunction.class,
+                    () -> new MessageRouter()
+                            .messageRoutes(new MessageHandler(service, new RequestHandlerUtil(validator))));
             office.registerBean(
                     IdentityRelayAuthenticationFilter.class,
                     () -> IdentityRelayAuthenticationFilter.forTesting("", SECRET, registry, List.of(ORIGIN)));
             office.registerBean(
                     "observeInboundHeaders", WebFilter.class, () -> new InboundObserver(observed, rejected));
-            office.registerBean(SecurityWebFilterChain.class, () -> ServerHttpSecurity.http()
-                    .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                    .authorizeExchange(exchanges -> exchanges.anyExchange().authenticated())
-                    .build());
+            office.registerBean(
+                    SecurityWebFilterChain.class,
+                    () -> ServerHttpSecurity.http()
+                            .csrf(ServerHttpSecurity.CsrfSpec::disable)
+                            .authorizeExchange(
+                                    exchanges -> exchanges.anyExchange().authenticated())
+                            .build());
             office.refresh();
             var officeServer = bind(office);
             try {
@@ -180,16 +186,21 @@ class MessageGatewayDatabaseIntegrationTest {
         context.registerBean(
                 JwtSignatureFilter.class, () -> new JwtSignatureFilter(new GatewayJwtVerifierService(properties)));
         context.registerBean(UserContextRelayFilter.class, UserContextRelayFilter::new);
-        context.registerBean(RouteLocator.class, () -> context.getBean(RouteLocatorBuilder.class)
-                .routes()
-                .route("office-message-websocket", route -> route.order(-1)
-                        .path(BASE + "/ws")
-                        .and()
-                        .header("Upgrade", "(?i)websocket")
-                        .uri("ws://127.0.0.1:" + officePort))
-                .route("office-message-http", route -> route.path(BASE, BASE + "/**")
-                        .uri("http://127.0.0.1:" + officePort))
-                .build());
+        context.registerBean(
+                RouteLocator.class,
+                () -> context.getBean(RouteLocatorBuilder.class)
+                        .routes()
+                        .route(
+                                "office-message-websocket",
+                                route -> route.order(-1)
+                                        .path(BASE + "/ws")
+                                        .and()
+                                        .header("Upgrade", "(?i)websocket")
+                                        .uri("ws://127.0.0.1:" + officePort))
+                        .route(
+                                "office-message-http",
+                                route -> route.path(BASE, BASE + "/**").uri("http://127.0.0.1:" + officePort))
+                        .build());
         context.refresh();
     }
 
@@ -287,11 +298,14 @@ class MessageGatewayDatabaseIntegrationTest {
     /** 网关可能先完成客户端升级；等待连接关闭并确认没有收到任何业务帧。 */
     private void assertRejectedHandshake(URI uri, HttpHeaders headers) {
         new ReactorNettyWebSocketClient()
-                .execute(uri, headers, session -> session.receive()
-                        .doOnNext(frame -> {
-                            throw new AssertionError("被拒绝的握手不得收到业务帧");
-                        })
-                        .then())
+                .execute(
+                        uri,
+                        headers,
+                        session -> session.receive()
+                                .doOnNext(frame -> {
+                                    throw new AssertionError("被拒绝的握手不得收到业务帧");
+                                })
+                                .then())
                 .block(TIMEOUT);
     }
 

@@ -24,7 +24,9 @@ import java.util.List;
  */
 @Schema(description = "治理监控（Sentinel 熔断/限流 + 网关流量 + 熔断器）")
 public record MonitorGovernanceResponse(
-        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true) long timestamp,
+        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true)
+        long timestamp,
+
         @Schema(description = "Sentinel 规则与状态") SentinelStats sentinel,
         @Schema(description = "安全治理计数") SecurityCounters security,
         @Schema(description = "熔断器状态列表") List<CircuitBreakerState> circuitBreakers,
@@ -114,7 +116,10 @@ public record MonitorGovernanceResponse(
     @Schema(description = "熔断器状态")
     public record CircuitBreakerState(
             @Schema(description = "熔断器名称") String name,
-            @Schema(description = "状态 CLOSED/OPEN/HALF_OPEN/FORCED_OPEN/DISABLED") String state,
+
+            @Schema(description = "状态 CLOSED/OPEN/HALF_OPEN/FORCED_OPEN/DISABLED")
+            String state,
+
             @Schema(description = "失败率 0~1") double failureRate,
             @Schema(description = "慢调用率 0~1") double slowCallRate,
             @Schema(description = "缓冲调用数") long bufferedCalls,

@@ -38,8 +38,7 @@ public class R2dbcAccessLogRepository implements AccessLogRepository {
 
     @Override
     public Mono<Void> save(AccessLogRecord record) {
-        String sql =
-                """
+        String sql = """
                 INSERT INTO %s
                     (id, trace_id, method, path, route_id, service_id, gray_tag,
                      status, cost_ms, client_ip, user_agent, request_headers,
@@ -48,8 +47,7 @@ public class R2dbcAccessLogRepository implements AccessLogRepository {
                     (:id, :traceId, :method, :path, :routeId, :serviceId, :grayTag,
                      :status, :costMs, :clientIp, :userAgent, :requestHeaders,
                      :userId, :tenantId, :clientId, :createTime)
-                """
-                        .formatted(TABLE_NAME);
+                """.formatted(TABLE_NAME);
 
         long id = record.id() != null ? record.id() : ID_GENERATOR.nextId();
         return databaseClient

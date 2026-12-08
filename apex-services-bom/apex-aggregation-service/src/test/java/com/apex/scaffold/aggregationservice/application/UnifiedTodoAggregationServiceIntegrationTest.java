@@ -42,14 +42,12 @@ import reactor.test.StepVerifier;
 @DisplayName("统一待办聚合服务集成测试")
 class UnifiedTodoAggregationServiceIntegrationTest {
 
-    private static final String WORKFLOW_BODY =
-            """
+    private static final String WORKFLOW_BODY = """
             {"code":0,"data":{"list":[{"itemType":"workflow_task","title":"审批报销",\
             "occurredAt":"2026-11-12T10:00:00","status":"PENDING","refId":"t-1"}],"total":1}}
             """;
 
-    private static final String OFFICE_BODY =
-            """
+    private static final String OFFICE_BODY = """
             {"code":0,"data":{"approvals":[{"itemType":"office_approval","title":"请假",\
             "status":"PENDING","refId":"a-1"}],"messages":[{"itemType":"office_message",\
             "title":"通知","status":"UNREAD","refId":"m-1"}],"approvalTotal":1,"unreadTotal":1}}

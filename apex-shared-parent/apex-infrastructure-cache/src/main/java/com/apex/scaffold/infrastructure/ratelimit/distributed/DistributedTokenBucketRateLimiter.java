@@ -123,8 +123,7 @@ public class DistributedTokenBucketRateLimiter {
      *   <li>ARGV[5]: Key 过期时间（秒）</li>
      * </ul>
      */
-    private static final String LUA_SCRIPT =
-            """
+    private static final String LUA_SCRIPT = """
             local tokensKey = KEYS[1]
             local timeKey = KEYS[2]
             local capacity = tonumber(ARGV[1])

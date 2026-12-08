@@ -387,9 +387,11 @@ public class OAuth2AuthorizationHandler {
                                 }
                             });
                 })
-                .onErrorResume(BusinessException.class, e -> ServerResponse.status(e.getCode())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .bodyValue(Result.error(e.getCode(), e.getMessage())));
+                .onErrorResume(
+                        BusinessException.class,
+                        e -> ServerResponse.status(e.getCode())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .bodyValue(Result.error(e.getCode(), e.getMessage())));
     }
 
     /**
@@ -450,9 +452,11 @@ public class OAuth2AuthorizationHandler {
                                             .contentType(MediaType.APPLICATION_JSON)
                                             .bodyValue(Result.success("授权同意已撤销"))));
                 })
-                .onErrorResume(BusinessException.class, e -> ServerResponse.status(e.getCode())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .bodyValue(Result.error(e.getCode(), e.getMessage())));
+                .onErrorResume(
+                        BusinessException.class,
+                        e -> ServerResponse.status(e.getCode())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .bodyValue(Result.error(e.getCode(), e.getMessage())));
     }
 
     private Mono<ServerResponse> handleAuthorizationCodeGrant(MultiValueMap<String, String> formData) {

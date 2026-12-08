@@ -270,15 +270,17 @@ public class OfficeApprovalService {
 
         // FAILED：重置为待撤销阶段后重新执行。
         operation.markPending();
-        return approvalCancelOperationRepository.update(operation).flatMap(retried -> approvalProcessRepository
-                .findByProcessInstanceId(retried.getProcessInstanceId())
-                .switchIfEmpty(Mono.error(new RuntimeException("审批流程不存在: " + retried.getProcessInstanceId())))
-                .flatMap(process -> {
-                    if (!process.isCancellable()) {
-                        return Mono.error(new RuntimeException("当前审批状态不允许撤销"));
-                    }
-                    return performCancel(retried, process);
-                }));
+        return approvalCancelOperationRepository
+                .update(operation)
+                .flatMap(retried -> approvalProcessRepository
+                        .findByProcessInstanceId(retried.getProcessInstanceId())
+                        .switchIfEmpty(Mono.error(new RuntimeException("审批流程不存在: " + retried.getProcessInstanceId())))
+                        .flatMap(process -> {
+                            if (!process.isCancellable()) {
+                                return Mono.error(new RuntimeException("当前审批状态不允许撤销"));
+                            }
+                            return performCancel(retried, process);
+                        }));
     }
 
     /**

@@ -174,15 +174,14 @@ class WorkflowServiceTest {
         Long originalAssignee = testTask.getAssigneeId();
         when(taskRepository.findById(1000L)).thenReturn("不存在".equals(scenario) ? Mono.empty() : Mono.just(testTask));
 
-        Mono<Void> result =
-                switch (operation) {
-                    case "完成" -> workflowService.completeTask(1000L, operatorId, "测试");
-                    case "驳回" -> workflowService.rejectTask(1000L, operatorId, "测试");
-                    case "回退" -> workflowService.rollbackToNode(1000L, "previous", operatorId, "测试");
-                    case "转办" -> workflowService.transferTask(1000L, 10003L, operatorId, "测试");
-                    case "委派" -> workflowService.delegateTask(1000L, 10004L, operatorId, "测试");
-                    default -> throw new IllegalArgumentException(operation);
-                };
+        Mono<Void> result = switch (operation) {
+            case "完成" -> workflowService.completeTask(1000L, operatorId, "测试");
+            case "驳回" -> workflowService.rejectTask(1000L, operatorId, "测试");
+            case "回退" -> workflowService.rollbackToNode(1000L, "previous", operatorId, "测试");
+            case "转办" -> workflowService.transferTask(1000L, 10003L, operatorId, "测试");
+            case "委派" -> workflowService.delegateTask(1000L, 10004L, operatorId, "测试");
+            default -> throw new IllegalArgumentException(operation);
+        };
         verifyWithTenant(result)
                 .expectErrorMatches(
                         error -> error instanceof IllegalStateException && message.equals(error.getMessage()))

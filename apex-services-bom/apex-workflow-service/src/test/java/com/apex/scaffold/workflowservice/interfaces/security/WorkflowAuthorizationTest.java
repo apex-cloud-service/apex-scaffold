@@ -39,12 +39,10 @@ class WorkflowAuthorizationTest {
     @Test
     void strictMapperAcceptsAuthRolesAndUnknownFutureFields() throws Exception {
         ObjectMapper mapper = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-        var snapshot = mapper.readValue(
-                """
+        var snapshot = mapper.readValue("""
                 {"tenantId":"tenant-a","userId":42,"permissions":["workflow:definition:read"],
                  "roles":[{"code":"ADMIN","dataScope":"ALL"}],"futureField":{"version":2}}
-                """,
-                WorkflowPermissionClient.Snapshot.class);
+                """, WorkflowPermissionClient.Snapshot.class);
         assertThat(snapshot)
                 .isEqualTo(new WorkflowPermissionClient.Snapshot("tenant-a", 42L, List.of("workflow:definition:read")));
     }

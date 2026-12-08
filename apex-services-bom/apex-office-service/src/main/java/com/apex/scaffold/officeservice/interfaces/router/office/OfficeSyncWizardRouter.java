@@ -86,13 +86,14 @@ public class OfficeSyncWizardRouter {
     @Bean
     public RouterFunction<ServerResponse> officeSyncWizardRoutes() {
         return RouterFunctions.route()
-                .path(BASE_PATH, builder -> builder.POST(
-                                "/preflight", accept(MediaType.APPLICATION_JSON), handler::preflight)
-                        .POST("/preview", accept(MediaType.APPLICATION_JSON), handler::preview)
-                        .POST("/tasks", accept(MediaType.APPLICATION_JSON), handler::createTask)
-                        .GET("/tasks", handler::listTasks)
-                        .GET("/tasks/{taskId}", handler::getTask)
-                        .POST("/tasks/{taskId}/retry", handler::retryTask))
+                .path(
+                        BASE_PATH,
+                        builder -> builder.POST("/preflight", accept(MediaType.APPLICATION_JSON), handler::preflight)
+                                .POST("/preview", accept(MediaType.APPLICATION_JSON), handler::preview)
+                                .POST("/tasks", accept(MediaType.APPLICATION_JSON), handler::createTask)
+                                .GET("/tasks", handler::listTasks)
+                                .GET("/tasks/{taskId}", handler::getTask)
+                                .POST("/tasks/{taskId}/retry", handler::retryTask))
                 .build();
     }
 }

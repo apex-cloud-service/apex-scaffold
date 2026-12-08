@@ -42,7 +42,8 @@ class IdentityRelayAuthenticationFilterTest {
     private Authentication capture(MockServerHttpRequest request) {
         AtomicReference<Authentication> auth = new AtomicReference<>();
         StepVerifier.create(filter.filter(
-                        MockServerWebExchange.from(request), exchange -> ReactiveSecurityContextHolder.getContext()
+                        MockServerWebExchange.from(request),
+                        exchange -> ReactiveSecurityContextHolder.getContext()
                                 .doOnNext(context -> auth.set(context.getAuthentication()))
                                 .then()))
                 .verifyComplete();

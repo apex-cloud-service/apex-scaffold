@@ -91,9 +91,11 @@ public class RoleRepositoryImpl implements RoleRepository {
 
     @Override
     public Flux<RoleEntity> findAll() {
-        return JdbcTenantScope.call(null, t -> mapper.selectList(JdbcTenantScope.<RolePO>query(t)).stream()
-                        .map(po -> hydrate(t, po))
-                        .toList())
+        return JdbcTenantScope.call(
+                        null,
+                        t -> mapper.selectList(JdbcTenantScope.<RolePO>query(t)).stream()
+                                .map(po -> hydrate(t, po))
+                                .toList())
                 .flatMapMany(Flux::fromIterable);
     }
 
@@ -120,9 +122,11 @@ public class RoleRepositoryImpl implements RoleRepository {
 
     @Override
     public Flux<RoleEntity> findByTenantId(String tenantId) {
-        return JdbcTenantScope.call(tenantId, t -> mapper.selectList(JdbcTenantScope.<RolePO>query(t)).stream()
-                        .map(po -> hydrate(t, po))
-                        .toList())
+        return JdbcTenantScope.call(
+                        tenantId,
+                        t -> mapper.selectList(JdbcTenantScope.<RolePO>query(t)).stream()
+                                .map(po -> hydrate(t, po))
+                                .toList())
                 .flatMapMany(Flux::fromIterable);
     }
 

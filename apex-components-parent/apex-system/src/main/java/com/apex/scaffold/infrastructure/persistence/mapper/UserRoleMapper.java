@@ -27,8 +27,7 @@ public interface UserRoleMapper extends BaseMapper<UserRolePO> {
      * @param roleId 角色 ID
      * @return 受影响行数（0 表示关联不存在或未被删除）
      */
-    @org.apache.ibatis.annotations.Update(
-            """
+    @org.apache.ibatis.annotations.Update("""
             UPDATE sys_user_role
                SET deleted = 0, update_time = CURRENT_TIMESTAMP, version = version + 1
              WHERE user_id = #{userId} AND role_id = #{roleId} AND deleted = 1

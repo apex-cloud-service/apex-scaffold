@@ -36,8 +36,7 @@ class InitBuildEnvTest {
             .normalize();
 
     /** 桩版 SDKMAN 初始化脚本，覆盖 sdk/java/mvnd 三个命令。 */
-    static final String SDKMAN =
-            """
+    static final String SDKMAN = """
         sdk() {
             [[ "$*" == env ]] || return 90
             export JAVA_HOME="$HOME/.sdkman/candidates/java/${TEST_JAVA_HOME:-21.0.13.0+9-tem}"

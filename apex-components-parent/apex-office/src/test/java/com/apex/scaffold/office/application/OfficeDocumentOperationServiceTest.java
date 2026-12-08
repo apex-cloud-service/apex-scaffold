@@ -34,8 +34,9 @@ class OfficeDocumentOperationServiceTest {
         when(repository.findById(1L)).thenReturn(Mono.empty());
         StepVerifier.create(service.getDocumentDetail(1L).contextWrite(TenantContext.withTenant("41")))
                 .expectErrorSatisfies(error -> assertThat(error)
-                        .isInstanceOfSatisfying(BusinessException.class, failure -> assertThat(failure.getCode())
-                                .isEqualTo(ResultCode.NOT_FOUND.getCode())))
+                        .isInstanceOfSatisfying(
+                                BusinessException.class,
+                                failure -> assertThat(failure.getCode()).isEqualTo(ResultCode.NOT_FOUND.getCode())))
                 .verify();
     }
 

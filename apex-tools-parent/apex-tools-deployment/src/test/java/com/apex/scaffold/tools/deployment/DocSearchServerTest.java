@@ -112,9 +112,7 @@ class DocSearchServerTest {
 
     @Test
     void rendersMarkdownWithClickableTocAnchors() throws IOException {
-        Files.writeString(
-                root.resolve("guide.md"),
-                """
+        Files.writeString(root.resolve("guide.md"), """
                 ## 目录
 
                 1. [认证与授权](#1-认证与授权)
@@ -140,8 +138,7 @@ class DocSearchServerTest {
                 第二个同名标题再次出现，用于验证序号后缀。
 
                 ## 3. 带格式标题（/internal/v1/**）
-                """,
-                StandardCharsets.UTF_8);
+                """, StandardCharsets.UTF_8);
         Response response = get("/guide.md", "GET");
         assertEquals(200, response.status());
         assertEquals("text/html; charset=utf-8", response.contentType());

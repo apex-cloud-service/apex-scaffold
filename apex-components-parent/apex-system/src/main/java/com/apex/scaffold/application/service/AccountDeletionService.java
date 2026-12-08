@@ -110,9 +110,11 @@ public class AccountDeletionService {
         String normalizedRequestId = requestId == null || requestId.isBlank()
                 ? "account-deletion-" + UUID.randomUUID().toString().replace("-", "")
                 : requestId;
-        return findCurrentUser(openId).flatMap(user -> requirePhone(user).flatMap(phone -> verifyMembershipAndCode(
-                        user, phone, code)
-                .then(Mono.defer(() -> deactivate(user, phone, openId, normalizedRequestId, clientIp, traceId)))));
+        return findCurrentUser(openId)
+                .flatMap(user -> requirePhone(user)
+                        .flatMap(phone -> verifyMembershipAndCode(user, phone, code)
+                                .then(Mono.defer(() ->
+                                        deactivate(user, phone, openId, normalizedRequestId, clientIp, traceId)))));
     }
 
     /**

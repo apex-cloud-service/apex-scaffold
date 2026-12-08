@@ -175,8 +175,9 @@ class DomainEventOutboxDialectTest {
         store.markFailed(record, "owner", 1, "dead");
         store.append(event);
         assertThat(store.countByStatus()).containsEntry("PENDING", 1L);
-        assertThat(store.claim("revived", 1, 120)).singleElement().satisfies(revived -> assertThat(revived.attempts())
-                .isZero());
+        assertThat(store.claim("revived", 1, 120))
+                .singleElement()
+                .satisfies(revived -> assertThat(revived.attempts()).isZero());
     }
 
     @ParameterizedTest

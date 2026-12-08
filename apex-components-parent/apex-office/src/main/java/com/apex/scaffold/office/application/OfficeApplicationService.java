@@ -69,9 +69,10 @@ public class OfficeApplicationService {
      */
     public Mono<String> authorizationUrl(OfficePlatform platform) {
         return tenant().flatMap(tenantId -> app(tenantId, platform)
-                .flatMap(app -> client(platform).flatMap(client -> stateService
-                        .issue(tenantId, platform.name(), app.getRedirectUri(), Duration.ofMinutes(5))
-                        .flatMap(state -> client.authorizationUrl(app, state)))));
+                .flatMap(app -> client(platform)
+                        .flatMap(client -> stateService
+                                .issue(tenantId, platform.name(), app.getRedirectUri(), Duration.ofMinutes(5))
+                                .flatMap(state -> client.authorizationUrl(app, state)))));
     }
 
     /**
@@ -106,32 +107,33 @@ public class OfficeApplicationService {
             if (platform == null || blank(code) || blank(state)) {
                 return denied();
             }
-            return tenant().flatMap(tenantId -> app(tenantId, platform).flatMap(app -> stateService
-                    .consume(state, tenantId, platform.name(), app.getRedirectUri())
-                    .filter(Boolean.TRUE::equals)
-                    .switchIfEmpty(denied())
-                    .flatMap(consumed -> client(platform))
-                    .flatMap(client -> client.authenticate(app, code))
-                    .filter(external -> !blank(external))
-                    .flatMap(external -> repository
-                            .findBinding(tenantId, platform, external)
-                            .filter(binding -> binding.isEnabled()
-                                    && Integer.valueOf(0).equals(binding.getDeleted())
-                                    && "APPROVED".equals(binding.getStatus())
-                                    && tenantId.equals(binding.getTenantId())
-                                    && platform == binding.getPlatform()
-                                    && external.equals(binding.getExternalUserId())
-                                    && binding.getUserId() != null))
-                    .flatMap(binding -> users.getById(binding.getUserId())
-                            .filter(user -> binding.getUserId().equals(user.getId())))
-                    .filter(user -> user.isEnabled()
-                            && Integer.valueOf(0).equals(user.getDeleted())
-                            && tenantId.equals(user.getTenantId())
-                            && !blank(user.getOpenId()))
-                    .switchIfEmpty(denied())
-                    .flatMap(user -> issue(user, deviceId, clientIp))
-                    .transformDeferred(mono -> TenantContext.withTenant(mono))
-                    .contextWrite(TenantContext.withTenant(tenantId))));
+            return tenant().flatMap(tenantId -> app(tenantId, platform)
+                    .flatMap(app -> stateService
+                            .consume(state, tenantId, platform.name(), app.getRedirectUri())
+                            .filter(Boolean.TRUE::equals)
+                            .switchIfEmpty(denied())
+                            .flatMap(consumed -> client(platform))
+                            .flatMap(client -> client.authenticate(app, code))
+                            .filter(external -> !blank(external))
+                            .flatMap(external -> repository
+                                    .findBinding(tenantId, platform, external)
+                                    .filter(binding -> binding.isEnabled()
+                                            && Integer.valueOf(0).equals(binding.getDeleted())
+                                            && "APPROVED".equals(binding.getStatus())
+                                            && tenantId.equals(binding.getTenantId())
+                                            && platform == binding.getPlatform()
+                                            && external.equals(binding.getExternalUserId())
+                                            && binding.getUserId() != null))
+                            .flatMap(binding -> users.getById(binding.getUserId())
+                                    .filter(user -> binding.getUserId().equals(user.getId())))
+                            .filter(user -> user.isEnabled()
+                                    && Integer.valueOf(0).equals(user.getDeleted())
+                                    && tenantId.equals(user.getTenantId())
+                                    && !blank(user.getOpenId()))
+                            .switchIfEmpty(denied())
+                            .flatMap(user -> issue(user, deviceId, clientIp))
+                            .transformDeferred(mono -> TenantContext.withTenant(mono))
+                            .contextWrite(TenantContext.withTenant(tenantId))));
         });
     }
 

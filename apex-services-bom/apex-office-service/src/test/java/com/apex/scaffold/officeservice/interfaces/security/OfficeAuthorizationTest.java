@@ -37,12 +37,10 @@ class OfficeAuthorizationTest {
     @Test
     void strictMapperAcceptsAuthRolesAndUnknownFutureFields() throws Exception {
         ObjectMapper mapper = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-        var snapshot = mapper.readValue(
-                """
+        var snapshot = mapper.readValue("""
                 {"tenantId":"tenant-a","userId":42,"permissions":["office:app:update"],
                  "roles":[{"code":"ADMIN","dataScope":"ALL"}],"futureField":{"version":2}}
-                """,
-                OfficePermissionClient.Snapshot.class);
+                """, OfficePermissionClient.Snapshot.class);
         assertThat(snapshot)
                 .isEqualTo(new OfficePermissionClient.Snapshot("tenant-a", 42L, List.of("office:app:update")));
     }

@@ -202,14 +202,15 @@ public class DeviceAdminHandler {
         return request.bodyToMono(DeviceRegisterRequest.class)
                 .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体不能为空")))
                 .flatMap(body -> IotResponses.validate(body, validator))
-                .flatMap(body -> IotResponses.currentTenant(request).flatMap(tenantId -> registryService
-                        .register(
-                                tenantId,
-                                body.getDeviceKey(),
-                                body.getCertFingerprint(),
-                                body.getFirmwareVersion(),
-                                serializeLabels(body.getLabels()))
-                        .map(DeviceRegisterResponse::from)))
+                .flatMap(body -> IotResponses.currentTenant(request)
+                        .flatMap(tenantId -> registryService
+                                .register(
+                                        tenantId,
+                                        body.getDeviceKey(),
+                                        body.getCertFingerprint(),
+                                        body.getFirmwareVersion(),
+                                        serializeLabels(body.getLabels()))
+                                .map(DeviceRegisterResponse::from)))
                 .flatMap(response -> ServerResponse.ok().bodyValue(Result.success(response)))
                 .onErrorResume(IotResponses::error);
     }
@@ -391,14 +392,15 @@ public class DeviceAdminHandler {
         return request.bodyToMono(CommandDispatchRequest.class)
                 .switchIfEmpty(Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "请求体不能为空")))
                 .flatMap(body -> IotResponses.validate(body, validator))
-                .flatMap(body -> IotResponses.currentTenant(request).flatMap(tenantId -> queryService
-                        .get(tenantId, Long.valueOf(request.pathVariable("id")))
-                        .flatMap(device -> commandService.dispatch(
-                                tenantId,
-                                device.getDeviceKey(),
-                                body.getCommandId(),
-                                serializePayload(body.getPayload()),
-                                body.getTimeoutSeconds()))))
+                .flatMap(body -> IotResponses.currentTenant(request)
+                        .flatMap(tenantId -> queryService
+                                .get(tenantId, Long.valueOf(request.pathVariable("id")))
+                                .flatMap(device -> commandService.dispatch(
+                                        tenantId,
+                                        device.getDeviceKey(),
+                                        body.getCommandId(),
+                                        serializePayload(body.getPayload()),
+                                        body.getTimeoutSeconds()))))
                 .map(result -> CommandResponse.from(result.command(), result.duplicate()))
                 .flatMap(response -> ServerResponse.ok().bodyValue(Result.success(response)))
                 .onErrorResume(IotResponses::error);

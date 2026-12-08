@@ -56,50 +56,53 @@ public class WorkflowStatisticsService {
      * @return 统计概览 DTO
      */
     public Mono<WorkflowStatisticsDTO> getStatistics() {
-        return requireTenant().flatMap(tenant -> Mono.fromCallable(() -> {
-                    WorkflowStatisticsDTO stats = new WorkflowStatisticsDTO();
+        return requireTenant()
+                .flatMap(tenant -> Mono.fromCallable(() -> {
+                            WorkflowStatisticsDTO stats = new WorkflowStatisticsDTO();
 
-                    // 今日发起流程数
-                    LocalDateTime todayStart = LocalDateTime.of(LocalDate.now(), LocalTime.MIN);
-                    LocalDateTime todayEnd = LocalDateTime.of(LocalDate.now(), LocalTime.MAX);
-                    Integer todayStarted = processInstanceMapper.countTodayStarted(tenant, todayStart, todayEnd);
-                    stats.setTodayStarted(todayStarted != null ? todayStarted : 0);
+                            // 今日发起流程数
+                            LocalDateTime todayStart = LocalDateTime.of(LocalDate.now(), LocalTime.MIN);
+                            LocalDateTime todayEnd = LocalDateTime.of(LocalDate.now(), LocalTime.MAX);
+                            Integer todayStarted =
+                                    processInstanceMapper.countTodayStarted(tenant, todayStart, todayEnd);
+                            stats.setTodayStarted(todayStarted != null ? todayStarted : 0);
 
-                    Integer runningTotal = processInstanceMapper.countByStatus(tenant, "RUNNING");
-                    stats.setRunningTotal(runningTotal != null ? runningTotal : 0);
+                            Integer runningTotal = processInstanceMapper.countByStatus(tenant, "RUNNING");
+                            stats.setRunningTotal(runningTotal != null ? runningTotal : 0);
 
-                    Integer suspendedCount = processInstanceMapper.countSuspended(tenant);
-                    stats.setSuspendedCount(suspendedCount != null ? suspendedCount : 0);
+                            Integer suspendedCount = processInstanceMapper.countSuspended(tenant);
+                            stats.setSuspendedCount(suspendedCount != null ? suspendedCount : 0);
 
-                    Integer pendingTaskTotal = taskMapper.countPendingTasks(tenant);
-                    stats.setPendingTaskTotal(pendingTaskTotal != null ? pendingTaskTotal : 0);
+                            Integer pendingTaskTotal = taskMapper.countPendingTasks(tenant);
+                            stats.setPendingTaskTotal(pendingTaskTotal != null ? pendingTaskTotal : 0);
 
-                    Integer timeoutCount = taskMapper.countTimeoutTasks(tenant, LocalDateTime.now());
-                    stats.setTimeoutCount(timeoutCount != null ? timeoutCount : 0);
+                            Integer timeoutCount = taskMapper.countTimeoutTasks(tenant, LocalDateTime.now());
+                            stats.setTimeoutCount(timeoutCount != null ? timeoutCount : 0);
 
-                    Integer transferredCount = taskMapper.countTransferredTasks(tenant);
-                    stats.setTransferredCount(transferredCount != null ? transferredCount : 0);
+                            Integer transferredCount = taskMapper.countTransferredTasks(tenant);
+                            stats.setTransferredCount(transferredCount != null ? transferredCount : 0);
 
-                    Long avgSeconds = processInstanceMapper.avgCompletionSeconds(tenant);
-                    stats.setAvgCompletionSeconds(avgSeconds != null ? avgSeconds : 0L);
+                            Long avgSeconds = processInstanceMapper.avgCompletionSeconds(tenant);
+                            stats.setAvgCompletionSeconds(avgSeconds != null ? avgSeconds : 0L);
 
-                    // 转换状态分布 List<Map> 为 Map<String, Integer>
-                    List<Map<String, Object>> statusList = processInstanceMapper.statusDistribution(tenant);
-                    Map<String, Integer> statusMap = new HashMap<>(16);
-                    if (statusList != null) {
-                        for (Map<String, Object> row : statusList) {
-                            String status = (String) row.get("status");
-                            Object countObj = row.get("count");
-                            Integer count =
-                                    countObj instanceof Long ? ((Long) countObj).intValue() : (Integer) countObj;
-                            statusMap.put(status, count);
-                        }
-                    }
-                    stats.setStatusDistribution(statusMap);
+                            // 转换状态分布 List<Map> 为 Map<String, Integer>
+                            List<Map<String, Object>> statusList = processInstanceMapper.statusDistribution(tenant);
+                            Map<String, Integer> statusMap = new HashMap<>(16);
+                            if (statusList != null) {
+                                for (Map<String, Object> row : statusList) {
+                                    String status = (String) row.get("status");
+                                    Object countObj = row.get("count");
+                                    Integer count = countObj instanceof Long
+                                            ? ((Long) countObj).intValue()
+                                            : (Integer) countObj;
+                                    statusMap.put(status, count);
+                                }
+                            }
+                            stats.setStatusDistribution(statusMap);
 
-                    return stats;
-                })
-                .subscribeOn(BlockingIoSchedulers.jdbc()));
+                            return stats;
+                        })
+                        .subscribeOn(BlockingIoSchedulers.jdbc()));
     }
 
     /**
@@ -112,39 +115,40 @@ public class WorkflowStatisticsService {
      * @return 趋势 DTO
      */
     public Mono<WorkflowTrendDTO> getTrend(int days) {
-        return requireTenant().flatMap(tenant -> Mono.fromCallable(() -> {
-                    WorkflowTrendDTO trend = new WorkflowTrendDTO();
-                    List<String> dates = new ArrayList<>(16);
-                    List<Integer> startedCounts = new ArrayList<>(16);
-                    List<Integer> completedCounts = new ArrayList<>(16);
+        return requireTenant()
+                .flatMap(tenant -> Mono.fromCallable(() -> {
+                            WorkflowTrendDTO trend = new WorkflowTrendDTO();
+                            List<String> dates = new ArrayList<>(16);
+                            List<Integer> startedCounts = new ArrayList<>(16);
+                            List<Integer> completedCounts = new ArrayList<>(16);
 
-                    LocalDate today = LocalDate.now();
-                    for (int i = days - 1; i >= 0; i--) {
-                        LocalDate date = today.minusDays(i);
-                        dates.add(date.toString());
+                            LocalDate today = LocalDate.now();
+                            for (int i = days - 1; i >= 0; i--) {
+                                LocalDate date = today.minusDays(i);
+                                dates.add(date.toString());
 
-                        LocalDateTime dayStart = LocalDateTime.of(date, LocalTime.MIN);
-                        LocalDateTime dayEnd = LocalDateTime.of(date, LocalTime.MAX);
+                                LocalDateTime dayStart = LocalDateTime.of(date, LocalTime.MIN);
+                                LocalDateTime dayEnd = LocalDateTime.of(date, LocalTime.MAX);
 
-                        // 转换 List<Map> 为 Map<LocalDate, Integer>
-                        List<Map<String, Object>> startedList =
-                                processInstanceMapper.countStartedByDateRange(tenant, dayStart, dayEnd);
-                        List<Map<String, Object>> completedList =
-                                processInstanceMapper.countCompletedByDateRange(tenant, dayStart, dayEnd);
+                                // 转换 List<Map> 为 Map<LocalDate, Integer>
+                                List<Map<String, Object>> startedList =
+                                        processInstanceMapper.countStartedByDateRange(tenant, dayStart, dayEnd);
+                                List<Map<String, Object>> completedList =
+                                        processInstanceMapper.countCompletedByDateRange(tenant, dayStart, dayEnd);
 
-                        Map<LocalDate, Integer> startedByDate = convertToDateMap(startedList);
-                        Map<LocalDate, Integer> completedByDate = convertToDateMap(completedList);
+                                Map<LocalDate, Integer> startedByDate = convertToDateMap(startedList);
+                                Map<LocalDate, Integer> completedByDate = convertToDateMap(completedList);
 
-                        startedCounts.add(startedByDate.getOrDefault(date, 0));
-                        completedCounts.add(completedByDate.getOrDefault(date, 0));
-                    }
+                                startedCounts.add(startedByDate.getOrDefault(date, 0));
+                                completedCounts.add(completedByDate.getOrDefault(date, 0));
+                            }
 
-                    trend.setDates(dates);
-                    trend.setStartedCounts(startedCounts);
-                    trend.setCompletedCounts(completedCounts);
-                    return trend;
-                })
-                .subscribeOn(BlockingIoSchedulers.jdbc()));
+                            trend.setDates(dates);
+                            trend.setStartedCounts(startedCounts);
+                            trend.setCompletedCounts(completedCounts);
+                            return trend;
+                        })
+                        .subscribeOn(BlockingIoSchedulers.jdbc()));
     }
 
     /**

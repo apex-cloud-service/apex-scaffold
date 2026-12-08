@@ -28,17 +28,32 @@ import java.util.Map;
  */
 @Schema(name = "FileUploadResult", description = "文件上传结果")
 public record FileUploadResult(
-        @Schema(description = "服务端配置的存储桶名称", example = "apex") String bucketName,
-        @Schema(description = "存储后生成的唯一对象名称", example = "0f12ab34cd56ef78.jpg") String fileName,
-        @Schema(description = "云存储返回临时预签名 URL；Local 返回需携带认证凭证的 /api/v1/file/content 地址") String url,
-        @Schema(description = "云签名有效期，单位秒；Local 为 0，表示不适用签名 TTL，每次访问仍须认证授权", example = "300") int expiresIn,
-        @Schema(description = "FG-CLIP2 六维美学分析结果（分析失败时为 null）") Map<String, Object> aesthetic,
+        @Schema(description = "服务端配置的存储桶名称", example = "apex")
+        String bucketName,
+
+        @Schema(description = "存储后生成的唯一对象名称", example = "0f12ab34cd56ef78.jpg")
+        String fileName,
+
+        @Schema(description = "云存储返回临时预签名 URL；Local 返回需携带认证凭证的 /api/v1/file/content 地址")
+        String url,
+
+        @Schema(description = "云签名有效期，单位秒；Local 为 0，表示不适用签名 TTL，每次访问仍须认证授权", example = "300")
+        int expiresIn,
+
+        @Schema(description = "FG-CLIP2 六维美学分析结果（分析失败时为 null）")
+        Map<String, Object> aesthetic,
+
         @Schema(description = "文件记录主键（非投票上传时为 null）") Long fileId,
         @Schema(description = "照片记录主键（非投票上传时为 null）") Long photoId,
         @Schema(description = "异步接入任务 ID（非投票上传时为 null）") Long processingTaskId,
-        @Schema(description = "异步接入状态：WAITING_REVIEW/PENDING/READY（非投票上传时为 null）") String processingStatus,
+
+        @Schema(description = "异步接入状态：WAITING_REVIEW/PENDING/READY（非投票上传时为 null）")
+        String processingStatus,
+
         @Schema(description = "人工审核任务 ID（无需人工审核时为 null）") Long moderationTaskId,
-        @Schema(description = "审核状态：WAITING_REVIEW/APPROVED/REJECTED") String moderationStatus) {
+
+        @Schema(description = "审核状态：WAITING_REVIEW/APPROVED/REJECTED")
+        String moderationStatus) {
 
     /**
      * 构造用于非投票上传或六维分析降级场景的结果（fileId/photoId 等新增字段为 null）。

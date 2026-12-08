@@ -270,8 +270,9 @@ public class DocumentHandler {
                 .pageSize(request.queryParam("size").map(Integer::parseInt).orElse(20))
                 .build();
 
-        return documentService.query(queryRequest).flatMap(result -> ServerResponse.ok()
-                .bodyValue(Result.success(result)));
+        return documentService
+                .query(queryRequest)
+                .flatMap(result -> ServerResponse.ok().bodyValue(Result.success(result)));
     }
 
     /**

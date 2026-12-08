@@ -63,8 +63,9 @@ class OfficeDocumentTenantServiceTest {
     void missingContextRejectsCreationBeforeCallingExternalProvider() {
         StepVerifier.create(service.createDocument("feishu", "folder", "Title", DocumentType.DOC, "42", "Owner"))
                 .expectErrorSatisfies(error -> assertThat(error)
-                        .isInstanceOfSatisfying(BusinessException.class, failure -> assertThat(failure.getCode())
-                                .isEqualTo(ResultCode.FORBIDDEN.getCode())))
+                        .isInstanceOfSatisfying(
+                                BusinessException.class,
+                                failure -> assertThat(failure.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
                 .verify();
         StepVerifier.create(service.uploadFile("feishu", "folder", "file.txt", "content", "42", "Owner"))
                 .expectError(BusinessException.class)
@@ -81,8 +82,9 @@ class OfficeDocumentTenantServiceTest {
         for (Mono<?> operation : java.util.List.of(service.downloadDocument(1L, "pdf"), service.deleteDocument(1L))) {
             StepVerifier.create(operation.contextWrite(TenantContext.withTenant(TENANT)))
                     .expectErrorSatisfies(error -> assertThat(error)
-                            .isInstanceOfSatisfying(BusinessException.class, failure -> assertThat(failure.getCode())
-                                    .isEqualTo(ResultCode.NOT_FOUND.getCode())))
+                            .isInstanceOfSatisfying(
+                                    BusinessException.class,
+                                    failure -> assertThat(failure.getCode()).isEqualTo(ResultCode.NOT_FOUND.getCode())))
                     .verify();
         }
         verifyNoInteractions(provider);

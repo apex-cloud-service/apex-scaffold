@@ -129,9 +129,11 @@ class WorkflowOperationLogAspectTest {
             StepVerifier.create(trusted(probe.syncError()))
                     .expectErrorMatches(error -> error == Probe.FAILURE)
                     .verify();
-            assertThat(messages()).hasSize(2).allSatisfy(message -> assertThat(message)
-                    .contains("result=ERROR", "errorType=IllegalStateException")
-                    .doesNotContain("private-error", "HTTP_RESPONSE_READY"));
+            assertThat(messages())
+                    .hasSize(2)
+                    .allSatisfy(message -> assertThat(message)
+                            .contains("result=ERROR", "errorType=IllegalStateException")
+                            .doesNotContain("private-error", "HTTP_RESPONSE_READY"));
             assertThat(appender.list)
                     .allSatisfy(event -> assertThat(event.getThrowableProxy()).isNull());
         });

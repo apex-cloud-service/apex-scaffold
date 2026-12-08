@@ -223,19 +223,20 @@ public class WeWorkService {
      */
     public Mono<Map<String, Object>> login(String code) {
         log.info("企业微信OAuth登录, code: {}", code);
-        return getAccessToken().flatMap(accessToken -> webClient
-                .get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/cgi-bin/user/getuserinfo")
-                        .queryParam("access_token", accessToken)
-                        .queryParam("code", code)
-                        .build())
-                .accept(MediaType.APPLICATION_JSON)
-                .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
-                .transform(response -> WeChatJsonCallTemplate.requireSuccess(response, "企业微信登录"))
-                .doOnSuccess(result -> log.info("企业微信登录成功, UserId: {}", result.get("UserId")))
-                .doOnError(e -> log.error("企业微信登录请求失败", e)));
+        return getAccessToken()
+                .flatMap(accessToken -> webClient
+                        .get()
+                        .uri(uriBuilder -> uriBuilder
+                                .path("/cgi-bin/user/getuserinfo")
+                                .queryParam("access_token", accessToken)
+                                .queryParam("code", code)
+                                .build())
+                        .accept(MediaType.APPLICATION_JSON)
+                        .retrieve()
+                        .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                        .transform(response -> WeChatJsonCallTemplate.requireSuccess(response, "企业微信登录"))
+                        .doOnSuccess(result -> log.info("企业微信登录成功, UserId: {}", result.get("UserId")))
+                        .doOnError(e -> log.error("企业微信登录请求失败", e)));
     }
 
     /**

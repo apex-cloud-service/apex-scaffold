@@ -154,23 +154,24 @@ public class WeChatMiniProgramService {
             return Mono.error(
                     new BusinessException(ResultCode.WECHAT_CHANNEL_NOT_CONFIGURED, "微信小程序渠道未配置（wechat.miniapp）"));
         }
-        return getGlobalAccessToken().flatMap(accessToken -> webClient
-                .post()
-                .uri(uriBuilder -> uriBuilder
-                        .path(PHONE_NUMBER_PATH)
-                        .queryParam("access_token", accessToken)
-                        .build())
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(Map.of("code", phoneCode))
-                .retrieve()
-                .bodyToMono(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() {})
-                .map(result -> WeChatApiResponse.from(result).requireSuccess("获取小程序手机号"))
-                .doOnSuccess(result -> log.info("获取小程序手机号成功"))
-                .doOnError(e -> {
-                    if (!(e instanceof WeChatApiException)) {
-                        log.error("获取小程序手机号请求失败", e);
-                    }
-                }));
+        return getGlobalAccessToken()
+                .flatMap(accessToken -> webClient
+                        .post()
+                        .uri(uriBuilder -> uriBuilder
+                                .path(PHONE_NUMBER_PATH)
+                                .queryParam("access_token", accessToken)
+                                .build())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .bodyValue(Map.of("code", phoneCode))
+                        .retrieve()
+                        .bodyToMono(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() {})
+                        .map(result -> WeChatApiResponse.from(result).requireSuccess("获取小程序手机号"))
+                        .doOnSuccess(result -> log.info("获取小程序手机号成功"))
+                        .doOnError(e -> {
+                            if (!(e instanceof WeChatApiException)) {
+                                log.error("获取小程序手机号请求失败", e);
+                            }
+                        }));
     }
 
     /**

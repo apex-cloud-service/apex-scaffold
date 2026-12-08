@@ -31,7 +31,9 @@ class KnowledgeRequestHandlerUtilTest {
     private final KnowledgeRequestHandlerUtil util = new KnowledgeRequestHandlerUtil(validator);
 
     /** 校验用样例请求体（record 供 Jackson 反序列化）。 */
-    record SampleBody(@jakarta.validation.constraints.NotBlank(message = "名称不能为空") String name) {}
+    record SampleBody(
+            @jakarta.validation.constraints.NotBlank(message = "名称不能为空")
+            String name) {}
 
     @Test
     void validBodyPassesThrough() {

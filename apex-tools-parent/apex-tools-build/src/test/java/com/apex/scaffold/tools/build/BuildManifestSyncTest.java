@@ -193,8 +193,8 @@ class BuildManifestSyncTest {
             boolean shade = hasPlugin(pom, "maven-shade-plugin");
             switch (deliverable) {
                 case "none" -> assertTrue(!springBoot && !shade, id + " 标记为 none 却声明了打包插件(spring-boot/shade)");
-                case "service-jar", "optional" -> assertTrue(
-                        springBoot, id + " 交付口径为 " + deliverable + " 却缺少 spring-boot-maven-plugin");
+                case "service-jar", "optional" ->
+                    assertTrue(springBoot, id + " 交付口径为 " + deliverable + " 却缺少 spring-boot-maven-plugin");
                 case "tool-jar" -> assertTrue(shade, id + " 交付口径为 tool-jar 却缺少 maven-shade-plugin");
                 default -> throw new IllegalStateException("未覆盖的 deliverable: " + deliverable);
             }

@@ -21,7 +21,9 @@ import java.util.List;
  */
 @Schema(description = "核心业务监控")
 public record MonitorBusinessResponse(
-        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true) long timestamp,
+        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true)
+        long timestamp,
+
         @Schema(description = "业务指标快照") List<MetricPoint> metrics,
         @Schema(description = "业务指标趋势") List<BusinessTrend> trends) {
 
@@ -72,5 +74,6 @@ public record MonitorBusinessResponse(
      */
     @Schema(description = "趋势点")
     public record TrendPoint(
-            @Schema(description = "时间（HH:mm:ss）") String time, @Schema(description = "指标值") double value) {}
+            @Schema(description = "时间（HH:mm:ss）") String time,
+            @Schema(description = "指标值") double value) {}
 }

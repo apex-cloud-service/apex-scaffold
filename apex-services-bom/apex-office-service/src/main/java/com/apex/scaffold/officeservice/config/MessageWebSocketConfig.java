@@ -79,13 +79,16 @@ public class MessageWebSocketConfig {
                             summary = "签发三十秒有效的一次性站内信握手票据"))
     public RouterFunction<ServerResponse> messageTicketRoutes(MessageSocketRegistry registry) {
         return RouterFunctions.route()
-                .POST("/api/v1/messages/ws-ticket", request -> request.principal()
-                        .cast(Authentication.class)
-                        .map(Authentication::getPrincipal)
-                        .cast(AuthenticatedUser.class)
-                        .flatMap(user -> ServerResponse.ok()
-                                .header("Cache-Control", "no-store")
-                                .bodyValue(Result.success(Map.of("ticket", registry.issue(user), "expiresIn", 30)))))
+                .POST(
+                        "/api/v1/messages/ws-ticket",
+                        request -> request.principal()
+                                .cast(Authentication.class)
+                                .map(Authentication::getPrincipal)
+                                .cast(AuthenticatedUser.class)
+                                .flatMap(user -> ServerResponse.ok()
+                                        .header("Cache-Control", "no-store")
+                                        .bodyValue(Result.success(
+                                                Map.of("ticket", registry.issue(user), "expiresIn", 30)))))
                 .build();
     }
 

@@ -69,13 +69,12 @@ class MavenModuleInventoryTest {
     @ValueSource(strings = {"apex-api-contract", "apex-integration", "apex-boot-all"})
     void compatibilityExceptionCannotSilentlySwitchToItsAggregationParent(String id) throws Exception {
         Path root = exceptionFixture();
-        String group =
-                switch (id) {
-                    case "apex-api-contract" -> "apex-shared-parent";
-                    case "apex-integration" -> "apex-components-parent";
-                    case "apex-boot-all" -> "apex-applications-parent";
-                    default -> throw new IllegalArgumentException(id);
-                };
+        String group = switch (id) {
+            case "apex-api-contract" -> "apex-shared-parent";
+            case "apex-integration" -> "apex-components-parent";
+            case "apex-boot-all" -> "apex-applications-parent";
+            default -> throw new IllegalArgumentException(id);
+        };
         pom(root.resolve(group + "/" + id), id, parent(group, "../pom.xml"), "");
         assertThrows(
                 AssertionError.class, () -> BuildManifestSyncTest.assertLeafParents(MavenModuleInventory.read(root)));
@@ -241,16 +240,15 @@ class MavenModuleInventoryTest {
     void parentCoordinatesAndRelativePathAreBothChecked(String scenario) throws Exception {
         Path root = fixture("<module>group</module>");
         pom(root.resolve("group"), "group", parent("root", "../pom.xml"), "<modules><module>child</module></modules>");
-        String declared =
-                switch (scenario) {
-                    case "wrong-gav" -> parent("root", "../pom.xml");
-                    case "wrong-version" -> parent("group", "../pom.xml")
-                            .replace("<version>1</version>", "<version>2</version>");
-                    case "wrong-path" -> parent("group", "../group/pom.xml");
-                    case "missing-path" -> parent("group", "../missing/pom.xml");
-                    case "disabled-path" -> parent("group", "");
-                    default -> throw new IllegalArgumentException(scenario);
-                };
+        String declared = switch (scenario) {
+            case "wrong-gav" -> parent("root", "../pom.xml");
+            case "wrong-version" ->
+                parent("group", "../pom.xml").replace("<version>1</version>", "<version>2</version>");
+            case "wrong-path" -> parent("group", "../group/pom.xml");
+            case "missing-path" -> parent("group", "../missing/pom.xml");
+            case "disabled-path" -> parent("group", "");
+            default -> throw new IllegalArgumentException(scenario);
+        };
         pom(root.resolve("group/child"), "child", declared, "");
         MavenModuleInventory.Inventory inventory = MavenModuleInventory.read(root);
         assertThrows(
@@ -278,19 +276,21 @@ class MavenModuleInventoryTest {
             })
     void groupingParentRejectsRuntimeAndPackagingBehavior(String scenario) throws Exception {
         Path root = fixture("<module>group</module>");
-        String extra =
-                switch (scenario) {
-                    case "packaging" -> "<packaging>jar</packaging>";
-                    case "dependency" -> "<dependencies><dependency><groupId>test</groupId><artifactId>runtime</artifactId></dependency></dependencies>";
-                    case "profile-dependency" -> "<profiles><profile><id>prod</id><dependencies><dependency><groupId>test</groupId><artifactId>runtime</artifactId><scope>runtime</scope></dependency></dependencies></profile></profiles>";
-                    case "resource" -> "<build><resources><resource><directory>data</directory></resource></resources></build>";
-                    case "mainClass" -> "<properties><mainClass>example.Main</mainClass></properties>";
-                    case "boot" -> plugin("spring-boot-maven-plugin", false);
-                    case "managed-boot" -> plugin("spring-boot-maven-plugin", true);
-                    case "shade" -> plugin("maven-shade-plugin", false);
-                    case "goal" -> "<build><plugins><plugin><artifactId>custom</artifactId><executions><execution><goals><goal>repackage</goal></goals></execution></executions></plugin></plugins></build>";
-                    default -> "";
-                };
+        String extra = switch (scenario) {
+            case "packaging" -> "<packaging>jar</packaging>";
+            case "dependency" ->
+                "<dependencies><dependency><groupId>test</groupId><artifactId>runtime</artifactId></dependency></dependencies>";
+            case "profile-dependency" ->
+                "<profiles><profile><id>prod</id><dependencies><dependency><groupId>test</groupId><artifactId>runtime</artifactId><scope>runtime</scope></dependency></dependencies></profile></profiles>";
+            case "resource" -> "<build><resources><resource><directory>data</directory></resource></resources></build>";
+            case "mainClass" -> "<properties><mainClass>example.Main</mainClass></properties>";
+            case "boot" -> plugin("spring-boot-maven-plugin", false);
+            case "managed-boot" -> plugin("spring-boot-maven-plugin", true);
+            case "shade" -> plugin("maven-shade-plugin", false);
+            case "goal" ->
+                "<build><plugins><plugin><artifactId>custom</artifactId><executions><execution><goals><goal>repackage</goal></goals></execution></executions></plugin></plugins></build>";
+            default -> "";
+        };
         Path group = root.resolve("group");
         pom(
                 group,
@@ -303,12 +303,11 @@ class MavenModuleInventoryTest {
             Files.createDirectories(file.getParent());
             Files.writeString(file, "fixture");
         }
-        Map<String, String> fields =
-                switch (scenario) {
-                    case "deliverable" -> Map.of("deliverable", "service-jar");
-                    case "port" -> Map.of("deliverable", "none", "port", "8080");
-                    default -> Map.of("deliverable", "none");
-                };
+        Map<String, String> fields = switch (scenario) {
+            case "deliverable" -> Map.of("deliverable", "service-jar");
+            case "port" -> Map.of("deliverable", "none", "port", "8080");
+            default -> Map.of("deliverable", "none");
+        };
         MavenModuleInventory.Inventory inventory = MavenModuleInventory.read(root);
         assertThrows(
                 AssertionError.class,

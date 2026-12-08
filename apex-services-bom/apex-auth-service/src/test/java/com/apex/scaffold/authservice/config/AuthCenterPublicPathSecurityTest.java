@@ -102,10 +102,12 @@ class AuthCenterPublicPathSecurityTest {
             return RouterFunctions.route()
                     .POST("/auth/v1/mfa/verify", request -> ServerResponse.ok().build())
                     .POST("/api/v1/mfa/setup", request -> ServerResponse.ok().build())
-                    .POST("/auth/v2/password-recovery/requests", request -> ServerResponse.ok()
-                            .build())
-                    .GET("/.well-known/jwks.json", request -> ServerResponse.ok()
-                            .build())
+                    .POST(
+                            "/auth/v2/password-recovery/requests",
+                            request -> ServerResponse.ok().build())
+                    .GET(
+                            "/.well-known/jwks.json",
+                            request -> ServerResponse.ok().build())
                     .build();
         }
     }

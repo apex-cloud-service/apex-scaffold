@@ -300,8 +300,7 @@ public class KnowledgeChatAppService {
                 回答中引用片段时使用 [n] 标记，n 为片段编号。
 
                 检索片段：
-                %s"""
-                .formatted(context);
+                %s""".formatted(context);
     }
 
     /**

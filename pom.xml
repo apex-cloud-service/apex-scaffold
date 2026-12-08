@@ -140,7 +140,7 @@
     -->
     <pmd.targetJdk>20</pmd.targetJdk>
     <maven-enforcer-plugin.version>3.4.1</maven-enforcer-plugin.version>
-    <spotless.version>2.43.0</spotless.version>
+    <spotless.version>3.12.0</spotless.version>
     <p6spy.version>3.9.1</p6spy.version>
     <sentinel-logging-slf4j.version>1.8.9</sentinel-logging-slf4j.version>
     <sentinel-prometheus-metric-exporter.version>1.8.9</sentinel-prometheus-metric-exporter.version>

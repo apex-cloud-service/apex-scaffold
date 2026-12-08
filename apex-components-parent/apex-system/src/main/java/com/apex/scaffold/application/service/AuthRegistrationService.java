@@ -354,9 +354,11 @@ public class AuthRegistrationService {
         // 绑定登录沿用登录阶段上报的客户端类型（票据载荷携带注册来源渠道）
         String clientType = com.apex.scaffold.common.enums.ClientType.fromCode(payload.getRegisterChannel())
                 .name();
-        return invalidateOldToken.then(userService.update(user)).flatMap(updated -> recordSocialBinding(
-                        updated, payload)
-                .then(buildLoginResponse(updated, request.getDeviceId(), request.getClientIp(), false, clientType)));
+        return invalidateOldToken
+                .then(userService.update(user))
+                .flatMap(updated -> recordSocialBinding(updated, payload)
+                        .then(buildLoginResponse(
+                                updated, request.getDeviceId(), request.getClientIp(), false, clientType)));
     }
 
     /**

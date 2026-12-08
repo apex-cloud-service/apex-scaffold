@@ -39,7 +39,8 @@ public record MaskingProperties(
      * @param fields 精确字段名规则
      */
     public record Policy(
-            @NotEmpty Set<@NotBlank String> tenants, @NotEmpty Map<@NotBlank String, JsonFieldMasker.Rule> fields) {
+            @NotEmpty Set<@NotBlank String> tenants,
+            @NotEmpty Map<@NotBlank String, JsonFieldMasker.Rule> fields) {
         /** 复制策略集合，规则构造器会校验自定义保留区间。 */
         public Policy {
             tenants = tenants == null ? Set.of() : Set.copyOf(tenants);

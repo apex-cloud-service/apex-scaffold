@@ -15,9 +15,6 @@ import jakarta.validation.constraints.Positive;
 @Schema(description = "统一授权查询参数")
 public record UnifiedAuthorizationRequest(
         @NotNull
-                @Positive
-                @Schema(
-                        description = "中心用户 ID，仅允许查询当前可信租户内的用户",
-                        example = "99",
-                        requiredMode = Schema.RequiredMode.REQUIRED)
-                Long userId) {}
+        @Positive
+        @Schema(description = "中心用户 ID，仅允许查询当前可信租户内的用户", example = "99", requiredMode = Schema.RequiredMode.REQUIRED)
+        Long userId) {}

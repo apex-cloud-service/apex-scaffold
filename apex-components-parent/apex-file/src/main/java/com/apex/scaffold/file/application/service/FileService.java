@@ -297,8 +297,9 @@ public class FileService {
      * @return 文件输入流，调用方负责关闭
      */
     public Mono<InputStream> download(String bucketName, String objectName) {
-        return authorized(bucketName, objectName).flatMap(file -> provider.getStorageService(file.getStorageType())
-                .download(file.getBucketName(), file.getFileName()));
+        return authorized(bucketName, objectName)
+                .flatMap(file -> provider.getStorageService(file.getStorageType())
+                        .download(file.getBucketName(), file.getFileName()));
     }
 
     /**
@@ -309,10 +310,12 @@ public class FileService {
      * @return 是否删除成功
      */
     public Mono<Boolean> delete(String bucketName, String objectName) {
-        return authorized(bucketName, objectName).flatMap(file -> provider.getStorageService(file.getStorageType())
-                .delete(file.getBucketName(), file.getFileName())
-                .flatMap(deleted ->
-                        deleted ? fileRepository.deleteById(file.getId()).thenReturn(true) : Mono.just(false)));
+        return authorized(bucketName, objectName)
+                .flatMap(file -> provider.getStorageService(file.getStorageType())
+                        .delete(file.getBucketName(), file.getFileName())
+                        .flatMap(deleted -> deleted
+                                ? fileRepository.deleteById(file.getId()).thenReturn(true)
+                                : Mono.just(false)));
     }
 
     /**
@@ -323,8 +326,9 @@ public class FileService {
      * @return 是否存在
      */
     public Mono<Boolean> exists(String bucketName, String objectName) {
-        return authorized(bucketName, objectName).flatMap(file -> provider.getStorageService(file.getStorageType())
-                .exists(file.getBucketName(), file.getFileName()));
+        return authorized(bucketName, objectName)
+                .flatMap(file -> provider.getStorageService(file.getStorageType())
+                        .exists(file.getBucketName(), file.getFileName()));
     }
 
     /**
@@ -334,35 +338,38 @@ public class FileService {
      * @return 授权后的文件记录
      */
     private Mono<com.apex.scaffold.file.domain.model.entity.FileEntity> authorized(String bucket, String key) {
-        return FileAccessContext.current().flatMap(identity -> fileRepository
-                .findByStorageLocation(bucket, key)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "文件记录不存在")))
-                .map(file -> {
-                    identity.authorize(file);
-                    if (!STORED.equals(file.getStorageStatus())) {
-                        throw new BusinessException(ResultCode.FORBIDDEN, "文件尚不可访问");
-                    }
-                    return file;
-                }));
+        return FileAccessContext.current()
+                .flatMap(identity -> fileRepository
+                        .findByStorageLocation(bucket, key)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "文件记录不存在")))
+                        .map(file -> {
+                            identity.authorize(file);
+                            if (!STORED.equals(file.getStorageStatus())) {
+                                throw new BusinessException(ResultCode.FORBIDDEN, "文件尚不可访问");
+                            }
+                            return file;
+                        }));
     }
 
     /** @param fileId 清理记录编号 @return 所有者授权后确认删除对象并移除清理记录 */
     public Mono<Boolean> retryOrphanCleanup(Long fileId) {
-        return FileAccessContext.current().flatMap(identity -> fileRepository
-                .findById(fileId)
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "清理记录不存在")))
-                .flatMap(file -> {
-                    identity.authorize(file);
-                    if (!ORPHANED.equals(file.getStorageStatus())) {
-                        return Mono.error(new BusinessException(ResultCode.FORBIDDEN, "记录不是孤儿清理依据"));
-                    }
-                    return deleteConfirmed(
-                                    provider.getStorageService(file.getStorageType()),
-                                    file.getBucketName(),
-                                    file.getFileName())
-                            .flatMap(deleted ->
-                                    deleted ? fileRepository.deleteById(fileId).thenReturn(true) : Mono.just(false));
-                }));
+        return FileAccessContext.current()
+                .flatMap(identity -> fileRepository
+                        .findById(fileId)
+                        .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "清理记录不存在")))
+                        .flatMap(file -> {
+                            identity.authorize(file);
+                            if (!ORPHANED.equals(file.getStorageStatus())) {
+                                return Mono.error(new BusinessException(ResultCode.FORBIDDEN, "记录不是孤儿清理依据"));
+                            }
+                            return deleteConfirmed(
+                                            provider.getStorageService(file.getStorageType()),
+                                            file.getBucketName(),
+                                            file.getFileName())
+                                    .flatMap(deleted -> deleted
+                                            ? fileRepository.deleteById(fileId).thenReturn(true)
+                                            : Mono.just(false));
+                        }));
     }
 
     /** @param file 已授权的存储记录 @param storage 实际提供商 @param expiry 签名有效秒数 @return 受控下载地址或云签名 */

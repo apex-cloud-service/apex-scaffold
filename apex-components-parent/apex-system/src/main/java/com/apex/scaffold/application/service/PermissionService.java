@@ -99,8 +99,9 @@ public class PermissionService {
      * @return 权限检查结果，true-有权限，false-无权限
      */
     public Mono<Boolean> hasPermission(Long userId, String permissionCode) {
-        return getPermissionsByUserId(userId).map(permissions -> permissions.stream()
-                .anyMatch(permission -> Objects.equals(permission.getCode(), permissionCode)));
+        return getPermissionsByUserId(userId)
+                .map(permissions -> permissions.stream()
+                        .anyMatch(permission -> Objects.equals(permission.getCode(), permissionCode)));
     }
 
     /**

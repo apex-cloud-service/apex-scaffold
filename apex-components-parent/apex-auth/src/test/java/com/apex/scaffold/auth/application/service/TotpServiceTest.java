@@ -375,8 +375,9 @@ class TotpServiceTest {
             StepVerifier.create(result).expectNext(true).verifyComplete();
 
             verify(totpRepository).findByUserId(100L, "test-tenant");
-            verify(totpRepository).update(org.mockito.ArgumentMatchers.argThat(entity -> "12345678"
-                    .equals(entity.getUsedBackupCodes())));
+            verify(totpRepository)
+                    .update(org.mockito.ArgumentMatchers.argThat(
+                            entity -> "12345678".equals(entity.getUsedBackupCodes())));
             verify(totpRepository).update(any(TotpEntity.class));
         }
 

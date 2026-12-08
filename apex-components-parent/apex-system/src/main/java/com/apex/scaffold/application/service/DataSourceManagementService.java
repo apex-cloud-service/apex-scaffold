@@ -348,45 +348,52 @@ public class DataSourceManagementService {
      * @param entity 数据源实体（password 为密文）
      */
     private Mono<Void> buildPool(SysDatasource entity) {
-        return encryptionService.decrypt(entity.getPassword()).flatMap(plainPassword -> Mono.fromCallable(() -> {
-                    closePool(entity.getId()).subscribe();
-                    try {
-                        HikariConfig config = new HikariConfig();
-                        config.setJdbcUrl(entity.getUrl());
-                        config.setUsername(entity.getUsername());
-                        config.setPassword(plainPassword);
-                        config.setMinimumIdle(entity.getMinIdle() != null ? entity.getMinIdle() : DEFAULT_MIN_IDLE);
-                        config.setMaximumPoolSize(
-                                entity.getMaxPoolSize() != null ? entity.getMaxPoolSize() : DEFAULT_MAX_POOL_SIZE);
-                        config.setConnectionTimeout(
-                                entity.getConnectionTimeout() != null
-                                        ? entity.getConnectionTimeout()
-                                        : DEFAULT_CONNECTION_TIMEOUT_MS);
-                        config.setIdleTimeout(
-                                entity.getIdleTimeout() != null ? entity.getIdleTimeout() : DEFAULT_IDLE_TIMEOUT_MS);
-                        config.setPoolName("SysDatasource-" + entity.getId());
-                        config.setAutoCommit(true);
-                        config.setConnectionTestQuery("SELECT 1");
+        return encryptionService
+                .decrypt(entity.getPassword())
+                .flatMap(plainPassword -> Mono.fromCallable(() -> {
+                            closePool(entity.getId()).subscribe();
+                            try {
+                                HikariConfig config = new HikariConfig();
+                                config.setJdbcUrl(entity.getUrl());
+                                config.setUsername(entity.getUsername());
+                                config.setPassword(plainPassword);
+                                config.setMinimumIdle(
+                                        entity.getMinIdle() != null ? entity.getMinIdle() : DEFAULT_MIN_IDLE);
+                                config.setMaximumPoolSize(
+                                        entity.getMaxPoolSize() != null
+                                                ? entity.getMaxPoolSize()
+                                                : DEFAULT_MAX_POOL_SIZE);
+                                config.setConnectionTimeout(
+                                        entity.getConnectionTimeout() != null
+                                                ? entity.getConnectionTimeout()
+                                                : DEFAULT_CONNECTION_TIMEOUT_MS);
+                                config.setIdleTimeout(
+                                        entity.getIdleTimeout() != null
+                                                ? entity.getIdleTimeout()
+                                                : DEFAULT_IDLE_TIMEOUT_MS);
+                                config.setPoolName("SysDatasource-" + entity.getId());
+                                config.setAutoCommit(true);
+                                config.setConnectionTestQuery("SELECT 1");
 
-                        HikariDataSource pool = new HikariDataSource(config);
-                        poolCache.put(entity.getId(), pool);
-                        log.info("数据源连接池建立成功: id={}, pool={}", entity.getId(), config.getPoolName());
-                    } catch (Exception e) {
-                        log.warn(
-                                "数据源连接池建立失败（配置已保存，状态 OFFLINE）: id={}, errorType={}",
-                                entity.getId(),
-                                e.getClass().getSimpleName());
-                    }
-                    return (Void) null;
-                })
-                .subscribeOn(BlockingIoSchedulers.jdbc())
-                .onErrorResume(e -> {
-                    log.warn(
-                            "数据源连接池建立流程异常: id={}, errorType={}",
-                            entity.getId(),
-                            e.getClass().getSimpleName());
-                    return Mono.empty();
-                }));
+                                HikariDataSource pool = new HikariDataSource(config);
+                                poolCache.put(entity.getId(), pool);
+                                log.info("数据源连接池建立成功: id={}, pool={}", entity.getId(), config.getPoolName());
+                            } catch (Exception e) {
+                                log.warn(
+                                        "数据源连接池建立失败（配置已保存，状态 OFFLINE）: id={}, errorType={}",
+                                        entity.getId(),
+                                        e.getClass().getSimpleName());
+                            }
+                            return (Void) null;
+                        })
+                        .subscribeOn(BlockingIoSchedulers.jdbc())
+                        .onErrorResume(e -> {
+                            log.warn(
+                                    "数据源连接池建立流程异常: id={}, errorType={}",
+                                    entity.getId(),
+                                    e.getClass().getSimpleName());
+                            return Mono.empty();
+                        }));
     }
 
     /**

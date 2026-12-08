@@ -24,18 +24,20 @@ public class OauthConsentRepository implements OauthConsentPort {
 
     @Override
     public Mono<String> findActiveScope(String tenant, String principal, String clientId) {
-        return JdbcTenantScope.call(tenant, ignored -> jdbcTemplate
-                        .query(
-                                "SELECT scope FROM auth_oauth2_consent "
-                                        + "WHERE tenant_id = ? AND principal = ? AND client_id = ? AND deleted = 0",
-                                (rs, rowNum) -> rs.getString("scope"),
-                                tenant,
-                                principal,
-                                clientId)
-                        .stream()
-                        .findFirst()
-                        .map(scope -> scope == null ? "" : scope)
-                        .orElse(null))
+        return JdbcTenantScope.call(
+                        tenant,
+                        ignored -> jdbcTemplate
+                                .query(
+                                        "SELECT scope FROM auth_oauth2_consent "
+                                                + "WHERE tenant_id = ? AND principal = ? AND client_id = ? AND deleted = 0",
+                                        (rs, rowNum) -> rs.getString("scope"),
+                                        tenant,
+                                        principal,
+                                        clientId)
+                                .stream()
+                                .findFirst()
+                                .map(scope -> scope == null ? "" : scope)
+                                .orElse(null))
                 .map(Mono::just)
                 .defaultIfEmpty(Mono.empty())
                 .flatMap(mono -> mono);

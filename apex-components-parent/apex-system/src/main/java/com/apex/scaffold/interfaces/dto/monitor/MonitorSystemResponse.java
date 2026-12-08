@@ -27,7 +27,9 @@ import java.util.Map;
  */
 @Schema(description = "系统资源监控（内存/CPU/磁盘/网络/JVM/线程/GC）")
 public record MonitorSystemResponse(
-        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true) long timestamp,
+        @Schema(description = "采集时间戳（毫秒，兼容旧客户端）", deprecated = true)
+        long timestamp,
+
         @Schema(description = "JVM 指标") JvmStats jvm,
         @Schema(description = "CPU 指标") CpuStats cpu,
         @Schema(description = "进程指标") ProcessStats process,

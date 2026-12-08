@@ -49,10 +49,12 @@ class NotificationConsumerAutoConfigurationTest {
 
     @Test
     void honorsBothFeatureSwitches() {
-        withTemplate().withPropertyValues("apex.features.message-queue=false").run(context -> assertThat(context)
-                .doesNotHaveBean(NotificationBroadcastListener.class));
-        withTemplate().withPropertyValues("apex.mq.consumer.enabled=false").run(context -> assertThat(context)
-                .doesNotHaveBean(NotificationBroadcastListener.class));
+        withTemplate()
+                .withPropertyValues("apex.features.message-queue=false")
+                .run(context -> assertThat(context).doesNotHaveBean(NotificationBroadcastListener.class));
+        withTemplate()
+                .withPropertyValues("apex.mq.consumer.enabled=false")
+                .run(context -> assertThat(context).doesNotHaveBean(NotificationBroadcastListener.class));
     }
 
     private ApplicationContextRunner withTemplate() {

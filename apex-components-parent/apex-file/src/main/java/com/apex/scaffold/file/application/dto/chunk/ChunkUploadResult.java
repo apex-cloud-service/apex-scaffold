@@ -23,4 +23,6 @@ public record ChunkUploadResult(
         @Schema(description = "分片序号（从 0 开始）", example = "0") Integer chunkIndex,
         @Schema(description = "是否为本次新上传") boolean uploaded,
         @Schema(description = "分片在对象存储中的真实对象键") String objectName,
-        @Schema(description = "分片大小（字节）", example = "5242880") Long chunkSize) {}
+
+        @Schema(description = "分片大小（字节）", example = "5242880")
+        Long chunkSize) {}

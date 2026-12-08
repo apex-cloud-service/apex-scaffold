@@ -92,11 +92,13 @@ class InFlightRequestMergeTest {
     void shouldRemoveEntryAfterCompletion() {
         AtomicInteger loadCount = new AtomicInteger();
 
-        Mono<String> inFlightMono = merge.join("user:1", () -> Mono.fromSupplier(() -> {
-                    loadCount.incrementAndGet();
-                    return "value";
-                })
-                .delayElement(Duration.ofMillis(10)));
+        Mono<String> inFlightMono = merge.join(
+                "user:1",
+                () -> Mono.fromSupplier(() -> {
+                            loadCount.incrementAndGet();
+                            return "value";
+                        })
+                        .delayElement(Duration.ofMillis(10)));
 
         // 完成后条目应被移除
         StepVerifier.create(inFlightMono)

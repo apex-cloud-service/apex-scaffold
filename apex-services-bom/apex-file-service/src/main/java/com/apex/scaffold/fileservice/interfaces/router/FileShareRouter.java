@@ -65,11 +65,15 @@ public class FileShareRouter {
     @Bean
     public RouterFunction<ServerResponse> fileShareRoutes(FileShareHandler handler) {
         return RouterFunctions.route()
-                .path("/api/v2/files", builder -> builder.POST("/{fileId}/shares", handler::create)
-                        .GET("/{fileId}/shares", handler::list))
-                .path("/api/v2/file-shares", builder -> builder.DELETE("/{shareId}", handler::revoke)
-                        .POST("/exchange", handler::exchange)
-                        .POST("/download", handler::download))
+                .path(
+                        "/api/v2/files",
+                        builder -> builder.POST("/{fileId}/shares", handler::create)
+                                .GET("/{fileId}/shares", handler::list))
+                .path(
+                        "/api/v2/file-shares",
+                        builder -> builder.DELETE("/{shareId}", handler::revoke)
+                                .POST("/exchange", handler::exchange)
+                                .POST("/download", handler::download))
                 .build();
     }
 }

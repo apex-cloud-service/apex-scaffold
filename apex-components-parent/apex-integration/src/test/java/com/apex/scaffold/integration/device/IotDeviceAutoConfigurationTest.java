@@ -131,7 +131,8 @@ class IotDeviceAutoConfigurationTest {
                 .withBean(JdbcTemplate.class, () -> mock(JdbcTemplate.class))
                 .withBean(ObjectMapper.class, ObjectMapper::new)
                 .withBean(DomainEventPublisher.class, () -> mock(DomainEventPublisher.class))
-                .withBean(Validator.class, () -> Validation.buildDefaultValidatorFactory()
-                        .getValidator());
+                .withBean(
+                        Validator.class,
+                        () -> Validation.buildDefaultValidatorFactory().getValidator());
     }
 }

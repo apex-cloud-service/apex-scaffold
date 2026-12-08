@@ -110,9 +110,11 @@ public class OverviewFacadeService {
             return Mono.just(cached.response());
         }
         InFlightKey key = new InFlightKey(tenantId, authorization);
-        return inFlight.computeIfAbsent(key, k -> fetchAndAssemble(tenantId, authorization)
-                .doFinally(signal -> inFlight.remove(k))
-                .cache());
+        return inFlight.computeIfAbsent(
+                key,
+                k -> fetchAndAssemble(tenantId, authorization)
+                        .doFinally(signal -> inFlight.remove(k))
+                        .cache());
     }
 
     /**

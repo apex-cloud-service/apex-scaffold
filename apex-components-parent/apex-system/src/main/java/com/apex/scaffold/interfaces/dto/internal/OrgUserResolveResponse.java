@@ -11,7 +11,8 @@ import java.util.List;
  * @since 2.6.0
  */
 @Schema(description = "组织目录批量解析系统用户结果")
-public record OrgUserResolveResponse(@Schema(description = "命中的用户列表") List<ResolvedUser> resolved) {
+public record OrgUserResolveResponse(
+        @Schema(description = "命中的用户列表") List<ResolvedUser> resolved) {
 
     /**
      * 命中的用户。
@@ -34,5 +35,7 @@ public record OrgUserResolveResponse(@Schema(description = "命中的用户列�
             @Schema(description = "手机号") String mobile,
             @Schema(description = "邮箱") String email,
             @Schema(description = "所属系统部门 ID") Long deptId,
-            @Schema(description = "命中字段：MOBILE / EMAIL / USERNAME") String matchedBy) {}
+
+            @Schema(description = "命中字段：MOBILE / EMAIL / USERNAME")
+            String matchedBy) {}
 }

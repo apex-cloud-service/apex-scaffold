@@ -246,15 +246,17 @@ public class JobRouter {
     @Bean
     public RouterFunction<ServerResponse> adminJobRoutes(JobHandler handler) {
         return RouterFunctions.route()
-                .path("/admin-api/v1/jobs", routes -> routes.GET("", handler::list)
-                        .GET("/page", handler::page)
-                        .GET("/{id}", handler::detail)
-                        .POST("", contentType(MediaType.APPLICATION_JSON), handler::create)
-                        .PUT("/{id}", contentType(MediaType.APPLICATION_JSON), handler::update)
-                        .DELETE("/{id}", handler::delete)
-                        .PUT("/{id}/status", contentType(MediaType.APPLICATION_JSON), handler::updateStatus)
-                        .POST("/{id}/run", handler::runOnce)
-                        .GET("/{id}/logs", handler::logs))
+                .path(
+                        "/admin-api/v1/jobs",
+                        routes -> routes.GET("", handler::list)
+                                .GET("/page", handler::page)
+                                .GET("/{id}", handler::detail)
+                                .POST("", contentType(MediaType.APPLICATION_JSON), handler::create)
+                                .PUT("/{id}", contentType(MediaType.APPLICATION_JSON), handler::update)
+                                .DELETE("/{id}", handler::delete)
+                                .PUT("/{id}/status", contentType(MediaType.APPLICATION_JSON), handler::updateStatus)
+                                .POST("/{id}/run", handler::runOnce)
+                                .GET("/{id}/logs", handler::logs))
                 .build();
     }
 }

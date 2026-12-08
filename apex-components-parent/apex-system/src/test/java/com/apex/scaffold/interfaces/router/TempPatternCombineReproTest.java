@@ -23,13 +23,20 @@ class TempPatternCombineReproTest {
         RouterFunction<ServerResponse> api = RouterFunctions.<ServerResponse>route()
                 .path(
                         "/api/v1",
-                        a -> a.path("/reports", r -> r.GET("/impression/{reportId}", req -> ServerResponse.ok()
-                                        .build())
-                                .GET("/aesthetic-dna/me", req -> ServerResponse.ok()
-                                        .build())
-                                .GET("/animal/me", req -> ServerResponse.ok().build())
-                                .GET("/{reportType}/me", req -> ServerResponse.ok()
-                                        .build())))
+                        a -> a.path(
+                                "/reports",
+                                r -> r.GET(
+                                                "/impression/{reportId}",
+                                                req -> ServerResponse.ok().build())
+                                        .GET(
+                                                "/aesthetic-dna/me",
+                                                req -> ServerResponse.ok().build())
+                                        .GET(
+                                                "/animal/me",
+                                                req -> ServerResponse.ok().build())
+                                        .GET(
+                                                "/{reportType}/me",
+                                                req -> ServerResponse.ok().build())))
                 .build();
 
         RouterFunction<ServerResponse> explore = RouterFunctions.<ServerResponse>route()
@@ -37,8 +44,9 @@ class TempPatternCombineReproTest {
                         "/api/v1/explore/battles/{battleId}/submit",
                         RequestPredicates.accept(MediaType.APPLICATION_JSON),
                         req -> ServerResponse.ok().build())
-                .POST("/api/v1/explore/battles/{battleId}/skip", req -> ServerResponse.ok()
-                        .build())
+                .POST(
+                        "/api/v1/explore/battles/{battleId}/skip",
+                        req -> ServerResponse.ok().build())
                 .build();
 
         WebTestClient.bindToRouterFunction(api.andOther(explore))
@@ -64,8 +72,9 @@ class TempPatternCombineReproTest {
                         "/api/v1/explore/battles/{battleId}/submit",
                         RequestPredicates.accept(MediaType.APPLICATION_JSON),
                         req -> ServerResponse.ok().build())
-                .POST("/api/v1/explore/battles/{battleId}/skip", req -> ServerResponse.ok()
-                        .build())
+                .POST(
+                        "/api/v1/explore/battles/{battleId}/skip",
+                        req -> ServerResponse.ok().build())
                 .build();
 
         WebTestClient.bindToRouterFunction(api.andOther(explore))
@@ -85,13 +94,20 @@ class TempPatternCombineReproTest {
         RouterFunction<ServerResponse> api = RouterFunctions.<ServerResponse>route()
                 .path(
                         "/api/v1",
-                        a -> a.path("/reports", r -> r.GET("/impression/{reportId}", req -> ServerResponse.ok()
-                                        .build())
-                                .GET("/aesthetic-dna/me", req -> ServerResponse.ok()
-                                        .build())
-                                .GET("/animal/me", req -> ServerResponse.ok().build())
-                                .GET("/{reportType}/me", req -> ServerResponse.ok()
-                                        .build())))
+                        a -> a.path(
+                                "/reports",
+                                r -> r.GET(
+                                                "/impression/{reportId}",
+                                                req -> ServerResponse.ok().build())
+                                        .GET(
+                                                "/aesthetic-dna/me",
+                                                req -> ServerResponse.ok().build())
+                                        .GET(
+                                                "/animal/me",
+                                                req -> ServerResponse.ok().build())
+                                        .GET(
+                                                "/{reportType}/me",
+                                                req -> ServerResponse.ok().build())))
                 .build();
 
         RouterFunction<ServerResponse> explore = RouterFunctions.<ServerResponse>route()
@@ -99,8 +115,9 @@ class TempPatternCombineReproTest {
                         "/api/v1/explore/battles/{battleId}/submit",
                         RequestPredicates.accept(MediaType.APPLICATION_JSON),
                         req -> ServerResponse.ok().build())
-                .POST("/api/v1/explore/battles/{battleId}/skip", req -> ServerResponse.ok()
-                        .build())
+                .POST(
+                        "/api/v1/explore/battles/{battleId}/skip",
+                        req -> ServerResponse.ok().build())
                 .build();
 
         List<RouterFunction<ServerResponse>> delegates = List.of(api, explore);

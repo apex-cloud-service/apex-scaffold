@@ -121,8 +121,9 @@ class CapabilityUsageServiceTest {
 
         StepVerifier.create(capabilityUsageService.queryUsage(null, "file-storage", null, null, 1, 20))
                 .assertNext(page -> {
-                    assertThat(page.getList()).allSatisfy(row -> assertThat(row.getStorageUsageBytes())
-                            .isNull());
+                    assertThat(page.getList())
+                            .allSatisfy(row ->
+                                    assertThat(row.getStorageUsageBytes()).isNull());
                 })
                 .verifyComplete();
     }
