@@ -112,6 +112,17 @@ Flyway 只支持 JDBC。网关引入 `spring-boot-starter-jdbc` 后仍保持 Web
 | `bash scripts/governance/check-service-data-ownership.sh --strict` | exit=0，0 项问题 |
 | `git diff --check` | 干净 |
 
+### 5.5 推送后 CI 实跑
+
+`dev` / `test` / `master` 三支同点 `ec69d855`，四个工作流 × 三支 = **12 / 12 全 success**：
+
+| 工作流 | dev | test | master |
+| --- | --- | --- | --- |
+| CI/CD Pipeline | success | success | success（含 Build Podman Image 8/8） |
+| Security Scan | success | success | success |
+| 文档与治理门禁 | success | success | success |
+| 文档链接检查 | success | success | success |
+
 ## 6. 未验证项与复核状态
 
 - **独立 R5 复核未完成**：本轮由执行者自查，未指派独立复核者。按 AGENTS §0.9 第 5 条，BE-088 涉及数据库迁移与模块 POM，
