@@ -76,6 +76,24 @@ git checkout 5ac7512e -- <mysql V4> <postgresql V4>
 | --- | --- |
 | 保留改动 + 要求所有环境 `flyway repair` | 需要运维逐环境介入；且与「不得修改已执行迁移」的仓规直接冲突。用一个需要人工兜底的改动去解决一个纯文档问题，代价不对等 |
 
+### 4.4 残余风险窗口（R5 三轮复验补充）
+
+**`cd6f6446`（漂移版 V4）曾在三支上存在约 88 分钟（14:01–15:29）**。
+
+- 若某环境在这 88 分钟内拉取并执行了漂移版 V4，本次回退对它反而是破坏：
+  它的 `flyway_schema_history` 记录的是漂移版 checksum（PG `4572c733` / MySQL `b042cd14`），
+  而回退后本地是原始字节，会报 `Migration checksum mismatch for migration version 4`。
+- R5 用漂移版字节做了对照实验，确认该场景确实会报错：
+
+  ```
+  STEP1 apply(cd6f6446 drifted bytes) -> 4
+  STEP2 validate(HEAD) -> FAILED: Migration checksum mismatch for migration version 4
+  ```
+
+**判定**：窗口极短（88 分钟）且 `cd6f6446` 未打任何发布标签、未发布交付包，实际有环境执行漂移版的
+概率很低；但**不能假设为零**。若确有环境在该窗口内拉取过，需对该库执行 `flyway repair`
+（重建 `flyway_schema_history` 的 checksum 记录）后再升级。此处如实登记，供运维排查。
+
 ## 5. 教训固化
 
 1. **已推送到 `dev`/`test`/`master` 的迁移文件视为「已发布」**，任何改动（含注释、格式）都不允许。
