@@ -15,4 +15,4 @@
 -- docs/specs/2026-12-08-be095-timeout-scan-index-evaluation.md。
 --
 -- wf_task 侧经同一轮取证判定无需加索引，本迁移不涉及。
-CREATE INDEX IF NOT EXISTS idx_iot_command_tenant_status ON iot_command (tenant_id, status);
+CREATE INDEX idx_iot_command_tenant_status ON iot_command (tenant_id, status);

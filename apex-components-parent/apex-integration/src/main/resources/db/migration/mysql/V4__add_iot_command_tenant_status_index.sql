@@ -16,6 +16,4 @@
 -- idx_iot_command_device(tenant_id, device_key, create_time) 的第二列都不同；
 -- idx_iot_command_timeout(status, timeout_at) 供 findDueTimeout() 的到期扫描使用，保留不动。
 -- wf_task 侧经同一轮取证判定无需加索引（MySQL 优化器不选、PG 仅改善 10%），本迁移不涉及。
--- 幂等口径：MySQL 8/9 的 CREATE INDEX 不支持 IF NOT EXISTS，本脚本不可重复执行；
--- 同一版本号由 Flyway 的 flyway_schema_history 保证只跑一次（详见方案 §6 的验收口径说明）。
 CREATE INDEX idx_iot_command_tenant_status ON iot_command (tenant_id, status);

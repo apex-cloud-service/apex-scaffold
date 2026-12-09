@@ -190,8 +190,10 @@ services:
       # 必须显式指向 mysql 服务；默认值 127.0.0.1 在容器内指向网关自身，会导致启动失败。
       GATEWAY_JDBC_URL: ${GATEWAY_JDBC_URL:-jdbc:mysql://mysql:3306/apex_gateway?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
       GATEWAY_DB_URL: ${GATEWAY_DB_URL:-r2dbc:mysql://mysql:3306/apex_gateway?serverTimezone=Asia/Shanghai}
-      GATEWAY_DB_USERNAME: ${GATEWAY_DB_USERNAME:-${DB_USERNAME:-root}}
-      GATEWAY_DB_PASSWORD: ${GATEWAY_DB_PASSWORD:-${DB_PASSWORD:-root}}
+      # 默认值与共享锚点 #app-common-environment 及 mysql 的 MYSQL_ROOT_PASSWORD 一致（apex-root）；
+      # 此前写成 root 会让网关 Flyway 认证失败、容器起不来（R5 复核发现）。
+      GATEWAY_DB_USERNAME: ${GATEWAY_DB_USERNAME:-root}
+      GATEWAY_DB_PASSWORD: ${GATEWAY_DB_PASSWORD:-${DB_PASSWORD:-apex-root}}
       JWKS_REMOTE_URL: ${JWKS_REMOTE_URL:-http://apex-auth-service:8081/.well-known/jwks.json}
       JWKS_REFRESH_INTERVAL_SECONDS: ${JWKS_REFRESH_INTERVAL_SECONDS:-300}
       # prod profile 下 cors.allow-all-origins=false，必须给出明确来源，否则网关启动即失败
