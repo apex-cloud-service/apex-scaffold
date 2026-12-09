@@ -192,7 +192,10 @@ services:
       GATEWAY_DB_URL: ${GATEWAY_DB_URL:-r2dbc:mysql://mysql:3306/apex_gateway?serverTimezone=Asia/Shanghai}
       # 默认值与共享锚点 #app-common-environment 及 mysql 的 MYSQL_ROOT_PASSWORD 一致（apex-root）；
       # 此前写成 root 会让网关 Flyway 认证失败、容器起不来（R5 复核发现）。
-      GATEWAY_DB_USERNAME: ${GATEWAY_DB_USERNAME:-root}
+      # 用户名与密码都必须跟随共享锚点的 DB_USERNAME / DB_PASSWORD：
+      # 若只联动密码而不联动用户名，运维改用专用账号（DB_USERNAME=apex_app）时会得到
+      # root + 专用密码的错配，Flyway 认证失败导致网关起不来（R5 两轮连续发现）。
+      GATEWAY_DB_USERNAME: ${GATEWAY_DB_USERNAME:-${DB_USERNAME:-root}}
       GATEWAY_DB_PASSWORD: ${GATEWAY_DB_PASSWORD:-${DB_PASSWORD:-apex-root}}
       JWKS_REMOTE_URL: ${JWKS_REMOTE_URL:-http://apex-auth-service:8081/.well-known/jwks.json}
       JWKS_REFRESH_INTERVAL_SECONDS: ${JWKS_REFRESH_INTERVAL_SECONDS:-300}
