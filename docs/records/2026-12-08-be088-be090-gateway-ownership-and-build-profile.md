@@ -202,7 +202,11 @@ Caused by: CannotGetJdbcConnectionException: Failed to obtain JDBC Connection
 
 ## 6. 未验证项与复核状态
 
-- **独立 R5 复核未完成**：本轮由执行者自查，未指派独立复核者。按 AGENTS §0.9 第 5 条，BE-088 涉及数据库迁移与模块 POM，
+> **2026-12-09 更新**：本节初稿写于 R5 介入之前，其中「任务卡状态标为『已完成』」的描述**已过时**——
+> 任务盘已按 §5.6.2 回退为「待复核」。R5 已完成两轮复核（首轮 REQUEST_CHANGES、次轮 REQUEST_CHANGES 并新发现 2 项阻断），
+> 详见 §5.6 与 [复核记录](../reviews/2026-12-09-pending-review-third-party-verification.md) §3。以下为初稿原文，保留以备追溯。
+
+- **独立 R5 复核未完成**（初稿状态）：本轮由执行者自查，未指派独立复核者。按 AGENTS §0.9 第 5 条，BE-088 涉及数据库迁移与模块 POM，
   关闭前应有 R5 `APPROVE`。任务卡状态标为「已完成」是执行完成，**不代表已通过独立复核**。
 - **未在真实多租户/生产库验证**：迁移脚本只在临时容器验证，未对存量 `apex_gateway` 库做升级演练。
 - **两侧并存的长期代价**：`sys_gateway_access_log` 由两条迁移链定义，后续任一侧改表结构都需同步另一侧，否则新老库结构会漂移。

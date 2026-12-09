@@ -10,7 +10,7 @@ BE-093 / BE-094 为超时扫描补上了跨租户枚举（定时任务无请求�
 任务卡明确要求：**先在目标环境用 `EXPLAIN` 取证，禁止凭推断直接加索引**。
 评估方案与完整取证数据见[方案文档](../specs/2026-12-08-be095-timeout-scan-index-evaluation.md)。
 
-角色：R0 / 执行 ZCode；基线 `dev` @ `34671d31`。**独立 R5 复核未完成**（见 §5）。
+角色：R0 / 执行 ZCode；基线 `dev` @ `34671d31`。R5 已完成两轮复核（首轮 APPROVE_WITH_NITS、次轮 REQUEST_CHANGES），见 §5。
 
 ## 2. 取证结果摘要
 
@@ -19,7 +19,7 @@ BE-093 / BE-094 为超时扫描补上了跨租户枚举（定时任务无请求�
 
 | 表 | 结论 | 关键数据 |
 | --- | --- | --- |
-| `iot_command` | **加** `(tenant_id, status)` | MySQL：1820ms（40%）/ 156ms（10%）→ 108ms / 66ms，计划变为 `Covering index skip scan for deduplication`；PG：40% 时 70ms → 41ms（Index Only Scan，Heap Fetches=0），10% 时持平无回退 |
+| `iot_command` | **加** `(tenant_id, status)` | MySQL：1820ms（40%）/ 156ms（10%）→ 108ms / 66ms，计划变为 `Covering index skip scan for deduplication`；PG：40% 时 70ms → 41ms（Index Only Scan，Heap Fetches=0），10% 时基本持平（高位轻微回退） |
 | `wf_task` | **不加** | MySQL：3 种候选索引一律不被选中（现状 51-64ms，`FORCE INDEX` 反而 530ms）；PG：仅 `(status, timeout_at, tenant_id)` 改善 10%（18.2→16.3ms） |
 
 ### 2.1 列顺序只有一种可用
@@ -61,7 +61,7 @@ PG 两种都可以，且 `(status, tenant_id)` 略优（33ms vs 41ms），但差
 
 ## 5. 未验证项与复核状态
 
-- **独立 R5 复核未完成**：本轮为执行者自查。按 AGENTS §0.9 第 5 条，涉及数据库迁移的改动关闭前应有 R5 `APPROVE`；
+- **R5 已完成两轮复核**：首轮 APPROVE_WITH_NITS（EXPLAIN 结论自洽）；次轮 REQUEST_CHANGES —— 处置 nit 时改写了**已推送的** V4 迁移文件导致 Flyway checksum 漂移，已回退至 `5ac7512e` 原始字节（[事故记录](./2026-12-09-incident-modified-applied-migration.md)）。原「自查」说明作废；
   任务卡状态标为「已完成（执行完成，待 R5 复核）」。
 - **未在生产规模验证**：20 万行 / 2000 租户是中型的合成数据；生产若数据量或分布差异很大，收益幅度会变，
   但「MySQL 只接受该列顺序」这一结论与数据量无关。

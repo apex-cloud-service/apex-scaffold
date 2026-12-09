@@ -440,6 +440,12 @@ git branch test master && git push -u origin test
 3. 文档治理与功能改动禁止同批提交。
 4. 回滚：`git revert <sha>` → 跑 `verify-docs.sh` + 受影响模块验证 → 在 `docs/records/` 记录原因。
 5. 每次改造必须能在 `docs/records/` 找到「改了哪些文件、怎么验的、怎么回滚」。
+6. **已发布迁移文件视为只读**：任何进入 `dev`/`test`/`master`（哪怕未打标签）的 `V*__*.sql`，
+   此后不得改动其内容——**Flyway checksum 覆盖全文，连注释、空行、格式都计入**。
+   若后续发现该迁移需要调整（含「补 `IF NOT EXISTS`」这类幂等性改进），只能新增更高版本迁移，
+   或在文档中说明口径；**不得以「只是加注释」「只是小改」为由修改**。
+   理由：已执行过旧字节的环境升级后会报 `Migration checksum mismatch`，`validate-on-migrate` 让服务起不来。
+   事故实例见 [2026-12-09 改写已部署迁移的事故与处置](../records/2026-12-09-incident-modified-applied-migration.md)。
 
 ---
 

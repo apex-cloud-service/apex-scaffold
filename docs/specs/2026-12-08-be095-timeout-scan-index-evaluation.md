@@ -93,7 +93,7 @@ PG 在真实分布下本就够快，新索引的价值主要落在 MySQL。
 
 | 表 | 是否加索引 | 依据 |
 | --- | --- | --- |
-| `iot_command` | **加** `(tenant_id, status)` | MySQL 双轮分布均有显著收益（1820→108ms / 156→66ms），且是唯一被优化器采纳的顺序；PG 在该顺序下走 Index Only Scan，高占比时更快、低占比时无改善但无回退 |
+| `iot_command` | **加** `(tenant_id, status)` | MySQL 双轮分布均有显著收益（1820→108ms / 156→66ms），且是唯一被优化器采纳的顺序；PG 在该顺序下走 Index Only Scan，高占比时更快、低占比时基本持平（高位有轻微回退） |
 | `wf_task` | **不加** | MySQL 优化器一律不选新索引（现状 51-64ms 可接受）；PG 仅改善 10%；写入放大不值 |
 
 ## 4. 落地设计（仅 iot_command）
@@ -103,7 +103,7 @@ PG 在真实分布下本就够快，新索引的价值主要落在 MySQL。
 MySQL 只认 A（`tenant_id, status`），PG 两种都可用且 B 略优。取舍：**统一取 A**，理由：
 
 1. MySQL 上 B **完全不被选中**（实测 871ms，仍走全索引扫描）；A 是 MySQL 唯一有效方案。
-2. PG 上 A 也走 `Index Only Scan`（Heap Fetches=0），高占比时 41ms 优于基线 70ms；低占比时与现状持平，无回退。
+2. PG 上 A 也走 `Index Only Scan`（Heap Fetches=0），高占比时 41ms 优于基线 70ms；低占比时与基线基本持平（实测 27-40ms vs 基线 24-29ms，高位有轻微回退）。
 3. 若为两种方言各建一个索引，等于给同一张高频写入表挂两份索引，写入放大翻倍 —— 不划算。
 
 ### 4.2 与既有索引的关系
@@ -144,7 +144,7 @@ MySQL 只认 A（`tenant_id, status`），PG 两种都可用且 B 略优。取�
 | 索引被采纳 | MySQL 执行计划显示走新索引 | `Covering index skip scan for deduplication on iot_command using idx_iot_command_tenant_status` |
 | 迁移双库配对 | `verify-distribution.sh` 第 6 项 integration 域版本集合一致 | 通过（实测「apex-integration 4 个版本配对，最新 V4」） |
 | 全量门禁 | `mvnd -T4 -B clean verify` 45/45 SUCCESS | 通过（45/45 SUCCESS，6729 用例 0 失败） |
-| 独立复核 | R5 `APPROVE` | **未完成** |
+| 独立复核 | R5 `APPROVE` | 已完成两轮：首轮 APPROVE_WITH_NITS；次轮 REQUEST_CHANGES（V4 文件被改写导致 checksum 漂移，已回退至原始字节，见[事故记录](../records/2026-12-09-incident-modified-applied-migration.md)） |
 
 ## 7. 明确不做的事
 
