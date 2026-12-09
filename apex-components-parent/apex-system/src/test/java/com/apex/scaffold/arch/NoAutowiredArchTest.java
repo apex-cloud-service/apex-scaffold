@@ -156,7 +156,9 @@ class NoAutowiredArchTest {
                             break;
                         }
                     }
-                    if (line.contains("@Resource") && !isAllowedResourceField(webFluxSlice, lines, i)) {
+                    // 必须走注解边界精确匹配：`contains("@Resource")` 会把 JUnit 的
+                    // @ResourceLock 误判为依赖注入注解（2026-12-09 由网关双库迁移测试触发）。
+                    if (matchesAnnotation(line, "@Resource") && !isAllowedResourceField(webFluxSlice, lines, i)) {
                         violations.add(new Violation(relativePath, i + 1, line.trim(), "@Resource"));
                     }
                 }
