@@ -696,7 +696,7 @@ generate_summary() {
 
     if safe_eq "$router_missing" 0 \
         && safe_eq "$handler_missing" 0 \
-        && safe_lt "$dto_missing" 5 \
+        && safe_eq "$dto_missing" 0 \
         && safe_eq "$write_body_missing" 0; then
         log_success "✓ SpringDoc 注解检查通过！"
         return 0

@@ -39,6 +39,7 @@
 - [2026-12-08 BE-088 网关访问日志库数据所有权收口方案](./specs/2026-12-08-be088-gateway-access-log-ownership.md) — 业主采纳方案 A；保留 system V60/V87 不删、网关新增自有迁移链 V1，两侧幂等并存；含 §4.1 落地裁决与门禁白名单登记理由。
 - [2026-12-08 BE-095 超时扫描租户枚举索引评估](./specs/2026-12-08-be095-timeout-scan-index-evaluation.md) — 真实双库 + 20 万行双轮分布 EXPLAIN 取证；`iot_command` 加 `(tenant_id, status)`，`wf_task` 判定不加。
 - [2026-12-08 BE-096 OpenAPI 类型映射泛型推断加固](./records/2026-12-08-be096-openapi-map-inference.md) — 镜像构建偶发编译失败的根因与 95 处显式类型参数修复。
+- [2026-12-09 待复核任务第三方复核取证](./reviews/2026-12-09-pending-review-third-party-verification.md) — 17 张待复核卡分层处置；BE-041 实测 8 条 doclint 回归（已修）、BE-060 门禁容忍阈值收紧（负向测试验证）。
 
 ## 📖 文档导航
 
