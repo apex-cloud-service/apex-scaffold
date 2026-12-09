@@ -46,12 +46,7 @@ public class TenantStatusSnapshotDTO implements Serializable {
     /** 存储配额上限（MB）；未配置为 null */
     private Integer maxStorageMb;
 
-    /**
-     * Creates a snapshot with conservative false defaults for boolean flags.
-     *
-     * @author Apex Team
-     * @since 1.3.1
-     */
+    /** Creates a snapshot with conservative false defaults for boolean flags. */
     public TenantStatusSnapshotDTO() {
         exists = Boolean.FALSE;
         expired = Boolean.FALSE;

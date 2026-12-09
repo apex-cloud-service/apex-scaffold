@@ -9,6 +9,7 @@ import com.apex.scaffold.application.dto.admin.SessionConfigRequest;
 import com.apex.scaffold.application.service.*;
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.annotation.RequirePermission;
+import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.interfaces.util.MessageUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;

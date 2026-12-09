@@ -202,7 +202,7 @@ public class ChuanglanSmsConfig {
      * {@code MfaServiceImpl} 依赖它，故显式注册。未配置 {@code spring.mail.*} 时
      * 仍可启动，仅在真正发送邮件时失败。</p>
      *
-     * @param mailSender 邮件发送器
+     * @param mailSenderProvider 邮件发送器提供者
      * @return 邮件服务实例
      */
     @Bean

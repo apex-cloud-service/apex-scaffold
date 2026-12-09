@@ -51,7 +51,7 @@ public class MqWorkflowEventPublisher implements WorkflowEventPublisher {
     /**
      * 构造基于 RocketMQ 的工作流事件发布器。
      *
-     * @param rocketMQTemplate   RocketMQ 模板
+     * @param rocketMqTemplate   RocketMQ 模板
      * @param workflowEventTopic 工作流事件主题名称
      */
     public MqWorkflowEventPublisher(
