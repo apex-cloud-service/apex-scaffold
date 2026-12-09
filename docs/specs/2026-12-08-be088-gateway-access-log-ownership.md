@@ -81,6 +81,20 @@ WebFlux（`GatewayArchTest` 只禁 `javax.servlet`/`jakarta.servlet`，不涉及
 > 若业主更希望「单一迁移链」，则需改走方案 B（网关默认库指向 `apex_system`，不改迁移链），
 > 或接受删除 system 迁移的启动风险（需同步为所有已部署库做迁移历史清理）。
 
+### 4.2 索引命名的方言差异（2026-12-09 补）
+
+网关 V1 与 system V60/V87 在**同一方言内**索引名一致，但**跨方言不一致**，这是既有形态：
+
+| 方言 | 索引名 | 来源形态 |
+| --- | --- | --- |
+| MySQL | `idx_trace_id` / `idx_route_create` / `idx_status` | system V60 在 `CREATE TABLE` 内联 `KEY` |
+| PostgreSQL | `idx_gateway_access_log_trace_id` / `_route_create` / `_status` | system V60 用独立 `CREATE INDEX` |
+
+两侧的 `client_id` 复合索引都叫 `idx_sys_gateway_access_log_client`。
+
+`GatewayDualDatabaseMigrationIntegrationTest` 按方言分别断言，不要求跨方言同名——
+要求跨方言同名会迫使改动已发布的迁移文件，正是 2026-12-09 事故的成因。
+
 ## 5. 建议
 
 推荐 **方案 A**（所有权归位），因为：

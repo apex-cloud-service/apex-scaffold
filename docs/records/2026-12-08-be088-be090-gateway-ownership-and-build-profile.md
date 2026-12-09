@@ -198,7 +198,42 @@ Caused by: CannotGetJdbcConnectionException: Failed to obtain JDBC Connection
 | `locations` 硬编码 `mysql`，`postgresql/V1` 是死文件 | **已修**：改为 `classpath:db/migration/{vendor}`（与 integration-service 同构）；MySQL 启动实测仍正确解析到 mysql 目录 |
 | 网关不在 `MIGRATION_MODULES`，自有链 mysql/pg 配对无门禁 | **已修**：`verify-distribution.sh` 第 6 项加入 `apex-services-bom/apex-gateway`；伪包实测输出「apex-gateway 1 个版本配对，最新 V1」 |
 | §5.2 称「索引存在性判断」 | **已澄清**：MySQL 侧索引是 `CREATE TABLE` 内联 `KEY`，幂等性来自整条 `CREATE TABLE IF NOT EXISTS`；PG 侧才有独立 `CREATE INDEX IF NOT EXISTS` |
-| 仍无网关侧双库迁移测试 | **未修**（遗留）：仓库已有 system/integration/office/knowledge 四个 `*DualDatabaseMigrationIntegrationTest`，网关仍空白。已登记为后续项 |
+| 仍无网关侧双库迁移测试 | **已补**（2026-12-09）：新增 `GatewayDualDatabaseMigrationIntegrationTest`，见 §5.7 |
+
+### 5.7 补齐网关双库迁移测试（R5 遗留必做，2026-12-09）
+
+R5 在二轮复验中把「网关无双库迁移测试」从 nit 提升为**下次必做**，理由是本轮的 V4 事故证明：
+没有机器门禁时，「顺手改迁移」的代价会在部署侧爆发。
+
+**为什么这条缺口重要**：`sys_gateway_access_log` 由两条迁移链各建一份（system V60/V87 建在
+`apex_system`，网关 V1 建在 `apex_gateway`）。三层既有门禁都兜不住结构漂移：
+
+| 门禁 | 为何兜不住 |
+| --- | --- |
+| `check-service-data-ownership.sh` | 该表已登记进 `SHARED_TABLES`，跨服务同名表检测对它**永久静默** |
+| `verify-distribution.sh` 第 6 项 | 只比对**版本集合**，不比对 DDL |
+| 迁移文件校验 | 文件提交后不可改（checksum），但没有测试就等于没有兜底 |
+
+**新增测试**：`apex-services-bom/apex-gateway/src/test/java/com/apex/scaffold/gateway/db/GatewayDualDatabaseMigrationIntegrationTest.java`
+
+| 用例 | 断言 |
+| --- | --- |
+| `shouldMigrateGatewaySchemaOnBothDatabases`（mysql + postgresql 参数化） | 迁移链可执行、`validate()` 通过、16 列集合与 system V60+V87 终态一致、4 个二级索引按方言与 system 同方言侧一致、二次迁移 executed=0（幂等） |
+| `migrationDirectoryShouldOnlyContainGatewayVersions` | 迁移目录只含本域脚本（描述须含 `gateway`），防止误放其他域脚本导致版本号写入冲突 |
+
+依赖：网关 POM 加 Testcontainers `junit-jupiter` / `mysql` / `postgresql`（均 test scope）。
+
+**负向验证**（证明门禁真的守得住，不是摆设）：
+
+| 注入的漂移 | 测试反应 |
+| --- | --- |
+| 删掉 MySQL 的 `idx_status` 索引 | **失败**（1 failure） |
+| 删掉 MySQL 的 `client_ip` 列 | **失败**，精确报「mysql 列集合应与 system V60+V87 终态一致」 |
+
+> 过程中还纠正了一处我自己的认知错误：起初断言「两库索引名相同」，测试立即失败并指出
+> PG 侧是 `idx_gateway_access_log_*` 而 MySQL 侧是 `idx_trace_id`。核对两侧迁移脚本后确认
+> **这是既有形态**（system 侧本就按方言取不同命名），于是改为按方言分别断言，并把该差异
+> 写进方案 §4.2——若强行要求跨方言同名，反而会迫使改动已发布的迁移文件，正是 V4 事故的成因。
 
 ## 6. 未验证项与复核状态
 
