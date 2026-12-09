@@ -24,12 +24,85 @@
 
 ## 3. BE-088 / BE-095 / BE-096（本会话执行，另派独立复核）
 
-由独立子代理执行，结论见：
+独立子代理（不同实例、未参与这三张卡的执行）完成复核，基线 `dev` @ `a96e5d23`，只读核查。
 
-- 复核范围与要求：任务卡 BE-088 / BE-095 / BE-096
-- 复核者与本记录作者为不同实例，未参与这三张卡的执行
+| 任务卡 | 判定 | 必须修项 | nits |
+| --- | --- | --- | ---: |
+| BE-088 | **REQUEST_CHANGES** | 3（1 项功能性阻断） | 4 |
+| BE-095 | APPROVE_WITH_NITS | 0 | 4 |
+| BE-096 | APPROVE_WITH_NITS | 0 | 3 |
 
-> 该子代理结论未在本记录成稿时取得；取得后在本节补记判定与必须修项。
+### 3.1 BE-088 的阻断发现（本记录最重的一项）
+
+**网关的 Flyway 根本不会运行**，本次改动的核心目标未达成：
+
+- Spring Boot 3.5.15 的 `DataSourceAutoConfiguration` 带 `@ConditionalOnMissingBean(type = "io.r2dbc.spi.ConnectionFactory")`；
+- 网关有 R2DBC（`r2dbc-mysql` + `spring.r2dbc.url`），`ConnectionFactory` 必然存在 → `javax.sql.DataSource` 永不创建；
+- `FlywayAutoConfiguration` 的 `DataSourceBeanCondition` 随之不成立 → Flyway 不装配；
+- R5 用 `--debug` 上下文条件报告、运行期无 Flyway 日志、以及「加 `--spring.flyway.url` 即启动失败」的 A/B 反证三层确认。
+
+即 `spring.datasource` + `spring.flyway` 是死配置，`apex_gateway` 库仍无建表来源。
+原记录 §5.2 的「Flyway 真实执行」是手工跑 flyway-maven-plugin 的结果，不是网关启动实测，表述会误导。
+
+**复核者的独立取证命令**（节选，全部可复现）：
+
+```bash
+# 字节码层
+javap -v .../jdbc/DataSourceAutoConfiguration.class | grep -A2 ConditionalOnMissingBean  # type=io.r2dbc.spi.ConnectionFactory
+# 上下文条件报告（MySQL 关闭）
+java -cp "$CP" com.apex.scaffold.gateway.GatewayApplication --spring.profiles.active=dev --debug | grep -A6 '^   FlywayAutoConfiguration'
+# A/B 反证：加 spring.flyway.url 后启动即失败
+java -jar apex-gateway-1.3.1.jar --spring.flyway.url=jdbc:mysql://127.0.0.1:3306/apex_gateway ...
+# test-support JAR 排除（R5 确认排除生效）
+unzip -Z1 apex-gateway-1.3.1-test-support.jar | grep -c 'db/migration'   # → 0
+```
+
+### 3.2 三张卡的必须修与 nits 处置
+
+| 项 | 卡 | 处置 |
+| --- | --- | --- |
+| 必须修 1：Flyway 死配置 | BE-088 | **已修**：改用 `spring.flyway.url`（`FlywayUrlCondition` 只需该属性，绕开 DataSource），删除 `spring.datasource` 与 Hikari 配置——网关不必为迁移引入 JDBC 连接池 |
+| 必须修 2：任务卡状态违规（直接写「已完成」但无 R5） | BE-088 | **已修**：回退为「待复核」 |
+| 必须修 3：部署侧未接线、容器内默认 URL 指向自身 | BE-088 | **已修**：`podman-compose.yml` 补 4 个 env + `mysql: service_healthy` 依赖；`k8s/deployment.yaml` 补 2 个 env；`deployment.md` 修正「无库」表述 |
+| nit：PG 列序与 system 链终态不同 | BE-088 | **已修**：`client_id` 移到 `create_time` 之后，容器内执行确认 |
+| nit：`locations` 硬编码 mysql，PG 版是死文件 | BE-088 | **已修**：改 `classpath:db/migration/{vendor}`，MySQL 启动实测仍正确解析 |
+| nit：网关不在双库配对门禁 | BE-088 | **已修**：`verify-distribution.sh` 第 6 项加入网关，伪包实测「apex-gateway 1 个版本配对」 |
+| nit：§5.2「索引存在性判断」表述不准 | BE-088 | **已澄清**：MySQL 索引是内联 `KEY`，幂等来自整条 `CREATE TABLE IF NOT EXISTS` |
+| nit：无网关侧双库迁移测试 | BE-088 | **未修**（遗留，已登记） |
+| nit：V4 非幂等 | BE-095 | **已修**：PG 补 `IF NOT EXISTS`；MySQL 侧加注释说明幂等由 Flyway 版本表保证，脚本本身不重跑 |
+| nit：方案文档表格残留「待跑」 | BE-095 | **已修**：改为实测结果 |
+| nit：「PG 低占比无回退」略乐观 | BE-095 | **已修**：措辞收紧为「基本持平、高位有轻微回退」 |
+| nit：`JSON_REQUEST_TYPES` 是 34 处非 35 处 | BE-096 | **已修**：任务卡与记录更正；台账按 append-only 追加更正说明 |
+| nit：同类写法清单措辞含混 | BE-096 | **已修**：`MONTH_NAMES`(12) 与 `DAY_OF_WEEK_NAMES`(7) 分列 |
+
+### 3.3 修复后的端到端验证（BE-088 首次真实观测）
+
+这是 BE-088 自实施以来**第一次**看到 Flyway 在网关启动时真正执行：
+
+| 步骤 | 实测 |
+| --- | --- |
+| MySQL 9.0 容器（空 `apex_gateway` 库）+ 网关真实启动 | 日志 `Migrating schema apex_gateway to version "1 - create gateway access log"` → `Successfully applied 1 migration` |
+| 库内结果 | `sys_gateway_access_log` 建成；`flyway_schema_history` 记录 `version=1, success=1` |
+| 二次启动（幂等） | `Successfully applied` 计数 **0**；history 仍 1 条 |
+| PG 侧（容器内直连执行 V1） | 执行成功；`client_id` 位于 `create_time` 之后，与 system PG 链一致 |
+
+> 说明：宿主机到 Podman PG 容器的 TCP 连接在本机不可达（`SocketTimeoutException`），故 PG 路径改为在容器内直接执行迁移脚本验证
+> SQL 语义与列序；`{vendor}` 解析在 MySQL 路径上已实测生效（同一份 `locations` 配置）。
+
+### 3.4 修复后的全量门禁
+
+| 检查 | 结果 |
+| --- | --- |
+| `mvnd -T4 -B clean verify` | **45 / 45 SUCCESS，0 FAILURE** |
+| 测试用例 | **6729 个，0 失败 / 0 错误 / 34 跳过** |
+| 网关模块 | 171 测试全过（含 `GatewayApplicationTest`、`CircuitBreakerRouteIntegrationTest`） |
+| spotless | 0 违规 |
+| `verify-docs --strict` / `check-doc-links` | 0 项 / 4503 链接 0 断裂 |
+| `git diff --check` | 干净 |
+
+> 过程中两次 verify 失败均为修复引入的**正确**连带影响：Flyway 真正生效后，两个 `@SpringBootTest`
+> 因无 MySQL 而上下文启动失败。按 `apex-boot-all` 先例加 `spring.flyway.enabled=false` 后全绿——这也
+> 反向证明修复确实改变了运行行为。
 
 ## 4. 14 张历史卡的复核结果
 
@@ -142,6 +215,9 @@ BE-079 另记有「容器栈实测与 push 未做，不满足关闭条件」，�
 | BE-077 | APPROVE_WITH_NITS | — | V11 属实；发布前核验边界保留 |
 | BE-079 / BE-080 | APPROVE_WITH_NITS | — | 静态通过；promtool/amtool 未装故 SKIP |
 | BE-036/037/038/039/040/064/074/076 | 无法判定 | — | 验收物需外部环境，本轮未复跑 |
+| BE-088（另派独立复核） | REQUEST_CHANGES → 必须修已处置 | Flyway 死配置（已修并端到端验证）、任务卡状态（已回退待复核）、部署侧接线（已补齐） | 待 R5 复验 |
+| BE-095（另派独立复核） | APPROVE_WITH_NITS | — | nits 已处置 |
+| BE-096（另派独立复核） | APPROVE_WITH_NITS | — | nits 已处置 |
 
 ## 6. 本轮实际改动
 

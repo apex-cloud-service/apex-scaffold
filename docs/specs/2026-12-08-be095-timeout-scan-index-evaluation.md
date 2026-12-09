@@ -51,7 +51,7 @@ MySQL 上候选 A 是唯一有效方案：被识别为「覆盖索引 + 跳过�
 | 索引 | 目标行 40% | 目标行 10% | 执行计划 |
 | --- | ---: | ---: | --- |
 | 现状（无新索引） | **70 ms**（Bitmap Heap Scan，hit=2983） | **24 – 29 ms** | `Bitmap Index Scan on idx_iot_command_timeout` |
-| A `(tenant_id, status)` | **38 – 43 ms**（Index Only Scan，Heap Fetches=0） | **27 – 40 ms**（无改善，`enable_bitmapscan=off` 强制时 43 ms 反而更慢） | 视代价选择 |
+| A `(tenant_id, status)` | **38 – 43 ms**（Index Only Scan，Heap Fetches=0） | **27 – 40 ms**（与基线 24-29ms 基本持平、高位有轻微回退；`enable_bitmapscan=off` 强制时 43 ms 明显更慢） | 视代价选择 |
 | B `(status, tenant_id)` | 33 – 35 ms | — | Index Only Scan |
 
 PG 的表现依赖分布：目标行占比高（40%）时新索引明显更快；
@@ -140,10 +140,10 @@ MySQL 只认 A（`tenant_id, status`），PG 两种都可用且 B 略优。取�
 | 项 | 标准 | 结果 |
 | --- | --- | --- |
 | EXPLAIN 取证 | 真实 MySQL 9.0 / PostgreSQL 15，不得凭推断 | 已完成，见 §3 |
-| 迁移可执行 | 两库按序执行 V1–V4 成功，索引建成 | 实跑通过，`SHOW INDEX` / `\di` 均列出 `idx_iot_command_tenant_status` |
+| 迁移可执行 | 两库按序执行 V1–V4 成功，索引建成 | 实跑通过，`SHOW INDEX` / `\di` 均列出 `idx_iot_command_tenant_status`。「可重复执行」按 Flyway 版本表口径：同一版本只跑一次；MySQL 的 `CREATE INDEX` 无 `IF NOT EXISTS`，脚本本身不幂等（PG 侧已补 `IF NOT EXISTS`） |
 | 索引被采纳 | MySQL 执行计划显示走新索引 | `Covering index skip scan for deduplication on iot_command using idx_iot_command_tenant_status` |
-| 迁移双库配对 | `verify-distribution.sh` 第 6 项 integration 域版本集合一致 | 待全量门禁确认 |
-| 全量门禁 | `mvnd -T4 -B clean verify` 45/45 SUCCESS | 待跑 |
+| 迁移双库配对 | `verify-distribution.sh` 第 6 项 integration 域版本集合一致 | 通过（实测「apex-integration 4 个版本配对，最新 V4」） |
+| 全量门禁 | `mvnd -T4 -B clean verify` 45/45 SUCCESS | 通过（45/45 SUCCESS，6729 用例 0 失败） |
 | 独立复核 | R5 `APPROVE` | **未完成** |
 
 ## 7. 明确不做的事

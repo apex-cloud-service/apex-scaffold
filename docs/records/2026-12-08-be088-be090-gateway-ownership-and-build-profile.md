@@ -123,6 +123,83 @@ Flyway 只支持 JDBC。网关引入 `spring-boot-starter-jdbc` 后仍保持 Web
 | 文档与治理门禁 | success | success | success |
 | 文档链接检查 | success | success | success |
 
+## 5.6 R5 复核发现的阻断缺陷与修复（2026-12-09）
+
+独立 R5 复核（不同实例，未参与执行）判定 **REQUEST_CHANGES**，指出本次改动**核心目标未达成**：
+
+### 5.6.1 阻断项：网关的 Flyway 根本不会运行
+
+`spring.datasource` + `spring.flyway` 是**死配置**，`GATEWAY_FLYWAY_ENABLED` 是空开关。R5 的证据链：
+
+| 层 | 证据 |
+| --- | --- |
+| 字节码 | Spring Boot 3.5.15 `DataSourceAutoConfiguration` 类上有 `@ConditionalOnMissingBean(type = "io.r2dbc.spi.ConnectionFactory")` |
+| 必然冲突 | 网关有 `spring-boot-starter-data-r2dbc` + `r2dbc-mysql` + `spring.r2dbc.url`，`ConnectionFactory` 必然存在 → `javax.sql.DataSource` 永不创建 |
+| 级联 | `FlywayAutoConfiguration` 的 `DataSourceBeanCondition` 要求 DataSource Bean，故 Flyway 也不装配 |
+| 上下文条件报告 | `--debug` 启动实测：`DataSourceAutoConfiguration: Did not match - found beans of type 'io.r2dbc.spi.ConnectionFactory'`；`FlywayAutoConfiguration: Did not match - spring.flyway.url did not find property; ... did not find any beans of type javax.sql.DataSource` |
+| 运行层 | MySQL 关闭时网关照常 `Started GatewayApplication in 21.48s`，全程无一行 Flyway/Hikari 日志 |
+| A/B 反证 | 加 `--spring.flyway.url=...` 后启动即失败 `flywayInitializer ... Communications link failure`，证明脚本在 classpath 上、条件一满足就会执行 |
+
+**后果**：`apex_gateway` 库仍无任何建表来源，BE-088 想解决的「启用访问日志必然写失败」依旧存在。
+原记录 §5.2 的「Flyway 真实执行 / `flyway_schema_history` version=1 success=1」是**手工跑 flyway-maven-plugin**
+的结果，不是网关启动实测 —— 表述未披露这个区别，会被误读为端到端验证。**这是本记录原先的缺陷，特此更正。**
+
+**修复**：改用 `spring.flyway.url`（`FlywayUrlCondition` 只需该属性，可绕开 DataSource），
+并删除 `spring.datasource` 与 Hikari 配置——网关不必为迁移引入 JDBC 连接池，保持纯 R2DBC 运行期。
+
+**修复后的真实验证**（本轮补做，这是首次端到端观测）：
+
+| 步骤 | 结果 |
+| --- | --- |
+| 启动 MySQL 9.0 容器（`apex_gateway` 空库） | ready |
+| 网关以 `GATEWAY_JDBC_URL` 指向该库真实启动 | 日志 `Migrating schema apex_gateway to version "1 - create gateway access log"` → `Successfully applied 1 migration` |
+| 库内结果 | `sys_gateway_access_log` 表建成；`flyway_schema_history` 记录 `version=1, success=1` |
+| 二次启动（幂等） | `Successfully applied` 计数为 **0**；`flyway_schema_history` 仍为 1 条 |
+| PG 侧 | 容器内直接执行 `postgresql/V1__*.sql` 成功；`client_id` 位于 `create_time` 之后，与 system PG 链终态一致 |
+
+#### 5.6.1.1 连带影响：`GatewayApplicationTest` 需要显式关闭 Flyway
+
+修复生效后（Flyway 真的会跑），`GatewayApplicationTest` 的 4 个用例立即失败：
+
+```
+Caused by: BeanCreationException: Error creating bean with name 'flyway' ...
+Caused by: CannotGetJdbcConnectionException: Failed to obtain JDBC Connection
+```
+
+这**反向证明了修复有效**——此前 Flyway 从不在测试里连库，正因为它根本没被装配。该测试的契约是
+「无外部依赖也能加载上下文」，故在 `@SpringBootTest` 上显式加 `properties = "spring.flyway.enabled=false"`
+（与 `apex-boot-all` 的 `SingleDomainContextBootTest` 同一先例）。迁移的真实验证由 MySQL 启动覆盖，
+不在单元测试里连库。
+
+同样原因，`CircuitBreakerRouteIntegrationTest`（另一个 `@SpringBootTest` + `@ActiveProfiles("dev")`）
+也补了同一属性；该文件由 spotless 重排为单行参数形式。改后网关 **171 个测试全过、spotless 0 违规**。
+
+### 5.6.2 必须修 2：任务卡状态违规
+
+原状态直接写「已完成」，但记录自述 R5 未完成、从未经过「待复核」。违反 AGENTS §0.9-8
+（状态只能由 R0 从「待复核」改为「已完成」，且必须同时具备 R5 结论）。已回退为「待复核」。
+
+### 5.6.3 必须修 3：部署侧未接线（潜在启动风险）
+
+`spring.flyway.url` 默认值是 `jdbc:mysql://127.0.0.1:3306/apex_gateway`。**容器内 `127.0.0.1` 指向容器自身**，
+一旦迁移生效（本轮修复后确实生效），容器部署会直接启动失败。原记录完全未登记此风险。已补齐：
+
+| 文件 | 改动 |
+| --- | --- |
+| `podman-compose.yml` | 网关段补 `GATEWAY_JDBC_URL` / `GATEWAY_DB_URL` / `GATEWAY_DB_USERNAME` / `GATEWAY_DB_PASSWORD`（默认指向 `mysql:3306`），`depends_on` 增加 `mysql: service_healthy`；注释从「无独立数据库」改为说明自有库与启动期建表 |
+| `k8s/deployment.yaml` | 网关容器 env 补 `GATEWAY_JDBC_URL` / `GATEWAY_DB_URL` |
+| `docs/05-operations/deployment.md` | 网关行的数据库列从「—（无库，Redis 限流）」改为「apex_gateway（仅访问日志单表）」并注明需 `GATEWAY_JDBC_URL` |
+
+### 5.6.4 nits 处置
+
+| nit | 处置 |
+| --- | --- |
+| PG 列序与 system 链终态不同（`client_id` 位置） | **已修**：移到 `create_time` 之后（system PG V87 用 `ADD COLUMN` 无 `AFTER`，在已有库上即落末尾），容器内执行后确认列序一致 |
+| `locations` 硬编码 `mysql`，`postgresql/V1` 是死文件 | **已修**：改为 `classpath:db/migration/{vendor}`（与 integration-service 同构）；MySQL 启动实测仍正确解析到 mysql 目录 |
+| 网关不在 `MIGRATION_MODULES`，自有链 mysql/pg 配对无门禁 | **已修**：`verify-distribution.sh` 第 6 项加入 `apex-services-bom/apex-gateway`；伪包实测输出「apex-gateway 1 个版本配对，最新 V1」 |
+| §5.2 称「索引存在性判断」 | **已澄清**：MySQL 侧索引是 `CREATE TABLE` 内联 `KEY`，幂等性来自整条 `CREATE TABLE IF NOT EXISTS`；PG 侧才有独立 `CREATE INDEX IF NOT EXISTS` |
+| 仍无网关侧双库迁移测试 | **未修**（遗留）：仓库已有 system/integration/office/knowledge 四个 `*DualDatabaseMigrationIntegrationTest`，网关仍空白。已登记为后续项 |
+
 ## 6. 未验证项与复核状态
 
 - **独立 R5 复核未完成**：本轮由执行者自查，未指派独立复核者。按 AGENTS §0.9 第 5 条，BE-088 涉及数据库迁移与模块 POM，

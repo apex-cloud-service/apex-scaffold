@@ -37,7 +37,7 @@
 
 | 块 | 条目数 | 改动 |
 | --- | ---: | --- |
-| `JSON_REQUEST_TYPES` | 35 | `Map.entry(...)` → `Map.<String, Class<?>>entry(...)` |
+| `JSON_REQUEST_TYPES` | 34 | `Map.entry(...)` → `Map.<String, Class<?>>entry(...)` |
 | `RESPONSE_TYPES` | 61 | 同上 |
 | `HEADER_PARAMETERS` | 1 | **不改**（类型是 `List<HeaderParameter>`，不是 `Class<?>`） |
 
@@ -91,7 +91,7 @@
   目标类型均为具体类型、无通配符，不受同一机理影响：
   `BaiduImageModerationAdapter.SCENE_MAP`（36 个，`Map<Integer, String>`）、
   `DocSearchServer.CONTENT_TYPES`（24 个，`Map<String, String>`）、
-  `CronExpression.MONTH_NAMES` / `DAY_OF_WEEK_NAMES`（12 个，`Map<String, Integer>`）。
+  `CronExpression.MONTH_NAMES`（12 个）、`DAY_OF_WEEK_NAMES`（7 个），均为 `Map<String, Integer>`。
   通配符目标类型（`Class<?>`）只出现在本次已修的两个块。
 
 ## 8. 回滚方式
