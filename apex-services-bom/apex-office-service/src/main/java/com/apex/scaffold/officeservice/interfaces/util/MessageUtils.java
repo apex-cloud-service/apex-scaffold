@@ -19,6 +19,10 @@ import reactor.core.publisher.Mono;
  * 见 {@code LocaleWebFilter} 设计约定）将解析出的 Locale 写入 Context，
  * 本工具类通过 {@link Mono#deferContextual} 从中读取。
  * </p>
+ * <p><b>当前状态</b>：{@code LocaleWebFilter} 位于 {@code apex-system} 模块，
+ * 本模块（office-service）在生产代码中尚无消费方（2026-12-09 全仓 grep 确认）。
+ * 若本类后续无接入计划，可按死代码清理流程评估删除。
+ * </p>
  *
  * <h2>使用示例</h2>
  *

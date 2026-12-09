@@ -12,7 +12,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * 知识库服务启动类（可选运行模块，对齐 job/masking 模式）。
  *
  * <p>将知识库能力（知识空间/文档摄取/混合检索/问答编排）从业务库
- * {@code apex-knowledge} 装配为可启动的服务（端口 8099 / 独立 {@code apex_knowledge} 库）。
+ * {@code apex-knowledge} 装配为可启动的服务（端口 8100 / 独立 {@code apex_knowledge} 库）。
+ *
+ * <p>端口不用 8099：该端口被 XXL 控制台占用（见 {@code docs/05-operations/configuration.md}）。
  * 不注册 Nacos：网关以 {@code ROUTE_KNOWLEDGE_URI} 固定地址路由（可选服务口径）。
  *
  * <h2>职责范围</h2>

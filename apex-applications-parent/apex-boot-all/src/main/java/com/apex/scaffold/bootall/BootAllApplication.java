@@ -11,8 +11,10 @@ import org.springframework.context.ConfigurableApplicationContext;
  * <p>为每个启用的业务域创建独立子上下文：各自的数据源、事务、MapperScan、安全链与端口，
  * 父上下文只装配 JVM 级共享资源。单进程不等于单上下文，也不承诺单端口。
  *
- * <p>启用域由 {@code apex.boot-all.domains}（逗号分隔）声明；未声明时不启动任何域，避免
- * 默认把所有业务库塞进同一上下文造成装配冲突。拆分部署仍是生产默认形态。
+ * <p>启用域由 {@code apex.boot-all.domains}（逗号分隔）声明。**未声明（空白）时启用全部域**
+ * （见 {@code BootAllDomains#resolve} 与 {@code BootAllDomainsTest}），仅在显式传入非法值时才
+ * 抛错。全量装配仅用于本地联调与冒烟，可能因业务库之间的装配冲突而失败；
+ * 拆分部署仍是生产默认形态。
  *
  * @author Apex Team
  * @version 1.3.2

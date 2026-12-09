@@ -132,6 +132,12 @@ strip_java_comments() {
 MODULE_ROOTS=(
     "apex-components-parent/apex-system"
     "apex-components-parent/apex-integration"
+    # 2026-12-09 补齐：此前遗漏这 4 个业务库，它们的 58 个 DTO（auth 23 / workflow 6 /
+    # file 20 / office 9）不在扫描范围，未来 @Schema 回归不会被发现（BE-060 复核遗留项）。
+    "apex-components-parent/apex-auth"
+    "apex-components-parent/apex-workflow"
+    "apex-components-parent/apex-file"
+    "apex-components-parent/apex-office"
     "apex-services-bom/apex-auth-service"
     "apex-services-bom/apex-file-service"
     "apex-services-bom/apex-office-service"
@@ -502,6 +508,52 @@ check_write_request_body_annotations() {
             write_routes=$(grep -cE 'RequestMethod\.(POST|PUT|PATCH)' "$router_file" || true)
             write_routes=$(printf '%s' "$write_routes" | tr -d '[:space:]')
             [ -z "$write_routes" ] && write_routes=0
+
+            # 形态二：@RouterOperation 内联声明 requestBody = @RequestBody(...)
+            # （auth 的 AuthenticationRouter / MfaRouter / RoleRouter / PermissionRouter /
+            #   AuthConfigRouter / AuditLogRouter 用这种写法，没有 beanMethod 绑定）。
+            # 内联声明本身就是「已声明请求体」，直接计入已覆盖；未内联的写路由计入未覆盖，
+            # 由下面的 beanMethod 分支继续核验 Handler 方法上的 @RequestBody。
+            # 2026-12-09 补：此前完全跳过这类 Router，第 4 项对它们等于没检查（BE-060 复核遗留）。
+            local inline_body_routes=0
+            if [ "$write_routes" -gt 0 ]; then
+                # 跨行匹配：实际写法里 `requestBody =` 与 `@RequestBody(` 常分处两行
+                # （见 auth 的 MfaRouter/AuthenticationRouter）。用 tr 把换行压成空格后单行匹配。
+                inline_body_routes=$(tr '\n' ' ' < "$router_file" \
+                    | grep -oE 'requestBody[[:space:]]*=[[:space:]]*@([A-Za-z0-9_.]+\.)?RequestBody[[:space:]]*\(' \
+                    | wc -l | tr -d '[:space:]')
+                inline_body_routes=$(printf '%s' "$inline_body_routes" | tr -d '[:space:]')
+                [ -z "$inline_body_routes" ] && inline_body_routes=0
+                # 每个内联声明对应一个写端点，视为已覆盖
+                local counted
+                counted=$((inline_body_routes < write_routes ? inline_body_routes : write_routes))
+                if [ "$counted" -gt 0 ]; then
+                    WRITE_ENDPOINT_TOTAL=$((WRITE_ENDPOINT_TOTAL + counted))
+                    WRITE_ENDPOINT_WITH_BODY=$((WRITE_ENDPOINT_WITH_BODY + counted))
+                    log_to_report "  [OK]   $(basename "$router_file") 内联 requestBody 声明 ${counted}/${write_routes} 个写端点"
+                fi
+                # 未内联的写端点交给 beanMethod 分支核验；若该 Router 无 beanMethod 绑定，
+                # 说明这些写端点既没内联也没绑定，属真实缺失
+                local remaining
+                remaining=$((write_routes - counted))
+                if [ "$remaining" -gt 0 ] && ! grep -qE 'beanMethod[[:space:]]*=' "$router_file"; then
+                    # 纯路径参数的写端点按契约**不应**带 requestBody（如 POST /auth/v1/logout/{userId}
+                    # 只取路径 userId、成功返回空响应体）。这类端点计入已覆盖，不算缺失。
+                    local path_only
+                    path_only=$(tr '\n' ' ' < "$router_file" \
+                        | grep -cE 'in[[:space:]]*=[[:space:]]*ParameterIn\.PATH' || true)
+                    path_only=$(printf '%s' "$path_only" | tr -d '[:space:]')
+                    [ -z "$path_only" ] && path_only=0
+                    local unexplained=$((remaining - (path_only < remaining ? path_only : remaining)))
+                    WRITE_ENDPOINT_TOTAL=$((WRITE_ENDPOINT_TOTAL + remaining))
+                    WRITE_ENDPOINT_WITH_BODY=$((WRITE_ENDPOINT_WITH_BODY + (remaining - unexplained)))
+                    if [ "$unexplained" -gt 0 ]; then
+                        log_to_report "  [MISS] $(basename "$router_file") 有 ${unexplained} 个写端点既无内联 requestBody 也无 beanMethod 绑定，且不是纯路径参数端点"
+                    else
+                        log_to_report "  [OK]   $(basename "$router_file") 其余 ${remaining} 个写端点为纯路径参数，按契约不带请求体"
+                    fi
+                fi
+            fi
 
             # 该 Router 声明的写操作方法集合（按 beanMethod 出现顺序取前 write_routes 个并不准确，
             # 因此改为：只要方法在 Handler 中存在 @RequestBody 即视为已声明，逐方法精确核验）
