@@ -166,6 +166,12 @@ spec:
           env:
             - name: GATEWAY_PORT
               value: "8080"
+            # BE-088：网关自有 apex_gateway 库（访问日志单表），启动期 Flyway 建表。
+            # 若不覆盖，默认 127.0.0.1 在 Pod 内指向自身，网关会启动失败。
+            - name: GATEWAY_JDBC_URL
+              value: jdbc:mysql://mysql:3306/apex_gateway?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+            - name: GATEWAY_DB_URL
+              value: r2dbc:mysql://mysql:3306/apex_gateway?serverTimezone=Asia/Shanghai
             # 关闭 Nacos 时直连各服务（与 podman-compose 同口径）
             - name: ROUTE_JOB_URI
               value: http://apex-job-service:8095

@@ -23,8 +23,10 @@ CREATE TABLE IF NOT EXISTS sys_gateway_access_log (
   request_headers TEXT         DEFAULT NULL,
   user_id         VARCHAR(64)  DEFAULT NULL,
   tenant_id       VARCHAR(64)  DEFAULT NULL,
-  client_id       VARCHAR(100) DEFAULT NULL,
   create_time     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- client_id 置于末尾：system PG 链的 V87 用 ADD COLUMN（PostgreSQL 无 AFTER 语法），
+  -- 在已有库上该列落在 create_time 之后。此处同序，保证两库列序一致（R5 复核 nit）。
+  client_id       VARCHAR(100) DEFAULT NULL,
   PRIMARY KEY (id)
 );
 

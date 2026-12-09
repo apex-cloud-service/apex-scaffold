@@ -38,7 +38,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
  * @author Apex Team
  * @since 1.3.1
  */
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "spring.flyway.enabled=false")
 @ActiveProfiles("dev")
 @DisplayName("网关路由级熔断降级集成测试")
 class CircuitBreakerRouteIntegrationTest {

@@ -165,7 +165,9 @@ services:
   # 服务间路由依赖 Nacos 服务发现，故本地编排默认启用 Nacos（见 NACOS_* 变量）。
   #
 
-  # 网关：统一入口（原单体 8080 职责），无独立数据库，依赖 Redis 限流。
+  # 网关：统一入口（原单体 8080 职责），依赖 Redis 限流。
+  # 自 BE-088 起网关另有 apex_gateway 库（仅访问日志单表），启动时由 Flyway 建表；
+  # 访问日志默认关闭但迁移仍会执行，故必须给出容器内可达的 JDBC URL（默认 127.0.0.1 指向容器自身）。
   apex-gateway:
     build:
       context: .
@@ -184,6 +186,12 @@ services:
     environment:
       <<: *app-common-environment
       GATEWAY_PORT: "8080"
+      # BE-088：网关自有 apex_gateway 库（访问日志单表），Flyway 启动期建表。
+      # 必须显式指向 mysql 服务；默认值 127.0.0.1 在容器内指向网关自身，会导致启动失败。
+      GATEWAY_JDBC_URL: ${GATEWAY_JDBC_URL:-jdbc:mysql://mysql:3306/apex_gateway?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+      GATEWAY_DB_URL: ${GATEWAY_DB_URL:-r2dbc:mysql://mysql:3306/apex_gateway?serverTimezone=Asia/Shanghai}
+      GATEWAY_DB_USERNAME: ${GATEWAY_DB_USERNAME:-${DB_USERNAME:-root}}
+      GATEWAY_DB_PASSWORD: ${GATEWAY_DB_PASSWORD:-${DB_PASSWORD:-root}}
       JWKS_REMOTE_URL: ${JWKS_REMOTE_URL:-http://apex-auth-service:8081/.well-known/jwks.json}
       JWKS_REFRESH_INTERVAL_SECONDS: ${JWKS_REFRESH_INTERVAL_SECONDS:-300}
       # prod profile 下 cors.allow-all-origins=false，必须给出明确来源，否则网关启动即失败
@@ -201,6 +209,9 @@ services:
         condition: service_healthy
       nacos:
         condition: service_started
+      # BE-088：网关启动期 Flyway 建表，MySQL 未就绪会直接启动失败
+      mysql:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/actuator/health/readiness"]
       interval: 5s

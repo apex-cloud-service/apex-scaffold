@@ -69,7 +69,8 @@ apex-services-bom/apex-workflow-service
 apex-services-bom/apex-file-service
 apex-services-bom/apex-office-service
 apex-components-parent/apex-integration
-apex-services-bom/apex-knowledge-service"
+apex-services-bom/apex-knowledge-service
+apex-services-bom/apex-gateway"
 
 # 关键文档与门面文件（相对包根）
 REQUIRED_FILES="README.md CHANGELOG.md CODE_OF_CONDUCT.md CONTRIBUTING.md SECURITY.md NOTICE
@@ -232,7 +233,7 @@ if [ -s "$PKG_DIR/config/license/public.key" ]; then pass "5 config/license/publ
 # 6. 迁移双库版本集合一致（以仓库迁移目录为准）
 # ---------------------------------------------------------------------------
 echo
-echo "== 6. 各业务域 MySQL / PostgreSQL 迁移版本集合一致 =="
+echo "== 6. 各业务域（含网关自有链）MySQL / PostgreSQL 迁移版本集合一致 =="
 # 打印某一方言目录下的版本列表（每行一个）；只认 Flyway 命名 V<版本>__<描述>.sql
 list_versions() {
   find "$1" -maxdepth 1 -type f -name 'V*__*.sql' 2>/dev/null | sed 's#.*/##' | sed -E 's/^(V[0-9.]+)__.*/\1/' | LC_ALL=C sort
@@ -271,7 +272,7 @@ for module in $MIGRATION_MODULES; do
     echo "  [OK]   ${name} $(printf '%s\n' "$mysql_list" | wc -l | tr -d ' ') 个版本配对，最新 V${latest}"
   fi
 done
-[ "$check6_ok" -eq 1 ] && pass "6 七个业务域迁移双库版本集合一致" || fail "6 迁移双库版本集合不一致、同一方言内重复或未找到脚本"
+[ "$check6_ok" -eq 1 ] && pass "6 八个域（七个业务域 + 网关）迁移双库版本集合一致" || fail "6 迁移双库版本集合不一致、同一方言内重复或未找到脚本"
 
 # ---------------------------------------------------------------------------
 # 7. 关键文档与门面文件

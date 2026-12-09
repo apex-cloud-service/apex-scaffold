@@ -430,7 +430,7 @@ curl http://localhost:8080/api/v1/health
 
 | 服务 | 镜像 | 端口（宿主机） | 数据库 | 说明 |
 |------|------|---------------|--------|------|
-| apex-gateway | 本地构建 | `${APP_PORT:-8080}` | —（无库，Redis 限流） | 统一入口，无 DB |
+| apex-gateway | 本地构建 | `${APP_PORT:-8080}` | apex_gateway（仅访问日志单表） | 统一入口；BE-088 起启动期 Flyway 建表，需 `GATEWAY_JDBC_URL` 指向可达 MySQL |
 | apex-auth-service | 本地构建 | `${AUTH_PORT:-8081}` | apex_auth | 认证/Token/会话 |
 | apex-system-service | 本地构建 | `${SYSTEM_PORT:-8082}` / 管理 `${SYSTEM_MANAGEMENT_PORT:-8083}` | apex_system | 系统域 + 管理 8083 |
 | apex-workflow-service | 本地构建 | `${WORKFLOW_PORT:-8093}` | apex_workflow | 工作流/审批 |

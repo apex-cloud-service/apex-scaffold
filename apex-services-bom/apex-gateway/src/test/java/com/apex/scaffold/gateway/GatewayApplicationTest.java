@@ -26,10 +26,14 @@ import org.springframework.test.context.TestConstructor;
  * 全部按预期装配。使用 {@code dev} 环境（本地默认关闭 Nacos/服务发现），
  * 保证无外部依赖时也能完成上下文加载。
  *
+ * <p>BE-088 起网关在启动期执行 Flyway 迁移（建访问日志表）。该测试的契约是
+ * 「无外部依赖也能加载上下文」，故显式关闭 Flyway —— 迁移本身由真实 MySQL
+ * 启动验证覆盖，不在单元测试里连库。
+ *
  * @author Apex Team
  * @since 1.3.1
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "spring.flyway.enabled=false")
 @ActiveProfiles("dev")
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @DisplayName("GatewayApplication 上下文加载测试")
