@@ -36,6 +36,12 @@ class MessageDeliveryTransactionTest {
     /** 第二个合法接收人触发数据库约束失败时，消息及第一个接收人均回滚。 */
     @Test
     void rollsBackMessageAndRecipientsOnFailure() {
+        // LambdaQueryWrapper 依赖 MyBatis-Plus 的实体元数据缓存（TableInfoHelper）。
+        // 生产环境由 @MapperScan 在装配 Mapper 时自动初始化；本测试 mock 了 Mapper，
+        // 绕过装配，故须显式预热，否则单跑时报
+        // `can not find lambda cache for this entity [OffEmployeePO]`
+        // （全量跑时会被同模块其他测试的初始化掩盖，形成执行顺序依赖）。
+        initOffEmployeeTableInfo();
         var source = new DriverManagerDataSource("jdbc:h2:mem:messageRollback;DB_CLOSE_DELAY=-1", "sa", "");
         var jdbc = new JdbcTemplate(source);
         jdbc.execute("CREATE TABLE rollback_message (id BIGINT PRIMARY KEY)");
@@ -96,6 +102,7 @@ class MessageDeliveryTransactionTest {
     /** 任一收件人没有本租户有效员工绑定时，禁止写入消息及接收人。 */
     @Test
     void rejectsUnresolvedRecipientsBeforeWriting() {
+        initOffEmployeeTableInfo();
         var messages = mock(OffMessageMapper.class);
         var recipients = mock(OffMessageRecipientMapper.class);
         var converter = mock(OffMessagePoConverter.class);
@@ -133,5 +140,21 @@ class MessageDeliveryTransactionTest {
                 .expectError(IllegalStateException.class)
                 .verify();
         verifyNoInteractions(messages, recipients, converter, employees);
+    }
+
+    /**
+     * 预热 {@link OffEmployeePO} 的 MyBatis-Plus 实体元数据。
+     *
+     * <p>本测试用 mock Mapper 直接驱动仓储，绕过 {@code @MapperScan} 的装配流程，
+     * 因此必须显式初始化 Lambda 查询所需的 TableInfo 缓存；否则
+     * {@code LambdaQueryWrapper} 解析 {@code OffEmployeePO::getUserId} 等列时会抛
+     * {@code MybatisPlusException: can not find lambda cache for this entity}。
+     * 重复初始化是幂等的（同仓库 {@code ApprovalProcessRepositoryImplTest} 同法）。
+     */
+    private static void initOffEmployeeTableInfo() {
+        com.baomidou.mybatisplus.core.metadata.TableInfoHelper.initTableInfo(
+                new org.apache.ibatis.builder.MapperBuilderAssistant(
+                        new org.apache.ibatis.session.Configuration(), "message-delivery-test"),
+                OffEmployeePO.class);
     }
 }
