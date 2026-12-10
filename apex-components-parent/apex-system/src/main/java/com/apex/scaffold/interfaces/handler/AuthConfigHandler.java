@@ -39,7 +39,7 @@ import reactor.core.publisher.Mono;
  *   <li>别名路由:复用现有服务,提供统一的认证授权配置入口</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /admin-api/v1/auth/config/jwt - 查询 JWT 配置</li>
  *   <li>PUT /admin-api/v1/auth/config/jwt - 更新 JWT 配置</li>

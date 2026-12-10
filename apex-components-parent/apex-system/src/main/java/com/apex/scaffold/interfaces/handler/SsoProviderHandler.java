@@ -33,7 +33,7 @@ import reactor.core.publisher.Mono;
  *   <li>元数据获取:获取 SSO 协议相关的元数据信息,用于客户端集成</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /admin-api/v1/sso/providers - 查询提供商列表(分页)</li>
  *   <li>POST /admin-api/v1/sso/providers - 创建提供商</li>

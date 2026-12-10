@@ -47,7 +47,7 @@ import reactor.core.publisher.Mono;
  *   <li>发送账号注销验证码并注销当前账号</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /api/v1/user/info - 获取当前用户信息</li>
  *   <li>GET /api/v1/user/{userId} - 根据 ID 获取用户信息</li>

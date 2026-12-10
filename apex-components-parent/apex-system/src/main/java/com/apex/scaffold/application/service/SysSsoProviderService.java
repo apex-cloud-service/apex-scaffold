@@ -35,14 +35,14 @@ import reactor.core.publisher.Mono;
  *   <li>获取元数据:获取协议特定的元数据信息(SAML metadata/OIDC discovery 等)</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>租户隔离</h2>
  * <ul>
  *   <li>所有操作自动关联当前租户上下文</li>
  *   <li>租户间数据完全隔离,无法跨租户访问</li>
  *   <li>提供商名称在租户内唯一</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>适配器获取</h2>
  * <p>通过 {@link SsoProtocolAdapterFactory} 获取对应协议的适配器,
  * 支持 SAML、CAS、LDAP、OIDC 等协议的统一抽象和管理。
  *

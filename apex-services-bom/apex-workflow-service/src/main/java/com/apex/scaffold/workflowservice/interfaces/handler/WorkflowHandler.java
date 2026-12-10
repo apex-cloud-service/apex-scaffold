@@ -47,7 +47,7 @@ import reactor.core.publisher.Mono;
  *   <li>统计分析：工作流统计数据与趋势查询</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>POST /api/v1/workflows/{workflowCode}/instances — 发起流程实例</li>
  *   <li>GET /api/v1/workflows/tasks/pending — 查询当前用户待办任务</li>

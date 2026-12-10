@@ -10,12 +10,12 @@ import org.apache.ibatis.annotations.Mapper;
  * <p>负责 {@code off_message} 表的持久化操作，管理站内消息的存储与查询。
  * 继承 MyBatis-Plus {@link BaseMapper} 获得通用单表 CRUD 操作。
  *
- * <h2>设计说明</h2>
+ * <h2>表与实体</h2>
  * <p>表名：{@code off_message}<br>
  * 实体：{@link OffMessagePO}<br>
  * 主键：{@code id}（Long 类型，雪花算法）
  *
- * <h2>设计说明</h2>
+ * <h2>字段说明</h2>
  * <ul>
  *   <li>{@code title}：消息标题</li>
  *   <li>{@code content}：消息内容（支持富文本）</li>
@@ -33,7 +33,7 @@ import org.apache.ibatis.annotations.Mapper;
  *   <li>模板消息：基于预定义模板的批量消息</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>继承方法</h2>
  * <p>继承自 {@link BaseMapper} 的常用方法：
  * <ul>
  *   <li>{@code insert(entity)} - 插入消息记录</li>

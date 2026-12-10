@@ -33,7 +33,7 @@ import reactor.core.publisher.Mono;
  *   <li>系统信息：返回应用描述、版本、Java 版本、操作系统等运行环境信息</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /api/v1/health — 健康检查，返回服务运行状态</li>
  *   <li>GET / — 根路径探活，返回服务存活状态</li>

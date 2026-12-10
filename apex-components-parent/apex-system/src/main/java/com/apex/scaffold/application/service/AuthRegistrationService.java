@@ -38,7 +38,7 @@ import reactor.core.publisher.Mono;
  *      将微信 openId / unionId / wechatToken 合并到已有手机号用户上，并清理旧的占位 openId</li>
  *</ol>
  *
- *<h2>设计说明</h2>
+ *<h2>调用链</h2>
  *<pre>
  *  AuthHandler
  *    └── AuthRegistrationService
@@ -50,7 +50,7 @@ import reactor.core.publisher.Mono;
  *                └── TokenService.generateAccessToken() / storeToken()
  *</pre>
  *
- *<h2>设计说明</h2>
+ *<h2>安全约束</h2>
  *<ul>
  *  <li>所有请求依赖一次性票据（{@link AuthTicketService}），防止重放攻击</li>
  *  <li>短信验证码通过 {@link SmsCodeService#validate(String, String)} 校验，

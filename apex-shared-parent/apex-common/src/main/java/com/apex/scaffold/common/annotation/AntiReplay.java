@@ -29,14 +29,14 @@ import java.lang.annotation.Target;
  *   <li>所有涉及资金、权益变动的关键接口</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>请求头约定</h2>
  * <p>客户端需要在请求头中携带以下信息：
  * <pre>{@code * X-Timestamp: 1717200000        // Unix 时间戳（秒级）
  * X-Nonce: 550e8400-e29b-41d4-a716-446655440000  // UUID 或唯一随机字符串
  * X-Sign: 签名值                 // 可选，请求签名
  * }</pre>
  *
- * <h2>设计说明</h2>
+ * <h2>Nonce 缓存要求</h2>
  * <p>开启随机数校验（{@link #requireNonce}）时，需要在服务端维护 Nonce 的缓存
  * 以判断是否已使用，推荐使用 Redis 并设置与 {@link #maxTimeDiff} 一致的过期时间。
  *

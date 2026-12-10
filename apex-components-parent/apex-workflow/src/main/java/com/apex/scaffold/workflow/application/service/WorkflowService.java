@@ -72,7 +72,7 @@ import reactor.core.publisher.Mono;
  * ).block();
  * }</pre>
  *
- * <h2>设计说明</h2>
+ * <h2>响应式约束</h2>
  * <ul>
  *   <li><strong>响应式设计</strong>：所有方法返回 {@link Mono} 或 {@link reactor.core.publisher.Flux}，
  *       支持非阻塞异步调用</li>
@@ -82,7 +82,7 @@ import reactor.core.publisher.Mono;
  *       驳回、回退与委派通过同步事务端口保证多步写入原子性</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>流程定义校验</h2>
  * <ul>
  *   <li>流程定义的 DAG JSON 必须符合 WorkflowNode 和
  *       WorkflowEdge 的格式规范</li>

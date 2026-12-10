@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
  *   <li>同步任务的审计追踪</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>同步监控：查看各平台的同步执行情况</li>
  *   <li>故障排查：查询失败的同步记录和错误信息</li>
@@ -29,7 +29,7 @@ import reactor.core.publisher.Mono;
  *   <li>同步统计：统计同步成功率和数据量</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>响应式约定</h2>
  * <ul>
  *   <li>响应式编程：所有方法返回 Mono/Flux</li>
  *   <li>来源标识：syncSource 区分不同的外部平台</li>

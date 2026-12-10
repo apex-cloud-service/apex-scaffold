@@ -10,7 +10,7 @@ import reactor.core.publisher.Mono;
  * 下沉到 apex-common，供 apex-auth-center 与 apex-application 共用同一份接口定义，
  * 避免主应用模块反向依赖本应独立部署的 apex-auth-center 内部实现类。
  *
- * <h2>设计说明</h2>
+ * <h2>事件类型</h2>
  * <ul>
  *   <li>认证事件：登录成功/失败、登出、密码修改</li>
  *   <li>Token事件：签发、刷新、撤销、验证失败</li>
@@ -18,7 +18,7 @@ import reactor.core.publisher.Mono;
  *   <li>安全威胁：暴力破解、Token重放、异常访问</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>字段约定</h2>
  * <ul>
  *   <li>时间戳：精确到毫秒</li>
  *   <li>事件类型：标准化的事件分类</li>
@@ -28,7 +28,7 @@ import reactor.core.publisher.Mono;
  *   <li>安全上下文：会话ID、请求ID、Token JTI</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>历史沿革</h2>
  * <p>本接口原位于 {@code apex-auth-center} 模块内部，2026-09-30 下沉至 {@code apex-common}，
  * 作为跨模块共享的安全审计端口，供 {@code apex-auth-center}（认证中心自身安全事件）与
  * {@code apex-application}（如 OAuth2 客户端密钥轮换等场景）共用同一份接口定义，

@@ -14,7 +14,7 @@ import lombok.Getter;
  * 采用{@link Serializable}接口支持分布式传输和持久化。
  * </p>
  *
- * <h2>设计说明</h2>
+ * <h2>字段说明</h2>
  * <ul>
  *   <li>{@link #id} - 主键ID，全局唯一标识</li>
  *   <li>{@link #createTime} - 创建时间，记录实体首次创建时间戳</li>
@@ -23,7 +23,7 @@ import lombok.Getter;
  *   <li>{@link #deleted} - 逻辑删除标记，支持软删除机制</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>可变性约束</h2>
  * <p>
  * getter/setter 由 Lombok 生成。setter 仅供持久层恢复主键、时间、并发版本和删除标记；
  * 业务代码应通过领域行为修改状态，不应自行递增并发版本，更新后的版本由持久层重新映射。

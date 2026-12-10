@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
  *   <li>设备和客户端信息追踪</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>有效期策略</h2>
  * <ul>
  *   <li>访问令牌默认有效期2小时</li>
  *   <li>刷新令牌默认有效期7天</li>

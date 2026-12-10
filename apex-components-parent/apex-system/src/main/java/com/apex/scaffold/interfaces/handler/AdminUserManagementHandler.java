@@ -40,7 +40,7 @@ import reactor.core.publisher.Mono;
  *   <li>会话管理：强制撤销目标用户的全部会话</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /admin-api/v1/staff-roles — 查询可配置的后台角色</li>
  *   <li>GET /admin-api/v1/users — 分页检索用户</li>

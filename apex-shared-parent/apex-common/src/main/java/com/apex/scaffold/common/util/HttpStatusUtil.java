@@ -10,7 +10,7 @@ import org.springframework.http.HttpStatus;
  * 在全局异常处理和认证过滤器中统一使用，避免多份重复代码。
  * 直接使用 Spring 框架的 {@link HttpStatus} 枚举值，消除重复常量定义。
  *
- * <h2>设计说明</h2>
+ * <h2>错误码映射表</h2>
  * <table>
  *   <tr><th>错误码范围</th><th>HTTP 状态码</th><th>说明</th></tr>
  *   <tr><td>0</td><td>200 OK</td><td>成功</td></tr>
@@ -29,7 +29,7 @@ import org.springframework.http.HttpStatus;
  *   <tr><td>null 或 ≥500</td><td>500 Internal Server Error</td><td>服务器错误</td></tr>
  * </table>
  *
- * <h2>设计说明</h2>
+ * <h2>分段约定</h2>
  * <p>错误码段范围映射采用千位段约定：401xx 段统一映射为 401 Unauthorized，
  * 404xx 段统一映射为 404 Not Found。该约定已在
  * {@link com.apex.scaffold.common.result.ResultCode} 枚举中通过

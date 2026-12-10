@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
  * <p>基于系统运行时指标（CPU 使用率、内存使用率、线程数、平均响应时间等）
  * 动态调整限流阈值，实现"系统负载越高，限流越严格"的自我保护机制。
  *
- * <h2>设计说明</h2>
+ * <h2>调节依据</h2>
  * <ol>
  *   <li><strong>CPU 使用率</strong>：当 CPU 负载超过阈值时，逐步降低允许的 QPS</li>
  *   <li><strong>内存使用率</strong>：当堆内存使用率过高时，降低准入速率</li>
@@ -128,7 +128,7 @@ public class AdaptiveRateLimiter {
      * <p>基于系统负载指标动态计算当前的 QPS 上限。
      * 负载越高，返回值越保守；负载正常时返回 baseQps。
      *
-     * <h2>设计说明</h2>
+     * <h2>采样流程</h2>
      * <ol>
      *   <li>采样 CPU、内存、线程等系统指标（间隔不低于 {@link #SAMPLING_INTERVAL_MS}）</li>
      *   <li>对每个超限指标计算衰减系数</li>

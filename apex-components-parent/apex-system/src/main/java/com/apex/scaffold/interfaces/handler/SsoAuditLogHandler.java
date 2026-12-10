@@ -34,7 +34,7 @@ import reactor.core.publisher.Mono;
  *   <li>日志统计:获取审计日志统计信息,包括操作类型分布、成功/失败比例、按提供商分组等</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>操作类型</h2>
  * <p>记录的操作类型包括:</p>
  * <ul>
  *   <li>LOGIN - 用户通过 SSO 登录</li>
@@ -44,7 +44,7 @@ import reactor.core.publisher.Mono;
  *   <li>CONFIG_UPDATE - SSO 配置更新</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /admin-api/v1/sso/audit-logs - 查询审计日志列表(分页)</li>
  *   <li>GET /admin-api/v1/sso/audit-logs/statistics - 获取审计日志统计信息</li>

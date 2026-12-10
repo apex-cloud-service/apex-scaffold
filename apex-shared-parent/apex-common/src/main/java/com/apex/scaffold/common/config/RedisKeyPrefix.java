@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
  * // 当 key-prefix="v2:" 时，生成 "v2:token:access:xxx"
  * }</pre>
  *
- * <h2>使用示例</h2>
+ * <h2>前缀拼接规则</h2>
  * <pre>{@code * apex:
  *   redis:
  *     key-prefix: ""   # 默认无前缀，向后兼容

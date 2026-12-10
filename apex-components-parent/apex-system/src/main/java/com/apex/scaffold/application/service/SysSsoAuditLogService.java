@@ -29,14 +29,14 @@ import reactor.core.publisher.Mono;
  *   <li>统计分析:获取指定提供商的统计数据,包括成功率和失败趋势</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>租户隔离</h2>
  * <ul>
  *   <li>所有操作自动关联当前租户上下文</li>
  *   <li>租户间审计日志完全隔离</li>
  *   <li>统计数据按租户独立计算</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>操作类型</h2>
  * <ul>
  *   <li>LOGIN - SSO 登录</li>
  *   <li>LOGOUT - SSO 登出</li>

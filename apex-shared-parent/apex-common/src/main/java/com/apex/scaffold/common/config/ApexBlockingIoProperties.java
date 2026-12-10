@@ -32,11 +32,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *       不请求核心业务路径，但也不能占用全局共享池。</li>
  * </ol>
  *
- * <h2>设计说明</h2>
+ * <h2>六类调度器</h2>
  * <p>任何生产代码<strong>不得直接使用 {@code Schedulers.boundedElastic()}</strong>，
  * 必须从上述 6 类中选择最贴近的语义。ArchUnit 分层测试应同步新增该门禁。</p>
  *
- * <h2>设计说明</h2>
+ * <h2>使用约束</h2>
  * <pre>{@code * 是否阻塞式调用（不是 WebFlux/WebClient 异步）？
  * ├─ 否：不用 subscribeOn / publishOn，留在 Netty EventLoop
  * └─ 是：下面哪个场景最贴近？

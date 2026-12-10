@@ -24,7 +24,7 @@ import reactor.util.context.ContextView;
  * <p>基于 Spring ApplicationEventPublisher 和 RocketMQ 实现的领域事件发布器，
  * 支持同步事件发布、异步事件发布和分布式事件发布三种模式。
  *
- * <h2>设计说明</h2>
+ * <h2>发布模式</h2>
  * <ul>
  *   <li><strong>同步模式</strong>：通过 Spring ApplicationEventPublisher 同步发布事件，
  *       适用于需要立即处理且对事务一致性有要求的场景</li>
@@ -32,7 +32,7 @@ import reactor.util.context.ContextView;
  *   <li><strong>分布式模式</strong>：通过 RocketMQ 发布事件到消息队列，适用于跨服务通信场景</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>可靠性保障</h2>
  * <ul>
  *   <li><strong>可靠性保障</strong>：分布式事件支持持久化和重试机制</li>
  *   <li><strong>性能优化</strong>：异步事件不会阻塞主业务流程</li>

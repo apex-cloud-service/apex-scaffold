@@ -26,7 +26,7 @@ import reactor.core.publisher.Mono;
  * {@code password}、{@code client_credentials}、{@code refresh_token}
  * 四种授权类型的令牌签发。
  *
- * <h2>职责范围</h2>
+ * <h2>处理流程</h2>
  * <ul>
  *   <li>解析并校验表单请求参数（禁止重复参数）</li>
  *   <li>支持HTTP Basic（{@code client_secret_basic}）与表单
@@ -37,7 +37,7 @@ import reactor.core.publisher.Mono;
  *   <li>记录OAuth2令牌签发审计事件</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>响应约束</h2>
  * <ul>
  *   <li>响应头强制{@code Cache-Control: no-store}与{@code Pragma: no-cache}，
  *       防止令牌被中间缓存持久化</li>

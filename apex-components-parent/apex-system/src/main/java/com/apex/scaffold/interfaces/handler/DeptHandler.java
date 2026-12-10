@@ -33,7 +33,7 @@ import reactor.core.publisher.Mono;
  *   <li>部门 CRUD：新增、查询详情、更新、逻辑删除部门</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /admin-api/v1/depts — 查询部门树</li>
  *   <li>GET /admin-api/v1/depts/{id} — 查询部门详情</li>

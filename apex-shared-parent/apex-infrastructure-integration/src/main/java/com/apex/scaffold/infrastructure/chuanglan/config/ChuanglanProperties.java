@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
  * <p>用于配置创蓝253云通信平台的相关连接参数，包括短信服务API和闪验（一键登录）服务API。
  * 所有敏感信息通过环境变量注入，确保生产环境配置安全。
  *
- * <h2>设计说明</h2>
+ * <h2>配置分组</h2>
  * <ul>
  *   <li>{@code chuanglan.sms} - 短信服务相关配置（接口地址、账号、密码、签名、模板ID）</li>
  *   <li>{@code chuanglan.flash} - 闪验（一键登录）服务相关配置（接口地址、appId、appKey）</li>
@@ -37,7 +37,7 @@ import org.springframework.context.annotation.Configuration;
  *     ssl-enabled: true             # 是否启用HTTPS，默认true
  * }</pre>
  *
- * <h2>设计说明</h2>
+ * <h2>环境变量映射</h2>
  * <table border="1">
  *   <tr><th>环境变量</th><th>对应配置</th><th>说明</th></tr>
  *   <tr><td>CL_SMS_HOST</td><td>chuanglan.sms.host</td><td>短信API主机</td></tr>

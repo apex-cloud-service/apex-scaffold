@@ -32,7 +32,7 @@ import reactor.core.publisher.Mono;
  *   <li>在线用户分页查询：查询最近 5 分钟内有心跳的在线用户列表，按最后心跳时间倒序返回</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /admin-api/v1/online-users — 分页查询在线用户</li>
  * </ul>

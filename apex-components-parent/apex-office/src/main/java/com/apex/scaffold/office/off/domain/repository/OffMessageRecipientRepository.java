@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
  *   <li>统计未读消息数量</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>消息详情：查看某消息的所有接收人及阅读状态</li>
  *   <li>收件箱：查询用户收到的所有消息</li>
@@ -29,7 +29,7 @@ import reactor.core.publisher.Mono;
  *   <li>未读统计：显示用户的未读消息数量</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>响应式约定</h2>
  * <ul>
  *   <li>响应式编程：所有方法返回 Mono/Flux</li>
  *   <li>关系管理：消息与接收人的多对多关系表</li>

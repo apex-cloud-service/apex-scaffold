@@ -31,14 +31,14 @@ import org.springframework.stereotype.Component;
  *   <li>Prometheus 指标暴露</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>告警分级</h2>
  * <ul>
  *   <li>轻微积压（1000-10000）: INFO 级别日志</li>
  *   <li>中度积压（10000-50000）: WARN 级别告警</li>
  *   <li>严重积压（> 50000）: ERROR 级别告警 + 自动扩容</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>调节能力</h2>
  * <ul>
  *   <li>动态调整消费线程数（20-128）</li>
  *   <li>启用批量消费模式</li>

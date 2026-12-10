@@ -33,7 +33,7 @@ import reactor.core.publisher.Mono;
  *   <li>审计日志分页查询：支持按操作模块、操作人模糊匹配过滤</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /admin-api/v1/audit-logs — 分页查询审计日志</li>
  * </ul>

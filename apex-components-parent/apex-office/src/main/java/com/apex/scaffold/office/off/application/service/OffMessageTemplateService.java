@@ -26,11 +26,11 @@ import reactor.core.publisher.Mono;
  *   <li>模板更新：更新模板名称、内容、变量和启用状态</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>占位符变量</h2>
  * <p>模板内容支持占位符变量，发送消息时动态替换为实际值。
  * 例如：{@code "尊敬的{userName}，您的订单{orderId}已发货"}
  *
- * <h2>设计说明</h2>
+ * <h2>响应式约定</h2>
  * <ul>
  *   <li>使用 Reactor 响应式编程模型，返回 Mono/Flux</li>
  *   <li>通过 Assembler 实现 DTO 与 Entity 之间的转换</li>

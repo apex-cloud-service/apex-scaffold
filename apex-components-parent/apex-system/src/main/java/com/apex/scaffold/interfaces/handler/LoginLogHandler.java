@@ -32,7 +32,7 @@ import reactor.core.publisher.Mono;
  *   <li>登录日志分页查询：支持按登录账号模糊匹配与登录状态筛选，按登录时间倒序返回</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /admin-api/v1/login-logs — 分页查询登录日志</li>
  * </ul>

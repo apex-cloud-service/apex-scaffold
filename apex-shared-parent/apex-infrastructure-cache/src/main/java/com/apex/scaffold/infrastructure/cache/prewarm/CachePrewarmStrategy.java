@@ -8,14 +8,14 @@ import reactor.core.publisher.Mono;
  * <p>定义缓存预热的标准接口，应用启动时自动加载热点数据到缓存中，
  * 避免启动初期大量请求直接打到数据库造成性能问题。
  *
- * <h2>职责范围</h2>
+ * <h2>典型预热数据</h2>
  * <ul>
  *   <li>系统配置数据：字典、权限、菜单等常用配置项</li>
  *   <li>热点业务数据：首页推荐、热门商品、活跃用户等高频访问数据</li>
  *   <li>静态资源索引：文件列表、CDN 映射表等较少变化的数据</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>实现约定</h2>
  * <ul>
  *   <li>预热策略应实现为 Spring Bean，由 {@link com.apex.scaffold.infrastructure.cache.service.CachePrewarmService} 自动发现和执行</li>
  *   <li>预热操作应该是幂等的，支持重复执行而不产生副作用</li>
@@ -23,7 +23,7 @@ import reactor.core.publisher.Mono;
  *   <li>大批量数据预热应分批加载，避免内存溢出和长时间阻塞</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>启用配置</h2>
  * <p>通过配置项 {@code apex.cache.prewarm.enabled=true} 启用缓存预热功能，
  * 并可设置 {@code apex.cache.prewarm.startup-delay-seconds} 控制启动后延迟多久开始预热。
  *

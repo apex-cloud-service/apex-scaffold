@@ -10,12 +10,12 @@ import org.apache.ibatis.annotations.Mapper;
  * <p>负责 {@code off_department} 表的持久化操作，管理从第三方办公平台同步的部门组织架构。
  * 继承 MyBatis-Plus {@link BaseMapper} 获得通用单表 CRUD 操作。
  *
- * <h2>设计说明</h2>
+ * <h2>表与实体</h2>
  * <p>表名：{@code off_department}<br>
  * 实体：{@link OffDepartmentPO}<br>
  * 主键：{@code id}（Long 类型，雪花算法）
  *
- * <h2>设计说明</h2>
+ * <h2>字段说明</h2>
  * <ul>
  *   <li>{@code department_name}：部门名称</li>
  *   <li>{@code parent_id}：父部门 ID（0 表示根部门）</li>
@@ -26,7 +26,7 @@ import org.apache.ibatis.annotations.Mapper;
  *   <li>{@code status}：部门状态（启用、停用）</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>树形结构</h2>
  * <p>部门采用树形结构设计：
  * <ul>
  *   <li>{@code parent_id}：父部门 ID，构建树形层级关系</li>
@@ -34,7 +34,7 @@ import org.apache.ibatis.annotations.Mapper;
  *   <li>支持多级部门嵌套，无深度限制</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>数据来源</h2>
  * <ul>
  *   <li>飞书（Lark）：从飞书组织架构同步部门信息</li>
  *   <li>钉钉（DingTalk）：从钉钉组织架构同步部门</li>
@@ -49,7 +49,7 @@ import org.apache.ibatis.annotations.Mapper;
  *   <li>树形展示：构建前端组织架构树</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>继承方法</h2>
  * <p>继承自 {@link BaseMapper} 的常用方法：
  * <ul>
  *   <li>{@code insert(entity)} - 插入部门记录</li>

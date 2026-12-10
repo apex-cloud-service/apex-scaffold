@@ -27,7 +27,7 @@ import reactor.core.publisher.Mono;
  *   <li>文件存在性检查：检查文件是否存在于存储中</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>上传校验</h2>
  * <p>
  * 文件上传时执行三重校验：
  * <ol>
@@ -37,7 +37,7 @@ import reactor.core.publisher.Mono;
  * </ol>
  * </p>
  *
- * <h2>设计说明</h2>
+ * <h2>分层定位</h2>
  * <p>
  * 本服务是应用层与领域存储服务之间的适配器，
  * 封装 StorageService 的具体实现，提供更友好的接口。

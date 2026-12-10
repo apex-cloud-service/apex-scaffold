@@ -16,7 +16,7 @@ import reactor.core.publisher.Mono;
  * <p>创蓝253云通信平台的底层HTTP调用服务，负责与创蓝API接口进行实际的网络通信。
  * 使用 {@link WebClient} 实现非阻塞响应式HTTP调用，与项目的WebFlux响应式架构保持一致。
  *
- * <h2>职责范围</h2>
+ * <h2>短信能力</h2>
  * <ul>
  *   <li><b>短信发送（v2模板API）</b> - POST {@code /msg/sms/v2/tpl/send}，通过模板ID发送验证码短信，使用普通鉴权（password 放入请求体）</li>
  *   <li><b>余额查询</b> - POST {@code /msg/balance/json}，用于查询短信账户余额</li>
@@ -24,14 +24,14 @@ import reactor.core.publisher.Mono;
  *   <li><b>本机号校验</b> - POST {@code /open/flashsdk/mobile-validate}，用于校验当前流量卡手机号与传入手机号是否一致</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>异常映射</h2>
  * <ul>
  *   <li>HTTP 4xx/5xx 状态码抛出 {@link ChuanglanApiException}</li>
  *   <li>创蓝业务错误码（如余额不足、账号密码错误）也抛出 {@link ChuanglanApiException}</li>
  *   <li>网络超时或连接异常包装为 {@link ChuanglanApiException}</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>一键登录接口</h2>
  * <ul>
  *   <li><b>接口地址</b>：https://wsflash.253.com/open/flashsdk/mobile-query</li>
  *   <li><b>协议</b>：HTTPS</li>

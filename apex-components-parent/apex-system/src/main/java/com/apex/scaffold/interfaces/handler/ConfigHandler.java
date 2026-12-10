@@ -36,7 +36,7 @@ import reactor.core.publisher.Mono;
  *   <li>参数启停管理：启用或停用参数配置</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /admin-api/v1/configs — 查询参数配置列表</li>
  *   <li>GET /admin-api/v1/configs/{id} — 查询参数配置详情</li>

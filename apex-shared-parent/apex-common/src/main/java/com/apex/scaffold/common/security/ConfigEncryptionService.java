@@ -26,7 +26,7 @@ import org.springframework.stereotype.Service;
  *   <li>OAuth2 Client Secret加密</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>加密方案</h2>
  * <ul>
  *   <li>算法：AES-256-GCM（认证加密）</li>
  *   <li>密钥长度：256位</li>
@@ -47,7 +47,7 @@ import org.springframework.stereotype.Service;
  *     password: ${DB_PASSWORD}
  * </pre>
  *
- * <h2>设计说明</h2>
+ * <h2>密钥来源</h2>
  * <ul>
  *   <li>开发环境：使用默认密钥（仅用于测试）</li>
  *   <li>生产环境：通过环境变量 CONFIG_ENCRYPTION_KEY 注入</li>

@@ -32,7 +32,7 @@ import reactor.core.publisher.Mono;
  *   <li>同步历史：记录和查询每次同步操作的结果和详情</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>同步模式</h2>
  * <ul>
  *   <li>全量同步：从外部系统拉取全部组织架构数据，覆盖本地数据</li>
  *   <li>增量同步：仅同步变更的部门和员工信息，提高同步效率</li>
@@ -40,7 +40,7 @@ import reactor.core.publisher.Mono;
  *   <li>冲突处理：按时间戳或优先级规则处理数据冲突</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>同步内容</h2>
  * <ul>
  *   <li>部门：支持树形层级结构，包含部门编码、名称、路径、层级、负责人等</li>
  *   <li>员工：包含员工编码、姓名、部门、职位、联系方式、在职状态等</li>
@@ -48,7 +48,7 @@ import reactor.core.publisher.Mono;
  *   <li>外部ID映射：保留外部系统ID，支持双向同步和数据追溯</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>响应式约定</h2>
  * <ul>
  *   <li>使用 Reactor 响应式编程模型，返回 Mono/Flux</li>
  *   <li>通过 Assembler 实现 DTO 与 Entity 之间的双向转换</li>

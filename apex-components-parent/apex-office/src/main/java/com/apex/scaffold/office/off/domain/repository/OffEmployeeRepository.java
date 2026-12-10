@@ -22,7 +22,7 @@ import reactor.core.publisher.Mono;
  *   <li>员工编码唯一性管理</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>组织架构：查询部门下的所有员工</li>
  *   <li>用户绑定：通过 userId 查找对应的员工信息</li>
@@ -30,7 +30,7 @@ import reactor.core.publisher.Mono;
  *   <li>员工管理：分页查询、状态筛选、部门筛选</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>响应式约定</h2>
  * <ul>
  *   <li>响应式编程：所有方法返回 Mono/Flux</li>
  *   <li>部门关联：支持按部门查询员工</li>

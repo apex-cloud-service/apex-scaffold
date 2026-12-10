@@ -35,7 +35,7 @@ import reactor.core.publisher.Mono;
  *   <li>用户列表导出：拉取用户列表并转换为 xlsx 附件返回，演示 Excel 导出能力的接入方式</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /admin-api/v1/export/users — 导出用户列表（xlsx 附件）</li>
  * </ul>

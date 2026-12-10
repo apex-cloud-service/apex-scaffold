@@ -32,7 +32,7 @@ import lombok.extern.slf4j.Slf4j;
  *   <li><strong>自动恢复</strong>：窗口滑动后自动释放容量</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>版本演进</h2>
  * <table border="1">
  *   <tr><th>指标</th><th>v1.2.0（时间戳数组）</th><th>v1.3.0（桶分片滑动窗口）</th></tr>
  *   <tr><td>tryAcquire 时间复杂度</td><td>O(n), n=10000</td><td>O(1)</td></tr>
@@ -40,7 +40,7 @@ import lombok.extern.slf4j.Slf4j;
  *   <tr><td>1000 实例内存</td><td>~80MB</td><td>~80KB</td></tr>
  * </table>
  *
- * <h2>设计说明</h2>
+ * <h2>并发与清理</h2>
  * <p>INSTANCES Map 使用 {@link ConcurrentHashMap} 存储限流器实例。
  * 调用 {@link #clearIdle(long idleThresholdMs)} 可清理超过空闲阈值的实例，
  * 推荐通过定时任务（如每10分钟）调用以防止内存泄漏。</p>

@@ -15,21 +15,21 @@ import reactor.core.publisher.Mono;
  * <p>
  * 提供文件存储的统一抽象，实现存储服务的通用逻辑，包括文件校验、存储桶管理等
  *
- * <h2>职责范围</h2>
+ * <h2>存储后端</h2>
  * <ul>
  * <li>本地存储：基于本地文件系统的存储</li>
  * <li>MinIO存储：基于MinIO对象存储服务的存储</li>
  * <li>火山引擎TOS存储：基于火山引擎对象存储TOS的存储</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>支持的文件类型</h2>
  * <ul>
  * <li>图片：JPEG、PNG、GIF、WebP</li>
  * <li>文档：PDF、Word、Excel、PowerPoint</li>
  * <li>文本：纯文本、HTML、CSS、JavaScript、JSON、XML</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>核心能力</h2>
  * <ul>
  * <li>文件上传：支持单文件上传并统一校验文件类型</li>
  * <li>文件下载：支持文件下载</li>
@@ -39,7 +39,7 @@ import reactor.core.publisher.Mono;
  * <li>预签名URL生成：生成临时访问URL</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>响应式约定</h2>
  * <p>
  * 采用响应式编程模式，所有操作返回Mono类型，支持异步非阻塞操作。 子类只需实现抽象方法即可完成特定存储服务的集成
  * </p>

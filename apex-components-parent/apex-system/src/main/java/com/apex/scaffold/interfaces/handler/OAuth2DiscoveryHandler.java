@@ -30,7 +30,7 @@ import reactor.core.publisher.Mono;
  *   <li>支持客户端自动发现和配置</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>元数据字段</h2>
  * <ul>
  *   <li>{@code issuer} - 授权服务器标识符</li>
  *   <li>{@code authorization_endpoint} - 授权端点</li>
@@ -57,7 +57,7 @@ import reactor.core.publisher.Mono;
  * }
  * }</pre>
  *
- * <h2>设计说明</h2>
+ * <h2>遵循标准</h2>
  * <p>符合以下标准:
  * <ul>
  *   <li>RFC 8414 - OAuth 2.0 Authorization Server Metadata</li>

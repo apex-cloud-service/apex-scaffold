@@ -33,7 +33,7 @@ import reactor.core.publisher.Mono;
  *   <li>会话统计:获取会话统计信息,包括活跃会话数、按提供商分组等</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /admin-api/v1/sso/sessions - 查询会话列表(分页)</li>
  *   <li>POST /admin-api/v1/sso/sessions/{id}/revoke - 撤销指定会话</li>

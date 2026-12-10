@@ -17,14 +17,14 @@ import reactor.core.publisher.Mono;
  *       用于接口鉴权时拦截已吊销的Token</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>用户退出登录时，将当前AccessToken加入黑名单</li>
  *   <li>管理员禁用用户时，将该用户的所有Token加入黑名单</li>
  *   <li>Token刷新时，将旧的AccessToken加入黑名单</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>实现方式与过期策略</h2>
  * <p>黑名单通常基于Redis实现，利用其key过期机制自动清理过期的Token记录。
  * 黑名单的过期时间与Token本身的剩余有效期保持一致，
  * 避免无限期增长的内存占用。</p>

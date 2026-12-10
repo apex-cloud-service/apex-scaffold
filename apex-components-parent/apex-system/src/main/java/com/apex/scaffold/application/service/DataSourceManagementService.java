@@ -40,7 +40,7 @@ import reactor.core.publisher.Mono;
  *   <li>运行时监控：采集 HikariCP 连接池指标，未建池时返回 OFFLINE</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>关键约束</h2>
  * <ul>
  *   <li>租户隔离：所有操作限定 {@code TenantContext.currentTenantId()}，
  *       更新与删除校验记录归属租户，防止跨租户访问</li>
@@ -49,7 +49,7 @@ import reactor.core.publisher.Mono;
  *   <li>脱敏规则：URL 数据库名与用户名在响应中脱敏；密码完全隐藏</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>指标限制</h2>
  * <p>HikariCP 的 {@link HikariPoolMXBean} 仅暴露连接数与等待线程类指标，
  * 平均耗时/创建失败数等扩展指标在接入 Micrometer 采集前为 {@code null}。
  *

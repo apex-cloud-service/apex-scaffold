@@ -21,7 +21,7 @@ import java.lang.annotation.Target;
  *   <li>第三方服务调用的配额管理</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>限流粒度</h2>
  * <p>本注解以接口方法为粒度进行限流，所有请求共享同一限流阈值。
  * 若需要按用户维度进行精细化限流，请使用 {@link UserRateLimit} 注解。
  *
@@ -36,7 +36,7 @@ import java.lang.annotation.Target;
  * public Mono<Void> queryData(String userId) { ... }
  * }</pre>
  *
- * <h2>设计说明</h2>
+ * <h2>与用户维度限流的关系</h2>
  * <table border="1">
  *   <caption>限流维度对比</caption>
  *   <tr><th>注解</th><th>限流粒度</th><th>适用场景</th></tr>

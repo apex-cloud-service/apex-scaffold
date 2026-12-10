@@ -54,7 +54,7 @@ import lombok.extern.slf4j.Slf4j;
  *       闸门打满时该次触发记录告警并跳过。</li>
  * </ul>
  *
- * <h2>线程安全性</h2>
+ * <h2>并发控制</h2>
  * <p>JDK 21 中虚拟线程在 {@code synchronized} 块内阻塞会钉住（pin）载体线程，无法卸载。
  * 本项目阻塞 I/O 边界已由 {@code BlockingIoSchedulers} 统一收口，
  * {@code BlockingIoSchedulers.activeScheduler} 的 {@code synchronized} 块内只做 Scheduler 构造，

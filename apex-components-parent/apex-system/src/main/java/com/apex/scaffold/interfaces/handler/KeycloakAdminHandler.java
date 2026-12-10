@@ -32,7 +32,7 @@ import reactor.core.publisher.Mono;
  *   <li>查询 Keycloak 集成状态</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>初始化数据:首次接入 Keycloak 时全量同步用户</li>
  *   <li>数据修复:当本地用户数据与 Keycloak 不一致时触发同步</li>
@@ -40,10 +40,10 @@ import reactor.core.publisher.Mono;
  *   <li>健康检查:监控 Keycloak 集成状态</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>启用条件</h2>
  * <p>此 Handler 需要配置 {@code keycloak.enabled=true} 才会启用。
  *
- * <h2>设计说明</h2>
+ * <h2>权限要求</h2>
  * <p>所有接口均需要管理员权限,建议在路由层配置权限校验。
  *
  * @author Apex Team

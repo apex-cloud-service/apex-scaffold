@@ -32,7 +32,7 @@ import org.springframework.beans.factory.annotation.Value;
  *   <li>处理结果封装：封装消息处理的结果信息</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>幂等模式</h2>
  * <ul>
  *   <li><strong>幂等消费者模式</strong>：通过 Redis {@code RBucket.setIfAbsent} 原子操作
  *       记录已处理消息ID，确保消息不会被重复处理</li>
@@ -40,7 +40,7 @@ import org.springframework.beans.factory.annotation.Value;
  *   <li><strong>结果封装模式</strong>：通过 {@link ProcessingResult} 统一封装处理状态和数据</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>幂等实现</h2>
  * <p>使用 Redis TTL 和带所有权令牌的两阶段状态实现分布式幂等性：
  * <ol>
  *   <li>消息首次到达时，通过 {@code setIfAbsent} 原子操作竞争处理令牌</li>
@@ -50,7 +50,7 @@ import org.springframework.beans.factory.annotation.Value;
  *   <li>Redis 在 TTL 到期后自动删除状态，防止处理实例异常导致永久占用</li>
  * </ol>
  *
- * <h2>设计说明</h2>
+ * <h2>幂等键结构</h2>
  * <pre>
  *   mq:idempotent:{base64url(tenantId)}:{base64url(consumerGroup)}:{base64url(messageId)}
  *   各维度独立使用 UTF-8 Base64 URL 编码（无 padding），避免分隔符碰撞。

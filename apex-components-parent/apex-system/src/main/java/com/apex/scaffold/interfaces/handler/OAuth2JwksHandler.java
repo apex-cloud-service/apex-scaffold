@@ -32,7 +32,7 @@ import reactor.core.publisher.Mono;
  *   <li>配合 OAuth2 服务发现端点 {@code jwks_uri} 使用</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>接口清单</h2>
  * <ul>
  *   <li>GET /oauth2/jwks - 获取 JWT 公钥集（JWKS）</li>
  * </ul>

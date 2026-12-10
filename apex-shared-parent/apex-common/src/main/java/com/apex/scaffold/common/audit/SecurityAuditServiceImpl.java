@@ -15,7 +15,7 @@ import reactor.core.publisher.Mono;
  * <p>实现 {@link SecurityAuditService} 接口，统一记录所有安全相关事件，
  * 包括认证、授权、Token操作、安全威胁等。
  *
- * <h2>设计说明</h2>
+ * <h2>事件类型</h2>
  * <ul>
  *   <li>认证事件：登录成功/失败、登出、密码修改</li>
  *   <li>Token事件：签发、刷新、撤销、验证失败</li>
@@ -23,7 +23,7 @@ import reactor.core.publisher.Mono;
  *   <li>安全威胁：暴力破解、Token重放、异常访问</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>字段约定</h2>
  * <ul>
  *   <li>时间戳：精确到毫秒</li>
  *   <li>事件类型：标准化的事件分类</li>
@@ -33,7 +33,7 @@ import reactor.core.publisher.Mono;
  *   <li>安全上下文：会话ID、请求ID、Token JTI</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>实现方式</h2>
  * <p>当前实现将审计事件统一转换为结构化日志输出（{@code SECURITY_AUDIT} 前缀），
  * 便于日志采集系统（如 ELK/SLS）按字段解析和检索。所有响应式方法均使用 {@link Mono#empty()}
  * 作为终态，不产生阻塞 I/O；密钥相关事件方法（{@code void} 返回）内部通过 {@code subscribe()}

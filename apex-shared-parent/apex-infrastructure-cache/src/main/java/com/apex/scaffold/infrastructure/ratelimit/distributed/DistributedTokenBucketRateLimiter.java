@@ -25,7 +25,7 @@ import reactor.core.publisher.Mono;
  *   <li>✅ 支持本地降级（Redis 不可用时）</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>令牌补充流程</h2>
  * <pre>
  * 1. 从 Redis 获取当前令牌数和最后补充时间
  * 2. 计算距离上次补充经过的时间
@@ -34,7 +34,7 @@ import reactor.core.publisher.Mono;
  * 5. 如果令牌充足则扣除，否则拒绝
  * </pre>
  *
- * <h2>使用示例</h2>
+ * <h2>配置示例</h2>
  * <pre>
  * apex:
  *   ratelimit:
@@ -62,14 +62,14 @@ import reactor.core.publisher.Mono;
  * }
  * }</pre>
  *
- * <h2>设计说明</h2>
+ * <h2>性能特征</h2>
  * <ul>
  *   <li>延迟：2-5ms（Redis 往返时间）</li>
  *   <li>吞吐：取决于 Redis 性能（通常 10万+ QPS）</li>
  *   <li>存储：每个资源约 50 字节（2 个 Redis key）</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>前置要求</h2>
  * <ul>
  *   <li>需要 Redis 2.6+ 支持（Lua 脚本）</li>
  *   <li>时钟同步：多实例部署需要 NTP 同步</li>

@@ -19,7 +19,7 @@ import org.apache.ibatis.annotations.Update;
  *   <li>锁定消息: 使用CAS操作原子性地锁定消息</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>CAS 加锁流程</h2>
  * <p>lockMessage方法使用CAS(Compare-And-Swap)操作实现分布式锁:
  * <ol>
  *   <li>只有当locked_by为NULL或空字符串时才能锁定成功</li>

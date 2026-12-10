@@ -27,13 +27,13 @@ import reactor.core.publisher.Mono;
  *   <li>举报管理：提交用户、照片、消息等举报工单</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>业务规则</h2>
  * <ul>
  *   <li>双向拉黑检测：创建会话或发送消息时会进行双向黑名单校验</li>
  *   <li>enable标志：通过enable参数控制是拉黑还是取消拉黑</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>审核对象</h2>
  * <ul>
  *   <li>USER：用户</li>
  *   <li>PHOTO：照片</li>

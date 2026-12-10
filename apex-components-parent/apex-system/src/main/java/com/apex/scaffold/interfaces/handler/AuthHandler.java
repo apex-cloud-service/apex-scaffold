@@ -51,7 +51,7 @@ import reactor.core.publisher.Mono;
  *   <li>手机号验证：创蓝手机号合法性验证</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>安全机制</h2>
  * <ul>
  *   <li>使用 {@link IdempotentApi} 防止重复注册和登录</li>
  *   <li>使用 {@link OperationLog} 记录关键操作审计日志</li>

@@ -47,13 +47,13 @@ import reactor.core.scheduler.Schedulers;
  *   <li>登录暴力破解防护：基于 Redis 的 IP 维度和用户维度的失败次数限制</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>设计要点</h2>
  * <ul>
  *   <li>策略模式：登录方式通过 {@link com.apex.scaffold.application.service.login.LoginStrategy} 接口实现，
  *   由 {@link LoginStrategyProvider} 根据请求中的登录类型动态选择合适的策略</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>安全机制</h2>
  * <ul>
  *   <li>集成 Sentinel 限流保护登录和刷新接口</li>
  *   <li>Token 黑名单机制支持主动失效</li>

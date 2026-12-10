@@ -26,7 +26,7 @@ import reactor.core.publisher.Mono;
  * 消除多个 Handler 中重复的 {@code currentOpenId}、数字解析和响应构建方法定义，
  * 统一对请求参数进行安全处理，并提供国际化的错误/成功响应构建能力。
  *
- * <h2>职责范围</h2>
+ * <h2>工具方法</h2>
  * <ul>
  *   <li>{@link #currentOpenId(ServerRequest)} — 从请求上下文中获取当前认证用户的 openId</li>
  *   <li>{@link #currentUserId(ServerRequest, com.apex.scaffold.application.service.UserService)} — 从认证上下文中解析当前登录用户的业务 ID</li>
@@ -37,7 +37,7 @@ import reactor.core.publisher.Mono;
  *   <li>{@link #buildError(Integer, String, String, Object...)} — 构建带国际化的自定义错误响应</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>模板方法</h2>
  * <ul>
  *   <li>{@link #handleAuthenticated(ServerRequest, Function)} — 认证用户 + 执行业务逻辑 + 包装成功响应</li>
  *   <li>{@link #handleAuthenticatedWithBody(ServerRequest, Class, BiFunction)} — 认证用户 + 解析请求体 + 执行业务逻辑 + 包装成功响应</li>
@@ -45,14 +45,14 @@ import reactor.core.publisher.Mono;
  *   <li>{@link #currentUserId(ServerRequest, com.apex.scaffold.application.service.UserService)} — 从认证上下文中解析当前登录用户的业务 ID</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>使用约定</h2>
  * <ul>
  *   <li>所有 Handler 应继承此类，在构造函数中通过 {@code super(messageUtils)} 或 {@code super(messageUtils, validator)} 传递 {@link MessageUtils} 和可选的 {@link Validator}</li>
  *   <li>Handler 方法中统一使用 {@code buildOk()} / {@code buildError()} 构建响应</li>
  *   <li>路径参数解析统一使用 {@code safeParseLong} 避免 NumberFormatException</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>依赖注入</h2>
  * <p>
  * {@code messageUtils} 通过构造器注入，所有继承此类的 Handler 必须在构造函数
  * 中通过 {@code super(messageUtils)} 传递实例，遵循 Spring 推荐的构造器注入最佳实践。

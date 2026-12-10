@@ -28,21 +28,21 @@ import org.springframework.stereotype.Component;
  *   <li>启动日志：记录预热进度和结果，便于运维监控</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>各域预热内容</h2>
  * <pre>
  * 1. 用户域（user）：加载所有 user_id
  * 2. 媒体域（media）：加载所有 media_id
  * 3. 其他业务域：根据业务需求扩展
  * </pre>
  *
- * <h2>设计说明</h2>
+ * <h2>启用配置</h2>
  * <p>通过以下配置启用：
  * <ul>
  *   <li>{@code apex.cache.bloom-filter.enabled=true}：启用布隆过滤器</li>
  *   <li>{@code apex.cache.bloom-filter.warm-on-startup=true}：启用启动预热</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>性能参考</h2>
  * <ul>
  *   <li>预热时间：100万条数据约需 2-5 秒</li>
  *   <li>内存占用：100万元素、1%误判率约 1.2MB</li>

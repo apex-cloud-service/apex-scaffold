@@ -34,7 +34,7 @@ import reactor.core.publisher.Mono;
  * <p>实现RFC 6749定义的Authorization Endpoint以及令牌撤销（RFC 7009）、
  * 令牌内省（RFC 7662）端点，覆盖OAuth2授权码流程的发码、撤销与状态查询。
  *
- * <h2>职责范围</h2>
+ * <h2>端点职责</h2>
  * <ul>
  *   <li>{@link #authorize}：面向已登录用户签发PKCE授权码，302重定向回
  *       客户端{@code redirect_uri}</li>
@@ -45,7 +45,7 @@ import reactor.core.publisher.Mono;
  *   <li>记录OAuth2授权/撤销/内省审计事件</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>安全约束</h2>
  * <ul>
  *   <li>所有响应强制{@code Cache-Control: no-store}，避免授权码/令牌状态
  *       被中间缓存持久化</li>

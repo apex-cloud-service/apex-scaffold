@@ -138,7 +138,7 @@ public final class SystemConstants {
      * SecurityConfig.securityWebFilterChain() 中通过
      * pathMatchers(...).permitAll() 配置。
      *
-     * <h2>设计说明</h2>
+     * <h2>常量分组</h2>
      * <ul>
      *   <li>登录、Token 刷新、短信验证码和本机号校验 — 建立登录态前必须调用的认证接口</li>
      *   <li>{@code /auth/v1/login}、{@code /auth/v1/refresh}、{@code /auth/v1/mfa/verify} —

@@ -17,14 +17,14 @@ import reactor.core.publisher.Mono;
  * 创蓝253云通信平台的实际通信。遵循 DDD 分层架构的 Gateway 模式，
  * 作为基础设施层的适配器（Adapter），对上层隐藏API调用的技术细节。
  *
- * <h2>设计说明</h2>
+ * <h2>设计要点</h2>
  * <ul>
  *   <li><b>领域对象封装</b>：将API原始响应转换为领域层可用的结果对象</li>
  *   <li><b>异常处理统一</b>：所有API异常被捕获并转换为带有 success=false 的结果对象</li>
  *   <li><b>响应式编程</b>：使用 Project Reactor 的 Mono/Flux 进行非阻塞调用</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>对外能力</h2>
  * <ul>
  *   <li><b>一键登录</b>：{@link #getPhoneNumberByToken(String)}
  *       → {@link ChuanglanApiService#exchangeTokenForPhone(String)}</li>

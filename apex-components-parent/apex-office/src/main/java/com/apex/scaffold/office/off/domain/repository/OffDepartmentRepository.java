@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
  *   <li>部门编码唯一性管理</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>组织架构展示：按层级查询部门树</li>
  *   <li>部门选择器：查询所有可用部门</li>
@@ -29,7 +29,7 @@ import reactor.core.publisher.Mono;
  *   <li>部门管理：分页查询、状态筛选</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>响应式约定</h2>
  * <ul>
  *   <li>响应式编程：所有方法返回 Mono/Flux</li>
  *   <li>树形结构：支持父子关系和层级查询</li>

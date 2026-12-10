@@ -38,14 +38,14 @@ import reactor.core.publisher.Mono;
  *   <li>会话统计:提供会话数量、登录趋势等统计信息</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>租户隔离</h2>
  * <ul>
  *   <li>所有操作自动关联当前租户上下文</li>
  *   <li>租户间会话数据完全隔离</li>
  *   <li>统计数据按租户独立计算</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>会话状态</h2>
  * <ul>
  *   <li>ACTIVE - 活跃会话</li>
  *   <li>EXPIRED - 已过期</li>

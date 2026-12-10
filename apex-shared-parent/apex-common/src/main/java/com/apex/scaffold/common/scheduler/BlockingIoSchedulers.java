@@ -36,7 +36,7 @@ import reactor.core.scheduler.Schedulers;
  *       仍保留原有的 JVM {@code -D} 参数作为兼容回退。</li>
  * </ol>
  *
- * <h2>设计说明</h2>
+ * <h2>线程池配置</h2>
  * <table>
  *   <tr><th>名称</th><th>静态方法</th><th>默认线程</th><th>默认队列</th><th>用途与选择指南</th></tr>
  *   <tr><td>JDBC</td><td>{@link #jdbc()}</td><td>32</td><td>128</td>
@@ -75,11 +75,11 @@ import reactor.core.scheduler.Schedulers;
  *       {@code -Djdk.tracePinnedThreads=full} 观测。</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>虚拟线程</h2>
  * <p>任何生产代码<strong>不得直接使用 {@code Schedulers.boundedElastic()}</strong>，
  * 必须从上述六个静态方法中语义最贴近的一个选择。该门禁由代码评审与 ArchUnit 分层测试共同保证。</p>
  *
- * <h2>设计说明</h2>
+ * <h2>使用约束</h2>
  * <p>未引入 {@link ApexBlockingIoProperties} 时，仍可通过 {@code -D} 参数覆盖默认值：</p>
  * <pre>{@code *   -Dapex.jdbc.threads=36 -Dapex.jdbc.queue-capacity=192
  *   -Dapex.remote.threads=24 -Dapex.storage.fair=true
