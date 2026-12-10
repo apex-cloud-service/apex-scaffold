@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import com.apex.scaffold.domain.model.entity.CreditAccountEntity;
 import com.apex.scaffold.domain.repository.CreditAccountRepository;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,17 @@ import reactor.test.StepVerifier;
  */
 @ExtendWith(MockitoExtension.class)
 class CreditServiceTest {
+
+    /**
+     * 与 {@code CreditService} 保持一致的时区口径。
+     *
+     * <p>{@code CreditService} 用 {@code LocalDate.now(ZoneId.of("Asia/Shanghai"))} 判定
+     * 「今日收藏」是否需要重置（见 CreditService:387）。若测试改用无参的
+     * {@code LocalDate.now()}（跟随 JVM 默认时区），在 UTC 的 CI runner 上跨日时段会与实现相差一天：
+     * 例如 UTC 2026-12-10 20:54 时，Asia/Shanghai 已是 12-11，断言必然失败。
+     * 2026-12-11 实测：dev/master/test 三支 Unit Tests 均因此失败（CreditServiceTest 3 例）。
+     */
+    private static final ZoneId SERVICE_ZONE = ZoneId.of("Asia/Shanghai");
 
     @Mock
     private CreditAccountRepository creditAccountRepository;
@@ -288,7 +300,7 @@ class CreditServiceTest {
     @DisplayName("grantFavoriteReward - 正常增加 5 分")
     void grantFavoriteReward_NormalAdd5() {
         account.setDailyFavoriteTotal(0L);
-        account.setDailyFavoriteDate(LocalDate.now());
+        account.setDailyFavoriteDate(LocalDate.now(SERVICE_ZONE));
         when(creditAccountRepository.findByUserId(1L)).thenReturn(Mono.just(account));
         when(creditAccountRepository.updateFavoriteRewardWithVersion(anyLong(), any(), anyLong(), any(), anyLong()))
                 .thenAnswer(invocation -> {
@@ -308,7 +320,7 @@ class CreditServiceTest {
                     assertThat(result).isTrue();
                     assertThat(account.getBalance()).isEqualTo(505L);
                     assertThat(account.getDailyFavoriteTotal()).isEqualTo(5L);
-                    assertThat(account.getDailyFavoriteDate()).isEqualTo(LocalDate.now());
+                    assertThat(account.getDailyFavoriteDate()).isEqualTo(LocalDate.now(SERVICE_ZONE));
                 })
                 .verifyComplete();
     }
@@ -317,7 +329,7 @@ class CreditServiceTest {
     @DisplayName("grantFavoriteReward - 当日收藏已达上限（200）返回 false")
     void grantFavoriteReward_DailyLimitReached() {
         account.setDailyFavoriteTotal(200L);
-        account.setDailyFavoriteDate(LocalDate.now());
+        account.setDailyFavoriteDate(LocalDate.now(SERVICE_ZONE));
         when(creditAccountRepository.findByUserId(1L)).thenReturn(Mono.just(account));
 
         creditService
@@ -331,7 +343,7 @@ class CreditServiceTest {
     @DisplayName("grantFavoriteReward - 跨天后收藏计数重置")
     void grantFavoriteReward_DateReset() {
         account.setDailyFavoriteTotal(150L);
-        account.setDailyFavoriteDate(LocalDate.now().minusDays(1));
+        account.setDailyFavoriteDate(LocalDate.now(SERVICE_ZONE).minusDays(1));
         when(creditAccountRepository.findByUserId(1L)).thenReturn(Mono.just(account));
         when(creditAccountRepository.updateFavoriteRewardWithVersion(anyLong(), any(), anyLong(), any(), anyLong()))
                 .thenAnswer(invocation -> {
@@ -351,7 +363,7 @@ class CreditServiceTest {
                     assertThat(result).isTrue();
                     assertThat(account.getBalance()).isEqualTo(505L);
                     assertThat(account.getDailyFavoriteTotal()).isEqualTo(5L);
-                    assertThat(account.getDailyFavoriteDate()).isEqualTo(LocalDate.now());
+                    assertThat(account.getDailyFavoriteDate()).isEqualTo(LocalDate.now(SERVICE_ZONE));
                 })
                 .verifyComplete();
     }
