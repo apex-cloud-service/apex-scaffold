@@ -16,7 +16,7 @@ import reactor.core.publisher.Mono;
  *   <li>支持单租户单策略场景</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>租户隔离</h2>
  * <p>所有查询和操作必须强制校验租户 ID，确保：
  * <ul>
  *   <li>每个租户只能访问自己的安全策略</li>
@@ -24,7 +24,7 @@ import reactor.core.publisher.Mono;
  *   <li>跨租户安全策略隔离</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>业务约束</h2>
  * <ul>
  *   <li>每个租户通常只维护一条安全策略</li>
  *   <li>策略变更对新用户和新登录立即生效</li>

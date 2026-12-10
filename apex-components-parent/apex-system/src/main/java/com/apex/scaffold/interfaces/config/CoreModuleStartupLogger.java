@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
  *   <li>各模块输出相互独立，某一模块配置缺失不影响其他模块的状态输出</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>触发时机</h2>
  * <p>{@code ApplicationReadyEvent} 在以下阶段之后触发：</p>
  * <ol>
  *   <li>所有 Bean 初始化完成（包括 {@code @PostConstruct}）</li>
@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
  * </ol>
  * <p>这意味着日志输出时，所有核心模块确实已完成初始化并能反映真实状态。</p>
  *
- * <h2>职责范围</h2>
+ * <h2>输出内容</h2>
  * <table>
  *   <tr><th>序号</th><th>模块</th><th>输出内容</th><th>对应配置前缀</th></tr>
  *   <tr><td>1</td><td>启动信息</td><td>激活的 Profile、服务端口</td><td>spring.profiles.active / server.port</td></tr>
@@ -44,7 +44,7 @@ import org.springframework.stereotype.Component;
  *   <tr><td>7</td><td>Sentinel</td><td>流量控制启用状态</td><td>spring.cloud.sentinel.enabled</td></tr>
  * </table>
  *
- * <h2>设计说明</h2>
+ * <h2>敏感信息保护</h2>
  * <ul>
  *   <li>不输出数据库密码、Redis 密码、JWT 密钥等敏感信息</li>
  *   <li>数据源 URL 仅打印域名和端口，不打印具体库名后的参数（但 URL 本身可能含库名）</li>
@@ -63,7 +63,7 @@ import org.springframework.stereotype.Component;
  * ========== 核心模块加载完成 ==========
  * }</pre>
  *
- * <h2>设计说明</h2>
+ * <h2>扩展方式</h2>
  * <p>如需新增模块检查，按以下步骤操作：</p>
  * <ol>
  *   <li>在 {@link #onApplicationEvent(ApplicationReadyEvent)} 中添加

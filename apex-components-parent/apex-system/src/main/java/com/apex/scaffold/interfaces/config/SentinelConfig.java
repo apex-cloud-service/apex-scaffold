@@ -39,7 +39,7 @@ import org.springframework.web.server.ServerWebExchange;
  * 集中管理限流（Flow Control）、熔断降级（Degrade）和系统保护（System Guard）三类规则。
  * 所有规则在应用启动时通过 {@link PostConstruct} 自动注册到 Sentinel 规则管理器。</p>
  *
- * <h2>设计说明</h2>
+ * <h2>规则类型</h2>
  * <table>
  *   <caption>Sentinel 规则类型与用途</caption>
  *   <tr><th>规则类型</th><th>Sentinel 管理器</th><th>触发场景</th><th>触发后行为</th></tr>
@@ -48,7 +48,7 @@ import org.springframework.web.server.ServerWebExchange;
  *   <tr><td>系统保护规则</td><td>{@link SystemRuleManager}</td><td>CPU/线程/QPS 过载</td><td>返回 503 Service Unavailable</td></tr>
  * </table>
  *
- * <h2>设计说明</h2>
+ * <h2>流控规则</h2>
  * <table>
  *   <caption>流控规则分组与 QPS 阈值</caption>
  *   <tr><th>分组</th><th>接口数量</th><th>典型 QPS</th><th>覆盖范围</th></tr>
@@ -61,24 +61,24 @@ import org.springframework.web.server.ServerWebExchange;
  * docs/records/2026-11-28-be071-sentinel-baseline-audit.md），仅保留 system 模块
  * 实际注册的认证与用户路径；BE-072 进一步移除被 {userId} 模板遮蔽的 user/info、user/list 两条；Nacos 动态规则仍可整体替换扩展。</p>
  *
- * <h2>设计说明</h2>
+ * <h2>熔断规则</h2>
  * <ul>
  *   <li>异常比例阈值（count）：窗口内异常数占比超过此值触发熔断，统计窗口使用 Sentinel 默认值</li>
  *   <li>熔断时长（timeWindow）：熔断打开后持续多少秒再进入半开探测</li>
  *   <li>认证接口（login/refresh）为 10s</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>系统保护规则</h2>
  * <p>系统保护规则（CPU 使用率、入口 QPS）通过 {@link #initSystemRules()} 在启动时
  * 根据 {@code apex.sentinel.system-rules.*} 配置注册到 {@link SystemRuleManager}。
  * 可通过配置项开关与阈值，实现部署时调整；生产环境建议开启作为最后防线。</p>
  *
- * <h2>设计说明</h2>
+ * <h2>兼容性说明</h2>
  * <p>Sentinel 1.8.8 默认的 {@link BlockRequestHandler} 实现依赖 Spring 6.1.x 内部 API，
  * 在 Spring Boot 3.5（基于 Spring 6.2）中会因方法签名移除而导致运行时错误。
  * 本类通过自定义 {@code blockRequestHandler()} Bean 覆盖默认实现，确保兼容。</p>
  *
- * <h2>设计说明</h2>
+ * <h2>异常处理</h2>
  * <p>限流/熔断触发的 Sentinel 异常由 {@link com.apex.scaffold.interfaces.exception.SentinelExceptionHandler}
  * 统一捕获并转换为国际化 HTTP 错误响应。</p>
  *

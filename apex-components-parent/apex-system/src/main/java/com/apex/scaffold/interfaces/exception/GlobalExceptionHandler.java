@@ -41,7 +41,7 @@ import reactor.core.publisher.Mono;
  * 基于 Spring WebFlux 的 {@link RestControllerAdvice} 实现，支持响应式异常处理。
  * 集成了国际化支持，异常消息会根据客户端的 Accept-Language 自动切换为对应语言。
  *
- * <h2>设计说明</h2>
+ * <h2>异常映射</h2>
  * <ul>
  *   <li><b>业务异常</b>：{@link BusinessException}，根据错误码映射 HTTP 状态码，
  *       使用 {@link BusinessException#getMessageKey()} 获取关联的消息键</li>
@@ -51,7 +51,7 @@ import reactor.core.publisher.Mono;
  *   <li><b>系统异常</b>：{@link NullPointerException} 及其他未捕获异常</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>实现模式</h2>
  * <ul>
  *   <li>集中式异常处理模式：通过 {@link RestControllerAdvice} 统一异常处理入口</li>
  *   <li>策略映射：根据异常类型和错误码映射对应的 HTTP 状态码</li>

@@ -19,7 +19,7 @@ import reactor.core.publisher.Mono;
  *   <li>提供审计追踪和问题排查数据</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>查看某个配置的生成历史</li>
  *   <li>查看某个用户的生成操作记录</li>

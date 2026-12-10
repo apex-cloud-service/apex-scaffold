@@ -36,13 +36,13 @@ import reactor.core.publisher.Mono;
  *
  * <p>安全响应头注入由 {@link SecurityHeaderWebFilter} 统一负责，本过滤器不重复注入。
  *
- * <h2>设计说明</h2>
+ * <h2>执行顺序</h2>
  * <p>
  * 该过滤器优先级最高（{@code @Order(-200)}），在所有安全过滤器之前执行，
  * 确保恶意请求在进入业务逻辑前即被拦截。
  * </p>
  *
- * <h2>设计说明</h2>
+ * <h2>存储结构</h2>
  * <p>
  * 使用 Redis 作为分布式存储，Key 格式为 {@code blacklist:ip:<ip>}，Value 为封禁时间戳（毫秒）。
  * Redis 的 TTL 机制自动清理过期的黑名单条目，无需手动维护。外部系统可通过
@@ -50,7 +50,7 @@ import reactor.core.publisher.Mono;
  * 动态管理黑名单。
  * </p>
  *
- * <h2>线程安全性</h2>
+ * <h2>阻塞隔离</h2>
  * <p>
  * Redisson 的同步阻塞 API 通过 {@code subscribeOn(BlockingIoSchedulers.cache())}
  * 隔离到缓存专用弹性线程池，避免阻塞 Reactor 的事件循环线程，同时不挤占 JDBC/核心业务池。

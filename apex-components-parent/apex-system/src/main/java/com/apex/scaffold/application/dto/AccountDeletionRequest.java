@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
  * <p>用户申请注销账号时，系统要求进行短信验证码二次确认。
  * 客户端只需提供验证码，手机号从当前登录用户的绑定手机号自动获取。
  *
- * <h2>职责范围</h2>
+ * <h2>使用流程</h2>
  * <ul>
  *   <li>用户在 APP 中申请注销账号</li>
  *   <li>系统发送短信验证码到用户绑定的手机号</li>
@@ -22,14 +22,14 @@ import lombok.NoArgsConstructor;
  *   <li>验证通过后系统失效账号并启动清理任务</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>安全约束</h2>
  * <ul>
  *   <li>手机号隐式获取：防止恶意指定他人手机号</li>
  *   <li>验证码有效期：通常 5 分钟</li>
  *   <li>频率限制：同一用户 1 分钟内最多申请 3 次</li>
  * </ul>
  *
- * <h2>使用示例</h2>
+ * <h2>请求示例</h2>
  * <pre>{@code
  * AccountDeletionRequest request = AccountDeletionRequest.builder()
  *     .code("123456")

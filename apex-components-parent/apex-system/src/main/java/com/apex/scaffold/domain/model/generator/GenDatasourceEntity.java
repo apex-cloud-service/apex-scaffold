@@ -19,7 +19,7 @@ import lombok.ToString;
  *   <li>提供数据源状态管理，支持启用/禁用</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>安全约束</h2>
  * <ul>
  *   <li><strong>密码加密存储</strong>：{@link #password} 字段必须使用 AES 加密后存储，
  *       加密密钥从环境变量或密钥管理服务获取，禁止明文存储</li>
@@ -28,7 +28,7 @@ import lombok.ToString;
  *   <li><strong>敏感信息脱敏</strong>：日志和接口响应中应脱敏显示密码（如 ******）</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>生命周期</h2>
  * <ol>
  *   <li>创建：管理员配置数据源连接信息</li>
  *   <li>测试连接：验证配置的正确性</li>
@@ -37,7 +37,7 @@ import lombok.ToString;
  *   <li>删除：逻辑删除（deleted=1），关联的生成配置一并失效</li>
  * </ol>
  *
- * <h2>设计说明</h2>
+ * <h2>关联关系</h2>
  * <ul>
  *   <li>一对多：一个数据源可被多个生成配置（{@code GenConfigEntity}）引用</li>
  * </ul>

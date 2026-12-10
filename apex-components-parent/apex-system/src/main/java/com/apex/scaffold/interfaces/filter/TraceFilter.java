@@ -34,12 +34,12 @@ import reactor.core.publisher.Mono;
  *       防止线程复用时 TraceId 泄露到下一个请求</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>响应式适配</h2>
  * <p>由于 WebFlux 的响应式线程模型不再依赖 ThreadLocal，
  * TraceId 通过 Reactor Context 在整个响应式链路中传递。下游 Handler 可通过
  * {@code Mono.deferContextual(ctx -> ctx.get(TraceIdUtil.TRACE_ID_KEY))} 获取。</p>
  *
- * <h2>设计说明</h2>
+ * <h2>说明</h2>
  * <p>本过滤器在过滤器链的最前端执行（{@link org.springframework.core.Ordered#HIGHEST_PRECEDENCE}），
  * 确保 TraceId 在 JWT 认证、日志记录、安全校验等所有后续处理之前就绪。</p>
  *

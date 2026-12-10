@@ -27,7 +27,7 @@ import reactor.core.publisher.Mono;
  *   <li>{@code createUserInKeycloak} - 在 Keycloak 中创建新用户（预留）</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>同步规则</h2>
  * <ul>
  *   <li>使用 Keycloak Sub（用户唯一标识）作为关联键</li>
  *   <li>本地已存在的用户跳过同步（避免覆盖本地修改）</li>
@@ -35,7 +35,7 @@ import reactor.core.publisher.Mono;
  *   <li>同步失败的用户记录警告日志，不中断整体流程</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>阻塞隔离</h2>
  * <p>核心设计原则：
  * <ul>
  *   <li>Keycloak Admin Client 是阻塞式 API，必须使用 {@link BlockingIoSchedulers#remote()} 隔离</li>
@@ -45,7 +45,7 @@ import reactor.core.publisher.Mono;
  *   <li>严禁使用 {@code .block()} 阻塞主线程</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>系统初始化：批量导入 Keycloak 现有用户</li>
  *   <li>数据修复：修复本地与 Keycloak 用户数据不一致</li>

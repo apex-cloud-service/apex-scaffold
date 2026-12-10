@@ -29,7 +29,7 @@ import reactor.core.publisher.Mono;
  *   <li>JDBC 阻塞操作隔离到专用调度器</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>记录每次代码生成任务的执行结果</li>
  *   <li>追溯生成历史，支持回溯和对比</li>

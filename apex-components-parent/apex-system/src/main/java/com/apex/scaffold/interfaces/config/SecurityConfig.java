@@ -42,7 +42,7 @@ import reactor.core.publisher.Mono;
  *   <li><b>Keycloak OIDC 登录</b>：当 {@code keycloak.enabled=true} 时启用 OAuth2 登录并绑定成功处理器</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>功能开关</h2>
  * <ul>
  *   <li>{@code apex.features.rbac} — 是否启用 RBAC 细粒度角色授权（默认 true，basic 版本关闭）</li>
  *   <li>{@code keycloak.enabled} — 是否启用 Keycloak OIDC 登录（默认 false）</li>
@@ -50,7 +50,7 @@ import reactor.core.publisher.Mono;
  *       由 {@link SecurityProperties} 读取，支持 Nacos 动态刷新</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>错误映射</h2>
  * <table>
  *   <tr><th>异常类型</th><th>HTTP 状态码</th><th>业务错误码</th><th>消息键</th><th>处理位置</th></tr>
  *   <tr><td>Token 过期</td><td>401</td><td>40101</td>
@@ -61,14 +61,14 @@ import reactor.core.publisher.Mono;
  *       <td>{@code auth.access_denied}</td><td>{@code accessDeniedHandler}</td></tr>
  * </table>
  *
- * <h2>设计说明</h2>
+ * <h2>实现模式</h2>
  * <ul>
  *   <li>过滤器链模式：通过 {@link SecurityWebFilterChain} 编排安全过滤器</li>
  *   <li>策略模式：认证和授权异常处理通过策略接口
  *       Spring Security 的响应式认证入口实现</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>公开路径</h2>
  * <ul>
  *   <li>{@code /api/v1/auth/login}、{@code /api/v1/auth/refresh} - 认证接口</li>
  *   <li>{@code /api/v1/auth/sms/code} 等 - 建立登录态所需的短信认证接口</li>

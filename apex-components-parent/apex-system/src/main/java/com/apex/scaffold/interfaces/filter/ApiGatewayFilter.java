@@ -35,14 +35,14 @@ import reactor.core.publisher.SignalType;
  *   <li>请求日志：按慢请求、错误响应、正常响应分级输出，控制日志噪音</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>指标定义</h2>
  * <ul>
  *   <li>{@code apex_gateway_request_count_total}：网关请求总数（带 method/path/status/statusClass 标签）</li>
  *   <li>{@code apex_gateway_error_count_total}：网关错误响应计数（4xx/5xx，带标签）</li>
  *   <li>{@code apex_gateway_response_time_seconds}：响应时间 Timer（含百分位直方图，支持 P50/P95/P99）</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>实现方式</h2>
  * <p>采用函数式风格实现：请求上下文与统计快照由不可变 {@code record} 承载；路径归一化、状态码
  * 分类、标签构建等为无副作用纯函数；指标登记与日志输出等副作用收敛于独立的消费方法；响应式链路
  * 通过 {@code doFinally}/{@code doOnError} 声明式编排，不依赖可变的中间状态。

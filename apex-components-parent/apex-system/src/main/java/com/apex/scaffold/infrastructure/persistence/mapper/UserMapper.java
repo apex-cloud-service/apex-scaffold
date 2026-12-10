@@ -21,14 +21,14 @@ import org.apache.ibatis.annotations.Update;
  *   <li>账号注销：{@link #deactivateForAccountDeletion} 清空用户敏感数据并停用账号</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>并发更新：使用 {@code selectByIdForUpdate} 锁定记录后更新，防止并发冲突</li>
  *   <li>内容审核：照片举报审核通过后调用 {@code banForPhotoReports} 封禁违规用户</li>
  *   <li>GDPR 合规：用户申请注销时调用 {@code deactivateForAccountDeletion} 清除个人信息</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>使用约束</h2>
  * <ul>
  *   <li>行级锁查询必须在事务中使用，否则锁立即释放</li>
  *   <li>封禁和注销操作会更新 {@code version} 字段（乐观锁）</li>

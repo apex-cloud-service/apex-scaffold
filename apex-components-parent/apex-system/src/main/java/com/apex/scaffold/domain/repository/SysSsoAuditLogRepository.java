@@ -19,7 +19,7 @@ import reactor.core.publisher.Mono;
  *   <li>支持日志删除（数据清理）</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>安全审计：查询某用户的 SSO 登录历史</li>
  *   <li>故障排查：查询某提供商的失败登录记录</li>
@@ -27,7 +27,7 @@ import reactor.core.publisher.Mono;
  *   <li>异常检测：监控异常的 SSO 操作模式</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>实现约定</h2>
  * <ul>
  *   <li>响应式编程：所有方法返回 Mono/Flux</li>
  *   <li>租户隔离：支持多租户环境的日志隔离</li>

@@ -28,7 +28,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
  *   <li>通过 {@link org.springframework.boot.autoconfigure.condition.ConditionalOnProperty} 按 {@code keycloak.enabled} 开关装配</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>路由清单</h2>
  * <ul>
  *   <li><b>认证路由</b> ({@code /api/v1/auth}):
  *     <ul>
@@ -46,12 +46,12 @@ import org.springframework.web.reactive.function.server.ServerResponse;
  *   </li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>启用条件</h2>
  * <ul>
  *   <li>{@code keycloak.enabled} — 是否启用 Keycloak 集成（默认 false，为 true 时本配置类才生效）</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>说明</h2>
  * <p>认证路由已在 {@link com.apex.scaffold.common.constant.SystemConstants#PUBLIC_PATHS}
  * 中配置为公开访问，管理路由需要管理员权限。
  *

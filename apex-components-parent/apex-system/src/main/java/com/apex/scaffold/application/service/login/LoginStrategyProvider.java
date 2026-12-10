@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
  * 遍历策略列表，调用每个策略的 {@link LoginStrategy#getLoginType()} 自动完成注册，
  * 内部使用 {@link EnumMap} 维护登录类型到策略实现的映射关系。
  *
- * <h2>设计说明</h2>
+ * <h2>注册机制</h2>
  * <ul>
  *   <li>采用 List 注入 + 自注册机制，新增策略时无需修改 Provider 代码，符合开闭原则</li>
  *   <li>通过 {@link PostConstruct} 在初始化时自动注册所有策略实现</li>
@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component;
  *   <li>不支持的登录类型抛出 {@link BusinessException}（错误码 1006）</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>初始化流程</h2>
  * <ol>
  *   <li>Spring 容器通过 List 注入所有 {@link LoginStrategy} 实现类</li>
  *   <li>{@link #init()} 方法遍历 strategies 列表，调用 {@link LoginStrategy#getLoginType()} 完成注册</li>

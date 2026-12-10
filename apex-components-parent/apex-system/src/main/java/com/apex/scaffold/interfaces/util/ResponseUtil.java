@@ -25,13 +25,13 @@ import reactor.core.publisher.Mono;
  *   <li>{@link #error(ServerWebExchange, HttpStatus, Integer, String)} — 返回自定义错误响应</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>实现模式</h2>
  * <ul>
  *   <li><b>工具类模式</b>：私有构造方法禁止实例化，全部通过静态方法调用</li>
  *   <li><b>模板方法模式</b>：所有方法内部委托给 {@link #writeJson} 执行实际的响应写入</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>响应格式</h2>
  * <p>所有响应统一为 JSON 格式，包含 code、msg、data、traceId 四个字段：
  * <pre>{@code * {
  *   "code": 401,

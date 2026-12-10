@@ -29,7 +29,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>处理用户相关的消息，包括用户注册、登录、退出和信息更新等事件。
  *
- * <h2>设计说明</h2>
+ * <h2>消息标签</h2>
  * <ul>
  *   <li>{@link MqConstant#TAG_USER_REGISTER} - 用户注册消息</li>
  *   <li>{@link MqConstant#TAG_USER_LOGIN} - 用户登录消息</li>
@@ -46,7 +46,7 @@ import org.springframework.stereotype.Component;
  *   <li><b>用户后置处理</b>：注册欢迎消息、登录奖励、缓存清理等</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>一致性说明</h2>
  * <p>消息处理涉及的持久化和缓存操作在监听器返回前完成。监听器采用顺序消费模式，
  * 同一消息队列内按 RocketMQ 投递顺序处理；处理异常会向 RocketMQ 抛出并触发重消费，
  * 只有完整处理成功后才确认消息。</p>

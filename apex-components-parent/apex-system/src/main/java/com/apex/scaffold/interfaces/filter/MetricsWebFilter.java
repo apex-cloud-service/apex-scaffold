@@ -22,7 +22,7 @@ import reactor.core.publisher.SignalType;
  * <p>基于 Micrometer Timer 实现接口级响应时间监控，发布真实的 Prometheus 直方图桶，
  * 由 Grafana/PromQL 按查询窗口计算 P50/P95/P99，用于性能监控和告警触发。
  *
- * <h2>设计说明</h2>
+ * <h2>采集指标</h2>
  * <ul>
  *   <li><strong>apex.api.response.time</strong>：接口响应时间（Micrometer 按秒导出），
  *       包含 method（HTTP方法）、path（请求路径）、status（状态码）三个标签</li>
@@ -30,7 +30,7 @@ import reactor.core.publisher.SignalType;
  *       包含 method、path、status 三个标签</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>采集范围</h2>
  * <ul>
  *   <li>仅对 {@code /api} 开头的业务接口采集；{@code /actuator}、{@code /health} 及其他非业务路径跳过</li>
  *   <li>对 {@code /api} 开头的业务接口进行全量采集</li>

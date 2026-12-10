@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
  *   <li>查询和清理过期会话（定时任务）</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>单点登录：创建新会话并关联 SSO 令牌</li>
  *   <li>单点登出：通过 sessionIndex 撤销特定会话</li>
@@ -29,7 +29,7 @@ import reactor.core.publisher.Mono;
  *   <li>会话清理：定期清理过期会话释放存储</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>实现约定</h2>
  * <ul>
  *   <li>响应式编程：所有方法返回 Mono/Flux</li>
  *   <li>会话索引：sessionIndex 作为 SSO 会话的业务唯一标识</li>

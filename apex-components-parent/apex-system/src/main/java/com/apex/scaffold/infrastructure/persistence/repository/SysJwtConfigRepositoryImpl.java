@@ -25,14 +25,14 @@ import reactor.core.publisher.Mono;
  *   <li>JDBC 阻塞操作隔离到专用调度器</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>租户隔离</h2>
  * <ul>
  *   <li>所有查询自动过滤 {@code tenantId} 和 {@code deleted} 字段</li>
  *   <li>更新和删除操作依赖 MyBatis-Plus 租户拦截器校验</li>
  *   <li>查询时返回最新的一条配置记录</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>敏感字段处理</h2>
  * <ul>
  *   <li>敏感字段（secretKey、privateKey）在持久化前必须已加密</li>
  *   <li>查询结果中的敏感字段保持加密状态</li>

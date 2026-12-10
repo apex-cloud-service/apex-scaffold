@@ -19,7 +19,7 @@ import lombok.ToString;
  *   <li>保存错误信息：失败时记录异常堆栈和错误描述</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>执行状态</h2>
  * <ul>
  *   <li><strong>SUCCESS</strong>：代码生成成功，所有文件已写入</li>
  *   <li><strong>PARTIAL</strong>：部分文件写入失败，成功产物已发布并可按 ID 下载</li>
@@ -27,7 +27,7 @@ import lombok.ToString;
  *       文件写入失败等，详细错误记录在 {@link #errorMessage} 中</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>产物字段</h2>
  * <p>{@link #generatedFiles} 字段存储 JSON 数组格式的文件路径列表，示例：
  * <pre>{@code
  * [
@@ -37,7 +37,7 @@ import lombok.ToString;
  * ]
  * }</pre>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li><strong>审计追踪</strong>：记录谁在何时生成了哪些代码</li>
  *   <li><strong>问题排查</strong>：失败时查看错误信息定位问题</li>
@@ -45,7 +45,7 @@ import lombok.ToString;
  *   <li><strong>统计分析</strong>：统计生成频率、成功率等指标</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>生命周期</h2>
  * <ol>
  *   <li>创建：代码生成任务开始时创建历史记录，状态初始为待处理</li>
  *   <li>更新：生成完成后更新状态为 SUCCESS 或 FAILED，记录生成文件或错误信息</li>
@@ -53,7 +53,7 @@ import lombok.ToString;
  *   <li>删除：逻辑删除（deleted=1），不影响已生成的代码文件</li>
  * </ol>
  *
- * <h2>设计说明</h2>
+ * <h2>关联关系</h2>
  * <ul>
  *   <li>多对一：多条历史记录对应同一个生成配置（{@code GenConfigEntity}）</li>
  *   <li>多对一：多条历史记录对应同一个操作人（系统用户）</li>

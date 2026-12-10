@@ -29,26 +29,26 @@ import reactor.core.publisher.Mono;
  * <p>基于 Redis Sorted Set 滑动窗口算法实现 IP 级别的请求速率限制，
  * 并对持续无视 429 响应的客户端进行短时封禁。
  *
- * <h2>设计说明</h2>
+ * <h2>限流实现</h2>
  * <p>
  * 使用 Redis Sorted Set 存储每个 IP 在某一路径下的请求时间戳，
  * Key 格式为 {@code rate:ip:<ip>:<path>}，Member 为 UUID，Score 为时间戳。
  * 每次请求时清理窗口外旧数据，统计窗口内请求数，超过阈值则触发限流。
  * </p>
  *
- * <h2>设计说明</h2>
+ * <h2>违规计数口径</h2>
  * <p>
  * 只有真实触发速率上限的请求才计为违规。业务 404、空 User-Agent 和其他业务响应
  * 均不参与封禁判断，避免将资源不足、共享出口或客户端差异误判为攻击。
  * </p>
  *
- * <h2>设计说明</h2>
+ * <h2>封禁策略</h2>
  * <ul>
  *   <li>单次超限：返回 429，不立即封禁</li>
  *   <li>违规窗口内持续超限达到阈值：封禁 {@code blockDuration} 秒（默认 5 分钟）</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>白名单</h2>
  * <p>支持 CIDR 格式的 IP 白名单，白名单内的 IP 不受速率限制约束。</p>
  *
  * @author Apex Team
@@ -476,7 +476,7 @@ public class IpRateLimitWebFilter implements WebFilter {
      * 在代理场景下，仅依赖 IP 可能导致误判（多个用户共享同一出口 IP），
      * 通过加入 User-Agent 特征可以更精确地识别不同客户端。
      *
-     * <h2>设计说明</h2>
+     * <h2>空 User-Agent 处理</h2>
      * <ul>
      *   <li>若 User-Agent 为空：返回 {@code ip}</li>
      *   <li>若 User-Agent 不为空：返回 {@code ip:uaHash}，其中 uaHash 为 User-Agent 的哈希值</li>

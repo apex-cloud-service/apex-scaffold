@@ -19,7 +19,7 @@ import reactor.core.publisher.Mono;
  *   <li>多租户环境下的提供商隔离</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>登录页：查询租户下所有可用的 SSO 提供商</li>
  *   <li>SSO 配置：通过名称查找特定提供商配置</li>
@@ -27,7 +27,7 @@ import reactor.core.publisher.Mono;
  *   <li>回调处理：SSO 回调时根据名称定位提供商配置</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>支持的协议</h2>
  * <ul>
  *   <li>SAML 2.0：企业级单点登录协议</li>
  *   <li>OAuth 2.0 / OIDC：社交登录和企业 IdP</li>
@@ -35,7 +35,7 @@ import reactor.core.publisher.Mono;
  *   <li>CAS：中央认证服务</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>实现约定</h2>
  * <ul>
  *   <li>响应式编程：所有方法返回 Mono/Flux</li>
  *   <li>租户隔离：name + tenantId 唯一标识提供商</li>

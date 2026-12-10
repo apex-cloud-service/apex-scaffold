@@ -19,7 +19,7 @@ import lombok.ToString;
  *   <li>实现租户级别的安全策略隔离</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>密码策略字段</h2>
  * <p>通过组合以下规则提升密码安全性：
  * <ul>
  *   <li>{@link #passwordMinLength} - 最小长度要求</li>
@@ -36,7 +36,7 @@ import lombok.ToString;
  *   <li>高安全：长度≥12，大小写+数字+特殊字符</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>登录锁定</h2>
  * <p>防止暴力破解攻击的核心机制：
  * <ul>
  *   <li>累计登录失败次数，达到 {@link #maxLoginAttempts} 后触发锁定</li>
@@ -44,7 +44,7 @@ import lombok.ToString;
  *   <li>锁定解除后失败计数器重置</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>IP 访问控制</h2>
  * <p>通过白名单和黑名单实现精细的网络访问控制：
  * <ul>
  *   <li><strong>白名单</strong>（{@link #ipWhitelist}）：只允许列表中的 IP 访问，未列出则拒绝</li>
@@ -53,7 +53,7 @@ import lombok.ToString;
  *   <li>支持 IP 段表示（如 192.168.1.0/24）</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>典型配置</h2>
  * <p>每个租户可以配置独立的安全策略，满足不同组织的合规要求：
  * <ul>
  *   <li>金融机构：高强度密码、密码定期更换（90天）、严格 IP 控制</li>
@@ -61,7 +61,7 @@ import lombok.ToString;
  *   <li>公开服务：低强度密码、永久有效、无 IP 限制</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>参数建议</h2>
  * <ul>
  *   <li>密码最小长度建议不低于 8 位</li>
  *   <li>最大登录尝试次数通常为 3-5 次</li>

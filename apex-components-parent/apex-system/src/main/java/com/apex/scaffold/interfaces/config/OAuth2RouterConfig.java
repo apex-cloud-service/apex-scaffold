@@ -28,7 +28,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
  *   <li>通过函数式路由 {@link RouterFunction} 聚合多个 Handler，保持路由与业务解耦</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>端点清单</h2>
  * <ul>
  *   <li>GET/POST /oauth2/authorize - 授权端点（授权码模式）</li>
  *   <li>POST /oauth2/token - Token 端点（所有授权模式）</li>

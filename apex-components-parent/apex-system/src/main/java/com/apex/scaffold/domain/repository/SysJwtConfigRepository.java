@@ -16,7 +16,7 @@ import reactor.core.publisher.Mono;
  *   <li>支持单租户单配置或多配置场景</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>租户隔离</h2>
  * <p>所有查询和操作必须强制校验租户 ID，确保：
  * <ul>
  *   <li>每个租户只能访问自己的 JWT 配置</li>
@@ -24,7 +24,7 @@ import reactor.core.publisher.Mono;
  *   <li>跨租户 JWT 配置隔离</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>敏感字段处理</h2>
  * <ul>
  *   <li>敏感字段（secretKey、privateKey）在持久化前必须已加密</li>
  *   <li>查询结果中的敏感字段保持加密状态</li>

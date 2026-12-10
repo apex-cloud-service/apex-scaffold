@@ -26,7 +26,7 @@ import reactor.core.publisher.Mono;
  *   <li>isBlocked：检查两个用户之间是否存在拉黑关系</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>典型场景</h2>
  * <ul>
  *   <li>聊天过滤：发送消息前检查双方是否互相拉黑</li>
  *   <li>内容推荐：排除被拉黑用户的内容</li>

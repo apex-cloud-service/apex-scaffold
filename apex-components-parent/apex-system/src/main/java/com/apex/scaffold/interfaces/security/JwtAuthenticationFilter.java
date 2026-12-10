@@ -49,7 +49,7 @@ import reactor.util.function.Tuples;
  * <p>拦截请求，从请求头中提取JWT Token并进行认证，是Spring Security WebFlux安全体系的核心组件。
  * 同时集成了国际化支持，认证失败时的错误消息会根据客户端语言偏好自动切换。
  *
- * <h2>设计说明</h2>
+ * <h2>设计模式</h2>
  * <ul>
  *   <li><strong>责任链模式</strong>：实现 {@link WebFilter} 接口，在过滤器链中完成JWT认证逻辑</li>
  *   <li><strong>策略模式</strong>：根据请求路径判断是否为公开路径，应用不同的认证策略</li>
@@ -57,7 +57,7 @@ import reactor.util.function.Tuples;
  *       具体步骤由 {@code authenticateToken()}、{@code getUserAuthorities()} 等方法实现</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>职责范围</h2>
  * <ol>
  *   <li>{@link #filter(ServerWebExchange, WebFilterChain)}：入口方法，判断公开路径、提取Token、检查黑名单</li>
  *   <li>{@link #authenticateToken(ServerWebExchange, WebFilterChain, String)}：解析Token，处理异常</li>
@@ -67,14 +67,14 @@ import reactor.util.function.Tuples;
  *   <li>{@link #setAuthenticationContext(ServerWebExchange, WebFilterChain, UserEntity, List)}：创建认证信息并存入SecurityContext</li>
  * </ol>
  *
- * <h2>职责范围</h2>
+ * <h2>消息解析</h2>
  * <p>
  * 通过 {@link MessageUtils} 从 Reactor Context 中读取由
  * {@link com.apex.scaffold.interfaces.filter.LocaleWebFilter} 写入的 Locale，
  * 将认证错误消息翻译为客户端偏好的语言。
  * </p>
  *
- * <h2>设计说明</h2>
+ * <h2>缓存策略</h2>
  * <p>
  * 使用 Caffeine 本地缓存存储用户角色权限，TTL 60秒，避免频繁数据库查询。
  * 缓存键为 userId，值为 {@link List}&lt;{@link SimpleGrantedAuthority}&gt;。

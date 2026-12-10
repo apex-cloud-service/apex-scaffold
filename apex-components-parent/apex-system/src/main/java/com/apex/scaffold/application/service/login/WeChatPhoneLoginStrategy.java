@@ -20,14 +20,14 @@ import reactor.core.publisher.Mono;
  * 采用模板方法模式，只需实现 {@link #authenticate(LoginRequest)} 方法完成手机号认证，
  * 其余的用户查询/创建、JWT Token 生成等公共流程由基类统一处理。
  *
- * <h2>设计说明</h2>
+ * <h2>手机号获取</h2>
  * <ol>
  *   <li>使用手机号授权凭证(phoneCode)调用微信接口获取用户手机号</li>
  *   <li>本策略 {@link #authenticate(LoginRequest)} 调用微信API获取手机号</li>
  *   <li>基类 {@link AbstractPhoneLoginStrategy#login(LoginRequest)} 完成后续流程</li>
  * </ol>
  *
- * <h2>设计说明</h2>
+ * <h2>令牌复用</h2>
  * <p>用户登录后，若该用户已有存储的微信 access_token（通过微信授权码登录获取），
  * 则在 {@link #postAuthentication(UserEntity, LoginRequest)} 钩子中异步拉取微信用户信息
  * 并同步昵称、头像、性别、地区等字段。同步策略与 {@link WeChatCodeLoginStrategy} 一致：

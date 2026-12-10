@@ -19,7 +19,7 @@ import lombok.ToString;
  *   <li>实现租户级别的 JWT 配置隔离</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>签名算法</h2>
  * <ul>
  *   <li><strong>HS256</strong>：对称加密，使用 {@link #secretKey} 进行签名和验证，
  *       适用于单体应用或可信内部服务</li>
@@ -27,7 +27,7 @@ import lombok.ToString;
  *       {@link #publicKey} 验证，适用于分布式系统和第三方集成</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>敏感字段保护</h2>
  * <ul>
  *   <li>{@link #secretKey} 和 {@link #privateKey} 必须使用 AES 加密存储，密钥从环境变量读取</li>
  *   <li>禁止在日志、响应体或异常信息中输出明文密钥</li>
@@ -35,7 +35,7 @@ import lombok.ToString;
  *   <li>密钥强度应满足安全规范：HS256 密钥至少 256 位，RSA 私钥至少 2048 位</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>租户隔离</h2>
  * <p>每个租户可以配置独立的 JWT 签名策略，包括：
  * <ul>
  *   <li>独立的签发者标识</li>
@@ -43,7 +43,7 @@ import lombok.ToString;
  *   <li>独立的令牌有效期策略</li>
  * </ul>
  *
- * <h2>职责范围</h2>
+ * <h2>有效期建议</h2>
  * <ul>
  *   <li>访问令牌有效期通常为 15 分钟到 1 小时</li>
  *   <li>刷新令牌有效期通常为 7 天到 30 天</li>

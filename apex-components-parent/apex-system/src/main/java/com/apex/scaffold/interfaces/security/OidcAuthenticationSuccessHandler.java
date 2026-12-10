@@ -35,7 +35,7 @@ import reactor.core.publisher.Mono;
  *   <li>重定向到前端回调地址，携带 Token 和用户信息</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>认证流程</h2>
  * <pre>
  * 1. 用户通过 Keycloak 完成 OIDC 认证
  * 2. Spring Security OAuth2 Client 接收回调
@@ -47,14 +47,14 @@ import reactor.core.publisher.Mono;
  * 8. 重定向到前端 callback URL，携带 Token 参数
  * </pre>
  *
- * <h2>设计说明</h2>
+ * <h2>启用条件</h2>
  * <ul>
  *   <li>{@code keycloak.enabled=true} - 启用 Keycloak 集成</li>
  *   <li>{@code keycloak.user-sync-enabled=true} - 启用用户自动同步</li>
  *   <li>{@code keycloak.frontend-callback-url} - 前端回调地址</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>响应式实现</h2>
  * <p>完全基于 Reactor 响应式编程：
  * <ul>
  *   <li>使用 {@link Mono} 处理异步数据流</li>

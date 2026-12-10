@@ -20,13 +20,13 @@ import org.mapstruct.ReportingPolicy;
  *   <li>批量转换：支持实体列表到 DTO 列表的批量转换</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>映射规则</h2>
  * <ul>
  *   <li><strong>模板内容</strong>：支持 FreeMarker 语法的模板内容，转换时原样保留</li>
  *   <li><strong>忽略字段</strong>：Request → Entity 时，id、tenantId、createTime、updateTime、deleted、lockVersion 等字段由系统自动管理，不从请求中映射</li>
  * </ul>
  *
- * <h2>设计说明</h2>
+ * <h2>设计要点</h2>
  * <ul>
  *   <li>装配器模式（Assembler）：封装对象转换逻辑，隔离应用层与领域层的对象依赖</li>
  *   <li>MapStruct 编译期代码生成：避免运行时反射，提升性能</li>
