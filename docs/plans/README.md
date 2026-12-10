@@ -34,4 +34,5 @@
 | 2026-12-03 | 文档/脚本/配置与代码实现对齐并重生成测试报告（BE-083） | 已完成 | [2026-12-03-docs-config-code-alignment-plan.md](./2026-12-03-docs-config-code-alignment-plan.md) |
 | 2026-12-03 | 目录规划合规整改与链接可用性保障（BE-084） | 执行中 | [2026-12-03-docs-directory-compliance-plan.md](./2026-12-03-docs-directory-compliance-plan.md) |
 | 2026-12-05 | 项目交付合规评审与整改（BE-087） | 执行中 | [2026-12-05-delivery-compliance-plan.md](./2026-12-05-delivery-compliance-plan.md) |
+| 2026-12-10 | BE-064/074/076 复跑取证（从 `.zcode/plans` 迁入） | 已完成 | [2026-12-10-be064-be074-be076-rerun-plan.md](./2026-12-10-be064-be074-be076-rerun-plan.md) |
 - [2026-12-01 office 文档字符串租户隔离实施计划](2026-12-01-office-document-tenant-isolation.md) — BE-077：tenant_code 配对迁移、读写租户边界与升级回退口径。

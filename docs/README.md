@@ -42,6 +42,8 @@
 - [2026-12-09 待复核任务第三方复核取证](./reviews/2026-12-09-pending-review-third-party-verification.md) — 17 张待复核卡分层处置；BE-041 实测 8 条 doclint 回归（已修）、BE-060 门禁容忍阈值收紧（负向测试验证）。
 - [2026-12-09 剩余 9 张待复核卡静态产物核对](./reviews/2026-12-09-remaining-9-static-artifact-check.md) — 产物全存在、测试全绿，但运行期验收未复验，故不虚关。
 - [2026-12-09 非环境原因未完成项排查](./reviews/2026-12-09-non-environment-outstanding-items.md) — 5 项已修（含两个门禁扩展 212→270 与 60→85），255 文件标题重复登记 BE-097。
+- [2026-12-10 BE-064/074/076 复跑取证](./records/2026-12-10-be064-be074-be076-rerun-evidence.md) — 三卡均为「缺证据」非「缺环境」：basic 档真实启动、Seata/Keycloak/metrics-server 三组件实证。
+- [2026-12-10 BE-064/074/076 复跑计划](./plans/2026-12-10-be064-be074-be076-rerun-plan.md) — 三卡阻塞性质判定与复跑步骤（从 `.zcode/plans` 迁入，原位置留短指针）。
 - [2026-12-09 改写已部署迁移文件的事故与处置](./records/2026-12-09-incident-modified-applied-migration.md) — BE-095 V4 被改写致 Flyway checksum 漂移，已回退；治理规范新增「已发布迁移视为只读」。
 
 ## 📖 文档导航

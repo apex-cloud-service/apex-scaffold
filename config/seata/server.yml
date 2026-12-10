@@ -62,6 +62,15 @@ seata:
   # 存储：db 模式（与 compose 的 STORE_MODE=db 对齐）
   store:
     mode: db
+    # session / lock 也必须显式声明为 db（2026-12-10 实测缺陷）：
+    # Seata 2.x 的 SpringBootConfigurationProvider 会拼 `seata.store.<session|lock>.mode`
+    # 去取会话/锁存储实现；只写 `store.mode: db` 而省略这两段时，前缀解析得到空段，
+    # 启动报 `PropertyClass for prefix: [seata.store.db.] should not be null`
+    # （日志里表现为 `seata.store.db..vgroup-table` 双点），TC 无法进入 db 模式。
+    session:
+      mode: db
+    lock:
+      mode: db
     db:
       datasource: druid
       db-type: mysql

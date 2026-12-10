@@ -21,7 +21,7 @@
 | BE-038 | 端口补父资源标识 + `office_organization_mapping` 换算 | 换算逻辑存在于 `OfficeCalendarService` / `OfficeOrganizationSyncService` | **未复验**：真实链路需平台凭据（结论止于「appId 未配置」） |
 | BE-039 | `apex.office.platforms[*].base-url` 覆盖 | 基址优先读取逻辑存在于 `AbstractOfficeApiSupport`（注释明示 `base-url` 优先） | **未复验**：原卡「本地模拟平台端到端 6/6」需起模拟平台 |
 | BE-040 | office/auth 各装配 `AuditFieldFillHandler`，覆盖两套时间命名 | **两模块文件均存在**；auth 侧注释明确写覆盖 `createdAt`/`updatedAt` | 部分可验：office/auth 测试全绿；**「真实环境验证日历创建时间由填充器写入」未复验** |
-| BE-064 | PMD Java 21 字节码兼容 + 握手超时用例锁 JDBC 配置 | `MigrationJdbcTimeoutTest` 存在且随全量 verify 通过 | **未复验**：原卡自述「尚无 BE-064 任务专属集成提交及整包最终 R5」 |
+| BE-064 | PMD Java 21 字节码兼容 + 握手超时用例锁 JDBC 配置 | `ExampleDataSourceTimeoutTest`（**2026-12-10 更正**：此前误写为 `MigrationJdbcTimeoutTest`，后者 mtime 2026-10-22 早于 BE-064 基线，非本任务改动）存在且随全量 verify 通过 | **已复验**（2026-12-10）：测试 1/1 + spotless + pmd 全过，无 `Unsupported class file major version 65`；见[复跑取证](../records/2026-12-10-be064-be074-be076-rerun-evidence.md) |
 | BE-074 | 启动阻断 10 项修复（dynamic datasource 结构、R2dbc 排除、MailService `ObjectProvider` 等） | **逐项确认存在**：`application.yml` 的 `spring.datasource.dynamic.datasource.*` 结构、`application-basic.yml` 与主 yml 均排除 `R2dbcAutoConfiguration`、`MailService` 构造器为 `ObjectProvider<JavaMailSender>` | **未复验**：原卡多为「basic 档真实启动」结论 |
 | BE-076 | Seata TC（`config/seata/` 派生镜像 + 建表 SQL）、Keycloak 26、metrics-server | **三者产物均存在**：`config/seata/{Dockerfile,mysql-schema.sql,server.yml}`、compose `keycloak` profile、`k8s/metrics-server.yaml` | **未复验**：原卡「三组件全部实证可用」需起真实容器栈 |
 | BE-078 | auth V66 + system V92 迁移、时间 JSON 兼容 | **两迁移文件均存在**：`V66__normalize_auth_datetime_columns.sql`、`V92__drop_orphan_domain_tables.sql`；双库迁移测试在全量 verify 中通过 | **未复验**：原卡要求「真实网关联调」+ 前端 OAuth2 页签下线提示（前端不在本仓） |
