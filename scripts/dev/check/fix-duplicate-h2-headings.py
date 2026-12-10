@@ -272,6 +272,167 @@ TITLE_MAP = {
     "application/service/SysSsoAuditLogService.java": ["职责范围", "租户隔离", "操作类型"],
     "application/service/SysSsoProviderService.java": ["职责范围", "租户隔离", "适配器获取"],
     "application/service/SysSsoSessionService.java": ["职责范围", "租户隔离", "会话状态"],
+    # ── apex-system / infrastructure.persistence ────────────────────────
+    "infrastructure/persistence/converter/UserPoConverter.java": [
+        "映射策略", "职责范围", "实现方式", "限制"],
+    "infrastructure/persistence/mapper/DeptMapper.java": [
+        "表名", "继承方法", "自定义方法", "树形组装", "SQL 定义位置", "业务约束", "实现说明"],
+    "infrastructure/persistence/mapper/RoleMapper.java": [
+        "表名", "自定义方法", "SQL 定义位置", "业务约束", "实现说明"],
+    "infrastructure/persistence/mapper/SysDatasourceMapper.java": ["继承方法", "关键约束"],
+    "infrastructure/persistence/mapper/SysSsoAuditLogMapper.java": [
+        "表名", "操作类型", "用途", "继承方法", "职责范围"],
+    "infrastructure/persistence/mapper/SysSsoProviderMapper.java": [
+        "表名", "支持的协议", "继承方法", "职责范围", "继承方法（补充）"],
+    "infrastructure/persistence/mapper/SysSsoSessionMapper.java": [
+        "表名", "会话生命周期", "与 SSO 提供商的联动", "继承方法", "职责范围"],
+    "infrastructure/persistence/mapper/UserMapper.java": ["职责范围", "典型场景", "使用约束"],
+    "infrastructure/persistence/po/DeptPO.java": [
+        "表名", "典型场景", "数据权限口径", "继承方法", "职责范围"],
+    "infrastructure/persistence/po/OAuth2AuthorizationConsentPO.java": ["字段说明", "唯一性约束"],
+    "infrastructure/persistence/po/PermissionPO.java": [
+        "表名", "权限码格式", "权限类型", "继承方法", "职责范围"],
+    "infrastructure/persistence/po/RolePO.java": [
+        "表名", "角色编码格式", "数据权限类型", "继承方法", "职责范围"],
+    "infrastructure/persistence/po/SysDatasourcePO.java": [
+        "字段说明", "敏感字段保护", "唯一性约束", "职责范围"],
+    "infrastructure/persistence/po/SysSsoAuditLogPO.java": [
+        "字段说明", "操作类型", "用途", "审计字段", "留存策略"],
+    "infrastructure/persistence/po/SysSsoProviderPO.java": [
+        "字段说明", "支持的协议", "协议配置项", "典型场景", "敏感字段保护"],
+    "infrastructure/persistence/po/SysSsoSessionPO.java": [
+        "字段说明", "会话状态", "职责范围", "敏感字段保护", "唯一性约束"],
+    "infrastructure/persistence/po/UserPO.java": ["表名", "登录方式", "安全约束"],
+    "infrastructure/persistence/repository/BlacklistRepositoryImpl.java": ["职责范围", "典型场景"],
+    "infrastructure/persistence/repository/GenHistoryRepositoryImpl.java": ["职责范围", "典型场景"],
+    "infrastructure/persistence/repository/SysJwtConfigRepositoryImpl.java": [
+        "职责范围", "租户隔离", "敏感字段处理"],
+    # ── apex-system / interfaces.config ─────────────────────────────────
+    "interfaces/config/ApiVersionConfig.java": ["路径匹配规则", "版本控制方式", "方式对比"],
+    "interfaces/config/AsyncConfig.java": ["职责范围", "与 ThreadPoolConfig 的关系", "参数配置", "缩容说明"],
+    "interfaces/config/CoreModuleStartupLogger.java": [
+        "职责范围", "触发时机", "输出内容", "敏感信息保护", "使用示例", "扩展方式"],
+    "interfaces/config/CorsConfig.java": ["配置项", "空来源校验", "允许的请求头", "暴露的响应头", "说明"],
+    "interfaces/config/FeatureMatrixLogger.java": ["功能开关", "典型场景", "输出矩阵"],
+    "interfaces/config/I18nConfig.java": ["职责范围", "支持的语言", "MessageSource 参数", "校验器集成", "扩展方式"],
+    "interfaces/config/KeycloakConfig.java": ["配置项", "Bean 说明", "使用示例"],
+    "interfaces/config/KeycloakRouterConfig.java": ["职责范围", "路由清单", "启用条件", "说明"],
+    "interfaces/config/MetricsConfig.java": [
+        "职责范围", "刷新间隔", "指标清单", "阻塞隔离", "黑名单扫描", "阻塞池采集"],
+    "interfaces/config/NettyConfig.java": ["网络优化", "超时策略", "连接策略"],
+    "interfaces/config/OAuth2RouterConfig.java": ["职责范围", "端点清单"],
+    "interfaces/config/SecurityConfig.java": [
+        "职责范围", "功能开关", "错误映射", "实现模式", "公开路径"],
+    "interfaces/config/SentinelConfig.java": [
+        "规则类型", "流控规则", "熔断规则", "系统保护规则", "兼容性说明", "异常处理"],
+    "interfaces/config/SentinelDynamicRulesLoader.java": [
+        "设计要点", "规则文件格式", "配置项", "加载顺序"],
+    "interfaces/config/SentinelNacosDataSourceConfig.java": [
+        "与静态规则的关系", "配置项", "规则格式"],
+    "interfaces/config/SentinelRuleFileWatcher.java": [
+        "监听机制", "关注的事件", "典型场景", "失败处理", "限制"],
+    "interfaces/config/ThreadPoolConfig.java": [
+        "设计模式", "与 AsyncConfig 的关系", "线程安全", "队列策略", "拒绝策略"],
+    # ── apex-system / domain.model ──────────────────────────────────────
+    "domain/model/entity/SysJwtConfigEntity.java": [
+        "职责范围", "签名算法", "敏感字段保护", "租户隔离", "有效期建议"],
+    "domain/model/entity/SysSecurityPolicyEntity.java": [
+        "职责范围", "密码策略字段", "登录锁定", "IP 访问控制", "典型配置", "参数建议"],
+    "domain/model/entity/SysSessionConfigEntity.java": [
+        "职责范围", "并发控制", "记住我", "参数建议", "设计说明"],
+    "domain/model/generator/DbType.java": ["支持的数据库", "使用场景"],
+    "domain/model/generator/GenArtifactEntity.java": ["产物状态", "路径安全"],
+    "domain/model/generator/GenConfigEntity.java": [
+        "职责范围", "核心字段", "安全约束", "生命周期", "关联关系"],
+    "domain/model/generator/GenDatasourceEntity.java": [
+        "职责范围", "安全约束", "生命周期", "关联关系"],
+    "domain/model/generator/GenHistoryEntity.java": [
+        "职责范围", "执行状态", "产物字段", "典型场景", "生命周期", "关联关系"],
+    "domain/model/generator/GenTemplateEntity.java": [
+        "职责范围", "模板类型", "支持的变量", "内置与自定义", "生命周期", "关联关系"],
+    "domain/model/sso/SsoProtocolType.java": ["支持的协议", "协议说明", "使用场景"],
+    "domain/model/sso/SsoSessionStatus.java": ["状态说明", "状态流转", "使用场景"],
+    "domain/model/system/SysDatasource.java": ["职责范围", "安全约束", "生命周期"],
+    # ── apex-system / domain.repository ─────────────────────────────────
+    "domain/repository/GenHistoryRepository.java": ["职责范围", "典型场景"],
+    "domain/repository/SysDatasourceRepository.java": ["职责范围", "租户隔离", "加密边界"],
+    "domain/repository/SysJwtConfigRepository.java": ["职责范围", "租户隔离", "敏感字段处理"],
+    "domain/repository/SysSecurityPolicyRepository.java": ["职责范围", "租户隔离", "业务约束"],
+    "domain/repository/SysSessionConfigRepository.java": ["职责范围", "租户隔离", "业务约束"],
+    "domain/repository/SysSsoAuditLogRepository.java": ["职责范围", "典型场景", "实现约定"],
+    "domain/repository/SysSsoProviderRepository.java": [
+        "职责范围", "典型场景", "支持的协议", "实现约定"],
+    "domain/repository/SysSsoSessionRepository.java": ["职责范围", "典型场景", "实现约定"],
+    # ── apex-system / application.service.login 策略 ────────────────────
+    "application/service/login/ChuanglanPhoneLoginStrategy.java": ["登录流程", "失败处理"],
+    "application/service/login/ChuanglanSmsLoginStrategy.java": ["登录流程", "验证码校验"],
+    "application/service/login/LoginStrategy.java": ["实现约定", "现有实现"],
+    "application/service/login/LoginStrategyProvider.java": ["注册机制", "初始化流程"],
+    "application/service/login/PasswordLoginStrategy.java": ["认证流程", "安全约束"],
+    "application/service/login/SmsLoginStrategy.java": ["登录流程", "验证码规则"],
+    "application/service/login/WeChatMiniProgramLoginStrategy.java": ["用户匹配顺序", "配置依赖"],
+    "application/service/login/WeChatMpAuthLoginStrategy.java": [
+        "用户匹配顺序", "state 校验", "配置依赖"],
+    "application/service/login/WeChatPhoneLoginStrategy.java": ["手机号获取", "令牌复用"],
+    # ── apex-system / interfaces.filter ─────────────────────────────────
+    "interfaces/filter/ApiGatewayFilter.java": ["职责范围", "指标定义", "实现方式"],
+    "interfaces/filter/GlobalGuardWebFilter.java": [
+        "职责范围", "执行顺序", "存储结构", "阻塞隔离"],
+    "interfaces/filter/GlobalResponseTimeoutWebFilter.java": ["设计目标", "生效条件", "执行顺序"],
+    "interfaces/filter/IpRateLimitWebFilter.java": [
+        "限流实现", "违规计数口径", "封禁策略", "白名单", "空 User-Agent 处理"],
+    "interfaces/filter/LocaleWebFilter.java": [
+        "与 Spring MVC 的区别", "支持的语言", "解析流程", "执行顺序"],
+    "interfaces/filter/MetricsWebFilter.java": ["采集指标", "采集范围", "使用示例"],
+    "interfaces/filter/ScanTrafficGuardProperties.java": ["配置项", "匹配规则"],
+    "interfaces/filter/ScanTrafficGuardWebFilter.java": [
+        "职责范围", "拦截时机", "实现方式", "路径模式"],
+    "interfaces/filter/TraceFilter.java": ["职责范围", "响应式适配", "说明"],
+    # ── apex-system / application.dto ───────────────────────────────────
+    "application/dto/AccountDeletionRequest.java": ["使用流程", "安全约束", "请求示例"],
+    "application/dto/LoginRequest.java": ["字段校验", "请求示例", "安全说明"],
+    "application/dto/RoleRequest.java": ["使用场景", "角色编码格式", "状态取值", "请求示例"],
+    "application/dto/admin/AuditLogDTO.java": ["典型场景", "记录的操作类型"],
+    "application/dto/admin/DataSourceMetricsResponse.java": [
+        "指标构成", "健康判断", "告警阈值", "使用场景"],
+    "application/dto/admin/DataSourceRequest.java": [
+        "使用场景", "字段说明", "参数建议", "安全约束"],
+    "application/dto/admin/DataSourceResponse.java": [
+        "脱敏规则", "状态取值", "字段说明", "使用场景"],
+    # ── apex-system / interfaces.aspect ────────────────────────────────
+    "interfaces/aspect/AntiReplayAspect.java": [
+        "校验流程", "响应式兼容", "存储结构", "Nonce 路径", "使用示例"],
+    "interfaces/aspect/AutoRetryAspect.java": ["配置项", "适用范围", "实现说明"],
+    "interfaces/aspect/HotSpotRateLimitAspect.java": [
+        "限流流程", "Redisson 实现", "线程安全性"],
+    "interfaces/aspect/IdempotentApiAspect.java": ["幂等键结构", "并发保护", "端点兼容"],
+    "interfaces/aspect/OptimisticLockRetryAspect.java": ["重试策略", "触发条件"],
+    # ── apex-system / application.assembler ───────────────────────────
+    "application/assembler/GenConfigAssembler.java": ["职责范围", "映射规则", "设计要点"],
+    "application/assembler/GenDatasourceAssembler.java": ["职责范围", "映射规则", "设计要点"],
+    "application/assembler/GenTemplateAssembler.java": ["职责范围", "映射规则", "设计要点"],
+    # ── apex-system / interfaces.security ─────────────────────────────
+    "interfaces/security/JwtAuthenticationFilter.java": [
+        "设计模式", "职责范围", "消息解析", "缓存策略"],
+    "interfaces/security/OAuth2ResourceServerFilter.java": ["认证流程", "权限映射"],
+    "interfaces/security/OidcAuthenticationSuccessHandler.java": [
+        "职责范围", "认证流程", "启用条件", "响应式实现"],
+    # ── apex-system / interfaces.exception ────────────────────────────
+    "interfaces/exception/DegradeFallbackService.java": ["降级策略", "快照保存", "写入节流"],
+    "interfaces/exception/GlobalExceptionHandler.java": ["异常映射", "实现模式"],
+    "interfaces/exception/SentinelExceptionHandler.java": [
+        "异常映射表", "降级策略", "消息解析"],
+    # ── apex-system / 其余单文件包 ────────────────────────────────────
+    "application/job/CronExpression.java": ["字段取值", "周字段约定", "解析实现"],
+    "application/job/SearchIndexReconciliationJob.java": ["执行时机", "对账范围", "启用开关"],
+    "application/listener/ResourceIndexEventListener.java": ["执行方式", "事件映射"],
+    "application/support/sso/SamlProtocolAdapter.java": [
+        "登录流程", "登出流程", "SAML 配置项", "实现要点"],
+    "application/event/JwtConfigUpdatedEvent.java": ["触发场景", "订阅方行为"],
+    "infrastructure/mq/listener/UserMessageListener.java": ["消息标签", "职责范围", "一致性说明"],
+    "interfaces/util/ResponseUtil.java": ["职责范围", "实现模式", "响应格式"],
+    "interfaces/service/KeycloakUserSyncService.java": [
+        "职责范围", "同步规则", "阻塞隔离", "典型场景"],
 }
 
 
