@@ -1,12 +1,12 @@
-# 02 · apex 后端现状（2026-12-07）
+# 02 · apex 后端现状（2026-12-10）
 
-> 采集：2026-12-07，来源为源码实测 + 方案 §1 评审结论 + 各批测试报告。数字会漂移，**结论比数字寿命长**。
+> 采集：2026-12-10，来源为源码实测 + 方案 §1 评审结论 + 各批测试报告。数字会漂移，**结论比数字寿命长**。
 
 ## 1. 形态
 
 - **API 网关 + 六业务服务 + 只读查询聚合 + 任务代理 + 可选脱敏 + 可选知识库**，另有组合部署档 `apex-boot-all`：**13 个启动入口（12 个部署单元 + 组合档）**；Maven 根直接聚合 7 组、递归 44 个模块、含根 45 个 reactor 项目（2026-11-14 两级布局：37 个叶子已物理移入分组父目录）。
 - 业务代码以**库**形式复用（`apex-system` / `apex-auth` / `apex-workflow` / `apex-file` / `apex-office` / `apex-integration` / `apex-knowledge`），运行模块只做启动与装配；C7 起业务库自带 `AutoConfiguration.imports` 组件入口。
-- 规模：主源码 **2261** 个 Java 文件，测试类 **772** 个（`src/test/**/*Test.java`；`src/test` 下全部 Java 为 806 个，含测试支撑类），迁移 **288** 个（MySQL 144 + PG 144；office 最高 V11、system V92、auth V66、knowledge V2）。
+- 规模：主源码 **2261** 个 Java 文件，测试类 **773** 个（`src/test/**/*Test.java`；`src/test` 下全部 Java 为 807 个，含测试支撑类），迁移 **292** 个（MySQL 146 + PG 146；office 最高 V11、system V92、auth V66、knowledge V2、**integration V4**、**gateway V1**）。
 - `apex-system` 仍是**四层合一巨库**（interfaces/application/domain/infrastructure 同包，873 个主源码文件），是当前最大结构债（C4/D07 已裁决维持现状）。
 
 ## 2. 分层约束（ArchUnit 有门禁）
@@ -47,7 +47,7 @@ interfaces → application → domain ← infrastructure
 
 ## 5. 网关能力（已落地）
 
-限流（Redis 令牌桶）、路由级熔断 + 统一 fallback、灰度标签负载均衡、结构化访问日志（可选 `apex_gateway` 库）、JWT 验签（含 JWKS 拉取）、`/internal/**` 对外 403。
+限流（Redis 令牌桶）、路由级熔断 + 统一 fallback、灰度标签负载均衡、结构化访问日志（可选 `apex_gateway` 库）、JWT 验签（含 JWKS 拉取）、`/internal/**` 对外 403。访问日志表自 2026-12-08（BE-088）起由**网关自有 Flyway 迁移链**管理（`apex-services-bom/apex-gateway/src/main/resources/db/migration` 的 `V1__create_gateway_access_log`，配置用 `spring.flyway.url` 直连、不依赖 DataSource；此前由 system `V60` 建在 `apex_system` 库，与默认 `apex_gateway` 不一致）。
 
 ## 6. 消息 / 事件 / 存储
 
