@@ -1,6 +1,6 @@
 # 01 · 项目地图
 
-> 采集：**2026-12-10**（源码 + `pom.xml` + `git log` 实测）。回答「有几个项目、怎么连、东西在哪」。
+> 采集：**2026-12-11**（源码 + `pom.xml` + `git log` 实测）。回答「有几个项目、怎么连、东西在哪」。
 
 ## 1. 三个活跃仓库
 
@@ -51,7 +51,7 @@
 | `apex-masking-service` | `MaskingServiceApplication` | 8096 | 无 | — | — |
 | `apex-boot-all` | `BootAllApplication` | 缺省 8080（未覆写） | 单进程连多库 | 复用各组件迁移 | — |
 
-> 合计 **MySQL 146 + PostgreSQL 146 = 292 个已跟踪迁移**（12-10 实测；11-14 起增 system V91 知识库菜单种子与 knowledge V1，11-15～11-16 增 auth V65 与 knowledge V2，12-01～12-02 增 system V92、auth V66、office V11，12-08 增 integration **V4** 与网关 **V1**，均双方言配对）；其中 `apex-integration` 的 V1–V4、`apex-gateway` 的 V1 已入库跟踪。网关自 12-08（BE-088）起自带迁移链（`sys_gateway_access_log` 由 system V60 改归 `apex_gateway` 库），与「一个可部署服务 = 一个数据库 = 一条迁移链」一致。
+> 合计 **MySQL 146 + PostgreSQL 146 = 292 个已跟踪迁移**（12-11 实测；11-14 起增 system V91 知识库菜单种子与 knowledge V1，11-15～11-16 增 auth V65 与 knowledge V2，12-01～12-02 增 system V92、auth V66、office V11，12-08 增 integration **V4** 与网关 **V1**，均双方言配对）；其中 `apex-integration` 的 V1–V4、`apex-gateway` 的 V1 已入库跟踪。网关自 12-08（BE-088）起自带迁移链（`sys_gateway_access_log` 由 system V60 改归 `apex_gateway` 库），与「一个可部署服务 = 一个数据库 = 一条迁移链」一致。
 > 迁移**必须留在自己服务/业务库**的 `src/main/resources/db/migration/{mysql,postgresql}`，双方言齐备；跨服务加迁移会破坏 Flyway 历史。11-14 两级布局后模块目录带分组父目录，`maintain.py` 的迁移键相应变为 `分组/模块`（如 `apex-components-parent/apex-system`）。
 
 ## 4. 模块地图（根直接聚合 7 组、递归 44 个模块、含根 45 个 reactor 项目，2026-11-14）
@@ -80,7 +80,7 @@ Maven 结构：根 POM 直接聚合 `apex-shared-parent`(9) / `apex-components-p
 
 **`apex-system` 仍是四层合一巨库**（`interfaces`/`application`/`domain`/`infrastructure` 同包，Java 包名 `com.apex.scaffold.*`）。方案 D07/C4 决定将 interfaces 层迁往 `apex-system-service`，**尚未执行**。
 
-## 5. 文档入口（按用途；`docs/` 下共 877 个 Markdown，含各期报告；其中 876 个已入 Git 跟踪）
+## 5. 文档入口（按用途；`docs/` 下共 **878** 个 Markdown，含各期报告；其中 **877** 个已入 Git 跟踪，差 1 为当日新增的 12-11 日报；2026-12-11 实测）
 
 | 想知道 | 去哪 |
 | --- | --- |
