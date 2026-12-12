@@ -1,4 +1,6 @@
-# 2026-12-10 BE-064 / BE-074 / BE-076 复跑取证与关闭
+# 2026-12-10 BE-064 / BE-074 / BE-076 复跑取证
+
+> 本文记录 12-10 执行者的复跑，不能充当独立终审。历史补验与本轮独立判断分列在[12-11 验收复核](./2026-12-11-be098-acceptance-review.md)。
 
 ## 1. 背景
 
@@ -25,8 +27,7 @@
 - `4a0d6782` 已在 `dev`/`test`/`master` 三支且已推送，重写需 `push -f`，被 §5.2 与 AGENTS 明令禁止，且会破坏所有下游克隆；
 - 把两个文件原样再 commit 一次 diff 为空，不构成「代码提交」，也没有治理意义。
 
-**采用 BE-044 先例的合规路径**：以「blob 级证据 + 治理收尾提交」替代任务专属代码提交
-（BE-044 由 `43e33baf`（`Refs: BE-044`）+ `8d8dc31c` 收口，并明确 `4a0d6782` 不作为任务级集成依据）。
+**治理更正（12-11）**：BE-044 有任务级代码提交 `43e33baf`，不是仅靠文档替代代码提交的先例。`4a0d6782` 的 POM blob 为 `23a09d56`；上表的 `ce7446c6` 是后续受审基线的 POM blob。两文件限定范围的 stable patch-id 为 `8a9f4f107b02b12315686a98bb018e90a8e4ef1d`，可核验改动与回滚边界，**不能豁免任务级集成要求**。
 
 ### 2.2 本轮复跑证据
 
@@ -57,14 +58,16 @@ $ mvnd -B -pl :apex-auth-service pmd:check   # 统计 "Unsupported class file ma
 
 | # | 修复项 | 证据 |
 | --- | --- | --- |
-| ① | 数据源改 `spring.datasource.dynamic.datasource.master.*` | `apex-system-service/application.yml:201-215` |
+| ① | 数据源改 `spring.datasource.dynamic.datasource.master.*` | `apex-services-bom/apex-system-service/src/main/resources/application.yml` |
+| ② | prod 的 master、slave 均声明 `driver-class-name` | `apex-components-parent/apex-system/src/main/resources/application-prod.yml:122`、`:191` |
 | ③ | 排除 `R2dbcAutoConfiguration` / `R2dbcTransactionManagerAutoConfiguration` | `application.yml:188`、`application-basic.yml:40-41` |
 | ④ | `MailService` 改 `ObjectProvider<JavaMailSender>` | `MailService.java:48` |
 | ⑤ | basic 档排除 `RocketMQAutoConfiguration` | `application-basic.yml:42` |
 | ⑥ | `LocalCacheService` 改 `ObjectProvider<CaffeineCacheManager>` | `LocalCacheService.java` |
-| ⑦ | `apex.features.cache` 条件守卫 | cache 模块 2 处 |
+| ⑦ | `apex.features.cache` 条件守卫 | 缓存库 `CacheConsistencyService`、`MultiLevelCacheService`、`CacheServiceImpl` 三个服务 |
 | ⑧ | basic `cache: true`（原 false 与注释矛盾） | `application-basic.yml:58` + 修复理由注释 50-57 行 |
-| ⑨ | Nacos 三开关默认 false | `application.yml:252-259` |
+| ⑨ | Nacos config/discovery/register 三个 `enabled` 默认 false | `application.yml:252-259`；只验证开关，不宣称 namespace 缺省一致：主配置 config 为 `public`、discovery 为 `dev`，bootstrap 两者均为 `public` |
+| ⑩ | prod 的 exclude 列表也包含两个 R2DBC 自动配置 | `apex-components-parent/apex-system/src/main/resources/application-prod.yml:278-279`（与②均为 12-11 源码核对，不计作 12-10 运行断言） |
 
 ### 3.2 真实启动复跑（本轮首次端到端）
 
@@ -89,7 +92,9 @@ SECURITY_ENCRYPTION_KEY=$APEX_DATA_ENCRYPTION_KEY      # Token 加密，复用�
 2026-12-10 21:30:13 INFO SystemServiceApplication - Started SystemServiceApplication in 52.283 seconds
 ```
 
-**断言结果**：
+**12-11 原始日志勘误**：12-10 空库迁至 V92 的尝试在 `apex-system-service.log:2092` 启动失败；随后成功实例在 2317 行读到**已有 V92**，实际业务/管理端口为 54910/8083。下表是这两次观测的汇总，不能作为同一进程完成迁移并通过 HTTP 探针的证据。11-30 basic 的三探针为交接摘要，原日志能配对的另三组探针属于 prod/enterprise 实例，不可借用。
+
+**分次观测**：
 
 | 断言 | 期望 | 实测 |
 | --- | --- | --- |
@@ -119,7 +124,7 @@ Seata 2.x 的 `SpringBootConfigurationProvider` 会拼 `seata.store.<session|loc
 | 建表 | `global_table` / `branch_table` / `lock_table` / `distributed_lock` 四表建成 |
 | 控制台 | `console7091=200` |
 | RPC | `Server started, service listen port: 8091` |
-| **JDBC 通路** | `SELECT COUNT(*) FROM distributed_lock` → **7 行**（TC 运行期实际写入的锁记录） |
+| **JDBC 通路** | `SELECT COUNT(*) FROM distributed_lock` → **7 行**；建表脚本本身预置四个锁键，不能表述为「7 行均由运行中的 TC 新写入」。启动证据与计数分开记录 |
 
 ### 4.2 Keycloak 26.0.7（MySQL 作 KC_DB）
 
@@ -141,26 +146,26 @@ Seata 2.x 的 `SpringBootConfigurationProvider` 会拼 `seata.store.<session|loc
 | Pod | **1/1 Running，0 重启** |
 | APIService | `v1beta1.metrics.k8s.io` Available = **True** |
 | `kubectl top nodes` | **可用**：`orbstack  96m(4%)  498Mi(12%)` |
-| 附加 | `check-k8s-cluster.sh --dry-run-only`：集群可达 + namespace 存在 + 原生清单 4 文件 server dry-run 通过（helm 未装跳过） |
+| 附加 | 当轮脚本报告集群可达、namespace 存在，Helm 未装而跳过。旧版原生清单检查会吞退出码；不能用它的“4 个文件通过”作为四份清单均获 apiserver 接受的证据（12-11 BE-101 勘误）。不影响上面各项直接观测 |
 
 验证后已 `kubectl delete -f` 清理资源并 `orb stop k8s` 恢复环境。
 
 ## 5. 三卡状态结论
 
+> 下表是 12-10 执行者对当次复跑的摘要，不是独立关卡结论。可定位的证据、被撤回的推断和最终待办以 [12-11 独立复核交接](./2026-12-11-be098-acceptance-review.md) 为准。
+
 | 卡 | 阻塞性质判定 | 本轮处置 |
 | --- | --- | --- |
 | BE-064 | **流程**（技术内容已 100% 在库且被门禁覆盖；缺任务专属提交与 R5） | 补 blob 级证据链 + 治理收尾提交；**不重写历史** |
-| BE-074 | **流程 + 取证**（10 项修复在库，缺真实启动证据） | basic 档真实启动通过，7 项断言全部满足 |
+| BE-074 | **流程 + 取证**（十项源码可定位，运行范围须按实例辨别） | basic 档有成功启动记录；不能把不同进程的迁移和就绪，或其他 profile 的探针，拼为同一实例七项验收 |
 | BE-076 | **流程 + 取证**（三组件产物齐备，缺运行实证） | 三组件全部实证；顺带修复 `server.yml` 缺 session/lock mode |
 
 **三张卡均无「因缺外部环境而无法完成」的成分。**
 
 ## 6. 未验证项与复核状态
 
-- **独立 R5 复核未完成**：本轮为执行者自查。按 §4.9/§4.10，关闭需 R5 对最终范围出具 `APPROVE`；
-  三张卡状态标为「已完成（执行证据已补齐，待 R5 终审）」，**不代表已通过独立复核**。
-- **BE-064 历史混提不可拆**：`4a0d6782` 已推送三支，按治理禁止历史重写，故以证据链替代任务专属提交。
-  若业主坚持要独立代码提交，需接受空提交（`--allow-empty`），本轮未做——语义上不构成代码提交。
+- 12-10 只有执行者自查。把卡标为「已完成（待 R5）」不符合治理关闭条件；不能以状态栏替代整包复核。关于 BE-064，11-24 已有[覆盖两个文件的独立结论](./2026-11-23-be064-build-gate-repair.md#2026-11-24-独立-r5-复核整包-be-064-diff)，不是从未做过 R5。
+- `4a0d6782` 是包含多项工作的历史提交，不重写，也不使用空提交假装拆分出 BE-064。任务的技术结论与是否具备合规集成提交分别判定。
 - **BE-074 仅验证 basic 档**：prod/enterprise 档需 Nacos + RocketMQ，本轮未验。
 - **BE-076 Keycloak 仅验 master realm**：未创建业务 realm `apex` 及 realm 内管理员（`init-realm.sh` 可做，本轮未跑）。
   BE-076 记录中的「缺陷⑰ realm 双重用途」结论未被本轮复现或推翻。
@@ -170,9 +175,7 @@ Seata 2.x 的 `SpringBootConfigurationProvider` 会拼 `seata.store.<session|loc
 
 ## 7. 回滚方式
 
-本轮**未改任何生产代码、POM、迁移脚本**，唯一代码类改动是 `config/seata/server.yml` 补
-`session.mode`/`lock.mode` 两段（Seata TC 配置，不进业务运行期）。回滚：`git revert <本笔提交>`。
-复跑所起的容器与 K8s 资源均已清理，无需回滚。
+12-10 唯一配置变更是 `376fc4ca` 中 `config/seata/server.yml` 的 session/lock 存储模式；未改生产 Java、POM 或迁移。该提交还含三卡治理文档，不能为回退 Seata 配置而整笔撤销。12-11 在 `7b003c32` 只作检查：`git diff 376fc4ca^ 376fc4ca -- config/seata/server.yml | git apply --reverse --check` 退出 0。实际回滚须以单独修正提交保留其他任务成果，未执行。临时容器与 K8s 资源已清理。
 
 ## 8. 相关
 

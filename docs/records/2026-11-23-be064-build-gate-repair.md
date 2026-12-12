@@ -62,3 +62,19 @@ BE-060 的独立 R5 在复核 SpringDoc 门禁时发现该脚本本身有两类�
 - 缺注解分支存在 macOS bash 3.2 多字节变量名崩溃（`$module_root` 后接全角括号），失败时丢失诊断。
 
 修复与实测见 [BE-060 记录](./2026-11-22-handler-annotation-completion.md#2026-11-24-独立-r5-复核reject与门禁修复)。本次仅收紧门禁、未放宽任何阈值或豁免。
+
+## 2026-12-11 任务级归属复核
+
+`dev@7b003c32` 的独立终审认可两个文件的技术改动，但对**治理关闭**给出 `REJECT`。`4a0d6782` 是 205 文件混提；该提交 POM 的 blob 为 `23a09d56`，受审 HEAD 的 POM 为 `ce7446c6`，握手测试在两者均为 `374e124c`。下面两条只读检查分别得到 `8a9f4f107b02b12315686a98bb018e90a8e4ef1d`、退出 0：
+
+```bash
+test_file=apex-applications-parent/apex-example/src/test/java/com/apex/example/integration/ExampleDataSourceTimeoutTest.java
+git diff 90a2f783..4a0d6782 -- pom.xml "$test_file" | git patch-id --stable
+git diff 4a0d6782^ 4a0d6782 -- pom.xml "$test_file" | git apply --reverse --check
+```
+
+它们证明两处历史增量可单独定位，不证明已经存在任务专属集成提交。BE-044 的确有独立代码提交，不能援引作豁免。是否接受历史集成例外需项目责任人裁决；本轮未撤回 POM、未整笔回滚、未创建空提交。见[后续交接](./2026-12-11-be098-acceptance-review.md)。
+
+### 委托处理口径（2026-12-11，工作区）
+
+业主对“两文件历史归属”问题的原话是“根据项目实现情况，选择合适的方案处理，不能影响功能的正常使用”；另明确只改工作区。R0 因此选择**仅认领两个路径的历史增量**：以上 patch-id 再核一致，逆补丁只做 `--check`、退出 0。原 205 文件混提原样保留，不将授权解释为豁免其他 203 个文件或许可创建专属提交。此裁决已由独立 R5 复核为 `APPROVE`（无必修项）：复算 patch-id 一致、逆向 `--check` 退出 0，POM 与握手测试对 `7b003c32` 均无变化。批准仅覆盖本卡限定归属的工作区交接；记录未集成，不能据此正式关卡。

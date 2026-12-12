@@ -39,7 +39,7 @@
 | 2026-12-02 | all-projects | CI 红基线修复 | [2026-12-02-all-projects-daily-report.md](./2026-12-02-all-projects-daily-report.md) |
 | 2026-12-07 | all-projects | 集成域 403 根因收敛 | [2026-12-07-all-projects-daily-report.md](./2026-12-07-all-projects-daily-report.md) |
 | 2026-12-10 | all-projects | 注释标题全仓清零 | [2026-12-10-all-projects-daily-report.md](./2026-12-10-all-projects-daily-report.md) |
-| 2026-12-11 | all-projects | 测试时序缺陷收敛 | [2026-12-11-all-projects-daily-report.md](./2026-12-11-all-projects-daily-report.md) |
+| 2026-12-11 | all-projects | 全量门禁取证与验收复核 | [2026-12-11-all-projects-daily-report.md](./2026-12-11-all-projects-daily-report.md) |
 
 ## 生成与补写约定
 

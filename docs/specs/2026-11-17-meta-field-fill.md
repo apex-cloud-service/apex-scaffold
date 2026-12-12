@@ -43,10 +43,8 @@ BE-039 端到端验证暴露：`apex-office` 与 `apex-auth` 的 PO 使用了
 
 - handler 采用与共享 `MyMetaObjectHandler` 相同的 strict 语义（仅填 null 值）：
   业务代码已显式赋值的时间不会被覆盖。
-- 只填 `createTime`/`updateTime` 两个属性；`version`/`deleted` 在 office/auth 的
-  PO 中无 fill 注解且类型混用（Integer/Boolean），不纳入填充，维持现状。
-- auth 的时间列名为 `created_at`/`updated_at`（属性名 `createTime`/`updateTime`），
-  由既有 `@TableField` 的列名映射完成，handler 无需感知列名。
+- office 的日历、文档 PO 使用 `createTime`/`updateTime`，审批等 PO 使用 `createdAt`/`updatedAt`；填充器按存在的属性填值。auth 的 `MfaConfigPO`、`TotpPO` 使用 **`createdAt`/`updatedAt`**，对应 `created_at`/`updated_at`。两侧更新时只补更新时间，不覆盖已有值。
+- `version`/`deleted` 不属于时间填充范围。
 - 两服务扫描 `com.apex.scaffold.office` / `com.apex.scaffold.auth`，新类位于各自
   组件包内，天然被扫描，无需改服务启动类。
 
@@ -56,8 +54,7 @@ BE-039 端到端验证暴露：`apex-office` 与 `apex-auth` 的 PO 使用了
 
 ## 6. 验收标准
 
-1. 单元用例：insertFill/updateFill 对 null 的 createTime/updateTime 填充时间值；
-   已有值不被覆盖。
+1. 单元用例：按 §4 的实际 PO 属性名验证插入时填充两列、更新时只填更新时间；已有值不被覆盖。
 2. 移除 `OfficeCalendarService` 临时赋值后，经真实网关创建日历事件成功，且库中
    `create_time/update_time` 非空（证明填充器在运行服务内生效）。
 3. `:apex-office`、`:apex-auth`、`:apex-office-service`、`:apex-auth-service` 四个
@@ -85,4 +82,8 @@ BE-039 端到端验证暴露：`apex-office` 与 `apex-auth` 的 PO 使用了
 - **MF-1 已修复**：office 填充器同时覆盖两套命名（`createTime/updateTime` 与 `createdAt/updatedAt`），以 `hasSetter` 守卫；新增 2 条 `ApprovalProcessPO` 插入/更新用例。`insertFill`/`updateFill` 现对审批流程、审批撤销等 `createdAt/updatedAt` PO 生效。
 - **MF-2 已修复**：`CalendarEventRepositoryImpl.update`、`DocumentInfoRepositoryImpl.update`、`ApprovalCancelOperationRepositoryImpl.update` 显式刷新 `update_time`（填充器 strict 语义不会覆盖 PO 带回的旧值）；同时纠正两处“本模块无 MetaObjectHandler”的失真注释。
 - **验证**：`mvnd -B -pl :apex-office -am test spotless:check` BUILD SUCCESS，`apex-office` **204 项**（原 202 + 新增 2），0 失败/错误/跳过。
-- **仍未处理**：MF-3（规格 §4 属性名说明已在本节更正，原文保留）、MF-4（auth MFA/TOTP 持久化本地 H2 用例未补）、台账 #51 提交列、handler 的 `@ConditionalOnMissingBean` 建议、`AuditFieldFillHandlerTest` 显示名与断言不一致。BE-040 保持待复核。
+- **当时遗留**：MF-3/4、台账 #51、装配与显示名建议。此处为 11-24 快照。
+
+### 2026-12-11 本地验收补齐
+
+MF-3 已在 §4 以 PO 属性和实际列名更正。上面的 11-24 记录把审批撤销的属性名列错：`ApprovalCancelOperationPO` 使用 `createTime/updateTime`，`ApprovalProcessPO`、`OfficeMessagePO` 使用 `createdAt/updatedAt`；处理器兼容两套。MF-4 新增两个真实 Mapper 的 H2 写入回归，覆盖两张表的 insert/update，去掉填充器扫描时两项均因 `CREATED_AT` 不允许为 NULL 而失败。R2DBC 双库迁移测试不能代替该证据。auth 测试显示名已与断言一致；#51 的原始提交是 `5080efac`，旧台账行不改。装配策略未作行为变更；验证范围、独立复核和未验项见[本轮交接](../records/2026-12-11-be098-acceptance-review.md)。

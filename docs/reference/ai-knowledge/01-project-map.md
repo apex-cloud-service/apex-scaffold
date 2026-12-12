@@ -78,9 +78,11 @@ Maven 结构：根 POM 直接聚合 `apex-shared-parent`(9) / `apex-components-p
 | 离线运维 | `apex-tools-deployment` | 部署密钥校验、TOTP 迁移包、文档链接检查、本地文档服务（不参与运行期装配） |
 | 构建管理 | **`apex-tools-build`** | `build-manifest.yaml` 模块注册表（单一事实来源）+ `bin/apex.sh` 编排入口；`BuildManifestSyncTest` 校验与根 POM/打包插件/`release.sh` 一致（不参与运行期装配，不进发布包） |
 
-**`apex-system` 仍是四层合一巨库**（`interfaces`/`application`/`domain`/`infrastructure` 同包，Java 包名 `com.apex.scaffold.*`）。方案 D07/C4 决定将 interfaces 层迁往 `apex-system-service`，**尚未执行**。
+**`apex-system` 保留四层**（`interfaces`/`application`/`domain`/`infrastructure`，Java 包名前缀 `com.apex.scaffold`）。D07 裁决维持现状：system 的 Router/Handler 留在业务库，`apex-system-service` 负责启动与装配，不存在待执行的协议层搬迁任务。
 
-## 5. 文档入口（按用途；`docs/` 下共 **878** 个 Markdown，含各期报告；其中 **877** 个已入 Git 跟踪，差 1 为当日新增的 12-11 日报；2026-12-11 实测）
+## 5. 文档入口（按用途）
+
+2026-12-11 基线 `7b003c32`：`docs/` 下有 **878** 个已跟踪的 Markdown 文件，含当日日报。按 Git 树的 NUL 分隔路径计数，包含非 ASCII 文件名；`git ls-files` 默认引号转义口径会漏计 58 个中文名，得 **820**（`maintain.py status` 取后者，故其基线记 820，与 878 的差为口径差而非缺文件）。
 
 | 想知道 | 去哪 |
 | --- | --- |

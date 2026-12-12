@@ -42,7 +42,12 @@
 - [2026-12-09 待复核任务第三方复核取证](./reviews/2026-12-09-pending-review-third-party-verification.md) — 17 张待复核卡分层处置；BE-041 实测 8 条 doclint 回归（已修）、BE-060 门禁容忍阈值收紧（负向测试验证）。
 - [2026-12-09 剩余 9 张待复核卡静态产物核对](./reviews/2026-12-09-remaining-9-static-artifact-check.md) — 产物全存在、测试全绿，但运行期验收未复验，故不虚关。
 - [2026-12-09 非环境原因未完成项排查](./reviews/2026-12-09-non-environment-outstanding-items.md) — 5 项已修（含两个门禁扩展 212→270 与 60→85），255 文件标题重复登记 BE-097。
-- [2026-12-10 BE-064/074/076 复跑取证](./records/2026-12-10-be064-be074-be076-rerun-evidence.md) — 三卡均为「缺证据」非「缺环境」：basic 档真实启动、Seata/Keycloak/metrics-server 三组件实证。
+- [2026-12-11 BE-074 basic 构件装配规格](./specs/2026-12-11-be074-basic-sentinel-archive.md) — 修正基本档打包缺类，保持 standard/enterprise 和异常响应。
+- [2026-12-12 BE-102/BE-103 办公预约与认证修复记录](./records/2026-12-12-be102-be103-office-identity-booking.md) — 修复预约和同类接口，分清真实 Mapper 与外部联调边界。
+- [2026-12-12 办公认证与会议室预约修复计划](./plans/2026-12-12-be102-be103-office-booking-identity.md) — BE-102/BE-103 取可信主体、完成真实预约入库，不改接口与迁移。
+- [2026-12-11 五卡工作区修复计划](./plans/2026-12-11-five-card-workspace-repair.md)；[BE-099 日历租户规格](./specs/2026-12-11-be099-calendar-tenant-range.md)。
+- [2026-12-11 BE-098 未完成项验收复核](./records/2026-12-11-be098-acceptance-review.md) — 区分本地可验、历史证据与外部前置；含 BE-040 持久化补测和 12-11 门禁统计勘误。
+- [2026-12-10 BE-064/074/076 复跑取证](./records/2026-12-10-be064-be074-be076-rerun-evidence.md) — 12-10 执行者定向取证：basic 启动与 Seata/Keycloak/metrics-server 的组件级观测，不代表独立终审或生产放行。
 - [2026-12-10 BE-064/074/076 复跑计划](./plans/2026-12-10-be064-be074-be076-rerun-plan.md) — 三卡阻塞性质判定与复跑步骤（从 `.zcode/plans` 迁入，原位置留短指针）。
 - [2026-12-09 改写已部署迁移文件的事故与处置](./records/2026-12-09-incident-modified-applied-migration.md) — BE-095 V4 被改写致 Flyway checksum 漂移，已回退；治理规范新增「已发布迁移视为只读」。
 
