@@ -17,7 +17,7 @@
 #   · kubectl 已配置可用 context（kubectl config current-context）
 #   · 目标 namespace 需已存在（服务端 dry-run 不会创建 Namespace 本身）
 #
-# 退出码：0 全部通过或已跳过；1 有资源被 apiserver 拒绝；2 参数错误 / helm 不可用
+# 退出码：0 已执行项目通过或显式跳过；1 验证失败；2 参数错误
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "${SCRIPT_DIR}/../.." || exit 2
@@ -59,52 +59,47 @@ else
   exit 1
 fi
 
+server_dry_run() {
+  local file="$1" resources rc
+  if resources=$(kubectl apply --dry-run=server -f "$file" -o name); then
+    if [ -z "$resources" ]; then
+      warn "服务端 dry-run 未返回资源：${file}"
+      return 1
+    fi
+    printf '%s\n' "$resources"
+  else
+    rc=$?
+    warn "服务端 dry-run 失败：${file}（kubectl 退出 ${rc}）"
+    return 1
+  fi
+}
+
 echo
 echo "== 3. helm 渲染产物服务端 dry-run =="
 if ! command -v helm >/dev/null 2>&1; then
-  warn "helm 不可用，跳过该步（安装：GOFLAGS=-mod=mod go install helm.sh/helm/v3/cmd/helm@v3.16.4）"
+  warn "helm 不可用，渲染产物标记为『未验证』"
 else
-  tmp=$(mktemp)
-  if helm template apex charts/apex-scaffold -f charts/apex-scaffold/values-prod.yaml > "$tmp" 2>/dev/null; then
-    total=$(grep -c '^kind:' "$tmp")
-    if out=$(kubectl apply --dry-run=server -f "$tmp" 2>&1); then
-      errs=$(printf '%s\n' "$out" | grep -c 'Error from server' || true)
-      oks=$(printf '%s\n' "$out" | grep -c 'server dry run' || true)
-      if [ "${errs:-0}" -eq 0 ]; then
-        pass "service dry-run 通过：${oks}/${total} 个资源被 apiserver 接受"
-      else
-        warn "service dry-run 有 ${errs} 个资源被拒绝："
-        printf '%s\n' "$out" | grep 'Error from server' | head -5 | while IFS= read -r l; do info "$l"; done
-      fi
-    else
-      warn "kubectl apply --dry-run=server 失败"
-    fi
-  else
+  tmp=$(mktemp) || exit 1
+  trap 'rm -f "$tmp"' EXIT
+  if ! helm template apex charts/apex-scaffold -f charts/apex-scaffold/values-prod.yaml > "$tmp"; then
     warn "helm template 渲染失败"
+    exit 1
   fi
-  rm -f "$tmp"
+  server_dry_run "$tmp" || exit 1
+  pass "Helm 渲染产物已通过服务端 dry-run"
 fi
 
 echo
 echo "== 4. 原生 k8s/ 清单服务端 dry-run =="
-native=()
-for f in k8s/deployment.yaml k8s/pod-disruption-budget.yaml k8s/network-policy.yaml k8s/metrics-server.yaml; do
-  [ -f "$f" ] && native+=("$f")
-done
-if [ ${#native[@]} -eq 0 ]; then
-  info "未找到原生清单，跳过"
-else
-  # 原生清单使用 apex-secrets / apex-tls-secret 等外部对象；
-  # 服务端 dry-run 对缺失 Secret 不阻断（envFrom 引用在 Pod 创建时才解析）。
-  out=$(kubectl apply --dry-run=server -f "${native[@]}" 2>&1 || true)
-  errs=$(printf '%s\n' "$out" | grep -c 'Error from server' || true)
-  if [ "${errs:-0}" -eq 0 ]; then
-    pass "原生清单 service dry-run 通过（${#native[@]} 个文件）"
-  else
-    warn "原生清单有 ${errs} 处被拒绝："
-    printf '%s\n' "$out" | grep 'Error from server' | head -5 | while IFS= read -r l; do info "$l"; done
+native=(k8s/deployment.yaml k8s/pod-disruption-budget.yaml k8s/network-policy.yaml k8s/metrics-server.yaml)
+for f in "${native[@]}"; do
+  if [ ! -s "$f" ]; then
+    warn "缺少原生清单或文件为空：${f}"
+    exit 1
   fi
-fi
+  server_dry_run "$f" || exit 1
+done
+pass "原生清单服务端 dry-run 通过（${#native[@]} 个文件）"
 
 if [ "$DRY_ONLY" -eq 1 ]; then
   echo

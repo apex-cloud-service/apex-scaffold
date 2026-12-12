@@ -220,8 +220,8 @@ PDB 的 selector 找不到 Pod，会产生假阳性（本仓实测 11 项）。
 | 目的 | 把「清单能否被 K8s 接受」从静态推断升级为 **apiserver 实证** |
 | 检查 1 | 集群可达性；**不可达时明确输出「未验证」并退出 0**，不冒充通过 |
 | 检查 2 | 目标 namespace 是否已存在（服务端 dry-run 不会创建 Namespace 本身） |
-| 检查 3 | helm 渲染产物 `kubectl apply --dry-run=server`（走 apiserver 校验 + 准入，比客户端严格），逐条统计成功/被拒数 |
-| 检查 4 | 原生 `k8s/` 清单服务端 dry-run |
+| 检查 3 | 对 Helm 渲染产物执行服务端 dry-run；渲染失败或 kubectl 返回非零即失败。未安装 Helm 只记为未验证 |
+| 检查 4 | 四份必需原生清单分别执行 `kubectl apply --dry-run=server -f <清单> -o name`；缺失、空输出、非零退出均不通过，打印成功时返回的资源名称 |
 | 与 `check-helm-chart.sh` 分工 | 后者离线静态校验（无集群可跑）；本脚本需真实集群。**两者互补**，任一不可用须标注未验证 |
 | 前置 | `kubectl` 已配可用 context；本地可用 `orb start k8s` / `kind create cluster` / `minikube start` |
 

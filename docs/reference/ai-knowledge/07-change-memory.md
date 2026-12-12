@@ -384,3 +384,5 @@ memory: 07-change-memory.md#232
 memory: 07-change-memory.md#233
 | 234 | 2026-12-11 | 脚本/验证 | BE-100 纠正交付校验遇到错档时仍打印全部一致的提示；BE-090 修复基线三个构建档位各 8 个运行 JAR 的 common 内嵌标识均复读成功 | 工作区，未提交；BE-090 实现 `16567a71` | 不改严格模式退出语义、不发布。#232 的 XML 6732/34 为历史报告口径；原控制台计数命令不区分明细与汇总，日志未保留，不能按除二或倒推解释全部差额 | 合成包正确档位 10/10 exit 0，错档/缺标识各 9/10 exit 1 且无一致提示；`bash -n` 通过。三档各8个 `build.profile.id` 与 `build.version=1.3.1` 按包实读；[交接](../../records/2026-12-11-be098-acceptance-review.md) |
 memory: 07-change-memory.md#234
+| 235 | 2026-12-11 | 脚本/复核 | BE-101：修复 K8s 集群检查将非零退出误报为 dry-run 成功；BE-098 回填逐卡独立复核，登记 BE-099 日历查询租户范围待定界 | 工作区，未提交；既有后端代码归属及回滚见逐卡交接 | Helm 渲染与服务端拒绝均阻断；原生四个文件逐一 `-f`，不再检索特定英文错误串；无集群仍显式未验证，不操作共享集群。在办公六卡中 BE-038 因空映射错误被 R5 拦下 | `bash scripts/test/test-check-k8s-cluster.sh` 七场景及旧脚本负向对照；[办公矩阵 15+3、六步 6/6 与逐卡复核](../../records/2026-12-11-be098-acceptance-review.md) |
+memory: 07-change-memory.md#235
