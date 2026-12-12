@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.Select;
 /**
  * 审批撤销操作编排状态 Mapper
  *
- * <p>显式声明租户条件，不使用数据库方言函数，保证 MySQL 与 PostgreSQL 语义一致。
+ * <p>显式声明租户条件（{@code tenant_code}），不使用数据库方言函数，保证 MySQL 与 PostgreSQL 语义一致。
  *
  * @author Apex Team
  * @since 1.3.2
@@ -20,14 +20,14 @@ public interface ApprovalCancelOperationMapper extends BaseMapper<ApprovalCancel
     /**
      * 按租户与幂等键查询撤销操作记录。
      *
-     * @param tenantId 租户ID
+     * @param tenantCode 可信上下文中的租户编码
      * @param idempotencyKey 幂等键
      * @return 撤销操作记录，不存在时返回 null
      */
     @Select("SELECT * FROM off_approval_cancel_operation"
-            + " WHERE tenant_id = #{tenantId}"
+            + " WHERE tenant_code = #{tenantCode}"
             + " AND idempotency_key = #{idempotencyKey}"
             + " AND deleted = 0")
     ApprovalCancelOperationPO selectByTenantAndKey(
-            @Param("tenantId") Long tenantId, @Param("idempotencyKey") String idempotencyKey);
+            @Param("tenantCode") String tenantCode, @Param("idempotencyKey") String idempotencyKey);
 }

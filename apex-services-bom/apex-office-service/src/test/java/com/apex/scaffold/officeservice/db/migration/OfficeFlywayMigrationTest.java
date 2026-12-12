@@ -102,12 +102,15 @@ class OfficeFlywayMigrationTest {
                     Set.of(
                             "idx_office_message_tenant_platform",
                             "idx_office_message_tenant_status",
+                            "idx_office_message_tenant_code_status",
+                            "idx_office_message_tenant_code_platform",
                             "idx_office_message_platform_message_id",
                             "idx_office_message_sent_at")),
             Map.entry(
                     "office_approval_process",
                     Set.of(
                             "idx_office_approval_tenant",
+                            "idx_office_approval_tenant_code",
                             "idx_office_approval_platform_instance",
                             "idx_office_approval_process_instance",
                             "idx_office_approval_initiator",
@@ -117,6 +120,7 @@ class OfficeFlywayMigrationTest {
                     "office_calendar_event",
                     Set.of(
                             "idx_office_calendar_tenant",
+                            "idx_office_calendar_tenant_code",
                             "idx_office_calendar_platform_event",
                             "idx_office_calendar_organizer",
                             "idx_office_calendar_time_range",
@@ -177,7 +181,11 @@ class OfficeFlywayMigrationTest {
                     Set.of(
                             "uk_off_approval_cancel_operation",
                             "idx_off_approval_cancel_operation_process",
-                            "idx_off_approval_cancel_operation_status")));
+                            "idx_off_approval_cancel_operation_status",
+                            // V12：隔离改以租户编码为准，唯一键与查询索引按 tenant_code 重建。
+                            "uk_off_approval_cancel_operation_code",
+                            "idx_off_approval_cancel_operation_process_code",
+                            "idx_off_approval_cancel_operation_status_code")));
 
     /** 以 PO 类为唯一事实来源：表名 → 持久化对象。 */
     private static final Map<String, Class<?>> PO_TABLES = Map.ofEntries(

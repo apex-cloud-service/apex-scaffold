@@ -118,7 +118,8 @@ CREATE INDEX IF NOT EXISTS idx_office_sync ON office_sync_task (tenant_id, platf
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS office_message (
     id                  BIGINT       NOT NULL AUTO_INCREMENT,
-    tenant_id           BIGINT       NOT NULL,
+    tenant_id           BIGINT,
+    tenant_code         VARCHAR(64),
     platform            VARCHAR(50)  NOT NULL,
     app_id              BIGINT       NOT NULL,
     message_type        VARCHAR(50)  NOT NULL,
@@ -139,10 +140,14 @@ CREATE TABLE IF NOT EXISTS office_message (
     updated_by          BIGINT,
     deleted             TINYINT      NOT NULL DEFAULT 0,
     version             INT          NOT NULL DEFAULT 0,
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    -- 每行至少保留一种租户标识：新写入带 tenant_code，历史行保留 tenant_id（V12）。
+    CONSTRAINT chk_office_message_tenant CHECK (tenant_id IS NOT NULL OR tenant_code IS NOT NULL)
 );
 CREATE INDEX IF NOT EXISTS idx_office_message_tenant_platform ON office_message (tenant_id, platform);
 CREATE INDEX IF NOT EXISTS idx_office_message_tenant_status ON office_message (tenant_id, send_status);
+CREATE INDEX IF NOT EXISTS idx_office_message_tenant_code_status ON office_message (tenant_code, send_status);
+CREATE INDEX IF NOT EXISTS idx_office_message_tenant_code_platform ON office_message (tenant_code, platform);
 CREATE INDEX IF NOT EXISTS idx_office_message_platform_message_id ON office_message (platform_message_id);
 CREATE INDEX IF NOT EXISTS idx_office_message_sent_at ON office_message (sent_at);
 
@@ -151,7 +156,8 @@ CREATE INDEX IF NOT EXISTS idx_office_message_sent_at ON office_message (sent_at
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS office_approval_process (
     id                    BIGINT       NOT NULL AUTO_INCREMENT,
-    tenant_id             BIGINT       NOT NULL,
+    tenant_id             BIGINT,
+    tenant_code           VARCHAR(64),
     platform              VARCHAR(50)  NOT NULL,
     app_id                BIGINT,
     process_definition_id VARCHAR(200),
@@ -170,9 +176,12 @@ CREATE TABLE IF NOT EXISTS office_approval_process (
     updated_at            TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     version               INT          NOT NULL DEFAULT 0,
     deleted               TINYINT      NOT NULL DEFAULT 0,
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    -- 每行至少保留一种租户标识：新写入带 tenant_code，历史行保留 tenant_id（V12）。
+    CONSTRAINT chk_office_approval_process_tenant CHECK (tenant_id IS NOT NULL OR tenant_code IS NOT NULL)
 );
 CREATE INDEX IF NOT EXISTS idx_office_approval_tenant ON office_approval_process (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_office_approval_tenant_code ON office_approval_process (tenant_code);
 CREATE INDEX IF NOT EXISTS idx_office_approval_platform_instance ON office_approval_process (platform, platform_instance_id);
 CREATE INDEX IF NOT EXISTS idx_office_approval_process_instance ON office_approval_process (process_instance_id);
 CREATE INDEX IF NOT EXISTS idx_office_approval_initiator ON office_approval_process (initiator_id);
@@ -184,7 +193,8 @@ CREATE INDEX IF NOT EXISTS idx_office_approval_created_at ON office_approval_pro
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS office_calendar_event (
     id                BIGINT       NOT NULL AUTO_INCREMENT,
-    tenant_id         BIGINT       NOT NULL,
+    tenant_id         BIGINT,
+    tenant_code       VARCHAR(64),
     platform          VARCHAR(50)  NOT NULL,
     platform_event_id VARCHAR(200) NOT NULL,
     title             VARCHAR(500) NOT NULL,
@@ -207,9 +217,12 @@ CREATE TABLE IF NOT EXISTS office_calendar_event (
     deleted           TINYINT      NOT NULL DEFAULT 0,
     create_time       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     update_time       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    -- 每行至少保留一种租户标识：新写入带 tenant_code，历史行保留 tenant_id（V12）。
+    CONSTRAINT chk_office_calendar_event_tenant CHECK (tenant_id IS NOT NULL OR tenant_code IS NOT NULL)
 );
 CREATE INDEX IF NOT EXISTS idx_office_calendar_tenant ON office_calendar_event (tenant_id);
+CREATE INDEX IF NOT EXISTS idx_office_calendar_tenant_code ON office_calendar_event (tenant_code);
 CREATE INDEX IF NOT EXISTS idx_office_calendar_platform_event ON office_calendar_event (platform, platform_event_id);
 CREATE INDEX IF NOT EXISTS idx_office_calendar_organizer ON office_calendar_event (organizer_id);
 CREATE INDEX IF NOT EXISTS idx_office_calendar_time_range ON office_calendar_event (start_time, end_time);
@@ -507,7 +520,8 @@ CREATE INDEX IF NOT EXISTS idx_off_notify_request_template ON off_notify_request
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS off_approval_cancel_operation (
     id                  BIGINT       NOT NULL AUTO_INCREMENT,
-    tenant_id           BIGINT       NOT NULL,
+    tenant_id           BIGINT,
+    tenant_code         VARCHAR(64),
     process_instance_id VARCHAR(64)  NOT NULL,
     idempotency_key     VARCHAR(128) NOT NULL,
     status              VARCHAR(32)  NOT NULL DEFAULT 'PENDING',
@@ -516,8 +530,13 @@ CREATE TABLE IF NOT EXISTS off_approval_cancel_operation (
     update_time         TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deleted             TINYINT      NOT NULL DEFAULT 0,
     version             INT          NOT NULL DEFAULT 0,
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    -- 每行至少保留一种租户标识：新写入带 tenant_code，历史行保留 tenant_id（V12）。
+    CONSTRAINT chk_off_approval_cancel_operation_tenant CHECK (tenant_id IS NOT NULL OR tenant_code IS NOT NULL)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uk_off_approval_cancel_operation ON off_approval_cancel_operation (tenant_id, idempotency_key, deleted);
 CREATE INDEX IF NOT EXISTS idx_off_approval_cancel_operation_process ON off_approval_cancel_operation (tenant_id, process_instance_id, deleted);
 CREATE INDEX IF NOT EXISTS idx_off_approval_cancel_operation_status ON off_approval_cancel_operation (tenant_id, status, update_time);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_off_approval_cancel_operation_code ON off_approval_cancel_operation (tenant_code, idempotency_key, deleted);
+CREATE INDEX IF NOT EXISTS idx_off_approval_cancel_operation_process_code ON off_approval_cancel_operation (tenant_code, process_instance_id, deleted);
+CREATE INDEX IF NOT EXISTS idx_off_approval_cancel_operation_status_code ON off_approval_cancel_operation (tenant_code, status, update_time);

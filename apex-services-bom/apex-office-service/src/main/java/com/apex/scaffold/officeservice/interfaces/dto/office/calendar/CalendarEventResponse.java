@@ -27,8 +27,11 @@ public class CalendarEventResponse {
     @Schema(description = "事件ID", example = "1001")
     private Long id;
 
-    @Schema(description = "租户ID", example = "1")
+    @Schema(description = "兼容数值租户标识，不用于授权", example = "1", nullable = true)
     private Long tenantId;
+
+    @Schema(description = "日历事件所属租户编码", example = "default")
+    private String tenantCode;
 
     @Schema(description = "办公平台类型", example = "feishu")
     private String platform;

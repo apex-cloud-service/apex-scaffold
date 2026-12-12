@@ -1,10 +1,13 @@
 package com.apex.scaffold.office.application;
 
-import com.apex.scaffold.common.context.TenantContext;
+import com.apex.scaffold.common.exception.BusinessException;
+import com.apex.scaffold.common.result.ResultCode;
+import com.apex.scaffold.office.context.TrustedTenant;
 import com.apex.scaffold.office.domain.OfficePlatform;
 import com.apex.scaffold.office.domain.approval.*;
 import com.apex.scaffold.office.domain.port.ApprovalPort;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -84,29 +87,28 @@ public class OfficeApprovalService {
 
         ApprovalPort client = getApprovalClient(platform.name().toLowerCase());
 
-        return client.createApproval(templateId, initiatorId, approverIds, formDataMap, title)
-                .flatMap(platformInstanceId -> {
-                    Long tenantId = TenantContext.currentTenantId()
-                            .map(Long::parseLong)
-                            .orElseThrow(() -> new IllegalStateException("租户ID未设置"));
+        // 先确定可信租户再调用平台：租户缺失或无效时不在外部平台留下孤儿实例。
+        return TrustedTenant.requireCurrent()
+                .flatMap(currentTenant -> client.createApproval(
+                                templateId, initiatorId, approverIds, formDataMap, title)
+                        .flatMap(platformInstanceId -> {
+                            ApprovalProcess process = ApprovalProcess.builder()
+                                    .tenantCode(currentTenant)
+                                    .platform(platform.name())
+                                    .platformInstanceId(platformInstanceId)
+                                    .processInstanceId(processInstanceId)
+                                    .templateId(templateId)
+                                    .title(title)
+                                    .initiatorId(initiatorId)
+                                    .initiatorName(initiatorName)
+                                    .status(ApprovalStatus.PENDING)
+                                    .formData(convertToJson(formData))
+                                    .currentApproverIds(convertToJson(approverIds))
+                                    .initiateTime(LocalDateTime.now())
+                                    .build();
 
-                    ApprovalProcess process = ApprovalProcess.builder()
-                            .tenantId(tenantId)
-                            .platform(platform.name())
-                            .platformInstanceId(platformInstanceId)
-                            .processInstanceId(processInstanceId)
-                            .templateId(templateId)
-                            .title(title)
-                            .initiatorId(initiatorId)
-                            .initiatorName(initiatorName)
-                            .status(ApprovalStatus.PENDING)
-                            .formData(convertToJson(formData))
-                            .currentApproverIds(convertToJson(approverIds))
-                            .initiateTime(LocalDateTime.now())
-                            .build();
-
-                    return approvalProcessRepository.save(process);
-                })
+                            return approvalProcessRepository.save(process);
+                        }))
                 .doOnSuccess(process -> log.info(
                         "审批流程发起成功 - processInstanceId: {}, platformInstanceId: {}",
                         process.getProcessInstanceId(),
@@ -145,7 +147,9 @@ public class OfficeApprovalService {
     /**
      * 执行审批操作。
      *
-     * <p>审批人对审批流程执行同意或拒绝操作。
+     * <p>审批人对审批流程执行同意或拒绝操作。操作人必须是该流程的当前审批人：
+     * {@code currentApproverIds} 已列出审批人时，操作人必须在其中；列表为空表示审批人由办公平台
+     * 按流程定义动态指定，此时不按本地列表拦截（平台侧仍会校验）。
      *
      * @param processInstanceId 业务流程实例ID
      * @param approverId 审批人ID
@@ -163,6 +167,9 @@ public class OfficeApprovalService {
                 .flatMap(process -> {
                     if (process.isCompleted()) {
                         return Mono.error(new RuntimeException("审批流程已完成，无法继续操作"));
+                    }
+                    if (!isCurrentApprover(process, approverId)) {
+                        return Mono.error(new BusinessException(ResultCode.FORBIDDEN, "不是该流程的当前审批人"));
                     }
 
                     ApprovalPort client = getApprovalClient(process.getPlatform());
@@ -210,6 +217,30 @@ public class OfficeApprovalService {
     }
 
     /**
+     * 判断操作人是否为流程的当前审批人。
+     *
+     * <p>{@code currentApproverIds} 为空数组或无法解析时视为「由平台动态指定」，不按本地列表拦截：
+     * 本地发起阶段不预置审批人，过早拦截会让合法审批全部失败。
+     *
+     * @param process 审批流程
+     * @param approverId 操作人
+     * @return 允许该操作人推进时返回 true
+     */
+    private boolean isCurrentApprover(ApprovalProcess process, String approverId) {
+        String raw = process.getCurrentApproverIds();
+        if (raw == null || raw.isBlank()) {
+            return true;
+        }
+        try {
+            List<String> approvers = objectMapper.readValue(raw, new TypeReference<List<String>>() {});
+            return approvers.isEmpty() || approvers.contains(approverId);
+        } catch (Exception parseFailure) {
+            // 该字段由平台侧写入，格式异常时不据此拦截，交由平台判定。
+            return true;
+        }
+    }
+
+    /**
      * 撤销审批流程（幂等 + 补偿 + 编排状态落库）
      *
      * <p>撤销跨越"远端平台撤销"与"本地流程状态落库"两个步骤，二者不在同一事务内，因此用
@@ -226,16 +257,46 @@ public class OfficeApprovalService {
      * @return 撤销操作是否成功
      */
     public Mono<Boolean> cancelApproval(String processInstanceId, String idempotencyKey) {
+        return cancelApproval(processInstanceId, idempotencyKey, null);
+    }
+
+    /**
+     * 撤销审批流程（带操作人归属校验）。
+     *
+     * <p>只有流程发起人可以撤销；{@code operatorId} 为空表示内部/兼容调用，不做操作人校验。
+     * 校验发生在写入编排记录与调用远端之前，避免越权请求产生副作用。
+     *
+     * @param processInstanceId 业务流程实例ID
+     * @param idempotencyKey 客户端幂等键，为空或空白时按流程实例 ID 派生
+     * @param operatorId 当前操作人；为 null 时跳过归属校验
+     * @return 撤销操作是否成功
+     */
+    public Mono<Boolean> cancelApproval(String processInstanceId, String idempotencyKey, String operatorId) {
         String effectiveKey =
                 (idempotencyKey == null || idempotencyKey.isBlank()) ? "auto:" + processInstanceId : idempotencyKey;
-        Long tenantId = currentTenantId();
+        log.info(
+                "撤销审批流程 - processInstanceId: {}, idempotencyKey: {}, operatorId: {}",
+                processInstanceId,
+                effectiveKey,
+                operatorId);
 
-        log.info("撤销审批流程 - processInstanceId: {}, idempotencyKey: {}", processInstanceId, effectiveKey);
+        Mono<ApprovalProcess> ownershipCheck = operatorId == null
+                ? Mono.empty()
+                : approvalProcessRepository
+                        .findByProcessInstanceId(processInstanceId)
+                        // 流程不存在时必须显式报错：否则 flatMap 得到空流，then(...) 会当作放行。
+                        .switchIfEmpty(Mono.error(
+                                new BusinessException(ResultCode.NOT_FOUND, "审批流程不存在: " + processInstanceId)))
+                        .flatMap(process -> operatorId.equals(process.getInitiatorId())
+                                ? Mono.just(process)
+                                : Mono.error(new BusinessException(ResultCode.FORBIDDEN, "只有发起人可以撤销该审批")));
 
-        return approvalCancelOperationRepository
-                .findByTenantAndKey(tenantId, effectiveKey)
-                .flatMap(this::resumeCancel)
-                .switchIfEmpty(Mono.defer(() -> newCancel(tenantId, processInstanceId, effectiveKey)))
+        return ownershipCheck
+                .then(TrustedTenant.requireCurrent())
+                .flatMap(tenantCode -> approvalCancelOperationRepository
+                        .findByTenantAndKey(effectiveKey)
+                        .flatMap(this::resumeCancel)
+                        .switchIfEmpty(Mono.defer(() -> newCancel(tenantCode, processInstanceId, effectiveKey))))
                 .doOnSuccess(success -> log.info(
                         "审批流程撤销结束 - processInstanceId: {}, idempotencyKey: {}, result: {}",
                         processInstanceId,
@@ -286,12 +347,12 @@ public class OfficeApprovalService {
     /**
      * 首次撤销：校验流程状态，写入编排记录并执行远端撤销。
      *
-     * @param tenantId 租户ID
+     * @param tenantCode 当前可信租户编码
      * @param processInstanceId 业务流程实例ID
      * @param idempotencyKey 幂等键
      * @return 撤销结果
      */
-    private Mono<Boolean> newCancel(Long tenantId, String processInstanceId, String idempotencyKey) {
+    private Mono<Boolean> newCancel(String tenantCode, String processInstanceId, String idempotencyKey) {
         return approvalProcessRepository
                 .findByProcessInstanceId(processInstanceId)
                 .switchIfEmpty(Mono.error(new RuntimeException("审批流程不存在: " + processInstanceId)))
@@ -300,7 +361,7 @@ public class OfficeApprovalService {
                         return Mono.error(new RuntimeException("当前审批状态不允许撤销"));
                     }
                     return approvalCancelOperationRepository
-                            .save(ApprovalCancelOperation.pending(tenantId, processInstanceId, idempotencyKey))
+                            .save(ApprovalCancelOperation.pending(tenantCode, processInstanceId, idempotencyKey))
                             .flatMap(operation -> performCancel(operation, process));
                 });
     }
@@ -348,7 +409,7 @@ public class OfficeApprovalService {
      */
     private Mono<Boolean> compensateLocal(ApprovalCancelOperation operation) {
         return approvalCancelOperationRepository
-                .completeCancel(operation.getTenantId(), operation.getProcessInstanceId(), operation.getId())
+                .completeCancel(operation.getProcessInstanceId(), operation.getId())
                 .map(completed -> {
                     if (!Boolean.TRUE.equals(completed)) {
                         log.warn(
@@ -358,17 +419,6 @@ public class OfficeApprovalService {
                     }
                     return true;
                 });
-    }
-
-    /**
-     * 读取当前租户ID
-     *
-     * @return 租户ID
-     */
-    private Long currentTenantId() {
-        return TenantContext.currentTenantId()
-                .map(Long::parseLong)
-                .orElseThrow(() -> new IllegalStateException("租户ID未设置"));
     }
 
     /**

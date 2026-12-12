@@ -29,8 +29,11 @@ public class MessageResponse {
     @Schema(description = "消息ID", example = "1")
     private Long id;
 
-    @Schema(description = "租户ID", example = "1")
+    @Schema(description = "兼容数值租户标识，不用于授权", example = "1", nullable = true)
     private Long tenantId;
+
+    @Schema(description = "消息所属租户编码", example = "default")
+    private String tenantCode;
 
     @Schema(description = "办公平台类型", example = "FEISHU")
     private String platform;

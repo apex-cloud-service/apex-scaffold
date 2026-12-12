@@ -67,6 +67,32 @@ class CalendarEventAssemblerTest {
     }
 
     @Test
+    @DisplayName("toResponse 以租户编码为权威字段，新写入的事件不再带数值租户")
+    void toResponseCarriesTenantCode() {
+        CalendarEvent bound = CalendarEvent.builder()
+                .id(1L)
+                .tenantCode("default")
+                .eventType(CalendarEventType.MEETING)
+                .build();
+        // 历史行：只有数值租户，未绑定租户编码。
+        CalendarEvent legacy = CalendarEvent.builder()
+                .id(2L)
+                .tenantId(41L)
+                .eventType(CalendarEventType.MEETING)
+                .build();
+
+        CalendarEventResponse response = assembler.toResponse(bound);
+
+        assertThat(response.getTenantCode()).isEqualTo("default");
+        assertThat(response.getTenantId()).isNull();
+
+        CalendarEventResponse legacyResponse = assembler.toResponse(legacy);
+
+        assertThat(legacyResponse.getTenantCode()).isNull();
+        assertThat(legacyResponse.getTenantId()).isEqualTo(41L);
+    }
+
+    @Test
     @DisplayName("toResponse null 输入返回 null")
     void toResponseNull() {
         assertThat(assembler.toResponse(null)).isNull();

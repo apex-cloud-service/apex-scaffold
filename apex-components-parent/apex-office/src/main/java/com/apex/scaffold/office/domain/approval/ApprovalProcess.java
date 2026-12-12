@@ -35,8 +35,11 @@ public class ApprovalProcess {
     /** 主键ID */
     private Long id;
 
-    /** 租户ID */
+    /** 历史数值租户；仅兼容读取，不参与授权或隔离，不能表达时为空。 */
     private Long tenantId;
+
+    /** 已核验的租户编码；权威字段，历史行未经绑定时为空。 */
+    private String tenantCode;
 
     /** 办公平台类型（feishu/dingtalk/wecom） */
     private String platform;

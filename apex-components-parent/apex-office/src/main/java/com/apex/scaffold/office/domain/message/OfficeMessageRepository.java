@@ -6,7 +6,8 @@ import reactor.core.publisher.Mono;
  * 消息仓储接口
  *
  * <p>定义消息持久化相关的操作规范，遵循 DDD 仓储模式。
- * 实现类位于基础设施层。
+ * 实现类位于基础设施层。每次访问都以 Reactor Context 中的可信租户编码限定范围，端口不接收
+ * 租户参数；实体的 {@code tenantCode} 是权威归属，新增记录由仓储绑定当前租户。
  *
  * @author Apex Team
  * @since 1.3.0

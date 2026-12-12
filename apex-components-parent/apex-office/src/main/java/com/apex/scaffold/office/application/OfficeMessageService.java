@@ -1,6 +1,10 @@
 package com.apex.scaffold.office.application;
 
+import com.apex.scaffold.common.exception.BusinessException;
+import com.apex.scaffold.common.result.ResultCode;
+import com.apex.scaffold.office.context.TrustedTenant;
 import com.apex.scaffold.office.domain.OfficePlatform;
+import com.apex.scaffold.office.domain.OfficeRepository;
 import com.apex.scaffold.office.domain.message.*;
 import com.apex.scaffold.office.domain.port.MessagePort;
 import java.time.LocalDateTime;
@@ -40,16 +44,20 @@ public class OfficeMessageService {
     private static final int MAX_RETRY_COUNT = 3;
 
     private final OfficeMessageRepository messageRepository;
+    private final OfficeRepository officeRepository;
     private final Map<OfficePlatform, MessagePort> strategies;
 
     /**
      * 按端口声明的平台注册策略；未知平台和重复注册在装配阶段失败。
      *
      * @param messageRepository 站内信仓储
+     * @param officeRepository 平台应用配置仓储，用于解析消息记录的应用主键
      * @param ports 站内信端口列表，按平台注册策略
      */
-    public OfficeMessageService(OfficeMessageRepository messageRepository, List<MessagePort> ports) {
+    public OfficeMessageService(
+            OfficeMessageRepository messageRepository, OfficeRepository officeRepository, List<MessagePort> ports) {
         this.messageRepository = messageRepository;
+        this.officeRepository = officeRepository;
         Map<OfficePlatform, MessagePort> registry = new EnumMap<>(OfficePlatform.class);
         for (MessagePort port : ports) {
             String type = port.getPlatformType();
@@ -81,7 +89,7 @@ public class OfficeMessageService {
      * <p>完整的消息发送流程：
      * <ol>
      *   <li>验证消息有效性</li>
-     *   <li>保存消息记录（PENDING 状态）</li>
+     *   <li>按可信上下文绑定租户并保存消息记录（PENDING 状态）</li>
      *   <li>根据平台调用对应客户端发送</li>
      *   <li>更新消息状态（SUCCESS/FAILED）</li>
      * </ol>
@@ -109,24 +117,36 @@ public class OfficeMessageService {
             return Mono.error(new IllegalArgumentException("消息验证失败，请检查必填字段"));
         }
 
-        return messageRepository.save(message).flatMap(savedMessage -> {
-            log.info("消息记录已保存，ID：{}", savedMessage.getId());
+        // 记录归属取可信上下文：先绑定租户、解析本租户的平台应用主键再落库，
+        // 仓储只接受归属一致的实体；表上 app_id 非空，解析不到时明确失败而不是写空。
+        return TrustedTenant.requireCurrent()
+                .flatMap(tenantCode -> officeRepository
+                        .findApp(tenantCode, platform)
+                        .switchIfEmpty(Mono.error(
+                                new BusinessException(ResultCode.BUSINESS_ERROR, "当前租户未配置平台应用，无法发送消息: " + platform)))
+                        .flatMap(app -> {
+                            message.setTenantCode(tenantCode);
+                            message.setAppId(app.getId());
+                            return messageRepository.save(message);
+                        }))
+                .flatMap(savedMessage -> {
+                    log.info("消息记录已保存，ID：{}", savedMessage.getId());
 
-            // 根据平台发送消息
-            return sendToPlatform(platform, target, content)
-                    .flatMap(platformMessageId -> {
-                        // 标记发送成功
-                        savedMessage.markAsSent(platformMessageId);
-                        return messageRepository.updateStatus(savedMessage);
-                    })
-                    .onErrorResume(error -> {
-                        // 标记发送失败
-                        log.error("消息发送失败，ID：{}，原因：{}", savedMessage.getId(), error.getMessage());
-                        savedMessage.markAsFailed(error.getMessage());
-                        return messageRepository.updateStatus(savedMessage);
-                    })
-                    .thenReturn(savedMessage.getId());
-        });
+                    // 根据平台发送消息
+                    return sendToPlatform(platform, target, content)
+                            .flatMap(platformMessageId -> {
+                                // 标记发送成功
+                                savedMessage.markAsSent(platformMessageId);
+                                return messageRepository.updateStatus(savedMessage);
+                            })
+                            .onErrorResume(error -> {
+                                // 标记发送失败
+                                log.error("消息发送失败，ID：{}，原因：{}", savedMessage.getId(), error.getMessage());
+                                savedMessage.markAsFailed(error.getMessage());
+                                return messageRepository.updateStatus(savedMessage);
+                            })
+                            .thenReturn(savedMessage.getId());
+                });
     }
 
     /**

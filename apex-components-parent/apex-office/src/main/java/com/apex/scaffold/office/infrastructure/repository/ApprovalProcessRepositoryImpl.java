@@ -2,6 +2,7 @@ package com.apex.scaffold.office.infrastructure.repository;
 
 import com.apex.scaffold.common.context.TenantContext;
 import com.apex.scaffold.common.scheduler.BlockingIoSchedulers;
+import com.apex.scaffold.office.context.TrustedTenant;
 import com.apex.scaffold.office.domain.approval.ApprovalAction;
 import com.apex.scaffold.office.domain.approval.ApprovalProcess;
 import com.apex.scaffold.office.domain.approval.ApprovalProcessRepository;
@@ -28,7 +29,7 @@ import reactor.core.publisher.Mono;
  *
  * <p>关键实现：
  * <ul>
- *   <li>租户隔离：所有查询自动添加租户ID条件</li>
+ *   <li>租户隔离：所有访问显式按可信租户编码（{@code tenant_code}）限定，历史数值列不参与</li>
  *   <li>阻塞隔离：JDBC操作在blocking-io-scheduler执行</li>
  *   <li>对象转换：使用MapStruct在实体和PO之间转换</li>
  *   <li>乐观锁：更新操作使用version字段防止并发冲突</li>
@@ -55,44 +56,45 @@ public class ApprovalProcessRepositoryImpl implements ApprovalProcessRepository 
     private final BlockingIoSchedulers blockingIoSchedulers;
 
     /**
-     * 在 JDBC callable 内安装可信租户，完成或异常时恢复原线程上下文。
+     * 取 Reactor Context 中的可信租户编码，并在 JDBC callable 内安装为线程上下文，完成或异常时恢复。
      *
      * @param operation 阻塞操作
      * @param <T> 结果类型
-     * @return 租户范围内的操作结果；无租户时拒绝
+     * @return 租户范围内的操作结果；租户缺失或格式无效时拒绝
      */
-    private <T> Mono<T> withTenantScoped(Function<Long, T> operation) {
-        return TenantContext.currentTenantIdReactive()
-                .switchIfEmpty(Mono.error(new IllegalStateException("租户上下文未设置")))
-                .flatMap(trusted -> {
-                    Long tenantId = Long.valueOf(trusted);
-                    return Mono.fromCallable(
-                                    () -> TenantContext.callWithTenant(trusted, () -> operation.apply(tenantId)))
-                            .subscribeOn(blockingIoSchedulers.jdbc());
-                });
+    private <T> Mono<T> withTenantScoped(Function<String, T> operation) {
+        return TrustedTenant.requireCurrent()
+                .flatMap(tenantCode -> Mono.fromCallable(
+                                () -> TenantContext.callWithTenant(tenantCode, () -> operation.apply(tenantCode)))
+                        .subscribeOn(blockingIoSchedulers.jdbc()));
     }
 
     /**
-     * 校验显式租户与可信上下文一致后执行 JDBC 操作。
+     * 校验实体的租户编码与可信上下文一致后执行 JDBC 操作。
      *
      * @param expectedTenant 显式租户
      * @param operation 阻塞操作
      * @param <T> 结果类型
      * @return 租户范围内的操作结果
      */
-    private <T> Mono<T> withTenantScoped(Long expectedTenant, Function<Long, T> operation) {
-        return withTenantScoped(tenantId -> {
-            if (!Objects.equals(expectedTenant, tenantId)) {
-                throw new IllegalStateException("审批流程不属于当前租户");
+    private <T> Mono<T> withTenantScoped(String expectedTenant, Function<String, T> operation) {
+        return withTenantScoped(tenantCode -> {
+            if (!Objects.equals(expectedTenant, tenantCode)) {
+                // 与其他三个租户收口仓储一致：归属不符按越权拒绝，避免落到通用错误码。
+                throw new com.apex.scaffold.common.exception.BusinessException(
+                        com.apex.scaffold.common.result.ResultCode.FORBIDDEN);
             }
-            return operation.apply(tenantId);
+            return operation.apply(tenantCode);
         });
     }
 
     @Override
     public Mono<ApprovalProcess> save(ApprovalProcess process) {
-        return Mono.defer(() -> withTenantScoped(process.getTenantId(), tenantId -> {
+        return Mono.defer(() -> withTenantScoped(process.getTenantCode(), tenantCode -> {
                     ApprovalProcessPO po = converter.toPO(process);
+                    // 新写入只带字符串租户编码；历史数值列保持为空。
+                    po.setTenantCode(tenantCode);
+                    po.setTenantId(null);
                     mapper.insert(po);
                     return converter.toEntity(po);
                 }))
@@ -101,9 +103,9 @@ public class ApprovalProcessRepositoryImpl implements ApprovalProcessRepository 
 
     @Override
     public Mono<ApprovalProcess> findById(Long id) {
-        return withTenantScoped(tenantId -> {
+        return withTenantScoped(tenantCode -> {
                     QueryWrapper<ApprovalProcessPO> wrapper = new QueryWrapper<>();
-                    wrapper.eq("tenant_id", tenantId).eq("id", id);
+                    wrapper.eq("tenant_code", tenantCode).eq("id", id);
                     ApprovalProcessPO po = mapper.selectOne(wrapper);
                     return po != null ? converter.toEntity(po) : null;
                 })
@@ -116,8 +118,8 @@ public class ApprovalProcessRepositoryImpl implements ApprovalProcessRepository 
 
     @Override
     public Mono<ApprovalProcess> findByPlatformAndInstanceId(String platform, String platformInstanceId) {
-        return withTenantScoped(tenantId -> {
-                    ApprovalProcessPO po = mapper.selectByPlatformInstanceId(platformInstanceId, tenantId);
+        return withTenantScoped(tenantCode -> {
+                    ApprovalProcessPO po = mapper.selectByPlatformInstanceId(platformInstanceId, tenantCode);
                     return po != null ? converter.toEntity(po) : null;
                 })
                 .doOnSuccess(found -> {
@@ -129,8 +131,8 @@ public class ApprovalProcessRepositoryImpl implements ApprovalProcessRepository 
 
     @Override
     public Mono<ApprovalProcess> findByProcessInstanceId(String processInstanceId) {
-        return withTenantScoped(tenantId -> {
-                    ApprovalProcessPO po = mapper.selectByProcessInstanceId(processInstanceId, tenantId);
+        return withTenantScoped(tenantCode -> {
+                    ApprovalProcessPO po = mapper.selectByProcessInstanceId(processInstanceId, tenantCode);
                     return po != null ? converter.toEntity(po) : null;
                 })
                 .doOnSuccess(found -> {
@@ -141,12 +143,11 @@ public class ApprovalProcessRepositoryImpl implements ApprovalProcessRepository 
     }
 
     @Override
-    public Mono<List<ApprovalProcess>> findByConditions(
-            Long tenantId, String platform, ApprovalStatus status, int page, int size) {
-        return withTenantScoped(tenantId, scopedTenant -> {
+    public Mono<List<ApprovalProcess>> findByConditions(String platform, ApprovalStatus status, int page, int size) {
+        return withTenantScoped(scopedTenant -> {
                     Page<ApprovalProcessPO> pageParam = new Page<>(page, size);
                     LambdaQueryWrapper<ApprovalProcessPO> wrapper = new LambdaQueryWrapper<>();
-                    wrapper.eq(ApprovalProcessPO::getTenantId, scopedTenant);
+                    wrapper.eq(ApprovalProcessPO::getTenantCode, scopedTenant);
                     if (platform != null) {
                         wrapper.eq(ApprovalProcessPO::getPlatform, platform);
                     }
@@ -157,14 +158,14 @@ public class ApprovalProcessRepositoryImpl implements ApprovalProcessRepository 
                     Page<ApprovalProcessPO> result = mapper.selectPage(pageParam, wrapper);
                     return result.getRecords().stream().map(converter::toEntity).toList();
                 })
-                .doOnSuccess(list -> log.debug("条件查询审批流程完成，租户：{}，数量：{}", tenantId, list.size()));
+                .doOnSuccess(list -> log.debug("条件查询审批流程完成，数量：{}", list.size()));
     }
 
     @Override
-    public Mono<Long> countByConditions(Long tenantId, String platform, ApprovalStatus status) {
-        return withTenantScoped(tenantId, scopedTenant -> {
+    public Mono<Long> countByConditions(String platform, ApprovalStatus status) {
+        return withTenantScoped(scopedTenant -> {
                     LambdaQueryWrapper<ApprovalProcessPO> wrapper = new LambdaQueryWrapper<>();
-                    wrapper.eq(ApprovalProcessPO::getTenantId, scopedTenant);
+                    wrapper.eq(ApprovalProcessPO::getTenantCode, scopedTenant);
                     if (platform != null) {
                         wrapper.eq(ApprovalProcessPO::getPlatform, platform);
                     }
@@ -173,13 +174,13 @@ public class ApprovalProcessRepositoryImpl implements ApprovalProcessRepository 
                     }
                     return mapper.selectCount(wrapper);
                 })
-                .doOnSuccess(count -> log.debug("统计审批流程数量完成，租户：{}，数量：{}", tenantId, count));
+                .doOnSuccess(count -> log.debug("统计审批流程数量完成，数量：{}", count));
     }
 
     @Override
     public Mono<List<ApprovalProcess>> findByInitiator(String initiatorId) {
-        return withTenantScoped(tenantId -> {
-                    List<ApprovalProcessPO> poList = mapper.selectByInitiator(initiatorId, tenantId);
+        return withTenantScoped(tenantCode -> {
+                    List<ApprovalProcessPO> poList = mapper.selectByInitiator(initiatorId, tenantCode);
                     return poList.stream().map(converter::toEntity).toList();
                 })
                 .doOnSuccess(list -> log.debug("查询发起人审批列表完成，发起人：{}，数量：{}", initiatorId, list.size()));
@@ -187,10 +188,10 @@ public class ApprovalProcessRepositoryImpl implements ApprovalProcessRepository 
 
     @Override
     public Mono<List<ApprovalProcess>> findPendingByApprover(String approverId) {
-        return withTenantScoped(tenantId -> {
+        return withTenantScoped(tenantCode -> {
                     // 审批人归属在仓储层解析 JSON 数组：JSON_CONTAINS 为 MySQL 专有函数，
                     // H2 basic 与 PostgreSQL 不支持（与 selectAllByTenant 的方言规避口径一致）
-                    List<ApprovalProcessPO> poList = mapper.selectPendingByTenant(tenantId).stream()
+                    List<ApprovalProcessPO> poList = mapper.selectPendingByTenant(tenantCode).stream()
                             .filter(po -> containsApprover(po.getCurrentApproverIds(), approverId))
                             .toList();
                     return poList.stream().map(converter::toEntity).toList();
@@ -221,8 +222,8 @@ public class ApprovalProcessRepositoryImpl implements ApprovalProcessRepository 
 
     @Override
     public Mono<List<ApprovalProcess>> findCompletedByApprover(String approverId) {
-        return withTenantScoped(tenantId -> {
-                    List<ApprovalProcessPO> poList = mapper.selectAllByTenant(tenantId);
+        return withTenantScoped(tenantCode -> {
+                    List<ApprovalProcessPO> poList = mapper.selectAllByTenant(tenantCode);
                     return poList.stream()
                             .map(converter::toEntity)
                             .filter(process -> process.getRecords() != null
@@ -237,13 +238,17 @@ public class ApprovalProcessRepositoryImpl implements ApprovalProcessRepository 
 
     @Override
     public Mono<ApprovalProcess> update(ApprovalProcess process) {
-        return Mono.defer(() -> withTenantScoped(process.getTenantId(), tenantId -> {
+        return Mono.defer(() -> withTenantScoped(process.getTenantCode(), tenantCode -> {
                     ApprovalProcessPO po = converter.toPO(process);
                     QueryWrapper<ApprovalProcessPO> wrapper = new QueryWrapper<>();
-                    wrapper.eq("tenant_id", tenantId).eq("id", po.getId());
-                    mapper.update(po, wrapper);
+                    wrapper.eq("tenant_code", tenantCode).eq("id", po.getId());
+                    if (mapper.update(po, wrapper) != 1) {
+                        // 记录被并发删除或租户不符时不再回读空对象，按不存在处理。
+                        throw new com.apex.scaffold.common.exception.BusinessException(
+                                com.apex.scaffold.common.result.ResultCode.NOT_FOUND);
+                    }
                     QueryWrapper<ApprovalProcessPO> query = new QueryWrapper<>();
-                    query.eq("tenant_id", tenantId).eq("id", po.getId());
+                    query.eq("tenant_code", tenantCode).eq("id", po.getId());
                     return converter.toEntity(mapper.selectOne(query));
                 }))
                 .doOnSuccess(updated -> log.debug("审批流程已更新，ID：{}，状态：{}", updated.getId(), updated.getStatus()));
@@ -251,9 +256,9 @@ public class ApprovalProcessRepositoryImpl implements ApprovalProcessRepository 
 
     @Override
     public Mono<Boolean> deleteById(Long id) {
-        return withTenantScoped(tenantId -> {
+        return withTenantScoped(tenantCode -> {
                     QueryWrapper<ApprovalProcessPO> wrapper = new QueryWrapper<>();
-                    wrapper.eq("tenant_id", tenantId).eq("id", id);
+                    wrapper.eq("tenant_code", tenantCode).eq("id", id);
                     int rows = mapper.delete(wrapper);
                     return rows > 0;
                 })

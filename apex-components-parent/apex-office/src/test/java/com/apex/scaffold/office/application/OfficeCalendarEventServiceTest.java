@@ -57,10 +57,10 @@ class OfficeCalendarEventServiceTest {
                 .build();
     }
 
-    private CalendarEvent event(long tenant) {
+    private CalendarEvent event(String tenant) {
         return CalendarEvent.builder()
                 .id(1L)
-                .tenantId(tenant)
+                .tenantCode(tenant)
                 .platform("feishu")
                 .platformEventId("remote-1")
                 .organizerId(OWNER)
@@ -109,7 +109,7 @@ class OfficeCalendarEventServiceTest {
     @NullSource
     @ValueSource(booleans = {false, true})
     void updateAllDayOnlyWhenProvided(Boolean allDay) {
-        CalendarEvent event = event(41L);
+        CalendarEvent event = event("41");
         bind("41");
         when(calendarClients.get("feishuCalendarClient")).thenReturn(client);
         when(repository.findById(1L)).thenReturn(Mono.just(event));
@@ -135,7 +135,7 @@ class OfficeCalendarEventServiceTest {
     @Test
     void resolvesStoredOrganizerForDetailCancelAndDelete() {
         bind("41");
-        when(repository.findById(1L)).thenAnswer(call -> Mono.just(event(41L)));
+        when(repository.findById(1L)).thenAnswer(call -> Mono.just(event("41")));
         when(calendarClients.get("feishuCalendarClient")).thenReturn(client);
         when(client.getEventDetail("remote-1", "ext-41")).thenReturn(Mono.just(Map.of()));
         when(client.cancelEvent("remote-1", "ext-41")).thenReturn(Mono.just(true));
@@ -162,7 +162,7 @@ class OfficeCalendarEventServiceTest {
 
     @Test
     void eventOwnershipIsCheckedBeforeStatusOrOrganizer() {
-        var other = event(42L);
+        var other = event("42");
         other.setStatus("CANCELLED");
         when(repository.findById(1L)).thenReturn(Mono.just(other));
         for (Mono<?> action : java.util.List.of(
@@ -222,8 +222,8 @@ class OfficeCalendarEventServiceTest {
 
     @ParameterizedTest
     @NullSource
-    @ValueSource(strings = {"", "041", "default", "+41", "9223372036854775808"})
-    void createRejectsUnrepresentableTenantBeforePlatform(String code) {
+    @ValueSource(strings = {"", "  ", "+41", "a.b", "bad code", "' OR 1=1--"})
+    void createRejectsMissingOrMalformedTenantBeforePlatform(String code) {
         var result = create(false);
         StepVerifier.create(
                         code == null
@@ -234,6 +234,65 @@ class OfficeCalendarEventServiceTest {
                                 BusinessException.class,
                                 ex -> assertThat(ex.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
                 .verify();
+        verifyNoInteractions(officeRepository, calendarClients, client, repository);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"041", "default", "Acme_01", "9223372036854775808"})
+    void createBindsEventToTheExactTenantCodeWithoutNumericFolding(String code) {
+        when(calendarClients.get("feishuCalendarClient")).thenReturn(client);
+        bind(code);
+        when(client.createEvent(
+                        eq("ext-" + code),
+                        eq("title"),
+                        eq("description"),
+                        eq(START),
+                        eq(END),
+                        any(),
+                        eq("room"),
+                        eq(5)))
+                .thenReturn(Mono.just("remote-x"));
+        when(repository.save(any())).thenAnswer(call -> Mono.just(call.getArgument(0)));
+
+        StepVerifier.create(create(false).contextWrite(TenantContext.withTenant(code)))
+                .assertNext(event -> {
+                    assertThat(event.getTenantCode()).isEqualTo(code);
+                    // 租户编码按原文保存，历史数值列不再写入。
+                    assertThat(event.getTenantId()).isNull();
+                    assertThat(event.getPlatformEventId()).isEqualTo("remote-x");
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void eventWithoutTenantCodeIsInvisibleEvenWhenLegacyDigitsMatch() {
+        CalendarEvent legacy = event(null);
+        legacy.setTenantId(41L);
+        when(repository.findById(1L)).thenReturn(Mono.just(legacy));
+
+        StepVerifier.create(service.getEventDetail(1L).contextWrite(TenantContext.withTenant("41")))
+                .expectErrorMessage("日历事件不存在: 1")
+                .verify();
+        verify(repository).findById(1L);
+        verifyNoMoreInteractions(repository);
+        verifyNoInteractions(officeRepository, calendarClients, client);
+    }
+
+    @Test
+    void missingTrustedTenantIsRejectedBeforeAnyLookup() {
+        for (Mono<?> action : java.util.List.of(
+                create(false),
+                service.getEventDetail(1L),
+                service.updateEvent(1L, "title", "description", START, END, new String[0], "room"),
+                service.cancelEvent(1L, OWNER),
+                service.deleteEvent(1L, OWNER))) {
+            StepVerifier.create(action)
+                    .expectErrorSatisfies(error -> assertThat(error)
+                            .isInstanceOfSatisfying(
+                                    BusinessException.class,
+                                    ex -> assertThat(ex.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
+                    .verify();
+        }
         verifyNoInteractions(officeRepository, calendarClients, client, repository);
     }
 
@@ -258,7 +317,8 @@ class OfficeCalendarEventServiceTest {
                     .thenReturn(Mono.just("remote-" + tenant));
             StepVerifier.create(creation.contextWrite(TenantContext.withTenant(tenant)))
                     .assertNext(event -> {
-                        assertThat(event.getTenantId()).isEqualTo(Long.valueOf(tenant));
+                        assertThat(event.getTenantCode()).isEqualTo(tenant);
+                        assertThat(event.getTenantId()).isNull();
                         assertThat(event.getOrganizerId()).isEqualTo(OWNER);
                         assertThat(event.getPlatformEventId()).isEqualTo("remote-" + tenant);
                         assertThat(event.getIsAllDay()).isEqualTo(Boolean.TRUE.equals(allDay));
@@ -266,5 +326,34 @@ class OfficeCalendarEventServiceTest {
                     })
                     .verifyComplete();
         }
+    }
+
+    @Test
+    void updateConflictIsNotReportedAsMissing() {
+        CalendarEvent event = event("41");
+        bind("41");
+        when(calendarClients.get("feishuCalendarClient")).thenReturn(client);
+        when(repository.findById(1L)).thenReturn(Mono.just(event));
+        when(client.updateEvent(
+                        eq("remote-1"),
+                        eq("ext-41"),
+                        eq("title"),
+                        eq("description"),
+                        eq(START),
+                        eq(END),
+                        any(),
+                        eq("room")))
+                .thenReturn(Mono.just(true));
+        // 仓储在乐观锁冲突时抛业务错误，服务层不得改写成成功或「不存在」。
+        when(repository.update(event))
+                .thenReturn(Mono.error(new BusinessException(ResultCode.BUSINESS_ERROR, "日历事件已被并发修改，请重试")));
+
+        StepVerifier.create(service.updateEvent(1L, "title", "description", START, END, new String[0], "room", false)
+                        .contextWrite(TenantContext.withTenant("41")))
+                .expectErrorSatisfies(error -> assertThat(error)
+                        .isInstanceOfSatisfying(
+                                BusinessException.class,
+                                ex -> assertThat(ex.getCode()).isEqualTo(ResultCode.BUSINESS_ERROR.getCode())))
+                .verify();
     }
 }

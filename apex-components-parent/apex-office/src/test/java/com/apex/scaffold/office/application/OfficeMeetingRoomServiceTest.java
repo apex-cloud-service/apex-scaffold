@@ -23,6 +23,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import reactor.core.publisher.Flux;
@@ -32,7 +34,8 @@ import reactor.test.StepVerifier;
 /**
  * 会议室资源应用服务单元测试。
  *
- * <p>覆盖编码/名称唯一性、停用与占用拒绝，以及取消预订的越权、幂等与归属校验。
+ * <p>覆盖编码/名称唯一性、停用与占用拒绝，以及取消预订的越权、幂等与归属校验。会议室预订占用的
+ * 日历事件按 Reactor Context 中的可信租户编码等值隔离，租户编码不折叠成数值。
  *
  * @author Apex Scaffold Team
  * @since 1.3.2
@@ -73,7 +76,7 @@ class OfficeMeetingRoomServiceTest {
     private CalendarEvent event(String organizerId, String roomCode, String status) {
         return CalendarEvent.builder()
                 .id(99L)
-                .tenantId(41L)
+                .tenantCode(TENANT_ID)
                 .platform(OfficeMeetingRoomService.MEETING_ROOM_PLATFORM)
                 .meetingRoomId(roomCode)
                 .organizerId(organizerId)
@@ -178,7 +181,7 @@ class OfficeMeetingRoomServiceTest {
         @Test
         @DisplayName("无重叠事件时会议室可用")
         void shouldBeAvailableWithoutOverlap() {
-            when(calendarEventRepository.findByMeetingRoom(41L, ROOM_CODE, start, end))
+            when(calendarEventRepository.findByMeetingRoom(ROOM_CODE, start, end))
                     .thenReturn(Mono.just(List.of()));
 
             StepVerifier.create(service.isAvailable(TENANT_ID, ROOM_CODE, start, end)
@@ -190,7 +193,7 @@ class OfficeMeetingRoomServiceTest {
         @Test
         @DisplayName("存在重叠事件时会议室不可用")
         void shouldBeUnavailableWithOverlap() {
-            when(calendarEventRepository.findByMeetingRoom(41L, ROOM_CODE, start, end))
+            when(calendarEventRepository.findByMeetingRoom(ROOM_CODE, start, end))
                     .thenReturn(Mono.just(List.of(event("100", ROOM_CODE, "CONFIRMED"))));
 
             StepVerifier.create(service.isAvailable(TENANT_ID, ROOM_CODE, start, end)
@@ -206,10 +209,9 @@ class OfficeMeetingRoomServiceTest {
             MeetingRoomEntity free = room(11L, "ENABLED");
             free.setRoomCode("R-102");
             when(meetingRoomRepository.findAllEnabled(TENANT_ID)).thenReturn(Flux.just(occupied, free));
-            when(calendarEventRepository.findByMeetingRoom(41L, ROOM_CODE, start, end))
+            when(calendarEventRepository.findByMeetingRoom(ROOM_CODE, start, end))
                     .thenReturn(Mono.just(List.of(event("100", ROOM_CODE, "CONFIRMED"))));
-            when(calendarEventRepository.findByMeetingRoom(41L, "R-102", start, end))
-                    .thenReturn(Mono.just(List.of()));
+            when(calendarEventRepository.findByMeetingRoom("R-102", start, end)).thenReturn(Mono.just(List.of()));
 
             StepVerifier.create(service.findAvailableMeetingRooms(TENANT_ID, start, end)
                             .contextWrite(TenantContext.withTenant(TENANT_ID)))
@@ -224,10 +226,34 @@ class OfficeMeetingRoomServiceTest {
     @DisplayName("预订")
     class BookingTest {
         @Test
-        @DisplayName("租户别名和上下文不一致均在数据库调用前拒绝")
+        @DisplayName("请求租户与可信上下文不一致、缺少可信租户时均在数据库调用前拒绝")
         void shouldRejectUntrustedCalendarScope() {
-            StepVerifier.create(service.isAvailable("041", ROOM_CODE, start, end)
+            StepVerifier.create(service.isAvailable(TENANT_ID, ROOM_CODE, start, end)
                             .contextWrite(TenantContext.withTenant("041")))
+                    .expectErrorSatisfies(error -> assertThat(error)
+                            .isInstanceOfSatisfying(
+                                    BusinessException.class,
+                                    failure -> assertThat(failure.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
+                    .verify();
+            StepVerifier.create(service.isAvailable(TENANT_ID, ROOM_CODE, start, end))
+                    .expectErrorSatisfies(error -> assertThat(error)
+                            .isInstanceOfSatisfying(
+                                    BusinessException.class,
+                                    failure -> assertThat(failure.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
+                    .verify();
+            StepVerifier.create(service.bookMeetingRoom(TENANT_ID, 10L, "100", null, "周会", start, end))
+                    .expectErrorSatisfies(error -> assertThat(error)
+                            .isInstanceOfSatisfying(
+                                    BusinessException.class,
+                                    failure -> assertThat(failure.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
+                    .verify();
+            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "100"))
+                    .expectErrorSatisfies(error -> assertThat(error)
+                            .isInstanceOfSatisfying(
+                                    BusinessException.class,
+                                    failure -> assertThat(failure.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
+                    .verify();
+            StepVerifier.create(service.findAvailableMeetingRooms(TENANT_ID, start, end))
                     .expectErrorSatisfies(error -> assertThat(error)
                             .isInstanceOfSatisfying(
                                     BusinessException.class,
@@ -262,7 +288,7 @@ class OfficeMeetingRoomServiceTest {
         void shouldRejectConflict() {
             when(meetingRoomRepository.findById(TENANT_ID, 10L))
                     .thenReturn(Mono.just(room(10L, MeetingRoomEntity.STATUS_ENABLED)));
-            when(calendarEventRepository.findByMeetingRoom(41L, ROOM_CODE, start, end))
+            when(calendarEventRepository.findByMeetingRoom(ROOM_CODE, start, end))
                     .thenReturn(Mono.just(List.of(event("100", ROOM_CODE, "CONFIRMED"))));
 
             StepVerifier.create(service.bookMeetingRoom(TENANT_ID, 10L, "100", null, "周会", start, end)
@@ -278,7 +304,7 @@ class OfficeMeetingRoomServiceTest {
         void shouldBookWithRoomNameFallback() {
             when(meetingRoomRepository.findById(TENANT_ID, 10L))
                     .thenReturn(Mono.just(room(10L, MeetingRoomEntity.STATUS_ENABLED)));
-            when(calendarEventRepository.findByMeetingRoom(41L, ROOM_CODE, start, end))
+            when(calendarEventRepository.findByMeetingRoom(ROOM_CODE, start, end))
                     .thenReturn(Mono.just(List.of()));
             when(calendarEventRepository.save(any(CalendarEvent.class)))
                     .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
@@ -289,7 +315,8 @@ class OfficeMeetingRoomServiceTest {
                         assertThat(saved.getTitle()).isEqualTo("第一会议室");
                         assertThat(saved.getMeetingRoomId()).isEqualTo(ROOM_CODE);
                         assertThat(saved.getOrganizerId()).isEqualTo("100");
-                        assertThat(saved.getTenantId()).isEqualTo(41L);
+                        assertThat(saved.getTenantCode()).isEqualTo(TENANT_ID);
+                        assertThat(saved.getTenantId()).isNull();
                         assertThat(saved.getPlatformEventId()).startsWith("booking-");
                         assertThat(saved.getEventType()).isEqualTo(CalendarEventType.MEETING);
                         assertThat(saved.getOrganizerName()).isEqualTo("张三");
@@ -349,7 +376,7 @@ class OfficeMeetingRoomServiceTest {
         @DisplayName("跨租户事件按不存在处理")
         void shouldHideCrossTenantEvent() {
             CalendarEvent foreign = event("100", ROOM_CODE, "CONFIRMED");
-            foreign.setTenantId(99L);
+            foreign.setTenantCode("99");
             when(meetingRoomRepository.findById(TENANT_ID, 10L))
                     .thenReturn(Mono.just(room(10L, MeetingRoomEntity.STATUS_ENABLED)));
             when(calendarEventRepository.findById(99L)).thenReturn(Mono.just(foreign));
@@ -389,7 +416,46 @@ class OfficeMeetingRoomServiceTest {
                     .assertNext(event -> assertThat(event.getStatus()).isEqualTo("CANCELLED"))
                     .verifyComplete();
 
-            verify(calendarEventRepository, never()).findByMeetingRoom(any(), anyString(), any(), any());
+            verify(calendarEventRepository, never()).findByMeetingRoom(anyString(), any(), any());
+        }
+    }
+
+    @Nested
+    @DisplayName("租户编码")
+    class TenantCodeTest {
+
+        @ParameterizedTest(name = "租户编码 {0} 按原文绑定")
+        @ValueSource(strings = {"041", "Acme_01", "default"})
+        @DisplayName("租户编码按原文等值绑定，不折叠成数值")
+        void shouldBindBookingToTheExactTenantCode(String tenant) {
+            when(meetingRoomRepository.findById(tenant, 10L))
+                    .thenReturn(Mono.just(room(10L, MeetingRoomEntity.STATUS_ENABLED)));
+            when(calendarEventRepository.findByMeetingRoom(ROOM_CODE, start, end))
+                    .thenReturn(Mono.just(List.of()));
+            when(calendarEventRepository.save(any(CalendarEvent.class)))
+                    .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+            StepVerifier.create(service.bookMeetingRoom(tenant, 10L, "100", null, "周会", start, end)
+                            .contextWrite(TenantContext.withTenant(tenant)))
+                    .assertNext(saved -> {
+                        assertThat(saved.getTenantCode()).isEqualTo(tenant);
+                        assertThat(saved.getTenantId()).isNull();
+                    })
+                    .verifyComplete();
+        }
+
+        @Test
+        @DisplayName("占用查询与可用会议室只按当前租户编码查询")
+        void shouldScopeOccupancyQueryByCurrentTenantCode() {
+            when(calendarEventRepository.findByMeetingRoom(ROOM_CODE, start, end))
+                    .thenReturn(Mono.just(List.of(event("100", ROOM_CODE, "CONFIRMED"))));
+
+            StepVerifier.create(service.isAvailable("041", ROOM_CODE, start, end)
+                            .contextWrite(TenantContext.withTenant("041")))
+                    .expectNext(false)
+                    .verifyComplete();
+
+            verify(calendarEventRepository).findByMeetingRoom(ROOM_CODE, start, end);
         }
     }
 }

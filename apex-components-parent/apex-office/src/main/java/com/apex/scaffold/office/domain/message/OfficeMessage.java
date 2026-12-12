@@ -35,9 +35,14 @@ public class OfficeMessage {
     private Long id;
 
     /**
-     * 租户ID
+     * 已核验的租户编码；由仓储按可信上下文写入，是权威归属字段
      */
-    private String tenantId;
+    private String tenantCode;
+
+    /**
+     * 发起发送的办公平台应用主键（对应 {@code office_platform_app.id}）；表上非空，写入前必须解析
+     */
+    private Long appId;
 
     /**
      * 办公平台类型

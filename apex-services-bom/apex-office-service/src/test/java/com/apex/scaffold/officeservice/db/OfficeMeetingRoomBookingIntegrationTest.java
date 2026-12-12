@@ -51,6 +51,9 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 /**
  * 使用进程内安全上下文和真实 H2 Mapper 验证会议室本地预订生命周期，不连接认证中心或办公平台。
  *
+ * <p>预订占用的日历事件按可信租户编码（{@code tenant_code}）隔离：其他租户的事件与只有历史数值租户的
+ * 行不占用本租户的会议室。
+ *
  * @author Apex Team
  * @since 1.3.2
  */
@@ -123,7 +126,9 @@ class OfficeMeetingRoomBookingIntegrationTest {
         var owner = client(100L, TENANT, TENANT);
         long id = book(owner);
         var booking = event(id);
-        assertThat(booking.get("tenant_id")).isEqualTo(41L);
+        assertThat(booking.get("tenant_code")).isEqualTo(TENANT);
+        // 新写入只带租户编码，历史数值列为空。
+        assertThat(booking.get("tenant_id")).isNull();
         assertThat(booking.get("platform")).isEqualTo(OfficeMeetingRoomService.MEETING_ROOM_PLATFORM);
         assertThat(booking.get("event_type")).isEqualTo("MEETING");
         assertThat(booking.get("organizer_name")).isEqualTo("100");
@@ -145,16 +150,48 @@ class OfficeMeetingRoomBookingIntegrationTest {
 
     @Test
     void externalEventsStillOccupyTheRoomButAreNotLocalBookings() {
-        jdbc.update("""
-                INSERT INTO office_calendar_event
-                    (id, tenant_id, platform, platform_event_id, title, event_type, organizer_id,
-                     organizer_name, start_time, end_time, meeting_room_id, status)
-                VALUES (?,?, 'FEISHU', 'external-fixture', 'External event', 'MEETING', '100', 'fixture', ?, ?, 'R-101', 'CONFIRMED')
-                """, 900L, 41L, START, END);
+        insertExternalEvent(900L, TENANT, null);
         var owner = client(100L, TENANT, TENANT);
         expectAvailableRooms(owner, 0);
         expectRejected(owner, BOOKING + "/900", ResultCode.NOT_FOUND);
         assertThat(event(900L).get("status")).isEqualTo("CONFIRMED");
+    }
+
+    @Test
+    void eventsOfOtherTenantsAndUnboundLegacyRowsDoNotOccupyThisTenantsRoom() throws Exception {
+        // 同一时间段的同编码会议室：另一租户的事件占用的是该租户自己的会议室。
+        insertExternalEvent(901L, "42", null);
+        // 历史数值租户行：数值与本租户编码相同，但未绑定租户编码，不参与占用判断。
+        insertExternalEvent(902L, null, 41L);
+
+        expectAvailableRooms(client(100L, TENANT, TENANT), 1);
+        expectAvailableRooms(client(100L, "42", "42"), 0);
+
+        var owner = client(100L, TENANT, TENANT);
+        long id = book(owner);
+        assertThat(event(id).get("tenant_code")).isEqualTo(TENANT);
+        assertThat(event(902L).get("tenant_code")).isNull();
+        expectRejected(owner, BOOKING + "/901", ResultCode.NOT_FOUND);
+        expectRejected(owner, BOOKING + "/902", ResultCode.NOT_FOUND);
+    }
+
+    /** 写入一条外部（FEISHU）日历事件；{@code legacyTenantId} 非空时只写历史数值租户列。 */
+    private void insertExternalEvent(long id, String tenantCode, Long legacyTenantId) {
+        if (legacyTenantId != null) {
+            jdbc.update("""
+                    INSERT INTO office_calendar_event
+                        (id, tenant_id, platform, platform_event_id, title, event_type, organizer_id,
+                         organizer_name, start_time, end_time, meeting_room_id, status)
+                    VALUES (?, ?, 'FEISHU', 'external-fixture', 'External event', 'MEETING', '100', 'fixture', ?, ?, 'R-101', 'CONFIRMED')
+                    """, id, legacyTenantId, START, END);
+            return;
+        }
+        jdbc.update("""
+                INSERT INTO office_calendar_event
+                    (id, tenant_code, platform, platform_event_id, title, event_type, organizer_id,
+                     organizer_name, start_time, end_time, meeting_room_id, status)
+                VALUES (?, ?, 'FEISHU', 'external-fixture', 'External event', 'MEETING', '100', 'fixture', ?, ?, 'R-101', 'CONFIRMED')
+                """, id, tenantCode, START, END);
     }
 
     private WebTestClient client(long userId, String tenant, String scopedTenant) {

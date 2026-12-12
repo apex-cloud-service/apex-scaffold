@@ -1,9 +1,8 @@
 package com.apex.scaffold.office.application;
 
-import com.apex.scaffold.common.context.TenantContext;
 import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.ResultCode;
-import com.apex.scaffold.office.context.CalendarTenantScope;
+import com.apex.scaffold.office.context.TrustedTenant;
 import com.apex.scaffold.office.domain.calendar.*;
 import com.apex.scaffold.office.domain.port.CalendarPort;
 import java.time.LocalDateTime;
@@ -85,10 +84,10 @@ public class OfficeCalendarService {
                 startTime,
                 endTime);
 
-        return CalendarTenantScope.requireId()
-                .flatMap(currentTenantId -> {
+        return TrustedTenant.requireCurrent()
+                .flatMap(currentTenant -> {
                     CalendarPort client = getCalendarClient(platform);
-                    return resolvePlatformUserId(currentTenantId.toString(), platform, organizerId)
+                    return resolvePlatformUserId(currentTenant, platform, organizerId)
                             .flatMap(platformUserId -> client.createEvent(
                                     platformUserId,
                                     title,
@@ -100,7 +99,7 @@ public class OfficeCalendarService {
                                     reminderMinutes))
                             .flatMap(platformEventId -> {
                                 CalendarEvent event = CalendarEvent.builder()
-                                        .tenantId(currentTenantId)
+                                        .tenantCode(currentTenant)
                                         .platform(platform)
                                         .platformEventId(platformEventId)
                                         .title(title)
@@ -142,8 +141,7 @@ public class OfficeCalendarService {
         return requireTenantEvent(eventId)
                 .flatMap(event -> {
                     CalendarPort client = getCalendarClient(event.getPlatform());
-                    return resolvePlatformUserId(
-                                    String.valueOf(event.getTenantId()), event.getPlatform(), event.getOrganizerId())
+                    return resolvePlatformUserId(event.getTenantCode(), event.getPlatform(), event.getOrganizerId())
                             .flatMap(
                                     platformUserId -> client.getEventDetail(event.getPlatformEventId(), platformUserId))
                             .map(detail -> {
@@ -213,8 +211,7 @@ public class OfficeCalendarService {
                     }
 
                     CalendarPort client = getCalendarClient(event.getPlatform());
-                    return resolvePlatformUserId(
-                                    String.valueOf(event.getTenantId()), event.getPlatform(), event.getOrganizerId())
+                    return resolvePlatformUserId(event.getTenantCode(), event.getPlatform(), event.getOrganizerId())
                             .flatMap(platformUserId -> client.updateEvent(
                                     event.getPlatformEventId(),
                                     platformUserId,
@@ -268,7 +265,7 @@ public class OfficeCalendarService {
                     }
 
                     CalendarPort client = getCalendarClient(event.getPlatform());
-                    return resolvePlatformUserId(String.valueOf(event.getTenantId()), event.getPlatform(), organizerId)
+                    return resolvePlatformUserId(event.getTenantCode(), event.getPlatform(), organizerId)
                             .flatMap(platformUserId -> client.cancelEvent(event.getPlatformEventId(), platformUserId))
                             .flatMap(success -> {
                                 if (success) {
@@ -302,7 +299,7 @@ public class OfficeCalendarService {
                     }
 
                     CalendarPort client = getCalendarClient(event.getPlatform());
-                    return resolvePlatformUserId(String.valueOf(event.getTenantId()), event.getPlatform(), organizerId)
+                    return resolvePlatformUserId(event.getTenantCode(), event.getPlatform(), organizerId)
                             .flatMap(platformUserId -> client.deleteEvent(event.getPlatformEventId(), platformUserId))
                             .flatMap(success -> {
                                 if (success) {
@@ -382,12 +379,9 @@ public class OfficeCalendarService {
             String meetingRoomId, LocalDateTime startTime, LocalDateTime endTime) {
         log.info("检查会议室可用性 - meetingRoomId: {}, startTime: {}, endTime: {}", meetingRoomId, startTime, endTime);
 
-        return TenantContext.currentTenantId()
-                .map(Long::parseLong)
-                .map(tenantId -> calendarEventRepository
-                        .findByMeetingRoom(tenantId, meetingRoomId, startTime, endTime)
-                        .map(events -> events.isEmpty()))
-                .orElseGet(() -> Mono.error(new IllegalStateException("租户ID未设置")))
+        return calendarEventRepository
+                .findByMeetingRoom(meetingRoomId, startTime, endTime)
+                .map(events -> events.isEmpty())
                 .doOnSuccess(available ->
                         log.info("会议室可用性检查完成 - meetingRoomId: {}, available: {}", meetingRoomId, available))
                 .doOnError(error -> log.error("会议室可用性检查失败 - meetingRoomId: {}", meetingRoomId, error));
@@ -395,9 +389,9 @@ public class OfficeCalendarService {
 
     /** 先核对受信租户，再检查事件状态、组织者或建立平台绑定；异租户与不存在的事件等价。 */
     private Mono<CalendarEvent> requireTenantEvent(Long eventId) {
-        return CalendarTenantScope.requireId()
+        return TrustedTenant.requireCurrent()
                 .flatMap(tenant ->
-                        calendarEventRepository.findById(eventId).filter(event -> tenant.equals(event.getTenantId())))
+                        calendarEventRepository.findById(eventId).filter(event -> tenant.equals(event.getTenantCode())))
                 .switchIfEmpty(Mono.error(new BusinessException(ResultCode.ERROR, "日历事件不存在: " + eventId)));
     }
 

@@ -57,6 +57,21 @@ class OfficeMessageAssemblerTest {
     }
 
     @Test
+    @DisplayName("toResponse 以租户编码为权威字段，新写入的消息不再带数值租户")
+    void toResponseCarriesTenantCode() {
+        OfficeMessage message = OfficeMessage.builder()
+                .id(1L)
+                .tenantCode("Acme_01")
+                .messageType(MessageType.TEXT)
+                .build();
+
+        MessageResponse response = assembler.toResponse(message);
+
+        assertThat(response.getTenantCode()).isEqualTo("Acme_01");
+        assertThat(response.getTenantId()).isNull();
+    }
+
+    @Test
     @DisplayName("toResponse null 输入返回 null")
     void toResponseNull() {
         assertThat(assembler.toResponse(null)).isNull();

@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import com.apex.scaffold.common.context.TenantContext;
 import com.apex.scaffold.common.exception.BusinessException;
+import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.common.scheduler.BlockingIoSchedulers;
 import com.apex.scaffold.office.domain.OfficePlatform;
 import com.apex.scaffold.office.domain.message.CardMessageContent;
@@ -49,7 +50,7 @@ class OfficeRepositoryTest {
     void officeMessageConverterMapsFailureReasonToMigratedColumn() {
         OfficeMessageConverter converter = Mappers.getMapper(OfficeMessageConverter.class);
         OfficeMessage message = OfficeMessage.builder()
-                .tenantId("41")
+                .tenantCode("41")
                 .failureReason("platform rejected")
                 .sendStatus("FAILED")
                 .build();
@@ -58,6 +59,9 @@ class OfficeRepositoryTest {
 
         assertThat(po.getResultMessage()).isEqualTo("platform rejected");
         assertThat(po.getStatus()).isEqualTo("FAILED");
+        // 领域实体只有字符串租户编码：历史数值列不再由转换器推导。
+        assertThat(po.getTenantCode()).isEqualTo("41");
+        assertThat(po.getTenantId()).isNull();
     }
 
     @Test
@@ -131,20 +135,110 @@ class OfficeRepositoryTest {
                 new OfficeMessageRepositoryImpl(messageMapper, messageConverter, mock(BlockingIoSchedulers.class));
         OfficeMessagePO po = new OfficeMessagePO();
         po.setId(7L);
-        po.setTenantId(41L);
-        OfficeMessage entity = OfficeMessage.builder().id(7L).tenantId("41").build();
+        po.setTenantCode("41");
+        OfficeMessage entity = OfficeMessage.builder().id(7L).tenantCode("41").build();
         when(messageMapper.selectOne(any(Wrapper.class))).thenAnswer(call -> {
             assertThat(Thread.currentThread().getName()).contains("jdbc");
             com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<OfficeMessagePO> query = call.getArgument(0);
-            assertThat(query.getSqlSegment()).contains("tenant_id", "id");
-            assertThat(query.getParamNameValuePairs().values()).contains(41L, 7L);
+            assertThat(query.getSqlSegment()).contains("tenant_code", "id").doesNotContain("tenant_id");
+            assertThat(query.getParamNameValuePairs().values()).contains("41", 7L);
             return po;
         });
         when(messageConverter.toEntity(po)).thenReturn(entity);
+
+        StepVerifier.create(messageRepository.findById(7L).contextWrite(TenantContext.withTenant("41")))
+                .expectNext(entity)
+                .verifyComplete();
+        verify(messageMapper, never()).selectById(any());
+    }
+
+    @Test
+    void messageLookupRejectsMissingOrThreadLocalOnlyTenantBeforeJdbc() {
+        OfficeMessageMapper messageMapper = mock(OfficeMessageMapper.class);
+        OfficeMessageConverter messageConverter = mock(OfficeMessageConverter.class);
+        OfficeMessageRepositoryImpl messageRepository =
+                new OfficeMessageRepositoryImpl(messageMapper, messageConverter, mock(BlockingIoSchedulers.class));
         TenantContext.setTenantId("41");
 
-        StepVerifier.create(messageRepository.findById(7L)).expectNext(entity).verifyComplete();
-        verify(messageMapper, never()).selectById(any());
+        StepVerifier.create(messageRepository.findById(7L))
+                .expectErrorSatisfies(error ->
+                        assertThat(((BusinessException) error).getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode()))
+                .verify();
+        StepVerifier.create(messageRepository.findByPlatformMessageId("pm-1"))
+                .expectErrorSatisfies(error ->
+                        assertThat(((BusinessException) error).getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode()))
+                .verify();
+        verifyNoInteractions(messageMapper, messageConverter);
+    }
+
+    @Test
+    void messagePlatformLookupScopesByExactTenantCode() {
+        OfficeMessageMapper messageMapper = mock(OfficeMessageMapper.class);
+        OfficeMessageConverter messageConverter = mock(OfficeMessageConverter.class);
+        OfficeMessageRepositoryImpl messageRepository =
+                new OfficeMessageRepositoryImpl(messageMapper, messageConverter, mock(BlockingIoSchedulers.class));
+        OfficeMessagePO po = new OfficeMessagePO();
+        OfficeMessage entity = OfficeMessage.builder().id(7L).tenantCode("041").build();
+        when(messageMapper.selectOne(any(Wrapper.class))).thenAnswer(call -> {
+            com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<OfficeMessagePO> query = call.getArgument(0);
+            assertThat(query.getSqlSegment())
+                    .contains("tenant_code", "platform_message_id")
+                    .doesNotContain("tenant_id");
+            assertThat(query.getParamNameValuePairs().values()).containsExactlyInAnyOrder("041", "pm-1");
+            return po;
+        });
+        when(messageConverter.toEntity(po)).thenReturn(entity);
+
+        StepVerifier.create(
+                        messageRepository.findByPlatformMessageId("pm-1").contextWrite(TenantContext.withTenant("041")))
+                .expectNext(entity)
+                .verifyComplete();
+    }
+
+    @Test
+    void messageSaveBindsTrustedTenantCodeAndLeavesLegacyNumericColumnEmpty() {
+        OfficeMessageMapper messageMapper = mock(OfficeMessageMapper.class);
+        OfficeMessageConverter messageConverter = mock(OfficeMessageConverter.class);
+        OfficeMessageRepositoryImpl messageRepository =
+                new OfficeMessageRepositoryImpl(messageMapper, messageConverter, mock(BlockingIoSchedulers.class));
+        OfficeMessage entity =
+                OfficeMessage.builder().id(7L).tenantCode("default").build();
+        OfficeMessagePO po = new OfficeMessagePO();
+        po.setTenantId(41L);
+        when(messageConverter.toPO(entity)).thenReturn(po);
+        when(messageConverter.toEntity(po)).thenReturn(entity);
+        when(messageMapper.insert(po)).thenAnswer(call -> {
+            assertThat(po.getTenantCode()).isEqualTo("default");
+            assertThat(po.getTenantId()).isNull();
+            return 1;
+        });
+
+        StepVerifier.create(messageRepository.save(entity).contextWrite(TenantContext.withTenant("default")))
+                .expectNext(entity)
+                .verifyComplete();
+        verify(messageMapper).insert(po);
+    }
+
+    @Test
+    void messageWritesRejectForeignOrUnboundTenantBeforeJdbc() {
+        OfficeMessageMapper messageMapper = mock(OfficeMessageMapper.class);
+        OfficeMessageConverter messageConverter = mock(OfficeMessageConverter.class);
+        OfficeMessageRepositoryImpl messageRepository =
+                new OfficeMessageRepositoryImpl(messageMapper, messageConverter, mock(BlockingIoSchedulers.class));
+        OfficeMessage foreign = OfficeMessage.builder().id(7L).tenantCode("42").build();
+        OfficeMessage unbound = OfficeMessage.builder().id(7L).build();
+
+        for (OfficeMessage message : new OfficeMessage[] {foreign, unbound}) {
+            StepVerifier.create(messageRepository.save(message).contextWrite(TenantContext.withTenant("41")))
+                    .expectErrorSatisfies(error ->
+                            assertThat(((BusinessException) error).getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode()))
+                    .verify();
+            StepVerifier.create(messageRepository.updateStatus(message).contextWrite(TenantContext.withTenant("41")))
+                    .expectErrorSatisfies(error ->
+                            assertThat(((BusinessException) error).getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode()))
+                    .verify();
+        }
+        verifyNoInteractions(messageMapper, messageConverter);
     }
 
     @Test
@@ -155,26 +249,27 @@ class OfficeRepositoryTest {
                 new OfficeMessageRepositoryImpl(messageMapper, messageConverter, mock(BlockingIoSchedulers.class));
         OfficeMessage entity = OfficeMessage.builder()
                 .id(7L)
-                .tenantId("41")
+                .tenantCode("41")
                 .sendStatus("FAILED")
                 .version(2)
                 .build();
         OfficeMessagePO po = new OfficeMessagePO();
         po.setId(7L);
-        po.setTenantId(41L);
+        po.setTenantCode("41");
         po.setVersion(2);
         po.setStatus("FAILED");
         when(messageConverter.toPO(entity)).thenReturn(po);
         when(messageMapper.update(isNull(), any(Wrapper.class))).thenAnswer(call -> {
             com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper<OfficeMessagePO> update = call.getArgument(1);
-            assertThat(update.getSqlSegment()).contains("tenant_id", "id", "version");
+            assertThat(update.getSqlSegment())
+                    .contains("tenant_code", "id", "version")
+                    .doesNotContain("tenant_id");
             assertThat(update.getSqlSet()).contains("send_status", "version = version + 1");
-            assertThat(update.getParamNameValuePairs().values()).contains(41L, 7L, 2, "FAILED");
+            assertThat(update.getParamNameValuePairs().values()).contains("41", 7L, 2, "FAILED");
             return 0;
         });
-        TenantContext.setTenantId("41");
 
-        StepVerifier.create(messageRepository.updateStatus(entity))
+        StepVerifier.create(messageRepository.updateStatus(entity).contextWrite(TenantContext.withTenant("41")))
                 .expectErrorSatisfies(error -> assertThat(error)
                         .isInstanceOf(IllegalStateException.class)
                         .hasMessage("消息状态更新冲突"))
@@ -188,6 +283,8 @@ class OfficeRepositoryTest {
         assertThat(columnName("recipientIds")).isEqualTo("target_user_ids");
         assertThat(columnName("status")).isEqualTo("send_status");
         assertThat(columnName("resultMessage")).isEqualTo("failure_reason");
+        assertThat(columnName("tenantCode")).isEqualTo("tenant_code");
+        assertThat(columnName("tenantId")).isEqualTo("tenant_id");
     }
 
     private String columnName(String fieldName) throws NoSuchFieldException {

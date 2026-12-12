@@ -29,8 +29,11 @@ public class ApprovalCancelOperation {
     /** 主键ID */
     private Long id;
 
-    /** 租户ID */
+    /** 历史数值租户；仅兼容读取，不参与授权或隔离，不能表达时为空。 */
     private Long tenantId;
+
+    /** 已核验的租户编码；权威字段，历史行未经绑定时为空。 */
+    private String tenantCode;
 
     /** 业务流程实例ID */
     private String processInstanceId;
@@ -53,14 +56,14 @@ public class ApprovalCancelOperation {
     /**
      * 构造一个待撤销的编排记录。
      *
-     * @param tenantId 租户ID
+     * @param tenantCode 租户编码
      * @param processInstanceId 业务流程实例ID
      * @param idempotencyKey 幂等键
      * @return 处于 PENDING 阶段的编排记录
      */
-    public static ApprovalCancelOperation pending(Long tenantId, String processInstanceId, String idempotencyKey) {
+    public static ApprovalCancelOperation pending(String tenantCode, String processInstanceId, String idempotencyKey) {
         return ApprovalCancelOperation.builder()
-                .tenantId(tenantId)
+                .tenantCode(tenantCode)
                 .processInstanceId(processInstanceId)
                 .idempotencyKey(idempotencyKey)
                 .status(ApprovalCancelStatus.PENDING)

@@ -30,6 +30,9 @@ class OfficeMessageSendServiceTest {
     @Mock
     private MessagePort wecomMessageClient;
 
+    @Mock
+    private com.apex.scaffold.office.domain.OfficeRepository officeRepository;
+
     private OfficeMessageService service;
 
     @BeforeEach
@@ -37,8 +40,18 @@ class OfficeMessageSendServiceTest {
         when(feishuMessageClient.getPlatformType()).thenReturn("feishu");
         when(dingTalkMessageClient.getPlatformType()).thenReturn("dingtalk");
         when(wecomMessageClient.getPlatformType()).thenReturn("wecom");
+        // 发送路径要求先解析平台应用主键；不发送消息的用例不触发，故用 lenient 避免严格桩校验误报。
+        org.mockito.Mockito.lenient()
+                .when(officeRepository.findApp(
+                        org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(reactor.core.publisher.Mono.just(com.apex.scaffold.office.domain.OfficePlatformApp.builder()
+                        .id(77L)
+                        .platform(com.apex.scaffold.office.domain.OfficePlatform.FEISHU)
+                        .build()));
         service = new OfficeMessageService(
-                repository, java.util.List.of(feishuMessageClient, dingTalkMessageClient, wecomMessageClient));
+                repository,
+                officeRepository,
+                java.util.List.of(feishuMessageClient, dingTalkMessageClient, wecomMessageClient));
         clearInvocations(feishuMessageClient, dingTalkMessageClient, wecomMessageClient);
     }
 
@@ -46,7 +59,7 @@ class OfficeMessageSendServiceTest {
     void rejectsDuplicatePlatformStrategies() {
         when(feishuMessageClient.getPlatformType()).thenReturn("feishu");
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> new OfficeMessageService(
-                        repository, java.util.List.of(feishuMessageClient, feishuMessageClient)))
+                        repository, officeRepository, java.util.List.of(feishuMessageClient, feishuMessageClient)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("重复");
     }
@@ -54,8 +67,8 @@ class OfficeMessageSendServiceTest {
     @Test
     void rejectsUnknownPlatformStrategy() {
         when(feishuMessageClient.getPlatformType()).thenReturn("unknown");
-        org.assertj.core.api.Assertions.assertThatThrownBy(
-                        () -> new OfficeMessageService(repository, java.util.List.of(feishuMessageClient)))
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                        new OfficeMessageService(repository, officeRepository, java.util.List.of(feishuMessageClient)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("不支持的平台");
     }
