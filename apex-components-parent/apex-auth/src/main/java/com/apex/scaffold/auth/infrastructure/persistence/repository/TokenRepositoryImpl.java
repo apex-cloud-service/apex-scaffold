@@ -441,27 +441,39 @@ public class TokenRepositoryImpl implements TokenRepository {
      */
     @Override
     public reactor.core.publisher.Flux<com.apex.scaffold.auth.domain.model.TokenRevocation> findRevocationsSince(
-            long sinceEpochMillis, int limit) {
+            long sinceEpochMillis, long sinceId, int limit) {
         int bounded = Math.max(1, Math.min(limit, 1000));
         LocalDateTime since = LocalDateTime.ofInstant(
                 java.time.Instant.ofEpochMilli(sinceEpochMillis), java.time.ZoneId.systemDefault());
+        boolean composite = sinceId >= 0;
+        long afterId = Math.max(0L, sinceId);
         return Mono.fromCallable(() -> {
+                    // 复合游标：晚于游标时间的记录全部返回；等于游标时间的记录只返回主键更大的部分。
+                    // 撤销时间在库里是秒级，仅按时间比较会在同秒撤销数超过单批上限时丢记录。
+                    // sinceId < 0 时保持旧的时间游标语义（严格晚于），供未升级的调用方使用。
                     com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<TokenPO> query =
                             new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<TokenPO>()
-                                    .select("jti", "revoked_at")
+                                    .select("id", "jti", "revoked_at")
                                     .eq("revoked", 1)
-                                    .isNotNull("jti")
-                                    .gt("revoked_at", since)
-                                    .orderByAsc("revoked_at")
-                                    .last("LIMIT " + bounded);
+                                    .isNotNull("jti");
+                    if (composite) {
+                        query.and(sameSecond -> sameSecond
+                                .gt("revoked_at", since)
+                                .or(afterCursor ->
+                                        afterCursor.eq("revoked_at", since).gt("id", afterId)));
+                    } else {
+                        query.gt("revoked_at", since);
+                    }
+                    query.orderByAsc("revoked_at", "id").last("LIMIT " + bounded);
                     return mapper.selectList(query).stream()
-                            .filter(po -> po.getRevokedAt() != null)
+                            .filter(po -> po.getRevokedAt() != null && po.getId() != null)
                             .map(po -> new com.apex.scaffold.auth.domain.model.TokenRevocation(
                                     po.getJti(),
                                     po.getRevokedAt()
                                             .atZone(java.time.ZoneId.systemDefault())
                                             .toInstant()
-                                            .toEpochMilli()))
+                                            .toEpochMilli(),
+                                    po.getId()))
                             .toList();
                 })
                 .subscribeOn(com.apex.scaffold.common.scheduler.BlockingIoSchedulers.jdbc())

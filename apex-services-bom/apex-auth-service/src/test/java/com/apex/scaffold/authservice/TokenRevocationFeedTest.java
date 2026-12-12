@@ -97,6 +97,90 @@ class TokenRevocationFeedTest extends EmbeddedRedisBootTestSupport {
                 .isEqualTo(cursor);
     }
 
+    /**
+     * 同一秒的撤销记录超过单批上限时，被截断的部分由下一批返回。
+     *
+     * <p>修复前只按 {@code revoked_at > since} 比较：第二批的游标与剩余记录处于同一秒，
+     * 这些记录永远取不到，网关本地撤销缓存缺条目。
+     */
+    @Test
+    void returnsRecordsTruncatedWithinTheSameSecond() {
+        // 同一秒内 5 条撤销：单批上限 3 时首批 3 条、第二批 2 条。
+        long sameSecond = (now() / 1000) * 1000;
+        for (int i = 1; i <= 5; i++) {
+            insertRevokedToken("jti-same-second-" + i, sameSecond);
+        }
+
+        var first = parse(client.get()
+                .uri("/internal/v1/tokens/revocations?since=0&limit=3")
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody(byte[].class)
+                .returnResult()
+                .getResponseBody());
+        var firstPage = first.get("data");
+        org.assertj.core.api.Assertions.assertThat(firstPage.get("revocations").size())
+                .isEqualTo(3);
+        long cursor = firstPage.get("cursor").asLong();
+        long cursorId = firstPage.get("cursorId").asLong();
+        org.assertj.core.api.Assertions.assertThat(cursor).isEqualTo(sameSecond);
+        org.assertj.core.api.Assertions.assertThat(cursorId).isPositive();
+
+        var second = parse(client.get()
+                .uri("/internal/v1/tokens/revocations?since=" + cursor + "&sinceId=" + cursorId + "&limit=3")
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody(byte[].class)
+                .returnResult()
+                .getResponseBody());
+        var secondPage = second.get("data");
+        // 第二批补齐同秒被截断的 2 条，且复合游标继续推进。
+        org.assertj.core.api.Assertions.assertThat(secondPage.get("revocations").size())
+                .isEqualTo(2);
+        org.assertj.core.api.Assertions.assertThat(secondPage.get("cursor").asLong())
+                .isEqualTo(sameSecond);
+        org.assertj.core.api.Assertions.assertThat(secondPage.get("cursorId").asLong())
+                .isGreaterThan(cursorId);
+
+        var third = parse(client.get()
+                .uri("/internal/v1/tokens/revocations?since=" + sameSecond + "&sinceId="
+                        + secondPage.get("cursorId").asLong() + "&limit=3")
+                .accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody(byte[].class)
+                .returnResult()
+                .getResponseBody());
+        org.assertj.core.api.Assertions.assertThat(
+                        third.get("data").get("revocations").size())
+                .isZero();
+    }
+
+    /** 非法 sinceId 拒绝请求；省略 sinceId 时保持旧的时间游标语义。 */
+    @Test
+    void rejectsInvalidSinceIdAndKeepsLegacySemanticsWhenOmitted() {
+        client.get()
+                .uri("/internal/v1/tokens/revocations?since=0&sinceId=-1")
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+        client.get()
+                .uri("/internal/v1/tokens/revocations?since=0&sinceId=not-a-number")
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
+        client.get()
+                .uri("/internal/v1/tokens/revocations?since=0")
+                .exchange()
+                .expectStatus()
+                .isOk();
+    }
+
     /** 缺失 since 游标时拒绝请求。 */
     @Test
     void rejectsMissingCursor() {

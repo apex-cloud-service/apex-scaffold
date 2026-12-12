@@ -8,8 +8,9 @@ package com.apex.scaffold.auth.domain.model;
  *
  * @param jti              JWT 唯一标识
  * @param revokedAtMillis  撤销时间（epoch 毫秒）
+ * @param cursorId         记录主键：与撤销时间组成复合游标，同秒记录的续批依据
  * @author Apex Team
  * @version 1.3.1
  * @since 1.3.1
  */
-public record TokenRevocation(String jti, long revokedAtMillis) {}
+public record TokenRevocation(String jti, long revokedAtMillis, long cursorId) {}

@@ -78,20 +78,22 @@ public class InternalAuthService {
     private final com.apex.scaffold.auth.domain.repository.TokenRepository tokenRepository;
 
     /**
-     * 撤销流响应体：增量记录 + 下一游标。
+     * 撤销流响应体：增量记录 + 复合游标。
      *
      * @param revocations 本批撤销记录
-     * @param cursor 下一游标（epoch 毫秒，取本批最大撤销时间）
+     * @param cursor 游标中的撤销时间（epoch 毫秒，取本批最大撤销时间）
+     * @param cursorId 游标中的记录主键（与该时间一起构成复合游标，同秒续批依据）
      */
-    public record TokenRevocationFeed(java.util.List<Entry> revocations, long cursor) {
+    public record TokenRevocationFeed(java.util.List<Entry> revocations, long cursor, long cursorId) {
 
         /**
          * 单条撤销记录。
          *
+         * @param id 记录主键
          * @param jti 令牌唯一标识
          * @param revokedAt 撤销时间（epoch 毫秒）
          */
-        public record Entry(String jti, long revokedAt) {}
+        public record Entry(long id, String jti, long revokedAt) {}
     }
 
     /**
@@ -101,21 +103,30 @@ public class InternalAuthService {
      * 游标推进到本批最大撤销时间，空批时游标保持不变。
      *
      * @param sinceEpochMillis 撤销时间游标（epoch 毫秒）
+     * @param sinceId          同一撤销时间内的主键游标：{@code >= 0} 走复合游标，{@code < 0} 只按时间取
      * @param limit            单批上限（仓储侧收敛到 [1, 1000]）
-     * @return 撤销增量与下一游标
+     * @return 撤销增量与下一复合游标
      */
-    public Mono<TokenRevocationFeed> revocationsSince(long sinceEpochMillis, int limit) {
+    public Mono<TokenRevocationFeed> revocationsSince(long sinceEpochMillis, long sinceId, int limit) {
         return tokenRepository
-                .findRevocationsSince(sinceEpochMillis, limit)
+                .findRevocationsSince(sinceEpochMillis, sinceId, limit)
                 .collectList()
                 .map(list -> {
                     long cursor = sinceEpochMillis;
+                    long cursorId = sinceId >= 0 ? sinceId : 0L;
                     java.util.List<TokenRevocationFeed.Entry> entries = new java.util.ArrayList<>(list.size());
                     for (com.apex.scaffold.auth.domain.model.TokenRevocation revocation : list) {
-                        cursor = Math.max(cursor, revocation.revokedAtMillis());
-                        entries.add(new TokenRevocationFeed.Entry(revocation.jti(), revocation.revokedAtMillis()));
+                        // 复合游标按 (撤销时间, 主键) 推进：同秒记录由主键区分。
+                        if (revocation.revokedAtMillis() > cursor) {
+                            cursor = revocation.revokedAtMillis();
+                            cursorId = revocation.cursorId();
+                        } else if (revocation.revokedAtMillis() == cursor) {
+                            cursorId = Math.max(cursorId, revocation.cursorId());
+                        }
+                        entries.add(new TokenRevocationFeed.Entry(
+                                revocation.cursorId(), revocation.jti(), revocation.revokedAtMillis()));
                     }
-                    return new TokenRevocationFeed(entries, cursor);
+                    return new TokenRevocationFeed(entries, cursor, cursorId);
                 });
     }
 

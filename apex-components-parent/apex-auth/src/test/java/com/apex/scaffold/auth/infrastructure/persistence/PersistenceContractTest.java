@@ -326,13 +326,14 @@ class PersistenceContractTest {
         var repository = new com.apex.scaffold.auth.infrastructure.persistence.repository.TokenRepositoryImpl(
                 mapper, converter, users, org.mockito.Mockito.mock(javax.sql.DataSource.class));
         var po = new com.apex.scaffold.auth.infrastructure.persistence.po.TokenPO();
+        po.setId(9007199254740001L);
         po.setJti("jti-platform-1");
         po.setRevokedAt(java.time.LocalDateTime.of(2026, 10, 31, 12, 0));
         org.mockito.Mockito.when(mapper.selectList(org.mockito.ArgumentMatchers.any()))
                 .thenReturn(java.util.List.of(po));
 
         StepVerifier.create(repository
-                        .findRevocationsSince(0L, 100)
+                        .findRevocationsSince(0L, 0L, 100)
                         .contextWrite(com.apex.scaffold.common.context.TenantContext.withTenant("tenant-a")))
                 .assertNext(revocation -> {
                     org.assertj.core.api.Assertions.assertThat(revocation.jti()).isEqualTo("jti-platform-1");
@@ -341,6 +342,8 @@ class PersistenceContractTest {
                                     .atZone(java.time.ZoneId.systemDefault())
                                     .toInstant()
                                     .toEpochMilli());
+                    org.assertj.core.api.Assertions.assertThat(revocation.cursorId())
+                            .isEqualTo(9007199254740001L);
                 })
                 .verifyComplete();
     }

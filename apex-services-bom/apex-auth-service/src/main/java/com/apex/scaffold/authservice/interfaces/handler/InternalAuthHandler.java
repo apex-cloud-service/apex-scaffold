@@ -87,9 +87,11 @@ public class InternalAuthHandler {
      * 处理「令牌撤销增量流」请求（统一认证收口 A3）.
      *
      * <p>查询参数 {@code since} 为撤销时间游标（epoch 毫秒，必填，允许 0 起始），
-     * {@code limit} 为单批上限（可选，默认 500，服务端收敛到 [1, 1000]）。
-     * 响应 {@code data} 为 {@code {revocations:[{jti,revokedAt}], cursor}}，
-     * 游标推进到本批最大撤销时间，供网关周期拉取。
+     * {@code sinceId} 为同一撤销时间内的主键游标（可选：省略时只按时间取，保持旧调用方语义；
+     * 传入 {@code 0} 起按复合游标取，同秒被单批上限截断的记录可由下一批继续取回），
+     * {@code limit} 为单批上限（可选，默认 500，服务端收敛到 [1, 1000]）。响应 {@code data} 为
+     * {@code {revocations:[{id,jti,revokedAt}], cursor, cursorId}}；复合游标推进到本批最大的
+     * {@code (撤销时间, 主键)}，同秒记录被单批上限截断时下一批可继续取回。
      *
      * @param request 当前请求
      * @return 撤销增量响应（{@code Result<InternalAuthService.TokenRevocationFeed>}）
@@ -118,6 +120,19 @@ public class InternalAuthHandler {
         } catch (NumberFormatException invalidSince) {
             return error(400, ResultCode.PARAM_ERROR);
         }
+        long sinceId = -1L;
+        String rawSinceId = request.queryParam("sinceId").orElse(null);
+        if (rawSinceId != null && !rawSinceId.isBlank()) {
+            // 省略 sinceId 表示旧的时间游标语义；显式传入时必须是非负整数。
+            try {
+                sinceId = Long.parseLong(rawSinceId);
+            } catch (NumberFormatException invalidSinceId) {
+                return error(400, ResultCode.PARAM_ERROR);
+            }
+            if (sinceId < 0) {
+                return error(400, ResultCode.PARAM_ERROR);
+            }
+        }
         int limit = 500;
         String rawLimit = request.queryParam("limit").orElse(null);
         if (rawLimit != null && !rawLimit.isBlank()) {
@@ -127,8 +142,7 @@ public class InternalAuthHandler {
                 return error(400, ResultCode.PARAM_ERROR);
             }
         }
-        long cursor = since;
-        return service.revocationsSince(cursor, limit)
+        return service.revocationsSince(since, sinceId, limit)
                 .flatMap(responses::buildSuccessResponse)
                 .onErrorResume(failure -> error(500, ResultCode.ERROR));
     }

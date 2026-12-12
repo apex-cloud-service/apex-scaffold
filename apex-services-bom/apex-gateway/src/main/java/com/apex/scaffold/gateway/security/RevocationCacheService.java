@@ -3,7 +3,7 @@ package com.apex.scaffold.gateway.security;
 import com.apex.scaffold.common.util.JsonUtil;
 import java.time.Duration;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
@@ -24,7 +24,9 @@ import reactor.core.publisher.Mono;
  *       默认 {@code retention-seconds=7200} 覆盖访问令牌最长生命周期，避免撤销标记先于令牌过期被清理；</li>
  *   <li>拉取失败保留游标与缓存并告警，下个周期重试；</li>
  *   <li>响应为 {@code Result} 封装：{@code data.revocations[].jti} 记录入缓存，
- *       {@code data.cursor} 单调推进。</li>
+ *       复合游标 {@code (data.cursor, data.cursorId)} 单调推进。</li>
+ *   <li>游标按 {@code (撤销时间, 记录主键)} 比较：同秒撤销数超过单批上限时，被截断的记录
+ *       由下一批继续返回，不会滞留在游标之后。</li>
  * </ul>
  *
  * @author Apex Team
@@ -41,8 +43,13 @@ public class RevocationCacheService implements InitializingBean, DisposableBean 
     private final java.util.concurrent.ConcurrentHashMap<String, Long> revokedTokens =
             new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** 撤销时间游标（epoch 毫秒），单调推进 */
-    private final AtomicLong cursor = new AtomicLong();
+    /**
+     * 复合游标 {@code (撤销时间, 记录主键)}，单调推进。
+     *
+     * <p>用单个引用整体替换而不是两个独立 {@code AtomicLong}：两个计数器分开写会在并发拉取时
+     * 被读到「新时间 + 旧主键」，从而跳过多条同秒记录。
+     */
+    private final AtomicReference<CursorSnapshot> cursor = new AtomicReference<>(new CursorSnapshot(0L, 0L));
 
     /** 撤销记录保留窗口（毫秒），不短于 2 × 拉取间隔且覆盖访问令牌生命周期 */
     private final long retentionMillis;
@@ -81,7 +88,8 @@ public class RevocationCacheService implements InitializingBean, DisposableBean 
 
     @Override
     public void afterPropertiesSet() {
-        cursor.set(System.currentTimeMillis() - Math.max(0, properties.getLookbackSeconds()) * 1000L);
+        cursor.set(new CursorSnapshot(
+                System.currentTimeMillis() - Math.max(0, properties.getLookbackSeconds()) * 1000L, 0L));
         if (!enabled()) {
             log.info("网关撤销缓存未启用（apex.gateway.revocation.enabled/url 未配置），撤销感知依赖业务服务自查");
             return;
@@ -154,6 +162,36 @@ public class RevocationCacheService implements InitializingBean, DisposableBean 
     }
 
     /**
+     * 按 {@code (撤销时间, 记录主键)} 单调推进游标：时间更大时重置主键；时间相同时取更大的主键。
+     *
+     * @param nextMillis 响应给出的撤销时间游标
+     * @param nextId 响应给出的记录主键游标
+     */
+    private void advanceCursor(long nextMillis, long nextId) {
+        cursor.updateAndGet(current -> {
+            if (nextMillis > current.since()) {
+                return new CursorSnapshot(nextMillis, Math.max(0L, nextId));
+            }
+            if (nextMillis == current.since() && nextId > current.sinceId()) {
+                return new CursorSnapshot(current.since(), nextId);
+            }
+            return current;
+        });
+    }
+
+    /**
+     * 当前复合游标（测试观察）。
+     *
+     * @return 进度记录：撤销时间与记录主键
+     */
+    CursorSnapshot cursorForTest() {
+        return cursor.get();
+    }
+
+    /** 复合游标快照。 */
+    record CursorSnapshot(long since, long sinceId) {}
+
+    /**
      * 当前缓存规模（测试与指标观察）。
      *
      * @return 已登记撤销 jti 数
@@ -165,14 +203,27 @@ public class RevocationCacheService implements InitializingBean, DisposableBean 
     }
 
     /**
+     * 构造拉取 URI：同时携带时间游标 {@code since} 与同秒记录主键游标 {@code sinceId}。
+     *
+     * <p>拆成包内可见方法供回归直接断言：首批即带 {@code sinceId=0}，游标推进后两个参数同步变化。
+     * 这是「新网关对旧认证中心」唯一的行为变化入口，须能被用例失败捕获。
+     *
+     * @return 撤销增量拉取 URI
+     */
+    String buildPullUri() {
+        return properties.getUrl()
+                + (properties.getUrl().contains("?") ? "&" : "?")
+                + "since=" + cursor.get().since()
+                + "&sinceId=" + cursor.get().sinceId()
+                + "&limit=" + Math.max(1, Math.min(properties.getBatchLimit(), 1000));
+    }
+
+    /**
      * 执行一次拉取（初始 + 周期共用；测试可经包内可见性注入替身响应）。
      *
      */
     Mono<Void> pull() {
-        String uri = properties.getUrl()
-                + (properties.getUrl().contains("?") ? "&" : "?")
-                + "since=" + cursor.get()
-                + "&limit=" + Math.max(1, Math.min(properties.getBatchLimit(), 1000));
+        String uri = buildPullUri();
         return webClient
                 .get()
                 .uri(uri)
@@ -208,7 +259,6 @@ public class RevocationCacheService implements InitializingBean, DisposableBean 
         }
         Object revocations = feed.get("revocations");
         int recorded = 0;
-        long maxRevokedAt = Long.MIN_VALUE;
         if (revocations instanceof Iterable<?> iterable) {
             for (Object item : iterable) {
                 if (!(item instanceof Map<?, ?> entry)) {
@@ -216,19 +266,27 @@ public class RevocationCacheService implements InitializingBean, DisposableBean 
                 }
                 Object jti = entry.get("jti");
                 Object revokedAt = entry.get("revokedAt");
-                if (jti instanceof String token && !token.isBlank() && revokedAt instanceof Number number) {
+                if (jti instanceof String token && !token.isBlank() && revokedAt instanceof Number) {
                     revokedTokens.put(token, System.currentTimeMillis() + retentionMillis);
-                    maxRevokedAt = Math.max(maxRevokedAt, number.longValue());
                     recorded++;
                 }
             }
         }
+        // 旧认证中心的响应没有 cursorId，按记录主键 0 处理，退化为时间游标。
         Object nextCursor = feed.get("cursor");
-        if (nextCursor instanceof Number number) {
-            cursor.accumulateAndGet(number.longValue(), Math::max);
+        Object nextCursorId = feed.get("cursorId");
+        if (nextCursor instanceof Number time && nextCursorId instanceof Number id) {
+            advanceCursor(time.longValue(), id.longValue());
+        } else if (nextCursor instanceof Number time) {
+            advanceCursor(time.longValue(), 0L);
         }
         if (recorded > 0) {
-            log.info("撤销流增量已入缓存: recorded={}, cursor={}, cacheSize={}", recorded, cursor.get(), revokedTokens.size());
+            log.info(
+                    "撤销流增量已入缓存: recorded={}, cursor={}, cursorId={}, cacheSize={}",
+                    recorded,
+                    cursor.get().since(),
+                    cursor.get().sinceId(),
+                    revokedTokens.size());
         }
     }
 }

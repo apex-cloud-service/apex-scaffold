@@ -202,10 +202,16 @@ public interface TokenRepository {
      * 令牌的 {@code jti}；这是显式设计的受控平台入口，与租户隔离的业务查询路径
      * 分离，仅供内部撤销流端点使用。
      *
-     * @param sinceEpochMillis 撤销时间游标（epoch 毫秒，返回 {@code revoked_at > since} 的记录）
+     * <p>游标是 {@code (revoked_at, id)} 复合值：返回撤销时间晚于游标时间的记录，以及撤销时间等于
+     * 游标时间但主键更大的记录。只按时间比较会在同一秒的撤销数超过单批上限时把剩余记录永久
+     * 留在游标之后。
+     *
+     * @param sinceEpochMillis 撤销时间游标（epoch 毫秒）
+     * @param sinceId          同一撤销时间内的主键游标：{@code >= 0} 时按复合游标取（从该主键之后继续），
+     *                         {@code < 0} 时只按时间取（旧调用方的兼容语义）
      * @param limit            单批上限（实现收敛到 [1, 1000]）
-     * @return 撤销增量（按撤销时间升序）
+     * @return 撤销增量（按撤销时间、主键升序）
      */
     reactor.core.publisher.Flux<com.apex.scaffold.auth.domain.model.TokenRevocation> findRevocationsSince(
-            long sinceEpochMillis, int limit);
+            long sinceEpochMillis, long sinceId, int limit);
 }
