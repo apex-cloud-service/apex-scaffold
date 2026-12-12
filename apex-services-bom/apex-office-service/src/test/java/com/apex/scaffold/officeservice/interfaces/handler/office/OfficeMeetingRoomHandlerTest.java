@@ -22,7 +22,6 @@ import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
 import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
-import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -30,16 +29,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.mock.web.reactive.function.server.MockServerRequest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
+import reactor.util.context.Context;
 
 /**
  * 会议室资源处理器单元测试。
  *
  * <p>覆盖租户与操作人从认证主体取值的约束，以及主要用例的正向流转。
- * {@link MockServerRequest} 不支持直接设置 principal，因此统一经 {@link ServerRequest} mock 注入。
+ * 身份通过 Reactor 安全上下文中的真实认证包装注入。
  *
  * @author Apex Scaffold Team
  * @since 1.3.2
@@ -85,18 +86,10 @@ class OfficeMeetingRoomHandlerTest {
                 .build();
     }
 
-    /** 构造带认证主体、路径参数、查询参数与请求体的 ServerRequest。 */
+    /** 构造包含路径参数、查询参数与请求体的 ServerRequest。 */
     private ServerRequest request(
-            Principal principal,
-            Map<String, String> pathVariables,
-            Map<String, String> queryParams,
-            Object body,
-            Class<?> bodyType) {
+            Map<String, String> pathVariables, Map<String, String> queryParams, Object body, Class<?> bodyType) {
         ServerRequest request = mock(ServerRequest.class);
-        // principal() 与 bodyToMono(Class<?>) 的返回类型含通配符，只能用 doReturn 规避捕获推断
-        doReturn(principal == null ? Mono.<Principal>empty() : Mono.just(principal))
-                .when(request)
-                .principal();
         when(request.pathVariable(any())).thenAnswer(invocation -> pathVariables.get(invocation.getArgument(0)));
         when(request.queryParam(any()))
                 .thenAnswer(invocation -> java.util.Optional.ofNullable(queryParams.get(invocation.getArgument(0))));
@@ -106,12 +99,17 @@ class OfficeMeetingRoomHandlerTest {
         return request;
     }
 
-    private ServerRequest request(Principal principal) {
-        return request(principal, Map.of(), Map.of(), null, null);
+    private ServerRequest request() {
+        return request(Map.of(), Map.of(), null, null);
     }
 
-    private ServerRequest request(Principal principal, String roomId) {
-        return request(principal, Map.of("roomId", roomId), Map.of(), null, null);
+    private ServerRequest request(String roomId) {
+        return request(Map.of("roomId", roomId), Map.of(), null, null);
+    }
+
+    private static Context authenticated(AuthenticatedUser user) {
+        return ReactiveSecurityContextHolder.withAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(user, null, List.of()));
     }
 
     @Nested
@@ -125,7 +123,7 @@ class OfficeMeetingRoomHandlerTest {
         @Test
         @DisplayName("缺少认证主体时拒绝且不触达应用服务")
         void shouldRejectWithoutPrincipal() {
-            StepVerifier.create(handler.getMeetingRoom(request(null, "10")))
+            StepVerifier.create(handler.getMeetingRoom(request("10")))
                     .assertNext(response ->
                             assertThat(response.statusCode().value()).isEqualTo(400))
                     .verifyComplete();
@@ -138,7 +136,7 @@ class OfficeMeetingRoomHandlerTest {
         void shouldRejectWithoutTenant() {
             AuthenticatedUser noTenant = new AuthenticatedUser(100L, "open", " ");
 
-            StepVerifier.create(handler.getMeetingRoom(request(noTenant, "10")))
+            StepVerifier.create(handler.getMeetingRoom(request("10")).contextWrite(authenticated(noTenant)))
                     .assertNext(response ->
                             assertThat(response.statusCode().value()).isEqualTo(400))
                     .verifyComplete();
@@ -157,7 +155,7 @@ class OfficeMeetingRoomHandlerTest {
             when(meetingRoomService.getMeetingRoom(TENANT_ID, 10L)).thenReturn(Mono.just(room()));
             when(assembler.toResponse(any(MeetingRoomEntity.class))).thenReturn(roomResponse());
 
-            StepVerifier.create(handler.getMeetingRoom(request(user(100L), "10")))
+            StepVerifier.create(handler.getMeetingRoom(request("10")).contextWrite(authenticated(user(100L))))
                     .assertNext(response ->
                             assertThat(response.statusCode().value()).isEqualTo(200))
                     .verifyComplete();
@@ -172,7 +170,7 @@ class OfficeMeetingRoomHandlerTest {
             when(meetingRoomService.listMeetingRooms(TENANT_ID, 1, 20, null, null))
                     .thenReturn(Mono.just(page));
 
-            StepVerifier.create(handler.listMeetingRooms(request(user(100L))))
+            StepVerifier.create(handler.listMeetingRooms(request()).contextWrite(authenticated(user(100L))))
                     .assertNext(response ->
                             assertThat(response.statusCode().value()).isEqualTo(200))
                     .verifyComplete();
@@ -190,11 +188,11 @@ class OfficeMeetingRoomHandlerTest {
             when(assembler.toResponseList(any())).thenReturn(List.of(roomResponse()));
 
             StepVerifier.create(handler.findAvailableMeetingRooms(request(
-                            user(100L),
-                            Map.of(),
-                            Map.of("startTime", start.toString(), "endTime", end.toString()),
-                            null,
-                            null)))
+                                    Map.of(),
+                                    Map.of("startTime", start.toString(), "endTime", end.toString()),
+                                    null,
+                                    null))
+                            .contextWrite(authenticated(user(100L))))
                     .assertNext(response ->
                             assertThat(response.statusCode().value()).isEqualTo(200))
                     .verifyComplete();
@@ -206,11 +204,8 @@ class OfficeMeetingRoomHandlerTest {
         @DisplayName("时间参数格式错误返回 400")
         void shouldRejectMalformedTime() {
             StepVerifier.create(handler.findAvailableMeetingRooms(request(
-                            user(100L),
-                            Map.of(),
-                            Map.of("startTime", "not-a-time", "endTime", "also-bad"),
-                            null,
-                            null)))
+                                    Map.of(), Map.of("startTime", "not-a-time", "endTime", "also-bad"), null, null))
+                            .contextWrite(authenticated(user(100L))))
                     .assertNext(response ->
                             assertThat(response.statusCode().is4xxClientError()).isTrue())
                     .verifyComplete();
@@ -236,7 +231,8 @@ class OfficeMeetingRoomHandlerTest {
             when(assembler.toResponse(any(MeetingRoomEntity.class))).thenReturn(roomResponse());
 
             StepVerifier.create(handler.createMeetingRoom(
-                            request(user(100L), Map.of(), Map.of(), request, CreateMeetingRoomRequest.class)))
+                                    request(Map.of(), Map.of(), request, CreateMeetingRoomRequest.class))
+                            .contextWrite(authenticated(user(100L))))
                     .assertNext(response ->
                             assertThat(response.statusCode().value()).isEqualTo(200))
                     .verifyComplete();
@@ -257,19 +253,20 @@ class OfficeMeetingRoomHandlerTest {
             CalendarEvent event = CalendarEvent.builder().id(99L).build();
             MeetingRoomBookingResponse booking =
                     MeetingRoomBookingResponse.builder().eventId(99L).build();
-            when(meetingRoomService.bookMeetingRoom(TENANT_ID, 10L, "100", null, "周会", start, end))
+            when(meetingRoomService.bookMeetingRoom(TENANT_ID, 10L, "100", "100", "周会", start, end))
                     .thenReturn(Mono.just(event));
             when(meetingRoomService.getMeetingRoom(TENANT_ID, 10L)).thenReturn(Mono.just(room()));
             when(assembler.toBookingResponse(any(CalendarEvent.class), any(MeetingRoomEntity.class)))
                     .thenReturn(booking);
 
-            StepVerifier.create(handler.bookMeetingRoom(request(
-                            user(100L), Map.of("roomId", "10"), Map.of(), request, BookMeetingRoomRequest.class)))
+            StepVerifier.create(handler.bookMeetingRoom(
+                                    request(Map.of("roomId", "10"), Map.of(), request, BookMeetingRoomRequest.class))
+                            .contextWrite(authenticated(user(100L))))
                     .assertNext(response ->
                             assertThat(response.statusCode().value()).isEqualTo(200))
                     .verifyComplete();
 
-            verify(meetingRoomService).bookMeetingRoom(TENANT_ID, 10L, "100", null, "周会", start, end);
+            verify(meetingRoomService).bookMeetingRoom(TENANT_ID, 10L, "100", "100", "周会", start, end);
         }
 
         @Test
@@ -284,7 +281,8 @@ class OfficeMeetingRoomHandlerTest {
                     .thenReturn(booking);
 
             StepVerifier.create(handler.cancelMeetingRoomBooking(
-                            request(user(100L), Map.of("roomId", "10", "eventId", "99"), Map.of(), null, null)))
+                                    request(Map.of("roomId", "10", "eventId", "99"), Map.of(), null, null))
+                            .contextWrite(authenticated(user(100L))))
                     .assertNext(response ->
                             assertThat(response.statusCode().value()).isEqualTo(200))
                     .verifyComplete();

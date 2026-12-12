@@ -394,3 +394,7 @@ memory: 07-change-memory.md#237
 memory: 07-change-memory.md#238
 | 239 | 2026-12-11 | 构件/启动修复 | BE-074 把认证限流回调和监控 Sentinel 规则读取从常规 Bean 的类型签名隔离，basic 库 JAR 仅裁剪两个专用 class，未恢复 Sentinel 运行库 | 工作区，未提交；原基本档 JAR 迁移后失败和第一候选监控缺类均保留 | 不改 API、探针、依赖版本、迁移或两处保护 Advice；分项回退保留后继缓存守卫。当前十路径 scoped reverse --check=0，patch-id `ca6b8c38e14f07ec60acdadc89bee3921262f9c8` | 最终真实基本档同实例 V92 92/0、三探针 200/UP、captcha 200/code0；登录/刷新参数错误结构不变；认证/异常 53/53、监控 4/4；独立 R5 `APPROVE_WITH_NITS`。见[交接](../../records/2026-12-11-be098-acceptance-review.md) |
 memory: 07-change-memory.md#239
+| 240 | 2026-12-11 | 验收 | 五卡续租后的最终标准档全仓验证通过；归档、日历、认证回调、监控新增回归均执行 | 工作区，未暂存、未提交；基线 `7b003c32` | 基本档真实启动、企业档定向及分项复核不推定生产放行；保留历史迁移与后继回退依赖 | `mvnd -T1 -B clean verify` 45/45 SUCCESS、31:41；Surefire 6348 + Failsafe 417 = 6765，0 失败、0 错误、34 跳过；详见[续租终验](../../records/2026-12-11-be098-acceptance-review.md) |
+memory: 07-change-memory.md#240
+| 241 | 2026-12-12 | 修复/验收 | BE-102：会议室入口读取已验证的包装认证主体，预约构建补齐三项日历必填列 | 工作区，未暂存或提交；基线 `7b003c32` 加已在途的 BE-099 | 数值租户在查询前精确匹配可信上下文；仅本人取消所属本地预约，仍计入外部日历占用；未改路由、DTO、权限或迁移 | 修复前两项 HTTP 400/业务 401；修复后真实 Mapper 2/2，办公反应堆 13/13，R5 `APPROVE_WITH_NITS` 无必修；[执行记录](../../records/2026-12-12-be102-be103-office-identity-booking.md) |
+memory: 07-change-memory.md#241

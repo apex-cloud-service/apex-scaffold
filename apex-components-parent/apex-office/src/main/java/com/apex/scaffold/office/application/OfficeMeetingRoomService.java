@@ -3,12 +3,15 @@ package com.apex.scaffold.office.application;
 import com.apex.scaffold.common.dto.PageResponse;
 import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.ResultCode;
+import com.apex.scaffold.office.context.CalendarTenantScope;
 import com.apex.scaffold.office.domain.calendar.CalendarEvent;
 import com.apex.scaffold.office.domain.calendar.CalendarEventRepository;
+import com.apex.scaffold.office.domain.calendar.CalendarEventType;
 import com.apex.scaffold.office.meetingroom.domain.entity.MeetingRoomEntity;
 import com.apex.scaffold.office.meetingroom.domain.repository.MeetingRoomRepository;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -155,11 +158,13 @@ public class OfficeMeetingRoomService {
     public Mono<List<MeetingRoomEntity>> findAvailableMeetingRooms(
             String tenantId, LocalDateTime startTime, LocalDateTime endTime) {
         return validateTimeRange(startTime, endTime)
-                .thenMany(meetingRoomRepository.findAllEnabled(tenantId))
-                .concatMap(room -> isAvailable(tenantId, room.getRoomCode(), startTime, endTime)
-                        .filter(Boolean::booleanValue)
-                        .map(available -> room))
-                .collectList();
+                .then(calendarTenantId(tenantId))
+                .flatMap(scopedTenantId -> meetingRoomRepository
+                        .findAllEnabled(tenantId)
+                        .concatMap(room -> isRoomAvailable(scopedTenantId, room.getRoomCode(), startTime, endTime)
+                                .filter(Boolean::booleanValue)
+                                .map(available -> room))
+                        .collectList());
     }
 
     /**
@@ -173,8 +178,8 @@ public class OfficeMeetingRoomService {
      */
     public Mono<Boolean> isAvailable(String tenantId, String roomCode, LocalDateTime startTime, LocalDateTime endTime) {
         return validateTimeRange(startTime, endTime)
-                .then(calendarEventRepository.findByMeetingRoom(parseTenantId(tenantId), roomCode, startTime, endTime))
-                .map(List::isEmpty);
+                .then(calendarTenantId(tenantId))
+                .flatMap(scopedTenantId -> isRoomAvailable(scopedTenantId, roomCode, startTime, endTime));
     }
 
     /**
@@ -200,20 +205,20 @@ public class OfficeMeetingRoomService {
             LocalDateTime startTime,
             LocalDateTime endTime) {
         return validateTimeRange(startTime, endTime)
-                .then(requireMeetingRoom(tenantId, roomId))
-                .flatMap(room -> {
+                .then(calendarTenantId(tenantId))
+                .flatMap(scopedTenantId -> requireMeetingRoom(tenantId, roomId).flatMap(room -> {
                     if (!room.isEnabled()) {
                         return Mono.error(new BusinessException(ResultCode.BUSINESS_ERROR, "会议室已停用，无法预订"));
                     }
-                    return isAvailable(tenantId, room.getRoomCode(), startTime, endTime)
+                    return isRoomAvailable(scopedTenantId, room.getRoomCode(), startTime, endTime)
                             .flatMap(available -> {
                                 if (!Boolean.TRUE.equals(available)) {
                                     return Mono.error(new BusinessException(ResultCode.BUSINESS_ERROR, "该时间段会议室已被占用"));
                                 }
                                 return calendarEventRepository.save(buildBooking(
-                                        tenantId, room, organizerId, organizerName, title, startTime, endTime));
+                                        scopedTenantId, room, organizerId, organizerName, title, startTime, endTime));
                             });
-                })
+                }))
                 .doOnSuccess(event ->
                         log.info("会议室预订成功 - tenantId: {}, roomId: {}, eventId: {}", tenantId, roomId, event.getId()));
     }
@@ -230,34 +235,36 @@ public class OfficeMeetingRoomService {
      * @return 取消后的事件
      */
     public Mono<CalendarEvent> cancelBooking(String tenantId, Long roomId, Long eventId, String operatorId) {
-        return requireMeetingRoom(tenantId, roomId)
-                .then(calendarEventRepository.findById(eventId))
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "预订记录不存在")))
-                .flatMap(event -> {
-                    if (!parseTenantId(tenantId).equals(event.getTenantId())) {
-                        return Mono.error(new BusinessException(ResultCode.NOT_FOUND, "预订记录不存在"));
-                    }
-                    if (operatorId == null || !operatorId.equals(event.getOrganizerId())) {
-                        return Mono.error(new BusinessException(ResultCode.FORBIDDEN, "仅预订人本人可取消预订"));
-                    }
-                    return requireMeetingRoom(tenantId, roomId).map(room -> {
-                        if (!room.getRoomCode().equals(event.getMeetingRoomId())) {
-                            throw new BusinessException(ResultCode.NOT_FOUND, "预订记录不属于该会议室");
-                        }
-                        if (event.isCancelled()) {
-                            return event;
-                        }
-                        event.cancel();
-                        return event;
-                    });
-                })
-                .flatMap(calendarEventRepository::update)
+        return calendarTenantId(tenantId)
+                .flatMap(scopedTenantId -> requireMeetingRoom(tenantId, roomId)
+                        .flatMap(room -> calendarEventRepository
+                                .findById(eventId)
+                                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "预订记录不存在")))
+                                .flatMap(event -> cancelLocalBooking(scopedTenantId, room, event, operatorId))))
                 .doOnSuccess(event ->
                         log.info("会议室预订取消 - tenantId: {}, roomId: {}, eventId: {}", tenantId, roomId, eventId));
     }
 
+    private Mono<CalendarEvent> cancelLocalBooking(
+            Long tenantId, MeetingRoomEntity room, CalendarEvent event, String operatorId) {
+        if (!tenantId.equals(event.getTenantId()) || !MEETING_ROOM_PLATFORM.equals(event.getPlatform())) {
+            return Mono.error(new BusinessException(ResultCode.NOT_FOUND, "预订记录不存在"));
+        }
+        if (operatorId == null || !operatorId.equals(event.getOrganizerId())) {
+            return Mono.error(new BusinessException(ResultCode.FORBIDDEN, "仅预订人本人可取消预订"));
+        }
+        if (!room.getRoomCode().equals(event.getMeetingRoomId())) {
+            return Mono.error(new BusinessException(ResultCode.NOT_FOUND, "预订记录不属于该会议室"));
+        }
+        if (event.isCancelled()) {
+            return Mono.just(event);
+        }
+        event.cancel();
+        return calendarEventRepository.update(event);
+    }
+
     private CalendarEvent buildBooking(
-            String tenantId,
+            Long tenantId,
             MeetingRoomEntity room,
             String organizerId,
             String organizerName,
@@ -265,11 +272,13 @@ public class OfficeMeetingRoomService {
             LocalDateTime startTime,
             LocalDateTime endTime) {
         return CalendarEvent.builder()
-                .tenantId(parseTenantId(tenantId))
+                .tenantId(tenantId)
                 .platform(MEETING_ROOM_PLATFORM)
+                .platformEventId("booking-" + UUID.randomUUID())
+                .eventType(CalendarEventType.MEETING)
                 .title(title == null || title.isBlank() ? room.getRoomName() : title)
                 .organizerId(organizerId)
-                .organizerName(organizerName)
+                .organizerName(organizerName == null || organizerName.isBlank() ? organizerId : organizerName)
                 .startTime(startTime)
                 .endTime(endTime)
                 .location(room.getLocation())
@@ -330,13 +339,18 @@ public class OfficeMeetingRoomService {
         return Mono.empty();
     }
 
-    /** 日历事件租户为 Long，会议室租户为字符串，跨聚合比较前必须显式转换。 */
-    private Long parseTenantId(String tenantId) {
-        try {
-            return Long.parseLong(tenantId);
-        } catch (NumberFormatException e) {
-            throw new BusinessException(ResultCode.PARAM_ERROR, "租户ID格式错误：" + tenantId);
-        }
+    /** 日历占用数据用数值租户；会议室租户参数必须与可信上下文无损匹配。 */
+    private Mono<Long> calendarTenantId(String tenantId) {
+        return CalendarTenantScope.requireId()
+                .filter(scopedTenantId -> scopedTenantId.toString().equals(tenantId))
+                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.FORBIDDEN)));
+    }
+
+    private Mono<Boolean> isRoomAvailable(
+            Long tenantId, String roomCode, LocalDateTime startTime, LocalDateTime endTime) {
+        return calendarEventRepository
+                .findByMeetingRoom(tenantId, roomCode, startTime, endTime)
+                .map(List::isEmpty);
     }
 
     private void applyChanges(MeetingRoomEntity target, MeetingRoomEntity changes) {

@@ -5,12 +5,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.apex.scaffold.common.context.TenantContext;
 import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.office.domain.calendar.CalendarEvent;
 import com.apex.scaffold.office.domain.calendar.CalendarEventRepository;
+import com.apex.scaffold.office.domain.calendar.CalendarEventType;
 import com.apex.scaffold.office.meetingroom.domain.entity.MeetingRoomEntity;
 import com.apex.scaffold.office.meetingroom.domain.repository.MeetingRoomRepository;
 import java.time.LocalDateTime;
@@ -71,6 +74,7 @@ class OfficeMeetingRoomServiceTest {
         return CalendarEvent.builder()
                 .id(99L)
                 .tenantId(41L)
+                .platform(OfficeMeetingRoomService.MEETING_ROOM_PLATFORM)
                 .meetingRoomId(roomCode)
                 .organizerId(organizerId)
                 .status(status)
@@ -164,12 +168,11 @@ class OfficeMeetingRoomServiceTest {
         @Test
         @DisplayName("时间区间非法时拒绝查询")
         void shouldRejectInvalidTimeRange() {
-            when(calendarEventRepository.findByMeetingRoom(41L, ROOM_CODE, end, start))
-                    .thenReturn(Mono.just(List.of()));
-
-            StepVerifier.create(service.isAvailable(TENANT_ID, ROOM_CODE, end, start))
+            StepVerifier.create(service.isAvailable(TENANT_ID, ROOM_CODE, end, start)
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .expectError(BusinessException.class)
                     .verify();
+            verifyNoInteractions(calendarEventRepository);
         }
 
         @Test
@@ -178,7 +181,8 @@ class OfficeMeetingRoomServiceTest {
             when(calendarEventRepository.findByMeetingRoom(41L, ROOM_CODE, start, end))
                     .thenReturn(Mono.just(List.of()));
 
-            StepVerifier.create(service.isAvailable(TENANT_ID, ROOM_CODE, start, end))
+            StepVerifier.create(service.isAvailable(TENANT_ID, ROOM_CODE, start, end)
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .expectNext(true)
                     .verifyComplete();
         }
@@ -189,7 +193,8 @@ class OfficeMeetingRoomServiceTest {
             when(calendarEventRepository.findByMeetingRoom(41L, ROOM_CODE, start, end))
                     .thenReturn(Mono.just(List.of(event("100", ROOM_CODE, "CONFIRMED"))));
 
-            StepVerifier.create(service.isAvailable(TENANT_ID, ROOM_CODE, start, end))
+            StepVerifier.create(service.isAvailable(TENANT_ID, ROOM_CODE, start, end)
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .expectNext(false)
                     .verifyComplete();
         }
@@ -206,7 +211,8 @@ class OfficeMeetingRoomServiceTest {
             when(calendarEventRepository.findByMeetingRoom(41L, "R-102", start, end))
                     .thenReturn(Mono.just(List.of()));
 
-            StepVerifier.create(service.findAvailableMeetingRooms(TENANT_ID, start, end))
+            StepVerifier.create(service.findAvailableMeetingRooms(TENANT_ID, start, end)
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .assertNext(rooms -> assertThat(rooms)
                             .extracting(MeetingRoomEntity::getRoomCode)
                             .containsExactly("R-102"))
@@ -217,6 +223,25 @@ class OfficeMeetingRoomServiceTest {
     @Nested
     @DisplayName("预订")
     class BookingTest {
+        @Test
+        @DisplayName("租户别名和上下文不一致均在数据库调用前拒绝")
+        void shouldRejectUntrustedCalendarScope() {
+            StepVerifier.create(service.isAvailable("041", ROOM_CODE, start, end)
+                            .contextWrite(TenantContext.withTenant("041")))
+                    .expectErrorSatisfies(error -> assertThat(error)
+                            .isInstanceOfSatisfying(
+                                    BusinessException.class,
+                                    failure -> assertThat(failure.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
+                    .verify();
+            StepVerifier.create(service.bookMeetingRoom(TENANT_ID, 10L, "100", null, "周会", start, end)
+                            .contextWrite(TenantContext.withTenant("42")))
+                    .expectErrorSatisfies(error -> assertThat(error)
+                            .isInstanceOfSatisfying(
+                                    BusinessException.class,
+                                    failure -> assertThat(failure.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
+                    .verify();
+            verifyNoInteractions(meetingRoomRepository, calendarEventRepository);
+        }
 
         @Test
         @DisplayName("停用会议室拒绝预订")
@@ -224,7 +249,8 @@ class OfficeMeetingRoomServiceTest {
             when(meetingRoomRepository.findById(TENANT_ID, 10L))
                     .thenReturn(Mono.just(room(10L, MeetingRoomEntity.STATUS_DISABLED)));
 
-            StepVerifier.create(service.bookMeetingRoom(TENANT_ID, 10L, "100", null, "周会", start, end))
+            StepVerifier.create(service.bookMeetingRoom(TENANT_ID, 10L, "100", null, "周会", start, end)
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .expectErrorSatisfies(error -> assertThat(error).hasMessageContaining("已停用"))
                     .verify();
 
@@ -239,7 +265,8 @@ class OfficeMeetingRoomServiceTest {
             when(calendarEventRepository.findByMeetingRoom(41L, ROOM_CODE, start, end))
                     .thenReturn(Mono.just(List.of(event("100", ROOM_CODE, "CONFIRMED"))));
 
-            StepVerifier.create(service.bookMeetingRoom(TENANT_ID, 10L, "100", null, "周会", start, end))
+            StepVerifier.create(service.bookMeetingRoom(TENANT_ID, 10L, "100", null, "周会", start, end)
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .expectErrorSatisfies(error -> assertThat(error).hasMessageContaining("已被占用"))
                     .verify();
 
@@ -256,12 +283,16 @@ class OfficeMeetingRoomServiceTest {
             when(calendarEventRepository.save(any(CalendarEvent.class)))
                     .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
-            StepVerifier.create(service.bookMeetingRoom(TENANT_ID, 10L, "100", "张三", "  ", start, end))
+            StepVerifier.create(service.bookMeetingRoom(TENANT_ID, 10L, "100", "张三", "  ", start, end)
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .assertNext(saved -> {
                         assertThat(saved.getTitle()).isEqualTo("第一会议室");
                         assertThat(saved.getMeetingRoomId()).isEqualTo(ROOM_CODE);
                         assertThat(saved.getOrganizerId()).isEqualTo("100");
                         assertThat(saved.getTenantId()).isEqualTo(41L);
+                        assertThat(saved.getPlatformEventId()).startsWith("booking-");
+                        assertThat(saved.getEventType()).isEqualTo(CalendarEventType.MEETING);
+                        assertThat(saved.getOrganizerName()).isEqualTo("张三");
                     })
                     .verifyComplete();
         }
@@ -278,7 +309,8 @@ class OfficeMeetingRoomServiceTest {
                     .thenReturn(Mono.just(room(10L, MeetingRoomEntity.STATUS_ENABLED)));
             when(calendarEventRepository.findById(99L)).thenReturn(Mono.just(event("100", ROOM_CODE, "CONFIRMED")));
 
-            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "200"))
+            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "200")
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .expectErrorSatisfies(error ->
                             assertThat(((BusinessException) error).getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode()))
                     .verify();
@@ -293,7 +325,8 @@ class OfficeMeetingRoomServiceTest {
                     .thenReturn(Mono.just(room(10L, MeetingRoomEntity.STATUS_ENABLED)));
             when(calendarEventRepository.findById(99L)).thenReturn(Mono.empty());
 
-            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "100"))
+            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "100")
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .expectErrorSatisfies(error ->
                             assertThat(((BusinessException) error).getCode()).isEqualTo(ResultCode.NOT_FOUND.getCode()))
                     .verify();
@@ -306,7 +339,8 @@ class OfficeMeetingRoomServiceTest {
                     .thenReturn(Mono.just(room(10L, MeetingRoomEntity.STATUS_ENABLED)));
             when(calendarEventRepository.findById(99L)).thenReturn(Mono.just(event("100", "R-999", "CONFIRMED")));
 
-            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "100"))
+            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "100")
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .expectErrorSatisfies(error -> assertThat(error).hasMessageContaining("不属于该会议室"))
                     .verify();
         }
@@ -320,7 +354,8 @@ class OfficeMeetingRoomServiceTest {
                     .thenReturn(Mono.just(room(10L, MeetingRoomEntity.STATUS_ENABLED)));
             when(calendarEventRepository.findById(99L)).thenReturn(Mono.just(foreign));
 
-            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "100"))
+            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "100")
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .expectErrorSatisfies(error ->
                             assertThat(((BusinessException) error).getCode()).isEqualTo(ResultCode.NOT_FOUND.getCode()))
                     .verify();
@@ -332,12 +367,12 @@ class OfficeMeetingRoomServiceTest {
             when(meetingRoomRepository.findById(TENANT_ID, 10L))
                     .thenReturn(Mono.just(room(10L, MeetingRoomEntity.STATUS_ENABLED)));
             when(calendarEventRepository.findById(99L)).thenReturn(Mono.just(event("100", ROOM_CODE, "CANCELLED")));
-            when(calendarEventRepository.update(any(CalendarEvent.class)))
-                    .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
-            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "100"))
+            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "100")
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .assertNext(event -> assertThat(event.isCancelled()).isTrue())
                     .verifyComplete();
+            verify(calendarEventRepository, never()).update(any(CalendarEvent.class));
         }
 
         @Test
@@ -349,7 +384,8 @@ class OfficeMeetingRoomServiceTest {
             when(calendarEventRepository.update(any(CalendarEvent.class)))
                     .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
-            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "100"))
+            StepVerifier.create(service.cancelBooking(TENANT_ID, 10L, 99L, "100")
+                            .contextWrite(TenantContext.withTenant(TENANT_ID)))
                     .assertNext(event -> assertThat(event.getStatus()).isEqualTo("CANCELLED"))
                     .verifyComplete();
 

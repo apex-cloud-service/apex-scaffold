@@ -13,6 +13,7 @@ import com.apex.scaffold.officeservice.interfaces.dto.office.meetingroom.Meeting
 import com.apex.scaffold.officeservice.interfaces.dto.office.meetingroom.MeetingRoomResponse;
 import com.apex.scaffold.officeservice.interfaces.dto.office.meetingroom.UpdateMeetingRoomRequest;
 import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.officeservice.interfaces.security.OfficeRequestIdentity;
 import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -116,7 +117,7 @@ public class OfficeMeetingRoomHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> createMeetingRoom(ServerRequest request) {
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> requestHandlerUtil
                         .validateAndMap(request, CreateMeetingRoomRequest.class)
                         .flatMap(req -> meetingRoomService.createMeetingRoom(tenantId, assembler.toEntity(req))))
@@ -176,7 +177,7 @@ public class OfficeMeetingRoomHandler {
             saveResponse = false)
     public Mono<ServerResponse> updateMeetingRoom(ServerRequest request) {
         Long roomId = RequestHandlerUtil.safeParseLong(request.pathVariable("roomId"));
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> requestHandlerUtil
                         .validateAndMap(request, UpdateMeetingRoomRequest.class)
                         .flatMap(req ->
@@ -226,7 +227,7 @@ public class OfficeMeetingRoomHandler {
             saveResponse = false)
     public Mono<ServerResponse> deleteMeetingRoom(ServerRequest request) {
         Long roomId = RequestHandlerUtil.safeParseLong(request.pathVariable("roomId"));
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> meetingRoomService.deleteMeetingRoom(tenantId, roomId))
                 .flatMap(deleted -> requestHandlerUtil.ok(Result.success(deleted)))
                 .onErrorResume(e -> requestHandlerUtil.handleError(e));
@@ -269,7 +270,7 @@ public class OfficeMeetingRoomHandler {
             saveResponse = false)
     public Mono<ServerResponse> getMeetingRoom(ServerRequest request) {
         Long roomId = RequestHandlerUtil.safeParseLong(request.pathVariable("roomId"));
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> meetingRoomService.getMeetingRoom(tenantId, roomId))
                 .map(assembler::toResponse)
                 .flatMap(response -> requestHandlerUtil.ok(Result.success(response)))
@@ -331,7 +332,7 @@ public class OfficeMeetingRoomHandler {
                 RequestHandlerUtil.safeParseInt(request.queryParam("pageSize").orElse(null), 20);
         String status = request.queryParam("status").orElse(null);
         String keyword = request.queryParam("keyword").orElse(null);
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> meetingRoomService.listMeetingRooms(tenantId, pageNum, pageSize, status, keyword))
                 .flatMap(page -> requestHandlerUtil.ok(Result.success(page)))
                 .onErrorResume(e -> requestHandlerUtil.handleError(e));
@@ -364,7 +365,7 @@ public class OfficeMeetingRoomHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> listEnabledMeetingRooms(ServerRequest request) {
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(meetingRoomService::listEnabledMeetingRooms)
                 .map(assembler::toResponseList)
                 .flatMap(response -> requestHandlerUtil.ok(Result.success(response)))
@@ -422,7 +423,7 @@ public class OfficeMeetingRoomHandler {
                             parseDateTime(request.queryParam("startTime").orElse(null), "startTime");
                     LocalDateTime endTime =
                             parseDateTime(request.queryParam("endTime").orElse(null), "endTime");
-                    return trustedTenantId(request)
+                    return trustedTenantId()
                             .flatMap(tenantId ->
                                     meetingRoomService.findAvailableMeetingRooms(tenantId, startTime, endTime))
                             .map(assembler::toResponseList)
@@ -482,21 +483,23 @@ public class OfficeMeetingRoomHandler {
             saveResponse = false)
     public Mono<ServerResponse> bookMeetingRoom(ServerRequest request) {
         Long roomId = RequestHandlerUtil.safeParseLong(request.pathVariable("roomId"));
-        return Mono.zip(trustedTenantId(request), currentUserId(request))
-                .flatMap(context -> requestHandlerUtil
-                        .validateAndMap(request, BookMeetingRoomRequest.class)
-                        .flatMap(req -> meetingRoomService
-                                .bookMeetingRoom(
-                                        context.getT1(),
-                                        roomId,
-                                        context.getT2(),
-                                        null,
-                                        req.getTitle(),
-                                        req.getStartTime(),
-                                        req.getEndTime())
-                                .flatMap(event -> meetingRoomService
-                                        .getMeetingRoom(context.getT1(), roomId)
-                                        .map(room -> assembler.toBookingResponse(event, room)))))
+        return currentUser()
+                .flatMap(user -> {
+                    String organizerId = user.userId().toString();
+                    return requestHandlerUtil
+                            .validateAndMap(request, BookMeetingRoomRequest.class)
+                            .flatMap(req -> meetingRoomService.bookMeetingRoom(
+                                    user.tenantId(),
+                                    roomId,
+                                    organizerId,
+                                    organizerId,
+                                    req.getTitle(),
+                                    req.getStartTime(),
+                                    req.getEndTime()))
+                            .flatMap(event -> meetingRoomService
+                                    .getMeetingRoom(user.tenantId(), roomId)
+                                    .map(room -> assembler.toBookingResponse(event, room)));
+                })
                 .flatMap(response -> requestHandlerUtil.ok(Result.success(response)))
                 .onErrorResume(e -> requestHandlerUtil.handleError(e));
     }
@@ -552,33 +555,25 @@ public class OfficeMeetingRoomHandler {
     public Mono<ServerResponse> cancelMeetingRoomBooking(ServerRequest request) {
         Long roomId = RequestHandlerUtil.safeParseLong(request.pathVariable("roomId"));
         Long eventId = RequestHandlerUtil.safeParseLong(request.pathVariable("eventId"));
-        return Mono.zip(trustedTenantId(request), currentUserId(request))
-                .flatMap(context -> meetingRoomService
-                        .cancelBooking(context.getT1(), roomId, eventId, context.getT2())
+        return currentUser()
+                .flatMap(user -> meetingRoomService
+                        .cancelBooking(
+                                user.tenantId(), roomId, eventId, user.userId().toString())
                         .flatMap(event -> meetingRoomService
-                                .getMeetingRoom(context.getT1(), roomId)
+                                .getMeetingRoom(user.tenantId(), roomId)
                                 .map(room -> assembler.toBookingResponse(event, room))))
                 .flatMap(response -> requestHandlerUtil.ok(Result.success(response)))
                 .onErrorResume(e -> requestHandlerUtil.handleError(e));
     }
 
     /** 租户只能来自已验证的认证上下文，不接受客户端头覆盖。 */
-    private Mono<String> trustedTenantId(ServerRequest request) {
-        return request.principal()
-                .filter(AuthenticatedUser.class::isInstance)
-                .cast(AuthenticatedUser.class)
-                .map(AuthenticatedUser::tenantId)
-                .filter(tenantId -> tenantId != null && !tenantId.isBlank())
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.UNAUTHORIZED, "未认证或缺少租户上下文")));
+    private Mono<String> trustedTenantId() {
+        return currentUser().map(AuthenticatedUser::tenantId);
     }
 
-    /** 当前操作人标识；预订与取消都以认证用户为准。 */
-    private Mono<String> currentUserId(ServerRequest request) {
-        return request.principal()
-                .filter(AuthenticatedUser.class::isInstance)
-                .cast(AuthenticatedUser.class)
-                .map(user -> String.valueOf(user.userId()))
-                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.UNAUTHORIZED, "未认证或缺少用户上下文")));
+    private Mono<AuthenticatedUser> currentUser() {
+        return OfficeRequestIdentity.current()
+                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.UNAUTHORIZED, "未认证或缺少租户上下文")));
     }
 
     /** 解析查询参数中的 ISO 本地时间；缺失或格式错误返回参数错误。 */

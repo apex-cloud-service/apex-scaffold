@@ -25,9 +25,8 @@ import org.springframework.web.reactive.function.server.ServerResponse;
  * 会议室路由匹配回归测试。
  *
  * <p>复核 {@code /enabled}、{@code /available} 等静态路径与 {@code /{roomId}} 的匹配优先级。
- * 处理器从 {@code ServerRequest.principal()} 读取租户，而 WebTestClient 的安全上下文
- * 暴露为 {@code Authentication}，经类型过滤后必然回退为未授权，因此带认证主体的场景
- * 交由 {@code OfficeMeetingRoomHandlerTest} 覆盖，此处只断言路由与未授权落点。
+ * 本类单独绑定 Router，不设置安全上下文，只断言路由与未授权落点；认证成功场景由
+ * {@code OfficeMeetingRoomHandlerTest} 与真实预约 Mapper 测试覆盖。
  *
  * @author Apex Scaffold Team
  * @since 1.3.2
