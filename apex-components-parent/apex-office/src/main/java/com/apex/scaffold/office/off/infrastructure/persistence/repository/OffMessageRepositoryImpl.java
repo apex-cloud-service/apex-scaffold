@@ -22,8 +22,9 @@ import reactor.core.publisher.Mono;
  * 办公消息的 MyBatis 持久化适配器。
  *
  * <p>所有数据库访问均延迟到订阅后在 JDBC 调度器执行，数据库异常以错误信号传播。
- * 租户条件由服务装配的消息租户拦截器根据可信上下文注入，调用链须传播该上下文；
- * 仓储不校验收发件人的访问权限，调用方仍须完成业务授权。
+ * 办公库不注册租户行级插件（见 {@code OfficeMybatisPlusConfig}）：本域的隔离依赖
+ * 收件人/发送人标识来自已验证的认证主体，加上服务层的归属比对，而不是 SQL 拦截器注入。
+ * 仓储本身不校验收发件人的访问权限，调用方仍须完成业务授权。
  * 本类不创建事务，也不因返回响应式类型而继承调用线程的 JDBC 事务。
  *
  * @author Apex Team
@@ -76,14 +77,36 @@ public class OffMessageRepositoryImpl implements OffMessageRepository {
      */
     @Override
     public Flux<OffMessageEntity> findByRecipientId(Long recipientId, Integer pageNum, Integer pageSize) {
+        return selectByRecipient(recipientId, pageNum, pageSize, false);
+    }
+
+    /**
+     * 在 JDBC 调度器按未读条件分页选取接收记录，再批量加载消息主体并按发送时间倒序排列。
+     *
+     * <p>未读条件与分页在同一条查询里生效：收件箱靠后位置的未读消息也能被取到。
+     *
+     * @param recipientId 已通过业务授权的接收用户标识
+     * @param pageNum 从 1 开始的页码，调用方负责校验
+     * @param pageSize 每页记录数，调用方负责校验
+     * @return 当前页未读消息，无记录时为空流
+     */
+    @Override
+    public Flux<OffMessageEntity> findUnreadByRecipientId(Long recipientId, Integer pageNum, Integer pageSize) {
+        return selectByRecipient(recipientId, pageNum, pageSize, true);
+    }
+
+    private Flux<OffMessageEntity> selectByRecipient(
+            Long recipientId, Integer pageNum, Integer pageSize, boolean unreadOnly) {
         return Mono.fromCallable(() -> {
                     // 接收人维度数据在关联表 off_message_recipient，先按接收人分页取消息 ID，再批量加载消息本体
                     Page<OffMessageRecipientPO> page = new Page<>(pageNum, pageSize);
-                    recipientMapper.selectPage(
-                            page,
-                            new LambdaQueryWrapper<OffMessageRecipientPO>()
-                                    .eq(OffMessageRecipientPO::getRecipientId, recipientId)
-                                    .orderByDesc(OffMessageRecipientPO::getId));
+                    LambdaQueryWrapper<OffMessageRecipientPO> scope = new LambdaQueryWrapper<OffMessageRecipientPO>()
+                            .eq(OffMessageRecipientPO::getRecipientId, recipientId);
+                    if (unreadOnly) {
+                        scope.eq(OffMessageRecipientPO::getReadStatus, false);
+                    }
+                    scope.orderByDesc(OffMessageRecipientPO::getId);
+                    recipientMapper.selectPage(page, scope);
                     List<Long> messageIds = page.getRecords().stream()
                             .map(OffMessageRecipientPO::getMessageId)
                             .toList();

@@ -44,7 +44,16 @@ class OfficeCalendarRouterTest {
         assembler = mock(CalendarEventAssembler.class);
         OfficeCalendarHandler handler =
                 new OfficeCalendarHandler(calendarService, assembler, new RequestHandlerUtil(mock(Validator.class)));
+        var authentication =
+                org.springframework.security.authentication.UsernamePasswordAuthenticationToken.authenticated(
+                        new com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser(100L, "openid", "1"),
+                        null,
+                        List.of());
         client = WebTestClient.bindToRouterFunction(new OfficeCalendarRouter(handler).officeCalendarRoutes())
+                .webFilter((exchange, chain) -> chain.filter(exchange)
+                        .contextWrite(
+                                org.springframework.security.core.context.ReactiveSecurityContextHolder
+                                        .withAuthentication(authentication)))
                 .build();
     }
 

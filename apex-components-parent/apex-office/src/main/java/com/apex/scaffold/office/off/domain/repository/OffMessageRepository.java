@@ -62,6 +62,18 @@ public interface OffMessageRepository {
     Mono<OffMessageEntity> findByMessageCode(String messageCode);
 
     /**
+     * 查询接收人未读的消息列表，未读条件在数据库侧生效后再分页。
+     *
+     * <p>与 {@link #findByRecipientId} 的排序一致；用于「未读集中在尾页」时仍能取满一页未读消息。
+     *
+     * @param recipientId 接收人ID
+     * @param pageNum 页码，从1开始
+     * @param pageSize 每页大小
+     * @return 未读消息列表的Flux流
+     */
+    Flux<OffMessageEntity> findUnreadByRecipientId(Long recipientId, Integer pageNum, Integer pageSize);
+
+    /**
      * 查询接收人收到的消息列表（收件箱）
      *
      * @param recipientId 接收人ID

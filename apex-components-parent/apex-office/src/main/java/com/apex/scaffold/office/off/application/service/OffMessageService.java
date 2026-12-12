@@ -87,6 +87,19 @@ public class OffMessageService {
     }
 
     /**
+     * 查询当前用户的未读消息：未读条件在数据库侧生效后再分页，按发送时间倒序。
+     * @param recipientId 可信用户
+     * @param pageNum 页码
+     * @param pageSize 每页条数
+     * @return 未读消息列表
+     */
+    public Flux<MessageDTO> getUnreadInbox(Long recipientId, Integer pageNum, Integer pageSize) {
+        return TenantContext.withTenant(messageRepository
+                .findUnreadByRecipientId(recipientId, Math.max(1, pageNum), Math.min(100, Math.max(1, pageSize)))
+                .map(assembler::toDTO));
+    }
+
+    /**
      * 查询当前用户发件箱。
      * @param senderId 可信用户
      * @param pageNum 页码

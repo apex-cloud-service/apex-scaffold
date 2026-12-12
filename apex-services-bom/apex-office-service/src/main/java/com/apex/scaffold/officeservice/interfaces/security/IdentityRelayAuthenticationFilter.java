@@ -241,7 +241,7 @@ public class IdentityRelayAuthenticationFilter implements WebFilter {
                         .contextWrite(TenantContext.withTenant(tenant))
                         .contextWrite(ReactiveSecurityContextHolder.withAuthentication(applicationAuthentication));
             }
-            user = verify(authorization);
+            user = toAuthenticatedUser(claims);
         }
         if (user == null) {
             return chain.filter(exchange);
@@ -253,13 +253,15 @@ public class IdentityRelayAuthenticationFilter implements WebFilter {
     }
 
     /**
-     * 验证算法、签名、有效期与访问令牌类型：RS256 按 kid 选钥（多键模式）或忽略 kid（单键模式），
-     * HS 系列走显式配置的 HMAC 过渡密钥。
-     * @param authorization Bearer 认证头
+     * 把已验签的声明收敛为办公用户：只接受访问令牌类型、正数用户 ID 与非空租户。
+     *
+     * <p>算法、签名与有效期由 {@link #verifyClaims} 校验；入参就是它的结果，同一令牌只验签一次，
+     * 这里不再重复验签。
+     *
+     * @param claims 已验签声明；验签失败时为 {@code null}
      * @return 合法用户或空
      */
-    private AuthenticatedUser verify(String authorization) {
-        Claims claims = verifyClaims(authorization);
+    private AuthenticatedUser toAuthenticatedUser(Claims claims) {
         if (claims == null) {
             return null;
         }
@@ -277,7 +279,9 @@ public class IdentityRelayAuthenticationFilter implements WebFilter {
     }
 
     /**
-     * 只做签名与有效期校验，不限制令牌类型；供开放应用分支复用。
+     * 只做签名与有效期校验，不限制令牌类型：RS256 按 kid 选钥（多键模式）或忽略 kid（单键模式），
+     * HS 系列走显式配置的 HMAC 过渡密钥。验签结果同时供开放应用分支与普通用户分支使用，
+     * 每个请求至多验签一次。
      *
      * @param authorization Bearer 认证头
      * @return 已验签声明；失败返回 null

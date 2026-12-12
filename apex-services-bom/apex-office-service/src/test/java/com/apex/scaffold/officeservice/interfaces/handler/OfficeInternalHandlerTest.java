@@ -1,7 +1,9 @@
 package com.apex.scaffold.officeservice.interfaces.handler;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -138,7 +140,7 @@ class OfficeInternalHandlerTest {
                                 .initiateTime(LocalDateTime.of(2026, 11, 11, 9, 0))
                                 .build(),
                         ApprovalProcess.builder().id(9002L).title("审批B").build())));
-        when(offMessageService.getInbox(100L, 1, 10))
+        when(offMessageService.getUnreadInbox(100L, 1, 10))
                 .thenReturn(Flux.fromIterable(List.of(
                         MessageDTO.builder()
                                 .id(7L)
@@ -147,11 +149,11 @@ class OfficeInternalHandlerTest {
                                 .sendTime(LocalDateTime.of(2026, 11, 11, 8, 0))
                                 .build(),
                         MessageDTO.builder()
-                                .id(8L)
-                                .subject("已读信")
-                                .readStatus(true)
+                                .id(9L)
+                                .subject("尾页未读信")
+                                .readStatus(false)
                                 .build())));
-        when(offMessageService.countUnread(100L)).thenReturn(Mono.just(1L));
+        when(offMessageService.countUnread(100L)).thenReturn(Mono.just(2L));
 
         StepVerifier.create(handler.todo(todoRequest(""))
                         .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth())))
@@ -160,8 +162,8 @@ class OfficeInternalHandlerTest {
                     OfficeTodoInternalResponse body = readTodoBody(response);
                     assertThat(body.getApprovals()).hasSize(2);
                     assertThat(body.getApprovalTotal()).isEqualTo(2L);
-                    assertThat(body.getMessages()).hasSize(1);
-                    assertThat(body.getUnreadTotal()).isEqualTo(1L);
+                    assertThat(body.getMessages()).hasSize(2);
+                    assertThat(body.getUnreadTotal()).isEqualTo(2L);
                     InternalTodoItem approval = body.getApprovals().get(0);
                     assertThat(approval.getItemType()).isEqualTo("office_approval");
                     assertThat(approval.getTitle()).isEqualTo("审批A");
@@ -171,10 +173,66 @@ class OfficeInternalHandlerTest {
                     assertThat(message.getItemType()).isEqualTo("office_message");
                     assertThat(message.getTitle()).isEqualTo("通知信");
                     assertThat(message.getStatus()).isEqualTo("UNREAD");
+                    assertThat(body.getMessages().get(1).getTitle()).isEqualTo("尾页未读信");
                 })
                 .verifyComplete();
 
         verify(approvalService).getPendingApprovals("100");
+        verify(offMessageService, never()).getInbox(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("todo：未读集中在收件箱靠后位置时仍取满一页未读消息")
+    void todoReturnsUnreadMessagesBeyondTheFirstInboxPage() {
+        when(approvalService.getPendingApprovals("100")).thenReturn(Flux.empty());
+        // 修复前的口径：收件箱第一页全是已读，过滤后得不到任何条目。
+        when(offMessageService.getInbox(100L, 1, 2))
+                .thenReturn(Flux.fromIterable(List.of(
+                        MessageDTO.builder().id(61L).readStatus(true).build(),
+                        MessageDTO.builder().id(60L).readStatus(true).build())));
+        when(offMessageService.getUnreadInbox(100L, 1, 2))
+                .thenReturn(Flux.fromIterable(List.of(
+                        MessageDTO.builder()
+                                .id(2L)
+                                .subject("尾页未读一")
+                                .readStatus(false)
+                                .build(),
+                        MessageDTO.builder()
+                                .id(1L)
+                                .subject("尾页未读二")
+                                .readStatus(false)
+                                .build())));
+        when(offMessageService.countUnread(100L)).thenReturn(Mono.just(37L));
+
+        StepVerifier.create(handler.todo(todoRequest("?messageLimit=2"))
+                        .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth())))
+                .assertNext(response -> {
+                    OfficeTodoInternalResponse body = readTodoBody(response);
+                    assertThat(body.getMessages())
+                            .extracting(InternalTodoItem::getTitle)
+                            .containsExactly("尾页未读一", "尾页未读二");
+                    assertThat(body.getUnreadTotal()).isEqualTo(37L);
+                })
+                .verifyComplete();
+
+        verify(offMessageService, never()).getInbox(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("todo：全部已读时消息条目为空、未读总数为 0")
+    void todoReturnsNoMessageItemsWhenEverythingIsRead() {
+        when(approvalService.getPendingApprovals("100")).thenReturn(Flux.empty());
+        when(offMessageService.getUnreadInbox(100L, 1, 10)).thenReturn(Flux.empty());
+        when(offMessageService.countUnread(100L)).thenReturn(Mono.just(0L));
+
+        StepVerifier.create(handler.todo(todoRequest(""))
+                        .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth())))
+                .assertNext(response -> {
+                    OfficeTodoInternalResponse body = readTodoBody(response);
+                    assertThat(body.getMessages()).isEmpty();
+                    assertThat(body.getUnreadTotal()).isZero();
+                })
+                .verifyComplete();
     }
 
     @Test
@@ -185,7 +243,7 @@ class OfficeInternalHandlerTest {
                         ApprovalProcess.builder().id(1L).title("A").build(),
                         ApprovalProcess.builder().id(2L).title("B").build(),
                         ApprovalProcess.builder().id(3L).title("C").build())));
-        when(offMessageService.getInbox(100L, 1, 2)).thenReturn(Flux.empty());
+        when(offMessageService.getUnreadInbox(100L, 1, 2)).thenReturn(Flux.empty());
         when(offMessageService.countUnread(100L)).thenReturn(Mono.just(0L));
 
         StepVerifier.create(handler.todo(todoRequest("?approvalLimit=2&messageLimit=2"))

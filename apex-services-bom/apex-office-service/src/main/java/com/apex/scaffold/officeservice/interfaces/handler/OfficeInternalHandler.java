@@ -211,8 +211,8 @@ public class OfficeInternalHandler {
     /**
      * 查询当前用户未读站内信条目与总数。
      *
-     * <p>收件箱查询复用 {@code OffMessageService#getInbox}（按未读过滤后截断），
-     * 总数取 {@code countUnread} 的真实未读数。
+     * <p>条目取 {@code OffMessageService#getUnreadInbox}：未读条件在数据库侧生效后再分页，
+     * 未读消息集中在收件箱靠后位置时也能取满一页；总数取 {@code countUnread} 的真实未读数。
      *
      * @param userId 当前用户 ID
      * @param limit  条目上限
@@ -220,11 +220,7 @@ public class OfficeInternalHandler {
      */
     private Mono<MessageSection> unreadMessageSection(Long userId, int limit) {
         return Mono.zip(
-                        offMessageService
-                                .getInbox(userId, 1, limit)
-                                .filter(message -> !Boolean.TRUE.equals(message.getReadStatus()))
-                                .take(limit)
-                                .collectList(),
+                        offMessageService.getUnreadInbox(userId, 1, limit).collectList(),
                         offMessageService.countUnread(userId))
                 .map(tuple -> new MessageSection(
                         tuple.getT1().stream().map(this::toMessageItem).toList(), tuple.getT2()));

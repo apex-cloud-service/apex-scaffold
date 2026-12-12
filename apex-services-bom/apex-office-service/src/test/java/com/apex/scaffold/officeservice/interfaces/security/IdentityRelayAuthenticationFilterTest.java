@@ -176,6 +176,59 @@ class IdentityRelayAuthenticationFilterTest {
         assertThat(authenticationOf(merged, registry, rotatedToken)).isNotNull();
     }
 
+    /**
+     * 普通用户分支对同一令牌只验签一次。
+     *
+     * <p>JWKS 快照在每次验签时读取一次；已验签的声明直接用于建立身份，不再二次验签。
+     */
+    @Test
+    void verifiesSignatureOnceForUserTokens() {
+        var keyPair = io.jsonwebtoken.Jwts.SIG.RS256.keyPair().build();
+        java.util.concurrent.atomic.AtomicInteger snapshotReads = new java.util.concurrent.atomic.AtomicInteger();
+        var fetcher =
+                new com.apex.scaffold.common.security.JwksFetcher(
+                        new com.apex.scaffold.common.config.JwksFetchProperties()) {
+                    @Override
+                    public boolean enabled() {
+                        return true;
+                    }
+
+                    @Override
+                    public java.util.Map<String, java.security.PublicKey> snapshot() {
+                        snapshotReads.incrementAndGet();
+                        return java.util.Map.of("k1", keyPair.getPublic());
+                    }
+                };
+        org.springframework.beans.factory.ObjectProvider<com.apex.scaffold.common.security.JwksFetcher> provider =
+                new org.springframework.beans.factory.ObjectProvider<>() {
+                    @Override
+                    public com.apex.scaffold.common.security.JwksFetcher getObject() {
+                        throw new UnsupportedOperationException();
+                    }
+
+                    @Override
+                    public com.apex.scaffold.common.security.JwksFetcher getIfAvailable() {
+                        return fetcher;
+                    }
+                };
+        var registry = new MessageSocketRegistry();
+        IdentityRelayAuthenticationFilter once = IdentityRelayAuthenticationFilter.forTesting(
+                "", "", "", registry, List.of("https://app.example"), provider);
+        String jwt = Jwts.builder()
+                .header()
+                .keyId("k1")
+                .and()
+                .claim("userId", 7)
+                .claim("tenantId", "trusted")
+                .claim("tokenType", "ACCESS")
+                .expiration(Date.from(Instant.now().plusSeconds(60)))
+                .signWith(keyPair.getPrivate(), io.jsonwebtoken.Jwts.SIG.RS256)
+                .compact();
+
+        assertThat(authenticationOf(once, registry, jwt)).isEqualTo(new AuthenticatedUser(7L, null, "trusted"));
+        assertThat(snapshotReads.get()).isEqualTo(1);
+    }
+
     /** 经过滤器链捕获 Bearer 令牌建立的认证身份。 */
     private AuthenticatedUser authenticationOf(
             IdentityRelayAuthenticationFilter target, MessageSocketRegistry registry, String jwt) {

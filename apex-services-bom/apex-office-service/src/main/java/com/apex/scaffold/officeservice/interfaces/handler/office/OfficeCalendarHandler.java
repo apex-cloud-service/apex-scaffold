@@ -2,7 +2,9 @@ package com.apex.scaffold.officeservice.interfaces.handler.office;
 
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.annotation.RequirePermission;
+import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.Result;
+import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.office.application.OfficeCalendarService;
 import com.apex.scaffold.office.domain.calendar.CalendarEventType;
 import com.apex.scaffold.officeservice.interfaces.assembler.office.CalendarEventAssembler;
@@ -421,12 +423,12 @@ public class OfficeCalendarHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> getMyCalendarEvents(ServerRequest request) {
-        String userId = request.queryParam("userId").orElse("");
-        log.info("查询我的日历事件 - userId: {}", userId);
+        // 「我的」语义只取登录用户：客户端 userId 参数仅做一致性校验，声明他人会被拒绝。
+        String declared = request.queryParam("userId").orElse(null);
 
-        return calendarService
-                .getMyOrganizedEvents(userId)
-                .map(events -> events.stream().map(assembler::toResponse).collect(java.util.stream.Collectors.toList()))
+        return requireSameUser(declared)
+                .flatMap(calendarService::getMyOrganizedEvents)
+                .map(events -> events.stream().map(assembler::toResponse).toList())
                 .flatMap(response -> requestHandlerUtil.ok(Result.success(response)))
                 .onErrorResume(e -> requestHandlerUtil.handleError(e));
     }
@@ -472,23 +474,39 @@ public class OfficeCalendarHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> getUpcomingEvents(ServerRequest request) {
-        String userId = request.queryParam("userId").orElse("");
-        log.info("查询即将到来的事件 - userId: {}", userId);
+        // 「即将到来」同样限定登录用户本人：客户端 userId 参数仅做一致性校验。
+        String declared = request.queryParam("userId").orElse(null);
 
         // 查询未来7天的事件
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime futureTime = now.plusDays(7);
 
-        return calendarService
-                .listEvents(now, futureTime)
-                .map(events -> events.stream()
-                        .filter(event -> event.getOrganizerId().equals(userId)
-                                || (event.getParticipantIds() != null
-                                        && event.getParticipantIds().contains(userId)))
-                        .map(assembler::toResponse)
-                        .collect(java.util.stream.Collectors.toList()))
+        return requireSameUser(declared)
+                .flatMap(userId -> calendarService
+                        .listEvents(now, futureTime)
+                        .map(events -> events.stream()
+                                .filter(event -> event.getOrganizerId().equals(userId)
+                                        || (event.getParticipantIds() != null
+                                                && event.getParticipantIds().contains(userId)))
+                                .map(assembler::toResponse)
+                                .toList()))
                 .flatMap(response -> requestHandlerUtil.ok(Result.success(response)))
                 .onErrorResume(e -> requestHandlerUtil.handleError(e));
+    }
+
+    /**
+     * 取登录用户，并对客户端声明的用户做一致性校验。
+     *
+     * <p>声明为空或等于登录用户时放行；声明他人时按越权拒绝；缺少有效主体时按未授权拒绝。
+     *
+     * @param declared 客户端声明的用户 ID，可为空
+     * @return 登录用户 ID（字符串形式）
+     */
+    private Mono<String> requireSameUser(String declared) {
+        return getCurrentUserId()
+                .flatMap(userId -> declared == null || declared.isBlank() || declared.equals(userId)
+                        ? Mono.just(userId)
+                        : Mono.error(new BusinessException(ResultCode.FORBIDDEN, "不能查询他人的日历事件")));
     }
 
     /**

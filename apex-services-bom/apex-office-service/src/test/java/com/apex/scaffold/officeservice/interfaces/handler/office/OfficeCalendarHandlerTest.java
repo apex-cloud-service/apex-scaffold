@@ -7,6 +7,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.apex.scaffold.office.application.OfficeCalendarService;
@@ -400,10 +402,51 @@ class OfficeCalendarHandlerTest {
             when(assembler.toResponse(any(CalendarEvent.class))).thenReturn(response());
 
             StepVerifier.create(handler.getMyCalendarEvents(MockServerRequest.builder()
-                            .queryParam("userId", "100")
-                            .build()))
+                                    .queryParam("userId", "100")
+                                    .build())
+                            .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth())))
                     .assertNext(r -> assertThat(r.statusCode().value()).isEqualTo(200))
                     .verifyComplete();
+        }
+
+        @Test
+        @DisplayName("声明他人用户时拒绝且不触达服务")
+        void rejectsDeclaredOtherUser() {
+            StepVerifier.create(handler.getMyCalendarEvents(MockServerRequest.builder()
+                                    .queryParam("userId", "200")
+                                    .build())
+                            .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth())))
+                    .assertNext(r -> assertThat(r.statusCode().value()).isEqualTo(400))
+                    .verifyComplete();
+
+            verifyNoInteractions(calendarService);
+        }
+
+        @Test
+        @DisplayName("省略 userId 时按登录用户查询")
+        void omittedUserUsesLoginUser() {
+            when(calendarService.getMyOrganizedEvents("100")).thenReturn(Mono.just(List.of(event())));
+            when(assembler.toResponse(any(CalendarEvent.class))).thenReturn(response());
+
+            StepVerifier.create(handler.getMyCalendarEvents(
+                                    MockServerRequest.builder().build())
+                            .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth())))
+                    .assertNext(r -> assertThat(r.statusCode().value()).isEqualTo(200))
+                    .verifyComplete();
+
+            verify(calendarService).getMyOrganizedEvents("100");
+        }
+
+        @Test
+        @DisplayName("缺少认证主体时拒绝且不触达服务")
+        void rejectsMissingPrincipal() {
+            StepVerifier.create(handler.getMyCalendarEvents(MockServerRequest.builder()
+                            .queryParam("userId", "100")
+                            .build()))
+                    .assertNext(r -> assertThat(r.statusCode().value()).isEqualTo(400))
+                    .verifyComplete();
+
+            verifyNoInteractions(calendarService);
         }
 
         @Test
@@ -412,8 +455,9 @@ class OfficeCalendarHandlerTest {
             when(calendarService.getMyOrganizedEvents("100")).thenReturn(Mono.error(new IllegalStateException("boom")));
 
             StepVerifier.create(handler.getMyCalendarEvents(MockServerRequest.builder()
-                            .queryParam("userId", "100")
-                            .build()))
+                                    .queryParam("userId", "100")
+                                    .build())
+                            .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth())))
                     .assertNext(r -> assertThat(r.statusCode().value()).isEqualTo(400))
                     .verifyComplete();
         }
@@ -437,8 +481,9 @@ class OfficeCalendarHandlerTest {
             when(assembler.toResponse(any(CalendarEvent.class))).thenReturn(response());
 
             StepVerifier.create(handler.getUpcomingEvents(MockServerRequest.builder()
-                            .queryParam("userId", "100")
-                            .build()))
+                                    .queryParam("userId", "100")
+                                    .build())
+                            .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth())))
                     .assertNext(r -> assertThat(r.statusCode().value()).isEqualTo(200))
                     .verifyComplete();
         }
@@ -450,8 +495,9 @@ class OfficeCalendarHandlerTest {
                     .thenReturn(Mono.error(new IllegalStateException("boom")));
 
             StepVerifier.create(handler.getUpcomingEvents(MockServerRequest.builder()
-                            .queryParam("userId", "100")
-                            .build()))
+                                    .queryParam("userId", "100")
+                                    .build())
+                            .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth())))
                     .assertNext(r -> assertThat(r.statusCode().value()).isEqualTo(400))
                     .verifyComplete();
         }

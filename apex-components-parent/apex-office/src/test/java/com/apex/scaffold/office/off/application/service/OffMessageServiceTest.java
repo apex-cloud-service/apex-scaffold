@@ -194,4 +194,24 @@ class OffMessageServiceTest {
                 .expectError(BusinessException.class)
                 .verify();
     }
+
+    @Test
+    @DisplayName("getUnreadInbox 走仓储的未读端口并夹紧分页参数，不经过收件箱全量端口")
+    void unreadInboxUsesUnreadPort() {
+        OffMessageEntity unread = message(5, 1);
+        when(messageRepository.findUnreadByRecipientId(100L, 1, 100)).thenReturn(Flux.deferContextual(context -> {
+            // 只在订阅后按 Reactor Context 里的可信租户执行。
+            assertThat(context.getOrDefault(TenantContext.REACTOR_CONTEXT_KEY, ""))
+                    .isEqualTo("t1");
+            return Flux.just(unread);
+        }));
+
+        StepVerifier.create(service.getUnreadInbox(100L, 0, 500)
+                        .contextWrite(Context.of(TenantContext.REACTOR_CONTEXT_KEY, "t1")))
+                .assertNext(dto -> assertThat(dto.getId()).isEqualTo(5L))
+                .verifyComplete();
+
+        verify(messageRepository).findUnreadByRecipientId(100L, 1, 100);
+        verify(messageRepository, org.mockito.Mockito.never()).findByRecipientId(any(), any(), any());
+    }
 }
