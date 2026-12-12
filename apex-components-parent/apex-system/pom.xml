@@ -585,6 +585,22 @@
     <profiles>
       <profile>
         <id>basic</id>
+        <build>
+          <plugins>
+            <plugin>
+              <groupId>org.apache.maven.plugins</groupId>
+              <artifactId>maven-jar-plugin</artifactId>
+              <version>3.4.2</version>
+              <configuration>
+                <!-- basic 无 Sentinel 运行依赖；编译与测试仍使用原来的 provided 依赖。 -->
+                <excludes>
+                  <exclude>com/apex/scaffold/interfaces/exception/SentinelExceptionHandler.class</exclude>
+                  <exclude>com/apex/scaffold/application/service/AuthSentinelCallbacks.class</exclude>
+                </excludes>
+              </configuration>
+            </plugin>
+          </plugins>
+        </build>
         <dependencyManagement>
           <dependencies>
             <!-- 1. 高级依赖显式设为 optional，防止普通声明被传递 -->

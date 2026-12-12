@@ -1,7 +1,6 @@
 package com.apex.scaffold.application.service;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.apex.scaffold.application.assembler.UserAssembler;
 import com.apex.scaffold.application.config.LoginProtectionProperties;
 import com.apex.scaffold.application.dto.LoginRequest;
@@ -202,7 +201,11 @@ public class AuthService {
      * @return 登录响应信息，包含 Token 对及用户信息
      * @throws BusinessException 当登录策略不支持、认证失败或触发暴力破解防护时抛出
      */
-    @SentinelResource(value = "authLogin", blockHandler = "handleLoginBlock", fallback = "loginFallback")
+    @SentinelResource(
+            value = "authLogin",
+            blockHandler = "handleLoginBlock",
+            blockHandlerClass = AuthSentinelCallbacks.class,
+            fallback = "loginFallback")
     public Mono<LoginResponse> login(LoginRequest request, String clientIp) {
         Mono<Void> preChecks;
         if (Boolean.FALSE.equals(loginProtectionProperties.getEnabled())) {
@@ -339,7 +342,11 @@ public class AuthService {
      * @return 登录响应信息，包含 Token 对及用户信息
      * @throws BusinessException 当登录策略不支持或认证失败时抛出
      */
-    @SentinelResource(value = "authLogin", blockHandler = "handleLoginBlock", fallback = "loginFallback")
+    @SentinelResource(
+            value = "authLogin",
+            blockHandler = "handleLoginBlock",
+            blockHandlerClass = AuthSentinelCallbacks.class,
+            fallback = "loginFallback")
     public Mono<LoginResponse> login(LoginRequest request) {
         return loginStrategyProvider.getStrategy(request.getLoginType()).login(request);
     }
@@ -606,7 +613,11 @@ public class AuthService {
      * @throws BusinessException 当 refreshToken 已失效、设备不匹配或解析失败时抛出
      * @since 1.0.0
      */
-    @SentinelResource(value = "authRefresh", blockHandler = "handleRefreshBlock", fallback = "refreshFallback")
+    @SentinelResource(
+            value = "authRefresh",
+            blockHandler = "handleRefreshBlock",
+            blockHandlerClass = AuthSentinelCallbacks.class,
+            fallback = "refreshFallback")
     public Mono<LoginResponse> refreshToken(String refreshToken, String deviceId) {
         return Mono.fromCallable(() -> tokenService.parseToken(refreshToken))
                 .subscribeOn(Schedulers.fromExecutor(ioTaskExecutor))
@@ -861,22 +872,6 @@ public class AuthService {
     }
 
     /**
-     * 登录限流降级处理
-     *
-     * <p>当登录请求触发 Sentinel 限流时调用。直接抛出 {@link BusinessException}，
-     * 由全局异常处理器返回统一错误响应。避免返回空 Token 对象导致前端逻辑异常。
-     *
-     * @param request 原始登录请求
-     * @param ex      Sentinel 限流异常
-     * @return 不会正常返回，始终抛出异常
-     * @throws BusinessException 限流业务异常
-     */
-    public Mono<LoginResponse> handleLoginBlock(LoginRequest request, BlockException ex) {
-        log.warn("登录接口限流，traceId: {}", com.apex.scaffold.common.util.TraceIdUtil.getTraceId());
-        return Mono.error(new BusinessException(ResultCode.SYSTEM_BUSY));
-    }
-
-    /**
      * 绑定微信手机号
      *
      * <p>
@@ -926,7 +921,11 @@ public class AuthService {
      *
      * @param request 发送短信请求，包含目标手机号
      */
-    @SentinelResource(value = "authSendSms", blockHandler = "handleSendSmsBlock", fallback = "sendSmsFallback")
+    @SentinelResource(
+            value = "authSendSms",
+            blockHandler = "handleSendSmsBlock",
+            blockHandlerClass = AuthSentinelCallbacks.class,
+            fallback = "sendSmsFallback")
     public Mono<Void> sendSmsCode(SendSmsRequest request) {
         log.info("发送短信验证码, phone: {}", SensitiveDataUtil.maskPhone(request.getPhone()));
         return smsVerificationCoordinator.send(request.getPhone());
@@ -941,7 +940,11 @@ public class AuthService {
      *
      * @param request 发送短信请求，包含目标手机号
      */
-    @SentinelResource(value = "authSendClSms", blockHandler = "handleSendSmsBlock", fallback = "sendSmsFallback")
+    @SentinelResource(
+            value = "authSendClSms",
+            blockHandler = "handleSendSmsBlock",
+            blockHandlerClass = AuthSentinelCallbacks.class,
+            fallback = "sendSmsFallback")
     public Mono<Void> sendClSmsCode(SendSmsRequest request) {
         log.info("发送创蓝短信验证码, phone: {}", SensitiveDataUtil.maskPhone(request.getPhone()));
         return smsVerificationCoordinator.send(request.getPhone());
@@ -1012,18 +1015,6 @@ public class AuthService {
     }
 
     /**
-     * 发送短信限流降级处理
-     *
-     * @param request 发送短信请求
-     * @param ex      Sentinel 限流异常
-     * @throws BusinessException 限流业务异常
-     */
-    public Mono<Void> handleSendSmsBlock(SendSmsRequest request, BlockException ex) {
-        log.warn("发送短信接口限流, traceId: {}", com.apex.scaffold.common.util.TraceIdUtil.getTraceId());
-        return Mono.error(new BusinessException(ResultCode.SMS_RATE_LIMITED));
-    }
-
-    /**
      * 发送短信服务降级处理
      *
      * <p>当短信服务调用触发 Sentinel 降级时调用。直接将异常传递或包装后抛出，
@@ -1055,22 +1046,6 @@ public class AuthService {
             return Mono.error(ex);
         }
         return Mono.error(new BusinessException(ResultCode.LOGIN_SERVICE_ERROR));
-    }
-
-    /**
-     * 刷新 Token 限流降级处理
-     *
-     * <p>当刷新 Token 请求触发 Sentinel 限流时调用。
-     *
-     * @param refreshToken 刷新令牌
-     * @param deviceId     设备标识
-     * @param ex           Sentinel 限流异常
-     * @return 不会正常返回，始终抛出异常
-     * @throws BusinessException 限流业务异常
-     */
-    public Mono<LoginResponse> handleRefreshBlock(String refreshToken, String deviceId, BlockException ex) {
-        log.warn("刷新Token 接口限流，traceId: {}", com.apex.scaffold.common.util.TraceIdUtil.getTraceId());
-        return Mono.error(new BusinessException(ResultCode.SYSTEM_BUSY));
     }
 
     /**

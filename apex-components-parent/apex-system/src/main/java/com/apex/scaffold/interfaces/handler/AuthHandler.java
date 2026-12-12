@@ -1,7 +1,6 @@
 package com.apex.scaffold.interfaces.handler;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
-import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.apex.scaffold.application.dto.LoginRequest;
 import com.apex.scaffold.application.dto.LoginResponse;
 import com.apex.scaffold.application.dto.MobileValidateResponse;
@@ -160,7 +159,7 @@ public class AuthHandler extends BaseHandler {
             description = "用户登录",
             saveRequest = false,
             saveResponse = false)
-    @SentinelResource(value = "authLogin", blockHandler = "handleLoginBlock")
+    @SentinelResource("authLogin")
     public Mono<ServerResponse> login(ServerRequest request) {
         log.info("用户登录请求");
         return requestHandlerUtil
@@ -180,25 +179,6 @@ public class AuthHandler extends BaseHandler {
                 .flatMap(requestHandlerUtil::buildSuccessResponse)
                 .doOnSuccess(response -> businessMetricsRecorder.recordLoginSuccess())
                 .doOnError(error -> securityMetricsRecorder.recordLoginFailed());
-    }
-
-    /**
-     * 登录接口限流处理（带国际化支持）
-     *
-     * <p>
-     * 当登录请求频率超过 Sentinel 限流阈值时触发。
-     * 错误消息通过 {@link MessageUtils} 从 Reactor Context 中获取
-     * 客户端语言偏好，返回对应语言的限流提示。
-     *
-     * @param request 登录请求对象
-     * @param ex      限流异常 {@link BlockException}
-     * @return 限流响应对象，包含客户端语言对应的限流提示消息
-     */
-    public Mono<ServerResponse> handleLoginBlock(LoginRequest request, BlockException ex) {
-        log.warn("登录接口限流");
-        securityMetricsRecorder.recordRateLimitRejected();
-        String traceId = TraceIdUtil.getTraceId();
-        return buildError(ResultCode.RATE_LIMIT, traceId);
     }
 
     /**

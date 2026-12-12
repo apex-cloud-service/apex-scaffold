@@ -1,11 +1,5 @@
 package com.apex.scaffold.interfaces.monitor.dashboard;
 
-import com.alibaba.csp.sentinel.slots.block.authority.AuthorityRuleManager;
-import com.alibaba.csp.sentinel.slots.block.degrade.DegradeRule;
-import com.alibaba.csp.sentinel.slots.block.degrade.DegradeRuleManager;
-import com.alibaba.csp.sentinel.slots.block.flow.FlowRule;
-import com.alibaba.csp.sentinel.slots.block.flow.FlowRuleManager;
-import com.alibaba.csp.sentinel.slots.block.flow.param.ParamFlowRuleManager;
 import com.apex.scaffold.interfaces.dto.monitor.MonitorBusinessResponse;
 import com.apex.scaffold.interfaces.dto.monitor.MonitorGovernanceResponse;
 import com.apex.scaffold.interfaces.dto.monitor.MonitorMiddlewareResponse;
@@ -46,6 +40,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ClassUtils;
 
 /**
  * 监控大盘指标采集器。
@@ -75,6 +70,14 @@ public class MonitorMetricsCollector {
 
     /** 业务趋势保留分钟数。 */
     private static final int TREND_WINDOW_MINUTES = 10;
+
+    /** Sentinel 模块同时提供核心和热点规则管理器时才读取规则。 */
+    private static final boolean SENTINEL_RULES_AVAILABLE = ClassUtils.isPresent(
+                    "com.alibaba.csp.sentinel.slots.block.flow.FlowRuleManager",
+                    MonitorMetricsCollector.class.getClassLoader())
+            && ClassUtils.isPresent(
+                    "com.alibaba.csp.sentinel.slots.block.flow.param.ParamFlowRuleManager",
+                    MonitorMetricsCollector.class.getClassLoader());
 
     /** 时间格式化。 */
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -380,8 +383,10 @@ public class MonitorMetricsCollector {
     public MonitorGovernanceResponse governance() {
         return new MonitorGovernanceResponse(
                 System.currentTimeMillis(),
-                new MonitorGovernanceResponse.SentinelStats(
-                        sentinelEnabled(), flowRules(), degradeRules(), authorityRules(), paramFlowRules()),
+                SENTINEL_RULES_AVAILABLE
+                        ? SentinelRuleMetrics.snapshot()
+                        : new MonitorGovernanceResponse.SentinelStats(
+                                false, List.of(), List.of(), List.of(), List.of()),
                 new MonitorGovernanceResponse.SecurityCounters(
                         counter(M_RATE_LIMIT_REJECTED),
                         counter(M_CIRCUIT_OPENED),
@@ -663,104 +668,6 @@ public class MonitorMetricsCollector {
     }
 
     /* ==================== 治理实现 ==================== */
-
-    /**
-     * Sentinel 是否启用（存在任意规则即视为启用）。
-     *
-     * @return 是否启用
-     */
-    private boolean sentinelEnabled() {
-        try {
-            return !FlowRuleManager.getRules().isEmpty()
-                    || !DegradeRuleManager.getRules().isEmpty()
-                    || !AuthorityRuleManager.getRules().isEmpty()
-                    || !ParamFlowRuleManager.getRules().isEmpty();
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    /**
-     * 采集 Sentinel 限流规则。
-     *
-     * @return 规则列表
-     */
-    private List<MonitorGovernanceResponse.SentinelRule> flowRules() {
-        try {
-            return FlowRuleManager.getRules().stream()
-                    .map(rule -> new MonitorGovernanceResponse.SentinelRule(
-                            rule.getResource(),
-                            "限流",
-                            rule.getCount(),
-                            flowStrategyText(rule),
-                            flowControlBehaviorText(rule),
-                            null,
-                            true))
-                    .toList();
-        } catch (Exception e) {
-            return Collections.emptyList();
-        }
-    }
-
-    /**
-     * 采集 Sentinel 熔断降级规则。
-     *
-     * @return 规则列表
-     */
-    private List<MonitorGovernanceResponse.SentinelRule> degradeRules() {
-        try {
-            return DegradeRuleManager.getRules().stream()
-                    .map(rule -> new MonitorGovernanceResponse.SentinelRule(
-                            rule.getResource(),
-                            "熔断降级",
-                            rule.getCount(),
-                            degradeGradeText(rule),
-                            null,
-                            rule.getTimeWindow(),
-                            true))
-                    .toList();
-        } catch (Exception e) {
-            return Collections.emptyList();
-        }
-    }
-
-    /**
-     * 采集 Sentinel 授权规则。
-     *
-     * @return 规则列表
-     */
-    private List<MonitorGovernanceResponse.SentinelRule> authorityRules() {
-        try {
-            return AuthorityRuleManager.getRules().stream()
-                    .map(rule -> new MonitorGovernanceResponse.SentinelRule(
-                            rule.getResource(), "授权", rule.getStrategy(), rule.getLimitApp(), null, null, true))
-                    .toList();
-        } catch (Exception e) {
-            return Collections.emptyList();
-        }
-    }
-
-    /**
-     * 采集 Sentinel 热点参数规则。
-     *
-     * @return 规则列表
-     */
-    private List<MonitorGovernanceResponse.SentinelRule> paramFlowRules() {
-        try {
-            return ParamFlowRuleManager.getRules().stream()
-                    .map(rule -> new MonitorGovernanceResponse.SentinelRule(
-                            rule.getResource(),
-                            "热点参数",
-                            rule.getCount(),
-                            "参数索引 " + rule.getParamIdx(),
-                            null,
-                            null,
-                            true))
-                    .toList();
-        } catch (Exception e) {
-            return Collections.emptyList();
-        }
-    }
 
     /**
      * 采集 Resilience4j 熔断器状态。
@@ -1129,50 +1036,5 @@ public class MonitorMetricsCollector {
         } catch (NumberFormatException e) {
             return -1;
         }
-    }
-
-    /**
-     * 限流规则策略描述。
-     *
-     * @param rule 限流规则
-     * @return 策略描述
-     */
-    private static String flowStrategyText(FlowRule rule) {
-        return switch (rule.getStrategy()) {
-            case 0 -> "直接";
-            case 1 -> "关联";
-            case 2 -> "链路";
-            default -> String.valueOf(rule.getStrategy());
-        };
-    }
-
-    /**
-     * 限流规则控制行为描述。
-     *
-     * @param rule 限流规则
-     * @return 控制行为描述
-     */
-    private static String flowControlBehaviorText(FlowRule rule) {
-        return switch (rule.getControlBehavior()) {
-            case 0 -> "快速失败";
-            case 1 -> "Warm Up";
-            case 2 -> "匀速排队";
-            default -> String.valueOf(rule.getControlBehavior());
-        };
-    }
-
-    /**
-     * 熔断降级规则维度描述。
-     *
-     * @param rule 降级规则
-     * @return 维度描述
-     */
-    private static String degradeGradeText(DegradeRule rule) {
-        return switch (rule.getGrade()) {
-            case 0 -> "RT 慢调用";
-            case 1 -> "异常比例";
-            case 2 -> "异常数";
-            default -> String.valueOf(rule.getGrade());
-        };
     }
 }

@@ -637,8 +637,7 @@ class AuthServiceTest {
     @Test
     @DisplayName("handleLoginBlock - 限流时返回错误")
     void handleLoginBlock_ReturnsError() {
-        authService
-                .handleLoginBlock(loginRequest, null)
+        AuthSentinelCallbacks.handleLoginBlock(loginRequest, null)
                 .as(StepVerifier::create)
                 .verifyErrorSatisfies(ex -> {
                     assertThat(ex).isInstanceOf(BusinessException.class);

@@ -390,3 +390,7 @@ memory: 07-change-memory.md#235
 memory: 07-change-memory.md#236
 | 237 | 2026-12-11 | 修复/验收 | BE-038 修正日历空绑定异常并核对事件和绑定记录归属；BE-099 范围查询和同表写入绑定可信租户 | 工作区，未提交；基线 `7b003c32` | 不猜测数字别名、无效租户不写；保留原环节错误、时间逻辑和路由。旧数据归属及真实第三方未外推；预约存量另列 BE-102 | 日历服务 21/21，真实 Mapper 13/13，office 完整验证 13/13 模块、双库迁移 4/4；独立 R5 `APPROVE`。见[验收记录](../../records/2026-12-11-be098-acceptance-review.md) |
 memory: 07-change-memory.md#237
+| 238 | 2026-12-11 | 验收/归属 | BE-064 确认两文件历史归属；BE-076 续租实体 TC 与原生清单分项通过 | 工作区，未提交；BE-064 历史 `4a0d6782` 只认领已核两文件 | 不重写混提。db TC 与 file AT 分开；真实私有 apiserver 只做 dry-run，不部署。保留后继依赖及共享集群 | BE-064 两文件 patch-id 复算一致，逆向 --check 0，R5 `APPROVE`；同一 db TC 锁键 4→7，私有 API 37/11/4/9 资源均被接受，R5 `APPROVE_WITH_NITS`。见[分项交接](../../records/2026-12-11-be098-acceptance-review.md) |
+memory: 07-change-memory.md#238
+| 239 | 2026-12-11 | 构件/启动修复 | BE-074 把认证限流回调和监控 Sentinel 规则读取从常规 Bean 的类型签名隔离，basic 库 JAR 仅裁剪两个专用 class，未恢复 Sentinel 运行库 | 工作区，未提交；原基本档 JAR 迁移后失败和第一候选监控缺类均保留 | 不改 API、探针、依赖版本、迁移或两处保护 Advice；分项回退保留后继缓存守卫。当前十路径 scoped reverse --check=0，patch-id `ca6b8c38e14f07ec60acdadc89bee3921262f9c8` | 最终真实基本档同实例 V92 92/0、三探针 200/UP、captcha 200/code0；登录/刷新参数错误结构不变；认证/异常 53/53、监控 4/4；独立 R5 `APPROVE_WITH_NITS`。见[交接](../../records/2026-12-11-be098-acceptance-review.md) |
+memory: 07-change-memory.md#239
