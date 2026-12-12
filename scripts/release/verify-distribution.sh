@@ -207,7 +207,7 @@ if [ "$jar_total" -eq 0 ]; then
   check2_ok=0
 elif [ -n "$missing_profile" ]; then
   echo "  [INFO] ${jar_total} 个服务 JAR 中，以下未读到档位标识:${missing_profile}"
-else
+elif [ "$check2_ok" -eq 1 ]; then
   echo "  [INFO] ${jar_total} 个服务 JAR 全部读到档位标识，且与预期一致"
 fi
 [ "$check2_ok" -eq 1 ] && pass "2 构建档位标识为 ${PROFILE_EXPECT}（${jar_total} 个服务 JAR 全覆盖）" || fail "2 构建档位标识缺失或不一致"

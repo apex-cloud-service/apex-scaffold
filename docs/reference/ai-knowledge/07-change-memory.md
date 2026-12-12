@@ -378,3 +378,9 @@ memory: 07-change-memory.md#229
 memory: 07-change-memory.md#230
 | 231 | 2026-12-11 | 测试/勘误 | BE-040：更正 MF-3 属性名及 MF-4 的证据归属；新增 auth 两张表真实 Mapper 插入、更新的 H2 回归并修正原单测显示名 | 工作区，未提交；#51 原始实现为 `5080efac`，office 后续修正 `71561a5f` | R2DBC 测 `mfa_config` 不等于 MyBatis 填充 `auth_mfa_config`、`auth_totp`；不改生产认证与迁移 | 缺填充器时 2 errors（`CREATED_AT` 非空约束），恢复 2/2；`-T1 -pl :apex-auth -am clean verify` 11/11、auth 1350/0/0/0。见[交接](../../records/2026-12-11-be098-acceptance-review.md) |
 memory: 07-change-memory.md#231
+| 232 | 2026-12-11 | 复核/勘误 | BE-098：按原卡区分本地验收、历史证据与外部写入；更正 #229/#230 及日报的测试数和项目地图的文档数 | 工作区，未提交；所核基线 `7b003c32` | 历史 XML 合计 **6732**、0 失败、0 错误、34 跳过；旧数字混加控制台明细和汇总，不改旧行。基线 `docs/` 878 篇全部已跟踪；system 接口按 D07 留在业务库，不是待迁任务 | Surefire 1335 份 XML/6316 项；Failsafe 50 份/416 项；`git ls-tree -r -z --name-only 7b003c32 docs`；[逐卡验收与回滚边界](../../records/2026-12-11-be098-acceptance-review.md) |
+memory: 07-change-memory.md#232
+| 233 | 2026-12-11 | 测试 | BE-037：增补日历客户端的上游业务错误映射测试；BE-038 空映射字段另作隔离诊断，不改生产逻辑 | 工作区，未提交 | 走公开的详情方法，HTTP 200 但上游非零码必须返回业务异常；不等同真实第三方创建 | `CalendarClientContractTest` 10/10、Spotless 通过；BE-038 空字段夹具使原业务错误断言 1 failure，未记为通过。见[验收记录](../../records/2026-12-11-be098-acceptance-review.md) |
+memory: 07-change-memory.md#233
+| 234 | 2026-12-11 | 脚本/验证 | BE-100 纠正交付校验遇到错档时仍打印全部一致的提示；BE-090 修复基线三个构建档位各 8 个运行 JAR 的 common 内嵌标识均复读成功 | 工作区，未提交；BE-090 实现 `16567a71` | 不改严格模式退出语义、不发布。#232 的 XML 6732/34 为历史报告口径；原控制台计数命令不区分明细与汇总，日志未保留，不能按除二或倒推解释全部差额 | 合成包正确档位 10/10 exit 0，错档/缺标识各 9/10 exit 1 且无一致提示；`bash -n` 通过。三档各8个 `build.profile.id` 与 `build.version=1.3.1` 按包实读；[交接](../../records/2026-12-11-be098-acceptance-review.md) |
+memory: 07-change-memory.md#234
