@@ -25,7 +25,7 @@ class AuditFieldFillHandlerTest {
     private final AuditFieldFillHandler handler = new AuditFieldFillHandler();
 
     @Test
-    @DisplayName("insertFill 为 null 的 createTime/updateTime 填充当前时间")
+    @DisplayName("insertFill 为 null 的 createdAt/updatedAt 填充当前时间")
     void insertFillsNullTimes() {
         MfaConfigPO po = new MfaConfigPO();
         MetaObject meta = SystemMetaObject.forObject(po);
@@ -52,7 +52,7 @@ class AuditFieldFillHandlerTest {
     }
 
     @Test
-    @DisplayName("updateFill 只补 null 的 updateTime")
+    @DisplayName("updateFill 只补 null 的 updatedAt")
     void updateFillsNullOnly() {
         MfaConfigPO po = new MfaConfigPO();
         MetaObject meta = SystemMetaObject.forObject(po);
