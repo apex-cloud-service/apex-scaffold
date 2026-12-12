@@ -398,3 +398,5 @@ memory: 07-change-memory.md#239
 memory: 07-change-memory.md#240
 | 241 | 2026-12-12 | 修复/验收 | BE-102：会议室入口读取已验证的包装认证主体，预约构建补齐三项日历必填列 | 工作区，未暂存或提交；基线 `7b003c32` 加已在途的 BE-099 | 数值租户在查询前精确匹配可信上下文；仅本人取消所属本地预约，仍计入外部日历占用；未改路由、DTO、权限或迁移 | 修复前两项 HTTP 400/业务 401；修复后真实 Mapper 2/2，办公反应堆 13/13，R5 `APPROVE_WITH_NITS` 无必修；[执行记录](../../records/2026-12-12-be102-be103-office-identity-booking.md) |
 memory: 07-change-memory.md#241
+| 242 | 2026-12-12 | 修复/验收 | BE-103：通知、同步向导、已办审批复用已认证办公主体的读取方法 | 工作区，未暂存或提交；依赖 BE-102 的辅助类 | 租户/用户取已验证主体，保留原拒绝映射，测试替身不访问真实平台 | 通知、向导、审批及身份测试通过；R5 `APPROVE_WITH_NITS` 无必修；局部逆向只读检查退出 0，见[执行记录](../../records/2026-12-12-be102-be103-office-identity-booking.md) |
+memory: 07-change-memory.md#242

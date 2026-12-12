@@ -13,6 +13,7 @@ import com.apex.scaffold.officeservice.interfaces.dto.office.organization.SyncOr
 import com.apex.scaffold.officeservice.interfaces.dto.office.organization.SyncPreflightRequest;
 import com.apex.scaffold.officeservice.interfaces.dto.office.organization.SyncPreviewRequest;
 import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.officeservice.interfaces.security.OfficeRequestIdentity;
 import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -122,7 +123,7 @@ public class OfficeSyncWizardHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> preflight(ServerRequest request) {
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> requestHandlerUtil
                         .validateAndMap(request, SyncPreflightRequest.class)
                         .flatMap(req -> organizationSyncService
@@ -173,7 +174,7 @@ public class OfficeSyncWizardHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> preview(ServerRequest request) {
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> requestHandlerUtil
                         .validateAndMap(request, SyncPreviewRequest.class)
                         .flatMap(req -> {
@@ -235,7 +236,7 @@ public class OfficeSyncWizardHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> createTask(ServerRequest request) {
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> requestHandlerUtil
                         .validateAndMap(request, SyncOrganizationRequest.class)
                         .flatMap(req -> {
@@ -314,7 +315,7 @@ public class OfficeSyncWizardHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> listTasks(ServerRequest request) {
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> {
                     String platformParam = request.queryParam("platform").orElse(null);
                     int page = RequestHandlerUtil.safeParseInt(
@@ -370,7 +371,7 @@ public class OfficeSyncWizardHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> getTask(ServerRequest request) {
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> {
                     Long taskId = RequestHandlerUtil.safeParseLong(request.pathVariable("taskId"));
                     if (taskId == null) {
@@ -427,7 +428,7 @@ public class OfficeSyncWizardHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> retryTask(ServerRequest request) {
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> {
                     Long taskId = RequestHandlerUtil.safeParseLong(request.pathVariable("taskId"));
                     if (taskId == null) {
@@ -447,12 +448,9 @@ public class OfficeSyncWizardHandler {
     }
 
     /** 从安全上下文获取受信任租户 ID；缺失时返回未授权业务异常，绝不接受客户端请求头。 */
-    private Mono<String> trustedTenantId(ServerRequest request) {
-        return request.principal()
-                .filter(AuthenticatedUser.class::isInstance)
-                .cast(AuthenticatedUser.class)
+    private Mono<String> trustedTenantId() {
+        return OfficeRequestIdentity.current()
                 .map(AuthenticatedUser::tenantId)
-                .filter(tenantId -> tenantId != null && !tenantId.isBlank())
                 .switchIfEmpty(Mono.error(new BusinessException(ResultCode.UNAUTHORIZED, "未认证或缺少租户上下文")));
     }
 

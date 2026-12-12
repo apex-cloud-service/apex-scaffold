@@ -13,6 +13,7 @@ import com.apex.scaffold.officeservice.interfaces.dto.office.notify.NotifyReques
 import com.apex.scaffold.officeservice.interfaces.dto.office.notify.NotifyTemplateResponse;
 import com.apex.scaffold.officeservice.interfaces.dto.office.notify.UpdateNotifyTemplateRequest;
 import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.officeservice.interfaces.security.OfficeRequestIdentity;
 import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -109,7 +110,7 @@ public class OfficeNotifyHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> createTemplate(ServerRequest request) {
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> requestHandlerUtil
                         .validateAndMap(request, CreateNotifyTemplateRequest.class)
                         .flatMap(req -> notifyApplicationService.createTemplate(tenantId, assembler.toEntity(req))))
@@ -169,7 +170,7 @@ public class OfficeNotifyHandler {
             saveResponse = false)
     public Mono<ServerResponse> updateTemplate(ServerRequest request) {
         Long templateId = RequestHandlerUtil.safeParseLong(request.pathVariable("templateId"));
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> requestHandlerUtil
                         .validateAndMap(request, UpdateNotifyTemplateRequest.class)
                         .flatMap(req -> notifyApplicationService.updateTemplate(
@@ -219,7 +220,7 @@ public class OfficeNotifyHandler {
             saveResponse = false)
     public Mono<ServerResponse> deleteTemplate(ServerRequest request) {
         Long templateId = RequestHandlerUtil.safeParseLong(request.pathVariable("templateId"));
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> notifyApplicationService.deleteTemplate(tenantId, templateId))
                 .flatMap(deleted -> requestHandlerUtil.ok(Result.success(deleted)))
                 .onErrorResume(e -> requestHandlerUtil.handleError(e));
@@ -262,7 +263,7 @@ public class OfficeNotifyHandler {
             saveResponse = false)
     public Mono<ServerResponse> getTemplate(ServerRequest request) {
         Long templateId = RequestHandlerUtil.safeParseLong(request.pathVariable("templateId"));
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> notifyApplicationService.getTemplate(tenantId, templateId))
                 .map(assembler::toResponse)
                 .flatMap(response -> requestHandlerUtil.ok(Result.success(response)))
@@ -324,7 +325,7 @@ public class OfficeNotifyHandler {
                 RequestHandlerUtil.safeParseInt(request.queryParam("pageSize").orElse(null), 20);
         String channel = request.queryParam("channel").orElse(null);
         String keyword = request.queryParam("keyword").orElse(null);
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId ->
                         notifyApplicationService.listTemplates(tenantId, pageNum, pageSize, channel, keyword))
                 .map(page -> PageResponse.of(
@@ -393,7 +394,7 @@ public class OfficeNotifyHandler {
         String channel = request.queryParam("channel").orElse(null);
         String templateCode = request.queryParam("templateCode").orElse(null);
         String status = request.queryParam("status").orElse(null);
-        return trustedTenantId(request)
+        return trustedTenantId()
                 .flatMap(tenantId -> notifyApplicationService.listRecords(
                         tenantId, pageNum, pageSize, channel, templateCode, status))
                 .map(page -> PageResponse.of(
@@ -406,12 +407,9 @@ public class OfficeNotifyHandler {
     }
 
     /** 租户只能来自已验证的认证上下文，不接受客户端头覆盖。 */
-    private Mono<String> trustedTenantId(ServerRequest request) {
-        return request.principal()
-                .filter(AuthenticatedUser.class::isInstance)
-                .cast(AuthenticatedUser.class)
+    private Mono<String> trustedTenantId() {
+        return OfficeRequestIdentity.current()
                 .map(AuthenticatedUser::tenantId)
-                .filter(tenantId -> tenantId != null && !tenantId.isBlank())
                 .switchIfEmpty(Mono.error(new BusinessException(ResultCode.UNAUTHORIZED, "未认证或缺少租户上下文")));
     }
 }

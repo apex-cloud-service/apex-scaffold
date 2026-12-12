@@ -10,7 +10,7 @@ import com.apex.scaffold.officeservice.interfaces.dto.office.organization.SyncPr
 import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
 import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import jakarta.validation.Validation;
-import java.security.Principal;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,9 +19,12 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
+import reactor.util.context.Context;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("办公组织同步向导租户与参数接线测试")
@@ -40,25 +43,25 @@ class OfficeSyncWizardHandlerTest {
     }
 
     @Test
-    @DisplayName("预检使用安全上下文租户调用服务，不接受请求头租户")
-    void preflight_usesTrustedTenantFromPrincipal() {
-        AuthenticatedUser principal = new AuthenticatedUser(1L, "open-1", "t1");
-        ServerRequest request = mockRequest(principal, requestWithPlatform("FEISHU"));
+    @DisplayName("预检使用真实认证包装中的租户调用服务")
+    void preflight_usesTrustedTenantFromAuthentication() {
+        ServerRequest request = mockRequest(requestWithPlatform("FEISHU"));
         when(organizationSyncService.preflight("t1", OfficePlatform.FEISHU)).thenReturn(Mono.empty());
 
-        StepVerifier.create(handler.preflight(request)).verifyComplete();
+        StepVerifier.create(handler.preflight(request).contextWrite(authenticated()))
+                .verifyComplete();
 
         verify(organizationSyncService).preflight("t1", OfficePlatform.FEISHU);
     }
 
     @Test
-    @DisplayName("principal 不是已认证用户时拒绝并返回错误响应")
+    @DisplayName("未认证的 Spring Security token 返回错误响应")
     void preflight_rejectsNonAuthenticatedPrincipal() {
-        Principal anonymous = () -> "anonymous";
         ServerRequest request = Mockito.mock(ServerRequest.class);
-        Mockito.doReturn(Mono.just(anonymous)).when(request).principal();
+        var authentication = UsernamePasswordAuthenticationToken.unauthenticated(user(), null);
 
-        StepVerifier.create(handler.preflight(request))
+        StepVerifier.create(handler.preflight(request)
+                        .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication)))
                 .assertNext(response -> assertThat(response.statusCode()).isEqualTo(HttpStatus.BAD_REQUEST))
                 .verifyComplete();
 
@@ -68,10 +71,9 @@ class OfficeSyncWizardHandlerTest {
     @Test
     @DisplayName("未知平台返回参数错误而不是 500")
     void preflight_rejectsUnknownPlatform() {
-        AuthenticatedUser principal = new AuthenticatedUser(1L, "open-1", "t1");
-        ServerRequest request = mockRequest(principal, requestWithPlatform("SLACK"));
+        ServerRequest request = mockRequest(requestWithPlatform("SLACK"));
 
-        StepVerifier.create(handler.preflight(request))
+        StepVerifier.create(handler.preflight(request).contextWrite(authenticated()))
                 .assertNext(response -> assertThat(response.statusCode()).isEqualTo(HttpStatus.BAD_REQUEST))
                 .verifyComplete();
 
@@ -81,10 +83,9 @@ class OfficeSyncWizardHandlerTest {
     @Test
     @DisplayName("空白平台被 Bean Validation 拦截")
     void preflight_rejectsBlankPlatform() {
-        AuthenticatedUser principal = new AuthenticatedUser(1L, "open-1", "t1");
-        ServerRequest request = mockRequest(principal, requestWithPlatform(" "));
+        ServerRequest request = mockRequest(requestWithPlatform(" "));
 
-        StepVerifier.create(handler.preflight(request))
+        StepVerifier.create(handler.preflight(request).contextWrite(authenticated()))
                 .assertNext(response -> assertThat(response.statusCode()).isEqualTo(HttpStatus.BAD_REQUEST))
                 .verifyComplete();
 
@@ -94,13 +95,12 @@ class OfficeSyncWizardHandlerTest {
     @Test
     @DisplayName("重试接口使用安全上下文租户并解析路径中的任务 ID")
     void retryTask_usesTrustedTenantAndParsesTaskId() {
-        AuthenticatedUser principal = new AuthenticatedUser(1L, "open-1", "t1");
         ServerRequest request = Mockito.mock(ServerRequest.class);
-        Mockito.doReturn(Mono.just(principal)).when(request).principal();
         when(request.pathVariable("taskId")).thenReturn("9");
         when(organizationSyncService.retrySyncTask("t1", 9L)).thenReturn(Mono.empty());
 
-        StepVerifier.create(handler.retryTask(request)).verifyComplete();
+        StepVerifier.create(handler.retryTask(request).contextWrite(authenticated()))
+                .verifyComplete();
 
         verify(organizationSyncService).retrySyncTask("t1", 9L);
     }
@@ -108,23 +108,29 @@ class OfficeSyncWizardHandlerTest {
     @Test
     @DisplayName("重试接口传入非数字任务 ID 时返回参数错误而不是 500")
     void retryTask_rejectsNonNumericTaskId() {
-        AuthenticatedUser principal = new AuthenticatedUser(1L, "open-1", "t1");
         ServerRequest request = Mockito.mock(ServerRequest.class);
-        Mockito.doReturn(Mono.just(principal)).when(request).principal();
         when(request.pathVariable("taskId")).thenReturn("abc");
 
-        StepVerifier.create(handler.retryTask(request))
+        StepVerifier.create(handler.retryTask(request).contextWrite(authenticated()))
                 .assertNext(response -> assertThat(response.statusCode()).isEqualTo(HttpStatus.BAD_REQUEST))
                 .verifyComplete();
 
         verify(organizationSyncService, Mockito.never()).retrySyncTask(Mockito.any(), Mockito.any());
     }
 
-    private ServerRequest mockRequest(Principal principal, SyncPreflightRequest body) {
+    private ServerRequest mockRequest(SyncPreflightRequest body) {
         ServerRequest request = Mockito.mock(ServerRequest.class);
-        Mockito.doReturn(Mono.just(principal)).when(request).principal();
         when(request.bodyToMono(SyncPreflightRequest.class)).thenReturn(Mono.just(body));
         return request;
+    }
+
+    private static AuthenticatedUser user() {
+        return new AuthenticatedUser(1L, "open-1", "t1");
+    }
+
+    private static Context authenticated() {
+        return ReactiveSecurityContextHolder.withAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(user(), null, List.of()));
     }
 
     private SyncPreflightRequest requestWithPlatform(String platform) {

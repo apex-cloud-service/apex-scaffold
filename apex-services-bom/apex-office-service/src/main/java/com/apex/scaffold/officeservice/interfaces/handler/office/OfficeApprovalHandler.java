@@ -8,7 +8,7 @@ import com.apex.scaffold.officeservice.interfaces.assembler.office.ApprovalProce
 import com.apex.scaffold.officeservice.interfaces.dto.office.approval.ApprovalProcessResponse;
 import com.apex.scaffold.officeservice.interfaces.dto.office.approval.ApproveRequest;
 import com.apex.scaffold.officeservice.interfaces.dto.office.approval.InitiateApprovalRequest;
-import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.officeservice.interfaces.security.OfficeRequestIdentity;
 import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -357,12 +357,8 @@ public class OfficeApprovalHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> getCompletedApprovals(ServerRequest request) {
-        return request.principal()
-                .filter(AuthenticatedUser.class::isInstance)
-                .cast(AuthenticatedUser.class)
-                .map(AuthenticatedUser::userId)
-                .filter(userId -> userId != null)
-                .map(String::valueOf)
+        return OfficeRequestIdentity.current()
+                .map(user -> user.userId().toString())
                 .switchIfEmpty(Mono.error(new IllegalStateException("当前请求未包含有效认证用户")))
                 .flatMapMany(approvalService::getCompletedApprovals)
                 .map(assembler::toResponse)

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.nullable;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -24,12 +23,14 @@ import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
 import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
-import java.security.Principal;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.reactive.function.server.MockServerRequest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -282,11 +283,12 @@ class OfficeApprovalHandlerTest {
         void usesAuthenticatedUserId() {
             AuthenticatedUser user = new AuthenticatedUser(42L, "open-42", "1");
             ServerRequest request = mock(ServerRequest.class);
-            doReturn(Mono.just((Principal) user)).when(request).principal();
+            var authentication = UsernamePasswordAuthenticationToken.authenticated(user, null, List.of());
             when(approvalService.getCompletedApprovals("42")).thenReturn(Flux.just(process()));
             when(assembler.toResponse(any(ApprovalProcess.class))).thenReturn(response());
 
-            StepVerifier.create(handler.getCompletedApprovals(request))
+            StepVerifier.create(handler.getCompletedApprovals(request)
+                            .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication)))
                     .assertNext(
                             result -> assertThat(result.statusCode().value()).isEqualTo(200))
                     .verifyComplete();
@@ -298,7 +300,6 @@ class OfficeApprovalHandlerTest {
         @DisplayName("缺少认证用户时拒绝且不触达服务")
         void rejectsMissingPrincipal() {
             ServerRequest request = mock(ServerRequest.class);
-            doReturn(Mono.<Principal>empty()).when(request).principal();
 
             StepVerifier.create(handler.getCompletedApprovals(request))
                     .assertNext(
