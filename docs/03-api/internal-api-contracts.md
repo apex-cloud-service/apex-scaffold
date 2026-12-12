@@ -21,7 +21,7 @@
 | system | `GET /internal/v1/open-apps/{clientId}/rate-limit-tier` | 网关开放接口按应用分档限流（D2） | 提供方内部类型 |
 | system | `/internal/v1/interests/**` | **已清理（2026-11-28 BE-067）**：全仓无 Router/Handler 注册该路径；安全链残留特判（`SecurityConfig` 两分支匹配器、`JwtAuthenticationFilter` 强制刷新分支）与 `SentinelConfig` 同频组 `/api/v1/same-frequency/interests/feed` 死限流规则已移除，路径落入 `anyExchange().authenticated()` 默认口径（无路由即 404）。同频组其余 6 条与更大范围 Sentinel 基线审计另见任务盘 BE-071 | —（无契约，条目保留作漂移记录） |
 | auth | `POST /internal/v1/tokens/validate` | 仓内未见调用方（预留内部契约；system 本地 JWT 验签，不经此端点） | `apex-api-contract` 的 `TokenValidationRequest` / `TokenValidationDTO` |
-| auth | `GET /internal/v1/tokens/revocations`（`since` 必填） | 网关（`TokenRevocationFilter` 拉取撤销记录刷新本地撤销缓存，见网关 `revocation.url`） | 提供方契约接口 |
+| auth | `GET /internal/v1/tokens/revocations`（`since` 必填；`sinceId` 可选，传入时按 `(revoked_at, id)` 复合游标续批） | 网关（`TokenRevocationFilter` 拉取撤销记录刷新本地撤销缓存，见网关 `revocation.url`） | 提供方契约接口 |
 | auth | `GET /internal/v1/users/{accountId}/permissions` | 仓内未见调用方（预留内部契约；system 统一授权实走 `/auth/v1/authorization/users/{id}` 公开契约，见 `AuthCenterPermissionClient`） | 提供方契约接口 |
 | auth | `POST /internal/v1/open-apps`（创建）、`GET /internal/v1/open-apps`（列表）、`GET /internal/v1/open-apps/{clientId}`（详情）、`PUT /internal/v1/open-apps/{clientId}`（更新）、`PUT /internal/v1/open-apps/{clientId}/status`、`POST /internal/v1/open-apps/{clientId}/reset-secret`、`DELETE /internal/v1/open-apps/{clientId}`、`POST /internal/v1/open-apps/import` | system（`AuthOpenAppRegistryRemoteAdapter` 开放应用注册中心管理） | `apex-api-contract` 的 `OpenAppRegistrationRequest/Response`、`OpenAppImportRequest`、`OpenAppStatusRequest` |
 | office | `POST /internal/v1/notify` | 仓内未定位具体调用方（按提供方 javadoc：集群内服务统一消息门面按模板投递） | 提供方契约接口 |

@@ -44,6 +44,11 @@
 - [2026-12-09 非环境原因未完成项排查](./reviews/2026-12-09-non-environment-outstanding-items.md) — 5 项已修（含两个门禁扩展 212→270 与 60→85），255 文件标题重复登记 BE-097。
 - [2026-12-11 BE-074 basic 构件装配规格](./specs/2026-12-11-be074-basic-sentinel-archive.md) — 修正基本档打包缺类，保持 standard/enterprise 和异常响应。
 - [2026-12-12 BE-102/BE-103 办公预约与认证修复记录](./records/2026-12-12-be102-be103-office-identity-booking.md) — 修复预约和同类接口，分清真实 Mapper 与外部联调边界。
+- [2026-12-12 BE-104 办公遗留租户表规格](./specs/2026-12-12-be104-office-legacy-numeric-tenant-tables.md) / [执行记录](./records/2026-12-12-be104-office-legacy-tenant-code.md) — 四张遗留数字租户表改按 `tenant_code` 精确隔离，V12 配对迁移，历史行不自动回填。
+- [2026-12-12 BE-105 审批操作人身份规格](./specs/2026-12-12-be105-office-approval-operator-identity.md) / [执行记录](./records/2026-12-12-be105-office-approval-operator-identity.md) — 五个自助入口绑定登录用户，声明他人拒绝，已办统一 401。
+- [2026-12-12 BE-059 撤销流复合游标规格](./specs/2026-12-12-be059-revocation-feed-cursor.md) / [四卡解冻记录](./records/2026-12-12-be052-054-057-059-unfreeze.md) — BE-052/054/057/059 解冻续作；撤销流改为 `(revoked_at, id)` 续批。
+- [2026-12-12 BE-052/BE-054 解冻规格](./specs/2026-12-12-be052-be054-unfreeze.md) — 未读列表改数据库侧过滤分页（新增仓储端口）、重复 RSA 验签消除。
+- [2026-12-12 BE-108~BE-111 复核遗留项修复记录](./records/2026-12-12-be108-111-review-followups.md) — 平台消息写入链（`app_id`/`version`）、审批与日历的业务归属校验、死代码清理。
 - [2026-12-12 办公认证与会议室预约修复计划](./plans/2026-12-12-be102-be103-office-booking-identity.md) — BE-102/BE-103 取可信主体、完成真实预约入库，不改接口与迁移。
 - [2026-12-11 五卡工作区修复计划](./plans/2026-12-11-five-card-workspace-repair.md)；[BE-099 日历租户规格](./specs/2026-12-11-be099-calendar-tenant-range.md)。
 - [2026-12-11 BE-098 未完成项验收复核](./records/2026-12-11-be098-acceptance-review.md) — 区分本地可验、历史证据与外部前置；含 BE-040 持久化补测和 12-11 门禁统计勘误。
