@@ -2,7 +2,9 @@ package com.apex.scaffold.officeservice.interfaces.handler.office;
 
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.annotation.RequirePermission;
+import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.Result;
+import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.office.application.OfficeApprovalService;
 import com.apex.scaffold.officeservice.interfaces.assembler.office.ApprovalProcessAssembler;
 import com.apex.scaffold.officeservice.interfaces.dto.office.approval.ApprovalProcessResponse;
@@ -28,6 +30,10 @@ import reactor.core.publisher.Mono;
 /**
  * 办公平台审批处理器。异步业务错误由 RequestHandlerUtil 转换为 HTTP 400 响应。
  *
+ * <p>自助入口（待办、发起列表、发起审批、审批动作、已办）的操作人只取自已验证的认证主体。
+ * 客户端声明的操作人仅做一致性校验：省略或等于登录用户时按登录用户执行，声明他人时返回 403；
+ * 缺少有效主体时返回 401，两种情况都不会触达应用服务。
+ *
  * @author Apex Team
  * @since 1.3.0
  */
@@ -43,11 +49,12 @@ public class OfficeApprovalHandler {
     /**
      * 校验请求并发起审批流程。
      *
-     * <p>先按 {@link InitiateApprovalRequest} 校验并映射请求体，再以平台、应用、流程定义、
-     * 发起人与表单数据调用审批应用服务；成功结果经组装器转为响应，校验或业务失败统一经
+     * <p>先按 {@link InitiateApprovalRequest} 校验并映射请求体，发起人取登录用户：请求体里的
+     * {@code initiatorId} 可省略，提供时必须等于登录用户。随后以平台、应用、流程定义、发起人与
+     * 表单数据调用审批应用服务；成功结果经组装器转为响应，校验或业务失败统一经
      * {@code RequestHandlerUtil#handleError} 收敛为 HTTP 400。
      *
-     * @param request 包含审批平台、流程定义、发起人与表单数据的请求
+     * @param request 包含审批平台、流程定义、表单数据与可选发起人声明的请求
      * @return Result 包装的审批详情，失败时 HTTP 400
      */
     @RequirePermission("office:approval:initiate")
@@ -70,7 +77,7 @@ public class OfficeApprovalHandler {
                                         schema = @Schema(implementation = ApprovalResult.class))),
                 @ApiResponse(
                         responseCode = "400",
-                        description = "请求校验或业务处理失败",
+                        description = "缺少认证主体（业务码 401）、声明的发起人与登录用户不一致（403）、请求校验或业务处理失败",
                         content =
                                 @Content(
                                         mediaType = "application/json",
@@ -87,12 +94,13 @@ public class OfficeApprovalHandler {
 
         return requestHandlerUtil
                 .validateAndMap(request, InitiateApprovalRequest.class)
-                .flatMap(req -> approvalService.initiateApproval(
-                        req.getPlatform(),
-                        req.getAppId(),
-                        req.getProcessDefinitionId(),
-                        req.getInitiatorId(),
-                        req.getFormData()))
+                .flatMap(req -> currentUser(req.getInitiatorId())
+                        .flatMap(initiatorId -> approvalService.initiateApproval(
+                                req.getPlatform(),
+                                req.getAppId(),
+                                req.getProcessDefinitionId(),
+                                initiatorId,
+                                req.getFormData())))
                 .map(assembler::toResponse)
                 .flatMap(response -> requestHandlerUtil.ok(Result.success(response)))
                 .doOnSuccess(res -> log.info("发起审批成功"))
@@ -151,12 +159,13 @@ public class OfficeApprovalHandler {
     }
 
     /**
-     * 使用请求体中的审批人与操作类型执行审批。
+     * 使用登录用户与请求体中的操作类型执行审批。
      *
-     * <p>流程实例 ID 取自路径参数，审批人、操作类型与意见取自 {@link ApproveRequest}；
-     * 校验通过后调用审批应用服务推进流程，成功返回更新后的审批详情，失败统一映射为 HTTP 400。
+     * <p>流程实例 ID 取自路径参数，操作类型与意见取自 {@link ApproveRequest}；审批人取登录用户，
+     * 请求体里的 {@code approverId} 可省略，提供时必须等于登录用户。校验通过后调用审批应用服务
+     * 推进流程，成功返回更新后的审批详情，失败统一映射为 HTTP 400。
      *
-     * @param request 包含流程实例 ID 和审批操作请求体的请求
+     * @param request 包含流程实例 ID、审批操作请求体与可选审批人声明的请求
      * @return Result 包装的更新后审批详情，失败时 HTTP 400
      */
     @RequirePermission("office:approval:approve")
@@ -187,7 +196,7 @@ public class OfficeApprovalHandler {
                                         schema = @Schema(implementation = ApprovalResult.class))),
                 @ApiResponse(
                         responseCode = "400",
-                        description = "请求校验或业务处理失败",
+                        description = "缺少认证主体（业务码 401）、声明的审批人与登录用户不一致（403）、请求校验或业务处理失败",
                         content =
                                 @Content(
                                         mediaType = "application/json",
@@ -202,8 +211,9 @@ public class OfficeApprovalHandler {
 
         return requestHandlerUtil
                 .validateAndMap(request, ApproveRequest.class)
-                .flatMap(req -> approvalService.approveProcess(
-                        processInstanceId, req.getApproverId(), req.getAction(), req.getComment()))
+                .flatMap(req -> currentUser(req.getApproverId())
+                        .flatMap(approverId -> approvalService.approveProcess(
+                                processInstanceId, approverId, req.getAction(), req.getComment())))
                 .map(assembler::toResponse)
                 .flatMap(response -> requestHandlerUtil.ok(Result.success(response)))
                 .doOnSuccess(res -> log.info("审批操作完成"))
@@ -215,6 +225,7 @@ public class OfficeApprovalHandler {
      *
      * <p>流程实例 ID 取自路径参数，可选 {@code Idempotency-Key} 请求头用于重放控制：
      * 同一流程的重复撤销请求会重放首次结果，避免重复撤销；业务失败统一映射为 HTTP 400。
+     * 操作人取登录用户，且只有流程发起人可以撤销。
      *
      * @param request 包含 processInstanceId 路径参数与可选 Idempotency-Key 请求头的请求
      * @return Result 包装的布尔操作结果，业务失败时 HTTP 400
@@ -264,30 +275,32 @@ public class OfficeApprovalHandler {
         String idempotencyKey = request.headers().firstHeader("Idempotency-Key");
         log.info("撤销审批，流程实例ID：{}，幂等键：{}", processInstanceId, idempotencyKey);
 
-        return approvalService
-                .cancelApproval(processInstanceId, idempotencyKey)
+        return currentUser(null)
+                .flatMap(operatorId -> approvalService.cancelApproval(processInstanceId, idempotencyKey, operatorId))
                 .flatMap(success -> requestHandlerUtil.ok(Result.success(success)))
                 .doOnSuccess(res -> log.info("撤销审批完成"))
                 .onErrorResume(requestHandlerUtil::handleError);
     }
 
     /**
-     * 查询指定审批人的待审批流程。
-     * @param request 必须包含 approverId 查询参数
+     * 查询登录用户的待审批流程。
+     *
+     * <p>审批人取登录用户；查询参数 {@code approverId} 可省略，提供时必须等于登录用户。
+     *
+     * @param request 当前认证请求，可带可选的 approverId 查询参数
      * @return Result 包装的审批列表
      */
     @RequirePermission("office:approval:pending")
     @Operation(
             operationId = "getPendingApprovals",
             summary = "查询待审批列表",
-            description = "使用查询参数指定审批人",
+            description = "按当前登录用户查询；查询参数 approverId 可省略，提供时必须等于登录用户",
             parameters =
                     @Parameter(
                             name = "approverId",
                             in = ParameterIn.QUERY,
-                            required = true,
-                            description = "审批人ID",
-                            schema = @Schema(type = "string")),
+                            description = "审批人ID（本系统用户ID）；可省略，提供时必须等于登录用户，否则返回 403",
+                            schema = @Schema(type = "string", example = "1002")),
             responses = {
                 @ApiResponse(
                         responseCode = "200",
@@ -298,7 +311,7 @@ public class OfficeApprovalHandler {
                                         schema = @Schema(implementation = ApprovalListResult.class))),
                 @ApiResponse(
                         responseCode = "400",
-                        description = "业务处理失败",
+                        description = "缺少认证主体（业务码 401）、声明的审批人与登录用户不一致（403）或业务处理失败",
                         content =
                                 @Content(
                                         mediaType = "application/json",
@@ -311,12 +324,10 @@ public class OfficeApprovalHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> getPendingApprovals(ServerRequest request) {
-        String approverId =
-                request.queryParam("approverId").orElseThrow(() -> new IllegalArgumentException("审批人ID不能为空"));
-        log.info("查询待审批列表，审批人：{}", approverId);
+        String declared = request.queryParam("approverId").orElse(null);
 
-        return approvalService
-                .getPendingApprovals(approverId)
+        return currentUser(declared)
+                .flatMapMany(approvalService::getPendingApprovals)
                 .map(assembler::toResponse)
                 .collectList()
                 .flatMap(list -> requestHandlerUtil.ok(Result.success(list)))
@@ -326,6 +337,9 @@ public class OfficeApprovalHandler {
 
     /**
      * 查询当前登录用户已执行审批操作的流程。
+     *
+     * <p>缺少有效认证主体时返回业务码 401，与通知、同步向导的同类入口一致。
+     *
      * @param request 当前认证请求
      * @return Result 包装的已办审批列表
      */
@@ -357,9 +371,7 @@ public class OfficeApprovalHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> getCompletedApprovals(ServerRequest request) {
-        return OfficeRequestIdentity.current()
-                .map(user -> user.userId().toString())
-                .switchIfEmpty(Mono.error(new IllegalStateException("当前请求未包含有效认证用户")))
+        return currentUser(null)
                 .flatMapMany(approvalService::getCompletedApprovals)
                 .map(assembler::toResponse)
                 .collectList()
@@ -369,22 +381,24 @@ public class OfficeApprovalHandler {
     }
 
     /**
-     * 查询指定发起人的审批流程。
-     * @param request 必须包含 initiatorId 查询参数
+     * 查询登录用户发起的审批流程。
+     *
+     * <p>发起人取登录用户；查询参数 {@code initiatorId} 可省略，提供时必须等于登录用户。
+     *
+     * @param request 当前认证请求，可带可选的 initiatorId 查询参数
      * @return Result 包装的审批列表
      */
     @RequirePermission("office:approval:initiated")
     @Operation(
             operationId = "getMyInitiatedApprovals",
             summary = "查询发起的审批",
-            description = "使用查询参数指定发起人",
+            description = "按当前登录用户查询；查询参数 initiatorId 可省略，提供时必须等于登录用户",
             parameters =
                     @Parameter(
                             name = "initiatorId",
                             in = ParameterIn.QUERY,
-                            required = true,
-                            description = "发起人ID",
-                            schema = @Schema(type = "string")),
+                            description = "发起人ID（本系统用户ID）；可省略，提供时必须等于登录用户，否则返回 403",
+                            schema = @Schema(type = "string", example = "1001")),
             responses = {
                 @ApiResponse(
                         responseCode = "200",
@@ -395,7 +409,7 @@ public class OfficeApprovalHandler {
                                         schema = @Schema(implementation = ApprovalListResult.class))),
                 @ApiResponse(
                         responseCode = "400",
-                        description = "业务处理失败",
+                        description = "缺少认证主体（业务码 401）、声明的发起人与登录用户不一致（403）或业务处理失败",
                         content =
                                 @Content(
                                         mediaType = "application/json",
@@ -408,17 +422,33 @@ public class OfficeApprovalHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> getMyInitiatedApprovals(ServerRequest request) {
-        String initiatorId =
-                request.queryParam("initiatorId").orElseThrow(() -> new IllegalArgumentException("发起人ID不能为空"));
-        log.info("查询我发起的审批，发起人：{}", initiatorId);
+        String declared = request.queryParam("initiatorId").orElse(null);
 
-        return approvalService
-                .getMyInitiatedApprovals(initiatorId)
+        return currentUser(declared)
+                .flatMapMany(approvalService::getMyInitiatedApprovals)
                 .map(assembler::toResponse)
                 .collectList()
                 .flatMap(list -> requestHandlerUtil.ok(Result.success(list)))
                 .doOnSuccess(res -> log.debug("查询我发起的审批完成"))
                 .onErrorResume(requestHandlerUtil::handleError);
+    }
+
+    /**
+     * 审批操作人只能来自已验证的认证上下文。
+     *
+     * <p>客户端声明的操作人只做一致性校验：省略或空白时按登录用户执行，等于登录用户时照常执行，
+     * 声明他人时返回 403。缺少有效主体时返回 401。
+     *
+     * @param declared 客户端声明的操作人（本系统用户ID），可为空
+     * @return 登录用户的用户 ID（字符串形式）
+     */
+    private static Mono<String> currentUser(String declared) {
+        return OfficeRequestIdentity.current()
+                .map(user -> user.userId().toString())
+                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.UNAUTHORIZED, "未认证或缺少用户上下文")))
+                .flatMap(userId -> declared == null || declared.isBlank() || declared.equals(userId)
+                        ? Mono.just(userId)
+                        : Mono.error(new BusinessException(ResultCode.FORBIDDEN, "不能以他人身份操作审批")));
     }
 
     /** ApprovalResult ApprovalProcess 统一响应包装。 */

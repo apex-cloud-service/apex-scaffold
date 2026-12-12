@@ -2,7 +2,6 @@ package com.apex.scaffold.officeservice.interfaces.dto.office.approval;
 
 import com.apex.scaffold.office.domain.approval.ApprovalAction;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,10 +24,9 @@ import lombok.NoArgsConstructor;
 public class ApproveRequest {
 
     /**
-     * 审批人ID
+     * 审批人ID；可省略，提供时必须等于登录用户，否则拒绝
      */
-    @NotBlank(message = "审批人ID不能为空")
-    @Schema(description = "审批人ID", example = "user_002", required = true)
+    @Schema(description = "审批人ID（本系统用户ID）；可省略，提供时必须等于登录用户，否则返回 403", example = "1002")
     private String approverId;
 
     /**

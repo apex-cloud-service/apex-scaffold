@@ -46,10 +46,9 @@ public class InitiateApprovalRequest {
     private String processDefinitionId;
 
     /**
-     * 发起人ID
+     * 发起人ID；可省略，提供时必须等于登录用户，否则拒绝
      */
-    @NotBlank(message = "发起人ID不能为空")
-    @Schema(description = "发起人ID", example = "user_001", required = true)
+    @Schema(description = "发起人ID（本系统用户ID）；可省略，提供时必须等于登录用户，否则返回 403", example = "1001")
     private String initiatorId;
 
     /**
