@@ -135,6 +135,21 @@ class CalendarClientContractTest {
     }
 
     @Test
+    @DisplayName("平台 HTTP 200 但业务码失败时保留错误，不解析为事件详情")
+    void propagatesPlatformErrorFromEventDetail() {
+        FeishuCalendarClient client = new FeishuCalendarClient(
+                builder("{\"code\":0,\"tenant_access_token\":\"t\"}", "{\"code\":42,\"msg\":\"calendar unavailable\"}"),
+                properties(OfficePlatform.FEISHU, "app-1", "PATH"));
+
+        StepVerifier.create(client.getEventDetail("evt-1", "ou-organizer"))
+                .expectErrorSatisfies(error -> assertThat(error)
+                        .isInstanceOf(BusinessException.class)
+                        .hasMessageContaining("42 calendar unavailable"))
+                .verify();
+        assertThat(requests).hasSize(2);
+    }
+
+    @Test
     @DisplayName("飞书更新：PATCH 主日历下的事件，空载荷时短路不发请求")
     void feishuUpdateEvent() {
         FeishuCalendarClient client = new FeishuCalendarClient(

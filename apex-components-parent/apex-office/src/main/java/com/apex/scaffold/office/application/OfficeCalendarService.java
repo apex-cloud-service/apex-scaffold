@@ -3,6 +3,7 @@ package com.apex.scaffold.office.application;
 import com.apex.scaffold.common.context.TenantContext;
 import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.ResultCode;
+import com.apex.scaffold.office.context.CalendarTenantScope;
 import com.apex.scaffold.office.domain.calendar.*;
 import com.apex.scaffold.office.domain.port.CalendarPort;
 import java.time.LocalDateTime;
@@ -84,46 +85,44 @@ public class OfficeCalendarService {
                 startTime,
                 endTime);
 
-        CalendarPort client = getCalendarClient(platform);
-
-        // 租户只写在 Reactor Context；阻塞调度器切线程后 ThreadLocal 已恢复，必须用响应式读取
-        // 租户只写在 Reactor Context；阻塞调度器切线程后 ThreadLocal 已恢复，必须用响应式读取
-        return TenantContext.currentTenantIdReactive()
-                .switchIfEmpty(Mono.error(new IllegalStateException("租户ID未设置")))
-                .flatMap(currentTenantId -> resolvePlatformUserId(currentTenantId, platform, organizerId)
-                        .flatMap(platformUserId -> client.createEvent(
-                                platformUserId,
-                                title,
-                                description,
-                                startTime,
-                                endTime,
-                                participantIds,
-                                location,
-                                reminderMinutes))
-                        .flatMap(platformEventId -> {
-                            CalendarEvent event = CalendarEvent.builder()
-                                    .tenantId(Long.parseLong(currentTenantId))
-                                    .platform(platform)
-                                    .platformEventId(platformEventId)
-                                    .title(title)
-                                    .description(description)
-                                    .eventType(eventType)
-                                    .organizerId(organizerId)
-                                    .organizerName(organizerName)
-                                    .startTime(startTime)
-                                    .endTime(endTime)
-                                    .isAllDay(Boolean.TRUE.equals(isAllDay))
-                                    .location(location)
-                                    .participantIds(convertToJson(participantIds))
-                                    .participantNames(convertToJson(participantNames))
-                                    .meetingRoomId(meetingRoomId)
-                                    .reminderMinutes(reminderMinutes)
-                                    .isRecurring(false)
-                                    .status("CONFIRMED")
-                                    // create_time/update_time 由 AuditFieldFillHandler 自动填充
-                                    .build();
-                            return calendarEventRepository.save(event);
-                        }))
+        return CalendarTenantScope.requireId()
+                .flatMap(currentTenantId -> {
+                    CalendarPort client = getCalendarClient(platform);
+                    return resolvePlatformUserId(currentTenantId.toString(), platform, organizerId)
+                            .flatMap(platformUserId -> client.createEvent(
+                                    platformUserId,
+                                    title,
+                                    description,
+                                    startTime,
+                                    endTime,
+                                    participantIds,
+                                    location,
+                                    reminderMinutes))
+                            .flatMap(platformEventId -> {
+                                CalendarEvent event = CalendarEvent.builder()
+                                        .tenantId(currentTenantId)
+                                        .platform(platform)
+                                        .platformEventId(platformEventId)
+                                        .title(title)
+                                        .description(description)
+                                        .eventType(eventType)
+                                        .organizerId(organizerId)
+                                        .organizerName(organizerName)
+                                        .startTime(startTime)
+                                        .endTime(endTime)
+                                        .isAllDay(Boolean.TRUE.equals(isAllDay))
+                                        .location(location)
+                                        .participantIds(convertToJson(participantIds))
+                                        .participantNames(convertToJson(participantNames))
+                                        .meetingRoomId(meetingRoomId)
+                                        .reminderMinutes(reminderMinutes)
+                                        .isRecurring(false)
+                                        .status("CONFIRMED")
+                                        // create_time/update_time 由 AuditFieldFillHandler 自动填充
+                                        .build();
+                                return calendarEventRepository.save(event);
+                            });
+                })
                 .doOnSuccess(event -> log.info(
                         "日历事件创建成功 - eventId: {}, platformEventId: {}", event.getId(), event.getPlatformEventId()))
                 .doOnError(error -> log.error("日历事件创建失败 - title: {}", title, error));
@@ -140,9 +139,7 @@ public class OfficeCalendarService {
     public Mono<CalendarEvent> getEventDetail(Long eventId) {
         log.info("查询日历事件详情 - eventId: {}", eventId);
 
-        return calendarEventRepository
-                .findById(eventId)
-                .switchIfEmpty(Mono.error(new RuntimeException("日历事件不存在: " + eventId)))
+        return requireTenantEvent(eventId)
                 .flatMap(event -> {
                     CalendarPort client = getCalendarClient(event.getPlatform());
                     return resolvePlatformUserId(
@@ -209,9 +206,7 @@ public class OfficeCalendarService {
             Boolean isAllDay) {
         log.info("更新日历事件 - eventId: {}, title: {}", eventId, title);
 
-        return calendarEventRepository
-                .findById(eventId)
-                .switchIfEmpty(Mono.error(new RuntimeException("日历事件不存在: " + eventId)))
+        return requireTenantEvent(eventId)
                 .flatMap(event -> {
                     if (event.isCancelled()) {
                         return Mono.error(new RuntimeException("已取消的事件无法更新"));
@@ -262,9 +257,7 @@ public class OfficeCalendarService {
     public Mono<Boolean> cancelEvent(Long eventId, String organizerId) {
         log.info("取消日历事件 - eventId: {}, organizerId: {}", eventId, organizerId);
 
-        return calendarEventRepository
-                .findById(eventId)
-                .switchIfEmpty(Mono.error(new RuntimeException("日历事件不存在: " + eventId)))
+        return requireTenantEvent(eventId)
                 .flatMap(event -> {
                     if (!event.getOrganizerId().equals(organizerId)) {
                         return Mono.error(new RuntimeException("只有组织者可以取消事件"));
@@ -302,9 +295,7 @@ public class OfficeCalendarService {
     public Mono<Boolean> deleteEvent(Long eventId, String organizerId) {
         log.info("删除日历事件 - eventId: {}, organizerId: {}", eventId, organizerId);
 
-        return calendarEventRepository
-                .findById(eventId)
-                .switchIfEmpty(Mono.error(new RuntimeException("日历事件不存在: " + eventId)))
+        return requireTenantEvent(eventId)
                 .flatMap(event -> {
                     if (!event.getOrganizerId().equals(organizerId)) {
                         return Mono.error(new RuntimeException("只有组织者可以删除事件"));
@@ -402,6 +393,14 @@ public class OfficeCalendarService {
                 .doOnError(error -> log.error("会议室可用性检查失败 - meetingRoomId: {}", meetingRoomId, error));
     }
 
+    /** 先核对受信租户，再检查事件状态、组织者或建立平台绑定；异租户与不存在的事件等价。 */
+    private Mono<CalendarEvent> requireTenantEvent(Long eventId) {
+        return CalendarTenantScope.requireId()
+                .flatMap(tenant ->
+                        calendarEventRepository.findById(eventId).filter(event -> tenant.equals(event.getTenantId())))
+                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.ERROR, "日历事件不存在: " + eventId)));
+    }
+
     /**
      * 将系统用户标识换算为平台侧用户标识。
      *
@@ -427,8 +426,11 @@ public class OfficeCalendarService {
         }
         return officeRepository
                 .findMemberMappingByApexUser(tenantId, target, apexUserId)
-                .map(com.apex.scaffold.office.domain.OfficeOrganizationMapping::getExternalUserId)
-                .filter(external -> external != null && !external.isBlank())
+                .filter(mapping -> tenantId.equals(mapping.getTenantId())
+                        && target == mapping.getPlatform()
+                        && apexUserId.equals(mapping.getApexUserId()))
+                .flatMap(mapping -> Mono.justOrEmpty(mapping.getExternalUserId()))
+                .filter(external -> !external.isBlank())
                 .switchIfEmpty(Mono.error(new BusinessException(
                         ResultCode.BUSINESS_ERROR, "系统用户 " + apexUserId + " 未绑定 " + platform + " 平台账号，无法调用平台接口")));
     }

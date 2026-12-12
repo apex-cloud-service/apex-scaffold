@@ -4,17 +4,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 import com.apex.scaffold.common.context.TenantContext;
+import com.apex.scaffold.common.exception.BusinessException;
+import com.apex.scaffold.common.result.ResultCode;
+import com.apex.scaffold.office.domain.OfficeOrganizationMapping;
+import com.apex.scaffold.office.domain.OfficePlatform;
+import com.apex.scaffold.office.domain.OfficeRepository;
 import com.apex.scaffold.office.domain.calendar.CalendarEvent;
 import com.apex.scaffold.office.domain.calendar.CalendarEventRepository;
 import com.apex.scaffold.office.domain.calendar.CalendarEventType;
 import com.apex.scaffold.office.domain.port.CalendarPort;
 import java.time.LocalDateTime;
 import java.util.Map;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
@@ -25,6 +29,10 @@ import reactor.test.StepVerifier;
 
 @ExtendWith(MockitoExtension.class)
 class OfficeCalendarEventServiceTest {
+    private static final String OWNER = "1001";
+    private static final LocalDateTime START = LocalDateTime.of(2026, 10, 18, 9, 0);
+    private static final LocalDateTime END = START.plusHours(1);
+
     @Mock
     private CalendarEventRepository repository;
 
@@ -32,131 +40,231 @@ class OfficeCalendarEventServiceTest {
     private Map<String, CalendarPort> calendarClients;
 
     @Mock
-    private com.apex.scaffold.office.domain.OfficeRepository officeRepository;
+    private CalendarPort client;
+
+    @Mock
+    private OfficeRepository officeRepository;
 
     @InjectMocks
     private OfficeCalendarService service;
 
-    /**
-     * 让「系统用户 → 平台用户」换算命中：返回固定平台标识。
-     *
-     * <p>BE-038 起服务层在调用客户端前必须换算组织者，测试统一桩掉。
-     */
-    private void stubOrganizerMapping() {
-        com.apex.scaffold.office.domain.OfficeOrganizationMapping mapping =
-                com.apex.scaffold.office.domain.OfficeOrganizationMapping.builder()
-                        .tenantId("1")
-                        .externalUserId("ext-user")
-                        .apexUserId("1001")
-                        .build();
-        lenient()
-                .when(officeRepository.findMemberMappingByApexUser(any(), any(), any()))
-                .thenReturn(Mono.just(mapping));
+    private OfficeOrganizationMapping mapping(String tenant, String externalId) {
+        return OfficeOrganizationMapping.builder()
+                .tenantId(tenant)
+                .platform(OfficePlatform.FEISHU)
+                .apexUserId(OWNER)
+                .externalUserId(externalId)
+                .build();
     }
 
-    @AfterEach
-    void clearTenant() {
-        TenantContext.clear();
+    private CalendarEvent event(long tenant) {
+        return CalendarEvent.builder()
+                .id(1L)
+                .tenantId(tenant)
+                .platform("feishu")
+                .platformEventId("remote-1")
+                .organizerId(OWNER)
+                .isAllDay(true)
+                .status("CONFIRMED")
+                .build();
+    }
+
+    private Mono<CalendarEvent> create(Boolean allDay) {
+        return create("feishu", allDay);
+    }
+
+    private Mono<CalendarEvent> create(String platform, Boolean allDay) {
+        return service.createEvent(
+                platform,
+                "title",
+                "description",
+                CalendarEventType.OTHER,
+                OWNER,
+                "Owner",
+                START,
+                END,
+                allDay,
+                "room",
+                new String[0],
+                new String[0],
+                null,
+                5);
+    }
+
+    private void bind(String tenant) {
+        when(officeRepository.findMemberMappingByApexUser(tenant, OfficePlatform.FEISHU, OWNER))
+                .thenReturn(Mono.just(mapping(tenant, "ext-" + tenant)));
     }
 
     @Test
     void getEventDetail_missingEventErrors() {
         when(repository.findById(1L)).thenReturn(Mono.empty());
-        StepVerifier.create(service.getEventDetail(1L))
-                .expectError(RuntimeException.class)
+        StepVerifier.create(service.getEventDetail(1L).contextWrite(TenantContext.withTenant("41")))
+                .expectErrorMessage("日历事件不存在: 1")
                 .verify();
+        verifyNoInteractions(officeRepository, calendarClients, client);
     }
 
     @ParameterizedTest
     @NullSource
     @ValueSource(booleans = {false, true})
-    void updateAllDayOnlyWhenProvided(Boolean allDay) throws Exception {
-        stubOrganizerMapping();
-        CalendarEvent event = CalendarEvent.builder()
-                .tenantId(1L)
-                .platform("feishu")
-                .platformEventId("remote-1")
-                .organizerId("1001")
-                .isAllDay(true)
-                .status("CONFIRMED")
-                .build();
-        CalendarPort client = mock(CalendarPort.class);
+    void updateAllDayOnlyWhenProvided(Boolean allDay) {
+        CalendarEvent event = event(41L);
+        bind("41");
         when(calendarClients.get("feishuCalendarClient")).thenReturn(client);
         when(repository.findById(1L)).thenReturn(Mono.just(event));
-        // BE-038：updateEvent 新增 organizerId 参数（8 个实参）
-        when(client.updateEvent(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(client.updateEvent(
+                        eq("remote-1"),
+                        eq("ext-41"),
+                        eq("title"),
+                        eq("description"),
+                        eq(START),
+                        eq(END),
+                        any(),
+                        eq("room")))
                 .thenReturn(Mono.just(true));
-        when(repository.update(any())).thenReturn(Mono.just(event));
-        LocalDateTime start = LocalDateTime.of(2026, 10, 18, 9, 0);
-        Mono<Boolean> result = service.updateEvent(
-                1L, "title", "description", start, start.plusHours(1), new String[0], "room", allDay);
-        StepVerifier.create(result).expectNext(true).verifyComplete();
+        when(repository.update(event)).thenReturn(Mono.just(event));
+        var result = service.updateEvent(1L, "title", "description", START, END, new String[0], "room", allDay);
+        StepVerifier.create(result.contextWrite(TenantContext.withTenant("41")))
+                .expectNext(true)
+                .verifyComplete();
         assertThat(event.getIsAllDay()).isEqualTo(allDay == null || allDay);
+        verify(repository).update(event);
     }
 
     @Test
-    @DisplayName("未绑定平台账号时创建直接拒绝，不发平台请求也不落库")
-    void createRejectsUnboundOrganizer() {
-        CalendarPort client = mock(CalendarPort.class);
+    void resolvesStoredOrganizerForDetailCancelAndDelete() {
+        bind("41");
+        when(repository.findById(1L)).thenAnswer(call -> Mono.just(event(41L)));
         when(calendarClients.get("feishuCalendarClient")).thenReturn(client);
-        when(officeRepository.findMemberMappingByApexUser(any(), any(), any())).thenReturn(Mono.empty());
-        TenantContext.setTenantId("41");
+        when(client.getEventDetail("remote-1", "ext-41")).thenReturn(Mono.just(Map.of()));
+        when(client.cancelEvent("remote-1", "ext-41")).thenReturn(Mono.just(true));
+        when(client.deleteEvent("remote-1", "ext-41")).thenReturn(Mono.just(true));
+        when(repository.update(any())).thenAnswer(call -> {
+            CalendarEvent cancelled = call.getArgument(0);
+            assertThat(cancelled.isCancelled()).isTrue();
+            return Mono.just(cancelled);
+        });
+        when(repository.deleteById(1L)).thenReturn(Mono.just(true));
+        var tenant = TenantContext.withTenant("41");
+        StepVerifier.create(service.getEventDetail(1L).contextWrite(tenant))
+                .assertNext(e -> assertThat(e.getOrganizerId()).isEqualTo(OWNER))
+                .verifyComplete();
+        StepVerifier.create(service.cancelEvent(1L, OWNER).contextWrite(tenant))
+                .expectNext(true)
+                .verifyComplete();
+        StepVerifier.create(service.deleteEvent(1L, OWNER).contextWrite(tenant))
+                .expectNext(true)
+                .verifyComplete();
+        verify(repository).update(any());
+        verify(repository).deleteById(1L);
+    }
 
-        StepVerifier.create(service.createEvent(
-                        "feishu",
-                        "title",
-                        null,
-                        CalendarEventType.MEETING,
-                        "1001",
-                        "系统管理员",
-                        LocalDateTime.of(2026, 10, 18, 9, 0),
-                        LocalDateTime.of(2026, 10, 18, 10, 0),
-                        false,
-                        null,
-                        new String[0],
-                        new String[0],
-                        null,
-                        15))
-                .expectErrorSatisfies(error -> assertThat(error)
-                        .isInstanceOf(com.apex.scaffold.common.exception.BusinessException.class)
-                        .hasMessageContaining("未绑定"))
+    @Test
+    void eventOwnershipIsCheckedBeforeStatusOrOrganizer() {
+        var other = event(42L);
+        other.setStatus("CANCELLED");
+        when(repository.findById(1L)).thenReturn(Mono.just(other));
+        for (Mono<?> action : java.util.List.of(
+                service.getEventDetail(1L),
+                service.updateEvent(1L, "title", "description", START, END, new String[0], "room"),
+                service.cancelEvent(1L, "other"),
+                service.deleteEvent(1L, "other"))) {
+            StepVerifier.create(action.contextWrite(TenantContext.withTenant("41")))
+                    .expectErrorMessage("日历事件不存在: 1")
+                    .verify();
+        }
+        verify(repository, times(4)).findById(1L);
+        verifyNoMoreInteractions(repository);
+        verifyNoInteractions(officeRepository, calendarClients, client);
+    }
+
+    private void assertUnbound(Mono<OfficeOrganizationMapping> result) {
+        when(calendarClients.get("feishuCalendarClient")).thenReturn(client);
+        when(officeRepository.findMemberMappingByApexUser("41", OfficePlatform.FEISHU, OWNER))
+                .thenReturn(result);
+        StepVerifier.create(create(false).contextWrite(TenantContext.withTenant("41")))
+                .expectErrorSatisfies(error -> assertThat(error).isInstanceOfSatisfying(BusinessException.class, ex -> {
+                    assertThat(ex.getCode()).isEqualTo(ResultCode.BUSINESS_ERROR.getCode());
+                    assertThat(ex).hasMessageContaining("未绑定 feishu 平台账号");
+                }))
                 .verify();
+        verifyNoInteractions(client, repository);
+    }
 
-        verifyNoInteractions(client);
-        verify(repository, never()).save(any());
+    @Test
+    void createRejectsUnsupportedPlatformBeforeLookingUpBinding() {
+        StepVerifier.create(create("unknown", false).contextWrite(TenantContext.withTenant("41")))
+                .expectErrorSatisfies(error -> assertThat(error)
+                        .isExactlyInstanceOf(RuntimeException.class)
+                        .hasMessage("不支持的办公平台: unknown"))
+                .verify();
+        verify(calendarClients).get("unknownCalendarClient");
+        verifyNoInteractions(officeRepository, client, repository);
+    }
+
+    @Test
+    void createRejectsUnboundOrganizer() {
+        assertUnbound(Mono.empty());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"  "})
+    void missingExternalIdIsAnUnboundOrganizer(String externalId) {
+        assertUnbound(Mono.just(mapping("41", externalId)));
+    }
+
+    @Test
+    void bindingFromDifferentTenantIsNotUsed() {
+        assertUnbound(Mono.just(mapping("42", "ext-42")));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "041", "default", "+41", "9223372036854775808"})
+    void createRejectsUnrepresentableTenantBeforePlatform(String code) {
+        var result = create(false);
+        StepVerifier.create(
+                        code == null
+                                ? result
+                                : result.contextWrite(ctx -> ctx.put(TenantContext.REACTOR_CONTEXT_KEY, code)))
+                .expectErrorSatisfies(error -> assertThat(error)
+                        .isInstanceOfSatisfying(
+                                BusinessException.class,
+                                ex -> assertThat(ex.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
+                .verify();
+        verifyNoInteractions(officeRepository, calendarClients, client, repository);
     }
 
     @ParameterizedTest
     @NullSource
     @ValueSource(booleans = {false, true})
     void createNormalizesAllDayBeforeSaving(Boolean allDay) {
-        stubOrganizerMapping();
-        CalendarPort client = mock(CalendarPort.class);
         when(calendarClients.get("feishuCalendarClient")).thenReturn(client);
-        when(client.createEvent(any(), any(), any(), any(), any(), any(), any(), any()))
-                .thenReturn(Mono.just("remote-1"));
         when(repository.save(any())).thenAnswer(call -> Mono.just(call.getArgument(0)));
-        TenantContext.setTenantId("41");
-        LocalDateTime start = LocalDateTime.of(2026, 10, 18, 9, 0);
-        StepVerifier.create(service.createEvent(
-                        "feishu",
-                        "title",
-                        "description",
-                        CalendarEventType.OTHER,
-                        "owner",
-                        "Owner",
-                        start,
-                        start.plusHours(1),
-                        allDay,
-                        "room",
-                        new String[0],
-                        new String[0],
-                        null,
-                        5))
-                .assertNext(event -> {
-                    assertThat(event.getIsAllDay()).isEqualTo(Boolean.TRUE.equals(allDay));
-                    assertThat(event.getIsRecurring()).isFalse();
-                })
-                .verifyComplete();
+        var creation = create(allDay);
+        for (String tenant : java.util.List.of("41", "42")) {
+            bind(tenant);
+            when(client.createEvent(
+                            eq("ext-" + tenant),
+                            eq("title"),
+                            eq("description"),
+                            eq(START),
+                            eq(END),
+                            any(),
+                            eq("room"),
+                            eq(5)))
+                    .thenReturn(Mono.just("remote-" + tenant));
+            StepVerifier.create(creation.contextWrite(TenantContext.withTenant(tenant)))
+                    .assertNext(event -> {
+                        assertThat(event.getTenantId()).isEqualTo(Long.valueOf(tenant));
+                        assertThat(event.getOrganizerId()).isEqualTo(OWNER);
+                        assertThat(event.getPlatformEventId()).isEqualTo("remote-" + tenant);
+                        assertThat(event.getIsAllDay()).isEqualTo(Boolean.TRUE.equals(allDay));
+                        assertThat(event.getIsRecurring()).isFalse();
+                    })
+                    .verifyComplete();
+        }
     }
 }

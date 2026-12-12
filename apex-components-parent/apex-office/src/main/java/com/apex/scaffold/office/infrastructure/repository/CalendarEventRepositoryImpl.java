@@ -1,6 +1,9 @@
 package com.apex.scaffold.office.infrastructure.repository;
 
+import com.apex.scaffold.common.exception.BusinessException;
+import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.common.scheduler.BlockingIoSchedulers;
+import com.apex.scaffold.office.context.CalendarTenantScope;
 import com.apex.scaffold.office.domain.calendar.CalendarEvent;
 import com.apex.scaffold.office.domain.calendar.CalendarEventRepository;
 import com.apex.scaffold.office.infrastructure.converter.CalendarEventConverter;
@@ -34,12 +37,15 @@ public class CalendarEventRepositoryImpl implements CalendarEventRepository {
 
     @Override
     public Mono<CalendarEvent> save(CalendarEvent event) {
-        return Mono.fromCallable(() -> {
-                    CalendarEventPO po = converter.toPO(event);
-                    mapper.insert(po);
-                    return converter.toEntity(po);
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
+        return CalendarTenantScope.requireId()
+                .filter(tenant -> tenant.equals(event.getTenantId()))
+                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.FORBIDDEN)))
+                .flatMap(tenant -> Mono.fromCallable(() -> {
+                            CalendarEventPO po = converter.toPO(event);
+                            mapper.insert(po);
+                            return converter.toEntity(po);
+                        })
+                        .subscribeOn(BlockingIoSchedulers.jdbc()))
                 .doOnSuccess(savedEvent -> log.debug("日历事件保存成功 - id: {}", savedEvent.getId()))
                 .doOnError(error -> log.error("日历事件保存失败", error));
     }
@@ -70,11 +76,12 @@ public class CalendarEventRepositoryImpl implements CalendarEventRepository {
 
     @Override
     public Mono<List<CalendarEvent>> findByTimeRange(LocalDateTime startTime, LocalDateTime endTime) {
-        return Mono.fromCallable(() -> {
-                    List<CalendarEventPO> poList = mapper.selectByTimeRange(startTime, endTime);
-                    return poList.stream().map(converter::toEntity).collect(Collectors.toList());
-                })
-                .subscribeOn(blockingIoSchedulers.jdbc())
+        return CalendarTenantScope.requireId()
+                .flatMap(tenantId -> Mono.fromCallable(
+                                () -> mapper.selectByTimeRange(tenantId, startTime, endTime).stream()
+                                        .map(converter::toEntity)
+                                        .collect(Collectors.toList()))
+                        .subscribeOn(BlockingIoSchedulers.jdbc()))
                 .doOnSuccess(list -> log.debug(
                         "根据时间范围查询日历事件 - startTime: {}, endTime: {}, count: {}", startTime, endTime, list.size()))
                 .doOnError(

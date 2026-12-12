@@ -35,17 +35,20 @@ public interface CalendarEventMapper extends BaseMapper<CalendarEventPO> {
     /**
      * 查询指定时间范围内的日历事件
      *
+     * @param tenantId 可信上下文中的日历租户 ID
      * @param startTime 开始时间
      * @param endTime 结束时间
-     * @return 日历事件列表
+     * @return 当前租户的日历事件列表
      */
-    @Select("SELECT * FROM office_calendar_event WHERE deleted = 0 AND "
+    @Select("SELECT * FROM office_calendar_event WHERE tenant_id = #{tenantId} AND deleted = 0 AND "
             + "((start_time >= #{startTime} AND start_time < #{endTime}) OR "
             + "(end_time > #{startTime} AND end_time <= #{endTime}) OR "
             + "(start_time <= #{startTime} AND end_time >= #{endTime})) "
             + "ORDER BY start_time ASC")
     List<CalendarEventPO> selectByTimeRange(
-            @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
+            @Param("tenantId") Long tenantId,
+            @Param("startTime") LocalDateTime startTime,
+            @Param("endTime") LocalDateTime endTime);
 
     /**
      * 查询指定组织者的日历事件
