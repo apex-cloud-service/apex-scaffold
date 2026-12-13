@@ -577,4 +577,59 @@ class OfficeApprovalServiceTest {
 
         verifyNoInteractions(client, cancelOperationRepository);
     }
+
+    @Test
+    void cancelApproval_rejectsIdempotencyKeyBoundToAnotherProcess() {
+        // 归属校验查的是请求的流程（本人是发起人），但幂等键命中的记录属于他人的流程：
+        // 必须拒绝，不能按记录内的流程继续重放。
+        ApprovalProcess ownProcess = ApprovalProcess.builder()
+                .processInstanceId("inst-mine")
+                .platform("FEISHU")
+                .platformInstanceId("remote-mine")
+                .initiatorId("100")
+                .status(ApprovalStatus.PENDING)
+                .build();
+        ApprovalCancelOperation foreignOperation = ApprovalCancelOperation.builder()
+                .id(77L)
+                .tenantCode(TENANT)
+                .processInstanceId("inst-others")
+                .idempotencyKey("shared-key")
+                .status(ApprovalCancelStatus.REMOTE_CANCELLED)
+                .build();
+        when(repository.findByProcessInstanceId("inst-mine")).thenReturn(Mono.just(ownProcess));
+        when(cancelOperationRepository.findByTenantAndKey("shared-key")).thenReturn(Mono.just(foreignOperation));
+
+        StepVerifier.create(service.cancelApproval("inst-mine", "shared-key", "100")
+                        .contextWrite(TenantContext.withTenant(TENANT)))
+                .expectErrorSatisfies(error -> assertThat(error)
+                        .isInstanceOfSatisfying(
+                                BusinessException.class,
+                                e -> assertThat(e.getCode()).isEqualTo(ResultCode.NOT_FOUND.getCode())))
+                .verify();
+
+        // 不得推进他人流程的本地状态，也不得调用远端。
+        verify(cancelOperationRepository, never()).completeCancel(anyString(), anyLong());
+        verifyNoInteractions(client);
+    }
+
+    @Test
+    void approveProcess_rejectsWhenApproverListIsMalformed() {
+        ApprovalProcess process = ApprovalProcess.builder()
+                .processInstanceId("inst-bad-json")
+                .platform("FEISHU")
+                .platformInstanceId("remote-bad")
+                .currentApproverIds("not-a-json-array")
+                .status(ApprovalStatus.PENDING)
+                .build();
+        when(repository.findByProcessInstanceId("inst-bad-json")).thenReturn(Mono.just(process));
+
+        StepVerifier.create(service.approveProcess("inst-bad-json", "100", ApprovalAction.APPROVE, null))
+                .expectErrorSatisfies(error -> assertThat(error)
+                        .isInstanceOfSatisfying(
+                                BusinessException.class,
+                                e -> assertThat(e.getCode()).isEqualTo(ResultCode.FORBIDDEN.getCode())))
+                .verify();
+
+        verifyNoInteractions(client);
+    }
 }

@@ -235,8 +235,10 @@ public class OfficeApprovalService {
             List<String> approvers = objectMapper.readValue(raw, new TypeReference<List<String>>() {});
             return approvers.isEmpty() || approvers.contains(approverId);
         } catch (Exception parseFailure) {
-            // 该字段由平台侧写入，格式异常时不据此拦截，交由平台判定。
-            return true;
+            // 非空但无法解析时 fail-closed：字段由平台侧写入，出现非法内容说明数据可信度不足，
+            // 不能据此放行；空数组仍按「平台动态指定」处理（上面的 isEmpty 分支）。
+            log.warn("当前审批人列表格式无效，按拒绝处理 - approverId: {}", approverId, parseFailure);
+            return false;
         }
     }
 
@@ -295,7 +297,12 @@ public class OfficeApprovalService {
                 .then(TrustedTenant.requireCurrent())
                 .flatMap(tenantCode -> approvalCancelOperationRepository
                         .findByTenantAndKey(effectiveKey)
-                        .flatMap(this::resumeCancel)
+                        // 幂等键可能与请求的流程无关（自定义键可跨流程复用）：命中记录后必须核对它确实
+                        // 属于本次请求的流程，否则 resumeCancel 会按记录内的流程继续执行，形成越权重放。
+                        .flatMap(operation -> processInstanceId.equals(operation.getProcessInstanceId())
+                                ? resumeCancel(operation)
+                                : Mono.error(new BusinessException(
+                                        ResultCode.NOT_FOUND, "幂等键不属于该审批流程: " + processInstanceId)))
                         .switchIfEmpty(Mono.defer(() -> newCancel(tenantCode, processInstanceId, effectiveKey))))
                 .doOnSuccess(success -> log.info(
                         "审批流程撤销结束 - processInstanceId: {}, idempotencyKey: {}, result: {}",

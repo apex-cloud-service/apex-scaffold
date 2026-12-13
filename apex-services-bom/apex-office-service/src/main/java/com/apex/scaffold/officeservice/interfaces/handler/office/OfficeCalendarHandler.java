@@ -399,8 +399,7 @@ public class OfficeCalendarHandler {
         @Parameter(
                 name = "userId",
                 in = ParameterIn.QUERY,
-                required = true,
-                description = "用户ID",
+                description = "用户ID（可省略，省略时按登录用户；提供时必须等于登录用户）",
                 schema = @Schema(type = "string"))
     })
     @ApiResponses({
@@ -450,8 +449,7 @@ public class OfficeCalendarHandler {
         @Parameter(
                 name = "userId",
                 in = ParameterIn.QUERY,
-                required = true,
-                description = "用户ID",
+                description = "用户ID（可省略，省略时按登录用户；提供时必须等于登录用户）",
                 schema = @Schema(type = "string"))
     })
     @ApiResponses({
