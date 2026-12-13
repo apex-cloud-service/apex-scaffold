@@ -49,6 +49,7 @@
 - [2026-12-12 BE-059 撤销流复合游标规格](./specs/2026-12-12-be059-revocation-feed-cursor.md) / [四卡解冻记录](./records/2026-12-12-be052-054-057-059-unfreeze.md) — BE-052/054/057/059 解冻续作；撤销流改为 `(revoked_at, id)` 续批。
 - [2026-12-12 BE-052/BE-054 解冻规格](./specs/2026-12-12-be052-be054-unfreeze.md) — 未读列表改数据库侧过滤分页（新增仓储端口）、重复 RSA 验签消除。
 - [2026-12-12 BE-108~BE-111 复核遗留项修复记录](./records/2026-12-12-be108-111-review-followups.md) — 平台消息写入链（`app_id`/`version`）、审批与日历的业务归属校验、死代码清理。
+- [2026-12-13 十卡关闭前独立复核与整改](./records/2026-12-13-close-review-ten-cards.md) — 补齐 R5 缺口；修复幂等键跨流程越权重放；`REQUEST_CHANGES` 已整改。
 - [2026-12-12 办公认证与会议室预约修复计划](./plans/2026-12-12-be102-be103-office-booking-identity.md) — BE-102/BE-103 取可信主体、完成真实预约入库，不改接口与迁移。
 - [2026-12-11 五卡工作区修复计划](./plans/2026-12-11-five-card-workspace-repair.md)；[BE-099 日历租户规格](./specs/2026-12-11-be099-calendar-tenant-range.md)。
 - [2026-12-11 BE-098 未完成项验收复核](./records/2026-12-11-be098-acceptance-review.md) — 区分本地可验、历史证据与外部前置；含 BE-040 持久化补测和 12-11 门禁统计勘误。
