@@ -97,6 +97,19 @@ class GatewayApplicationTest {
                 .isEqualTo(Duration.ofSeconds(10));
     }
 
+    @Test
+    @DisplayName("非认证路由应继承 30 秒默认 TimeLimiter，避免 1 秒默认值误超时")
+    void nonAuthRoutesUseDefaultBoundedTimeLimiter() {
+        for (String name : new String[] {"systemService", "jobService", "aggregationService", "workflowService"}) {
+            assertThat(timeLimiterRegistry
+                            .timeLimiter(name)
+                            .getTimeLimiterConfig()
+                            .getTimeoutDuration())
+                    .as("TimeLimiter[%s]", name)
+                    .isEqualTo(Duration.ofSeconds(30));
+        }
+    }
+
     /** 握手优先于消息 HTTP 路由，且只有 HTTP 请求进入熔断回退。 */
     @Test
     void messageRoutesPreserveWebSocketAndHttpContracts() {

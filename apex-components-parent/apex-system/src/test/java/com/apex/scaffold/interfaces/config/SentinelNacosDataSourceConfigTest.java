@@ -2,10 +2,16 @@ package com.apex.scaffold.interfaces.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.core.env.PropertySource;
+import org.springframework.core.io.ByteArrayResource;
 
 /**
  * Sentinel Nacos 动态规则数据源条件装配测试。
@@ -57,6 +63,27 @@ class SentinelNacosDataSourceConfigTest {
      * <p>注：Nacos 客户端为异步连接，本测试仅验证 Bean 装配与默认参数注入，
      * 不依赖真实 Nacos 服务在线。</p>
      */
+    @Test
+    @DisplayName("application.yml 的 sentinel.nacos.server-addr 不得自引用属性本身")
+    void sentinelNacosServerAddrMustResolveWithoutCircularPlaceholder() throws IOException {
+        String yaml;
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("application.yml")) {
+            assertThat(in).as("classpath 下应存在 application.yml").isNotNull();
+            yaml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        assertThat(yaml)
+                .as("server-addr 不得写成 ${apex.sentinel.nacos.server-addr:...} 自引用")
+                .doesNotContain("${apex.sentinel.nacos.server-addr:");
+        YamlPropertySourceLoader loader = new YamlPropertySourceLoader();
+        PropertySource<?> source = loader.load(
+                        "application.yml", new ByteArrayResource(yaml.getBytes(StandardCharsets.UTF_8)))
+                .getFirst();
+        org.springframework.core.env.StandardEnvironment environment =
+                new org.springframework.core.env.StandardEnvironment();
+        environment.getPropertySources().addLast(source);
+        assertThat(environment.getProperty("apex.sentinel.nacos.server-addr")).isEqualTo("127.0.0.1:18848");
+    }
+
     @Test
     @DisplayName("enabled=true 时装配 Nacos 数据源")
     void shouldRegisterWhenEnabled() {

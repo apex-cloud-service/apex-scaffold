@@ -356,10 +356,33 @@ spring:
 # 统一继承 default 配置，可按需为单实例覆盖。
 resilience4j:
   timelimiter:
+    configs:
+      default:
+        # 未显式配置的路由实例继承 30s 有界超时，与 httpclient.response-timeout 对齐；
+        # 避免落回 Resilience4j 默认 1s 把正常的聚合/代理接口误判为超时并触发熔断降级。
+        timeout-duration: 30s
     instances:
       # 认证登录会串行执行账号验证与租户状态检查；为冷启动/首次远程调用保留有界窗口。
       authService:
         timeout-duration: 10s
+      workflowService:
+        base-config: default
+      officeService:
+        base-config: default
+      aggregationService:
+        base-config: default
+      fileService:
+        base-config: default
+      systemService:
+        base-config: default
+      jobService:
+        base-config: default
+      maskingService:
+        base-config: default
+      knowledgeService:
+        base-config: default
+      integrationService:
+        base-config: default
   circuitbreaker:
     configs:
       default:

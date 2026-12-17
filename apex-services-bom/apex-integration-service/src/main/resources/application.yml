@@ -72,19 +72,24 @@ spring:
 
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:apex_integration}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:root}
+    # Compose/K8s 注入 SPRING_DATASOURCE_URL 时优先使用（含 createDatabaseIfNotExist），
+    # 否则回退到 DB_HOST/DB_PORT/DB_NAME 拼装的本地默认地址。
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:apex_integration}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:root}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:root}}
     # dynamic-datasource 要求显式声明 primary：与上面的主数据源指向同一库，
-    # 保证 dev/prod 单库场景可启动（多库/读写分离时再扩展 datasource.dynamic.datasource 映射）
+    # 保证 dev/prod 单库场景可启动（多库/读写分离时再扩展 datasource.dynamic.datasource 映射）。
+    # 启用 dynamic 后 Spring Boot 不再消费顶层 url/username/password，
+    # master 必须显式引用同名标准环境变量（否则会忽略部署注入回落到 localhost）。
     dynamic:
       primary: master
+      strict: false
       datasource:
         master:
           driver-class-name: com.mysql.cj.jdbc.Driver
-          url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:apex_integration}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
-          username: ${DB_USERNAME:root}
-          password: ${DB_PASSWORD:root}
+          url: ${SPRING_DATASOURCE_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:apex_integration}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false}
+          username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:root}}
+          password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:root}}
 
   flyway:
     enabled: true
@@ -112,6 +117,14 @@ integration:
     jwt-public-keys-base64: ${INTEGRATION_JWT_PUBLIC_KEYS_BASE64:}
     jwt-public-key-base64: ${INTEGRATION_JWT_PUBLIC_KEY_BASE64:}
     jwt-secret: ${INTEGRATION_JWT_SECRET:}
+    # 注解式 @RequirePermission 的授权快照读取（IntegrationPermissionProperties 绑定 integration.security.authorization）：
+    # 默认拒绝访问（fail-closed）；部署方须同时确认共享 userId/tenantId 命名空间、提供 HTTPS auth 基址与每租户 reader token。
+    # reader-tokens 为敏感映射（租户 -> 访问 JWT），仅经安全配置/SPRING_APPLICATION_JSON 注入，不落仓库与 .env 模板。
+    authorization:
+      shared-user-namespace: ${INTEGRATION_AUTHORIZATION_SHARED_USER_NAMESPACE:false}
+      base-url: ${INTEGRATION_AUTHORIZATION_BASE_URL:}
+      timeout: ${INTEGRATION_AUTHORIZATION_TIMEOUT:3s}
+      reader-tokens: {}
 
 management:
   server:

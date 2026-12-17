@@ -120,8 +120,8 @@ public class JobServiceApplication {
                 .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
                 .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
                 .authorizeExchange(exchange -> exchange
-                        // 健康检查端点对编排探针开放，不暴露组件明细（由 management 配置控制）。
-                        .pathMatchers("/actuator/health")
+                        // 健康检查端点及其 readiness/liveness 探针对编排探针开放，不暴露组件明细（由 management 配置控制）。
+                        .pathMatchers("/actuator/health", "/actuator/health/**")
                         .permitAll()
                         .pathMatchers("/admin-api/v1/jobs", "/admin-api/v1/jobs/**")
                         .permitAll()

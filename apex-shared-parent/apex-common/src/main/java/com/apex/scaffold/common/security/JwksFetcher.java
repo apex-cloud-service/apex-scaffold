@@ -66,6 +66,15 @@ public class JwksFetcher implements InitializingBean, DisposableBean {
         }
         Duration interval = Duration.ofSeconds(Math.max(30, properties.getRefreshIntervalSeconds()));
         refreshDisposable = fetchAndStore()
+                // 启动期认证中心可能尚未就绪（Compose/K8s 并发拉起）；对初始拉取做有界短退避重试，
+                // 避免首个失败后等待整个刷新周期（默认 300s），期间所有 RS256 令牌被拒为 401。
+                .retryWhen(reactor.util.retry.Retry.backoff(8, Duration.ofSeconds(2))
+                        .maxBackoff(Duration.ofSeconds(20))
+                        .doBeforeRetry(signal -> log.warn(
+                                "JWKS 初始拉取失败，第 {} 次退避重试: url={}, reason={}",
+                                signal.totalRetries() + 1,
+                                resolveUrl(),
+                                signal.failure().getMessage())))
                 .onErrorResume(e -> {
                     log.warn("JWKS 初始拉取失败，等待下个周期重试: url={}, reason={}", resolveUrl(), e.getMessage());
                     return Mono.empty();
@@ -153,7 +162,8 @@ public class JwksFetcher implements InitializingBean, DisposableBean {
      * @return 本次拉取到的公钥映射
      */
     Mono<Map<String, PublicKey>> fetchAndStore() {
-        return fetch(resolveUrl()).doOnNext(keys -> {
+        // 延迟到每次订阅再发起请求，使 retryWhen 重订阅时真正触发新的拉取。
+        return Mono.defer(() -> fetch(resolveUrl())).doOnNext(keys -> {
             if (keys.isEmpty()) {
                 log.warn("JWKS 响应未包含可用 RSA 公钥，保留上一次快照");
                 return;

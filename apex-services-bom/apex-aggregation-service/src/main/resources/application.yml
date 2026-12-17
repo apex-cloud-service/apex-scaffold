@@ -16,6 +16,11 @@ apex:
     secret: ${APEX_INTERNAL_AUTH_SECRET:}
     service-name: apex-aggregation-service
     allowed-skew-seconds: ${APEX_INTERNAL_AUTH_SKEW_SECONDS:60}
+  jwks:
+    # 共享 JWKS 拉取（统一认证收口 A2）：认证中心 /.well-known/jwks.json；
+    # 空 = 拉取关闭，仅用静态公钥兜底；轮换公钥最迟一个刷新周期内生效。
+    remote-url: ${JWKS_REMOTE_URL:}
+    refresh-interval-seconds: ${JWKS_REFRESH_INTERVAL_SECONDS:300}
   todo:
     sources:
       # 工作流服务基址（内部端点 /internal/v1/workflow/todo/tasks）

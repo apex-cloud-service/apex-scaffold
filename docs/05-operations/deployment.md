@@ -437,7 +437,7 @@ curl http://localhost:8080/api/v1/health
 | apex-office-service | 本地构建 | `${OFFICE_PORT:-8084}` | apex_office | 组织/办公 |
 | apex-file-service | 本地构建 | `${FILE_PORT:-8085}` | apex_file | 文件/文档 |
 | apex-integration-service | 本地构建 | `${INTEGRATION_PORT:-8094}` / 管理 `${INTEGRATION_MANAGEMENT_PORT:-8097}` | apex_integration | 集成中心连接器/凭据 + 物联网设备/规则；MQTT 桥接默认关闭 |
-| apex-job-service | 本地构建 | `${APEX_JOB_PORT:-8095}`（127.0.0.1 绑定） | —（无库，代理 system 九个任务接口） | 默认栈即启动（无 `profiles:`）；403 探针仅证明 HTTP 安全链存活，不证明上游 system 就绪 |
+| apex-job-service | 本地构建 | `${APEX_JOB_PORT:-8095}`（127.0.0.1 绑定） | —（无库，代理 system 九个任务接口） | 默认栈即启动（无 `profiles:`）；`/actuator/health` 200 探针仅证明本服务 HTTP 存活，不证明上游 system 就绪 |
 | apex-aggregation-service | 本地构建 | `${AGGREGATION_PORT:-8098}` | —（无库） | 只读跨源聚合（统一待办 /api/v2/todo），无数据库、无管理端口 |
 | nacos | nacos/nacos-server:v2.4.3 | `${NACOS_PORT:-8848}` / gRPC `${NACOS_GRPC_PORT:-9848}` | — | 服务发现 + 配置中心 |
 | mysql | mysql:9.0 | `${MYSQL_PORT:-3306}` | apex_system（引导库） | 各服务经 createDatabaseIfNotExist 自建独立库 |

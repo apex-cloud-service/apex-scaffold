@@ -249,6 +249,15 @@ public class GatewayJwtVerifierService implements DisposableBean {
         }
         Duration interval = Duration.ofSeconds(Math.max(30, properties.getRemoteRefreshIntervalSeconds()));
         remoteDisposable = loadRemote()
+                // 启动期认证中心可能尚未就绪（Compose/K8s 并发拉起）；对初始拉取做有界短退避重试，
+                // 避免首个失败后要等满 300 秒刷新周期，期间全部 RS256 令牌被拒为 401。
+                .retryWhen(reactor.util.retry.Retry.backoff(8, Duration.ofSeconds(2))
+                        .maxBackoff(Duration.ofSeconds(20))
+                        .doBeforeRetry(signal -> log.warn(
+                                "远程 JWKS 初始拉取失败，第 {} 次退避重试: url={}, reason={}",
+                                signal.totalRetries() + 1,
+                                properties.getRemoteUrl(),
+                                signal.failure().getMessage())))
                 .onErrorResume(e -> {
                     log.warn("远程 JWKS 初始拉取失败，等待下个周期重试: url={}, reason={}", properties.getRemoteUrl(), e.getMessage());
                     return reactor.core.publisher.Mono.empty();
@@ -268,21 +277,22 @@ public class GatewayJwtVerifierService implements DisposableBean {
      * @return 本次合并的公钥映射
      */
     private reactor.core.publisher.Mono<Map<String, PublicKey>> loadRemote() {
-        return fetchRemoteKeys(properties.getRemoteUrl()).doOnNext(keys -> {
-            if (keys.isEmpty()) {
-                log.warn("远程 JWKS 未包含可用 RSA 公钥，保留现有密钥");
-                return;
-            }
-            keys.forEach((kid, publicKey) -> {
-                Key previous = keyCache.put(kid, publicKey);
-                if (previous == null) {
-                    log.info("远程 JWKS 公钥已注册: kid={}", kid);
-                } else {
-                    log.debug("远程 JWKS 公钥已覆盖静态条目: kid={}", kid);
-                }
-            });
-            log.info("网关远程 JWKS 合并完成: 总密钥数={}", keyCache.size());
-        });
+        return reactor.core.publisher.Mono.defer(() -> fetchRemoteKeys(properties.getRemoteUrl()))
+                .doOnNext(keys -> {
+                    if (keys.isEmpty()) {
+                        log.warn("远程 JWKS 未包含可用 RSA 公钥，保留现有密钥");
+                        return;
+                    }
+                    keys.forEach((kid, publicKey) -> {
+                        Key previous = keyCache.put(kid, publicKey);
+                        if (previous == null) {
+                            log.info("远程 JWKS 公钥已注册: kid={}", kid);
+                        } else {
+                            log.debug("远程 JWKS 公钥已覆盖静态条目: kid={}", kid);
+                        }
+                    });
+                    log.info("网关远程 JWKS 合并完成: 总密钥数={}", keyCache.size());
+                });
     }
 
     /**

@@ -8,8 +8,10 @@ import io.jsonwebtoken.Jwts;
 import java.math.BigInteger;
 import java.security.KeyPair;
 import java.security.PublicKey;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
@@ -83,6 +85,36 @@ class JwksFetcherTest {
         JwksFetcher fetcher = new JwksFetcher(new JwksFetchProperties());
         assertThat(fetcher.enabled()).isFalse();
         assertThat(fetcher.snapshot()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("初始拉取失败后应短退避重试并更新快照，无需等待完整刷新周期")
+    void retriesInitialFetchWithBackoff() throws Exception {
+        KeyMaterial key = rsaKey("key-retry");
+        JwksFetchProperties properties = new JwksFetchProperties();
+        properties.setRemoteUrl("http://auth.example/.well-known/jwks.json");
+        properties.setRefreshIntervalSeconds(300);
+        AtomicInteger attempts = new AtomicInteger();
+        JwksFetcher fetcher = new JwksFetcher(properties) {
+            @Override
+            Mono<Map<String, PublicKey>> fetch(String url) {
+                if (attempts.incrementAndGet() == 1) {
+                    return Mono.error(new IllegalStateException("auth starting"));
+                }
+                return Mono.just(JwksFetcher.parseJwks(jwksJson(key)));
+            }
+        };
+        try {
+            fetcher.afterPropertiesSet();
+            long deadline = System.nanoTime() + Duration.ofSeconds(8).toNanos();
+            while (fetcher.snapshot().isEmpty() && System.nanoTime() < deadline) {
+                Thread.sleep(100);
+            }
+            assertThat(attempts.get()).isGreaterThanOrEqualTo(2);
+            assertThat(fetcher.snapshot()).containsOnlyKeys("key-retry");
+        } finally {
+            fetcher.destroy();
+        }
     }
 
     @Test

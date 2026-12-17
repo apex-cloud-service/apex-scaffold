@@ -214,6 +214,31 @@ spring:
     #    因此必须在此同步下发 CircuitBreaker 过滤器与 resilience4j 实例，
     #    否则一旦本文件生效，路由级熔断将被静默丢弃。
 resilience4j:
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 30s
+    instances:
+      authService:
+        timeout-duration: 10s
+      workflowService:
+        base-config: default
+      officeService:
+        base-config: default
+      aggregationService:
+        base-config: default
+      fileService:
+        base-config: default
+      systemService:
+        base-config: default
+      jobService:
+        base-config: default
+      maskingService:
+        base-config: default
+      knowledgeService:
+        base-config: default
+      integrationService:
+        base-config: default
   circuitbreaker:
     configs:
       default:

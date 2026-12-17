@@ -41,6 +41,21 @@ class JobServiceStartupTest {
     }
 
     @Test
+    void permitsHealthProbeEndpointsForOrchestration() {
+        for (String path :
+                new String[] {"/actuator/health", "/actuator/health/readiness", "/actuator/health/liveness"}) {
+            WebTestClient.bindToServer()
+                    .baseUrl("http://127.0.0.1:" + port)
+                    .build()
+                    .get()
+                    .uri(path)
+                    .exchange()
+                    .expectStatus()
+                    .isOk();
+        }
+    }
+
+    @Test
     void acceptsFixedHttpAndHttpsUpstreams() {
         JobServiceApplication application = new JobServiceApplication();
         assertThat(application.jobProxy("http://system.internal:8082", factory)).isNotNull();

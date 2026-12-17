@@ -256,6 +256,38 @@ class GatewayJwtVerifierServiceTest {
         }
 
         @Test
+        @DisplayName("初始远程拉取失败后短退避重试并加载公钥")
+        void shouldRetryInitialRemoteFetchWithBackoff() throws Exception {
+            java.security.KeyPair pair = Jwts.SIG.RS256.keyPair().build();
+            String kid = "key-remote-retry";
+            java.util.Map<String, java.security.PublicKey> remote = java.util.Map.of(kid, pair.getPublic());
+            java.util.concurrent.atomic.AtomicInteger attempts = new java.util.concurrent.atomic.AtomicInteger();
+            GatewayJwtVerifierService service =
+                    new GatewayJwtVerifierService(remoteProperties("http://auth.example/.well-known/jwks.json")) {
+                        @Override
+                        protected reactor.core.publisher.Mono<java.util.Map<String, java.security.PublicKey>>
+                                fetchRemoteKeys(String url) {
+                            if (attempts.incrementAndGet() == 1) {
+                                return reactor.core.publisher.Mono.error(new IllegalStateException("auth starting"));
+                            }
+                            return reactor.core.publisher.Mono.just(remote);
+                        }
+                    };
+            try {
+                long deadline =
+                        System.nanoTime() + java.time.Duration.ofSeconds(8).toNanos();
+                while (service.keyCount() < 2 && System.nanoTime() < deadline) {
+                    Thread.sleep(100);
+                }
+                assertThat(attempts.get()).isGreaterThanOrEqualTo(2);
+                assertThat(service.keyCount()).isEqualTo(2);
+                assertThat(service.verifyAndParse(rsaToken(pair, kid))).isNotNull();
+            } finally {
+                service.destroy();
+            }
+        }
+
+        @Test
         @DisplayName("远程公钥覆盖同 kid 静态条目（轮换公钥即时生效）")
         void shouldOverrideSameKidStaticEntry() throws Exception {
             KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");

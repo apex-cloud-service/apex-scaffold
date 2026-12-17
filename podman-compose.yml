@@ -123,7 +123,10 @@ x-app-common-environment: &app-common-environment
   KEYCLOAK_FRONTEND_CALLBACK_URL: ${KEYCLOAK_FRONTEND_CALLBACK_URL:-http://localhost:5173/auth/callback}
   KEYCLOAK_USER_SYNC_ENABLED: ${KEYCLOAK_USER_SYNC_ENABLED:-true}
   # ---------- License（商业授权，可选；留空使用随包基础版） ----------
-  APEX_LICENSE_FILE: ${APEX_LICENSE_FILE:-}
+  # ⚠️ 默认值必须回退到随包基础版路径，不能写成空串：环境变量（含空串）优先级高于
+  # application.yml 的 `${APEX_LICENSE_FILE:classpath:...}` 默认值，注入空串会让
+  # LicenseLoader 抛「未配置 apex.license.file-path」并让全部服务进入降级模式。
+  APEX_LICENSE_FILE: ${APEX_LICENSE_FILE:-classpath:license/license-basic.json}
   # ---------- Meilisearch（全文搜索，供 system-service 使用） ----------
   MEILISEARCH_ENABLED: ${MEILISEARCH_ENABLED:-true}
   MEILISEARCH_URL: ${MEILISEARCH_URL:-http://meilisearch:7700}
@@ -213,7 +216,7 @@ services:
       redis:
         condition: service_healthy
       nacos:
-        condition: service_started
+        condition: service_healthy
       # BE-088：网关启动期 Flyway 建表，MySQL 未就绪会直接启动失败
       mysql:
         condition: service_healthy
@@ -264,7 +267,7 @@ services:
       redis:
         condition: service_healthy
       nacos:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8081/actuator/health/readiness"]
       interval: 5s
@@ -326,7 +329,7 @@ services:
       redis:
         condition: service_healthy
       nacos:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8083/actuator/health/readiness"]
       interval: 5s
@@ -363,6 +366,10 @@ services:
       WORKFLOW_JWT_PUBLIC_KEY_BASE64: ${WORKFLOW_JWT_PUBLIC_KEY_BASE64:-}
       WORKFLOW_JWT_HMAC_ENABLED: ${WORKFLOW_JWT_HMAC_ENABLED:-false}
       WORKFLOW_JWT_SECRET: ${WORKFLOW_JWT_SECRET:-}
+      # 注解式 @RequirePermission 授权快照读取；默认 false/空 = fail-closed（403），reader-tokens 经 SPRING_APPLICATION_JSON 注入
+      WORKFLOW_AUTHORIZATION_SHARED_USER_NAMESPACE: ${WORKFLOW_AUTHORIZATION_SHARED_USER_NAMESPACE:-false}
+      WORKFLOW_AUTHORIZATION_BASE_URL: ${WORKFLOW_AUTHORIZATION_BASE_URL:-}
+      WORKFLOW_AUTHORIZATION_TIMEOUT: ${WORKFLOW_AUTHORIZATION_TIMEOUT:-3s}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/apex_workflow?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
       SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-root}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-apex-root}
@@ -374,7 +381,7 @@ services:
       redis:
         condition: service_healthy
       nacos:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8093/actuator/health/readiness"]
       interval: 5s
@@ -422,7 +429,7 @@ services:
       redis:
         condition: service_healthy
       nacos:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8084/actuator/health/readiness"]
       interval: 5s
@@ -496,7 +503,7 @@ services:
       redis:
         condition: service_healthy
       nacos:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8085/actuator/health/readiness"]
       interval: 5s
@@ -539,6 +546,10 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-apex-root}
       APEX_CREDENTIAL_ENCRYPTION_KEY: ${APEX_CREDENTIAL_ENCRYPTION_KEY:-}
       APEX_IOT_MQTT_ENABLED: ${APEX_IOT_MQTT_ENABLED:-false}
+      # 注解式 @RequirePermission 授权快照读取；默认 false/空 = fail-closed（403），reader-tokens 经 SPRING_APPLICATION_JSON 注入
+      INTEGRATION_AUTHORIZATION_SHARED_USER_NAMESPACE: ${INTEGRATION_AUTHORIZATION_SHARED_USER_NAMESPACE:-false}
+      INTEGRATION_AUTHORIZATION_BASE_URL: ${INTEGRATION_AUTHORIZATION_BASE_URL:-}
+      INTEGRATION_AUTHORIZATION_TIMEOUT: ${INTEGRATION_AUTHORIZATION_TIMEOUT:-3s}
     depends_on:
       security-key-check:
         condition: service_completed_successfully
@@ -547,7 +558,7 @@ services:
       redis:
         condition: service_healthy
       nacos:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8097/actuator/health/readiness"]
       interval: 5s
@@ -579,6 +590,8 @@ services:
       - "${AGGREGATION_PORT:-8098}:8098"
     environment:
       <<: *app-common-environment
+      JWKS_REMOTE_URL: ${JWKS_REMOTE_URL:-http://apex-auth-service:8081/.well-known/jwks.json}
+      JWKS_REFRESH_INTERVAL_SECONDS: ${JWKS_REFRESH_INTERVAL_SECONDS:-300}
       AGGREGATION_JWT_PUBLIC_KEY_BASE64: ${AGGREGATION_JWT_PUBLIC_KEY_BASE64:-}
       AGGREGATION_JWT_PUBLIC_KEYS_BASE64: ${AGGREGATION_JWT_PUBLIC_KEYS_BASE64:-}
       AGGREGATION_JWT_SECRET: ${AGGREGATION_JWT_SECRET:-}
@@ -593,7 +606,7 @@ services:
       security-key-check:
         condition: service_completed_successfully
       nacos:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8098/actuator/health/readiness"]
       interval: 5s
@@ -606,7 +619,7 @@ services:
       - apex-network
       - observability
 
-  # 任务代理无数据库和注册中心；403 探针只证明 HTTP 安全链存活，不证明上游就绪。
+  # 任务代理无数据库和注册中心；200 健康探针只证明本服务 HTTP 存活，不证明上游 system 就绪。
   apex-job-service:
     build:
       context: .
@@ -625,7 +638,7 @@ services:
       APEX_JOB_SYSTEM_URL: ${APEX_JOB_SYSTEM_URL:-http://apex-system-service:8082}
       SW_AGENT_ENABLED: "false"
     healthcheck:
-      test: ["CMD-SHELL", "wget -S --spider http://127.0.0.1:8095/actuator/health 2>&1 | grep -q 'HTTP/1.1 403'"]
+      test: ["CMD-SHELL", "wget -S --spider http://127.0.0.1:8095/actuator/health 2>&1 | grep -q 'HTTP/1.1 200'"]
       interval: 10s
       timeout: 3s
       retries: 12
@@ -1032,6 +1045,7 @@ services:
       API_PROXY_PASS: ${API_PROXY_PASS:-http://apex-gateway:8080}
       TZ: ${TZ:-Asia/Shanghai}
     ports:
+      # rootless Podman 无法绑定 <1024 端口时用 WEB_PORT=18080 等 >=1024 端口覆盖
       - "${WEB_PORT:-80}:80"
     # 等待网关 readiness 通过后再启动反向代理，避免将流量导向未就绪实例
     depends_on:

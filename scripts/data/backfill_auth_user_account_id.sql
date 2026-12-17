@@ -23,12 +23,15 @@
 -- 关联方案：docs/02-architecture/multi-client-integration-plan.md（4.5 节）
 -- ============================================================
 
+-- 使用方式：mysql -u<user> -p < scripts/data/backfill_auth_user_account_id.sql
+-- （全脚本表名均带库名限定，不依赖当前选中的默认库）
+
 -- ------------------------------------------------------------
 -- 步骤一（主应用库）：导出候选账户清单
 -- ------------------------------------------------------------
 -- 输出 CSV：username, phone, sys_user_id
 SELECT username, phone, id AS sys_user_id
-FROM sys_user
+FROM apex_system.sys_user
 WHERE deleted = 0
   AND username IS NOT NULL AND username <> ''
 ORDER BY id;
@@ -37,11 +40,13 @@ ORDER BY id;
 -- 步骤二（认证中心库）：回填 auth_user.account_id
 -- ------------------------------------------------------------
 
--- 形态 A：两库同实例（apex 为主应用库名，按实际部署调整）
--- 仅 username 精确匹配（最高置信度），且目标 sys_user 未删除
+-- 形态 A：两库同实例（主应用库名按实际部署调整；当前 Podman Compose 默认为 apex_system）
+-- 仅 username 精确匹配（最高置信度），且目标 sys_user 未删除。
+-- MySQL 8/9 下两库默认排序规则可能不同（auth 为 utf8mb4_0900_ai_ci、system 为 utf8mb4_unicode_ci），
+-- 跨库 JOIN 必须显式 COLLATE，否则报 Illegal mix of collations；此处统一按 utf8mb4_unicode_ci 比较。
 UPDATE apex_auth.auth_user au
-JOIN apex.sys_user su
-  ON su.username = au.username
+JOIN apex_system.sys_user su
+  ON su.username COLLATE utf8mb4_unicode_ci = au.username COLLATE utf8mb4_unicode_ci
  AND su.deleted = 0
 SET au.account_id = su.id
 WHERE au.deleted = 0
@@ -69,19 +74,19 @@ WHERE au.deleted = 0
 
 -- 3-1. 已映射数量
 SELECT COUNT(*) AS mapped_count
-FROM auth_user
+FROM apex_auth.auth_user
 WHERE deleted = 0 AND account_id IS NOT NULL;
 
 -- 3-2. 未匹配清单（人工处理：在主应用库补建 sys_user 或修正 username 后重跑步骤二）
 SELECT id, tenant_id, username, phone, status, last_login_at
-FROM auth_user
+FROM apex_auth.auth_user
 WHERE deleted = 0
   AND account_id IS NULL
   AND username IS NOT NULL AND username <> '';
 
 -- 3-3. 冲突核查：同一 sys_user_id 被多个 auth_user 引用（正常应为 0 行）
 SELECT account_id, COUNT(*) AS ref_count
-FROM auth_user
+FROM apex_auth.auth_user
 WHERE deleted = 0 AND account_id IS NOT NULL
 GROUP BY account_id
 HAVING COUNT(*) > 1;

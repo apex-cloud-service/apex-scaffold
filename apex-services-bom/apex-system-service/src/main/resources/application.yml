@@ -53,6 +53,11 @@ apex:
       # D4 服务侧能力二次校验：携带网关 X-Open-Api-Capability 标记头的请求须通过能力订阅复核
       enabled: true
       base-url: ${APEX_SYSTEM_BASE_URL:http://127.0.0.1:8082}
+  jwks:
+    # 共享 JWKS 拉取（统一认证收口 A2）：认证中心 /.well-known/jwks.json；
+    # 空 = 拉取关闭，仅用静态公钥兜底；轮换公钥最迟一个刷新周期内生效。
+    remote-url: ${JWKS_REMOTE_URL:}
+    refresh-interval-seconds: ${JWKS_REFRESH_INTERVAL_SECONDS:300}
   auth-center-permission:
     base-url: ${APEX_AUTH_CENTER_BASE_URL:}
     access-token: ${APEX_AUTH_CENTER_ACCESS_TOKEN:}
@@ -90,6 +95,173 @@ apex:
     # 否则容器重建后产物与生成历史失去对应文件。
     output-root: ${APEX_GENERATOR_OUTPUT_ROOT:/tmp/apex-gen}
 
+# ============================================================
+# 业务自定义配置（apex.*）
+# ============================================================
+  license:
+    enabled: ${APEX_LICENSE_ENABLED:true}
+    file-path: ${APEX_LICENSE_FILE:classpath:license/license-basic.json}
+    public-key-file: ${APEX_LICENSE_PUBLIC_KEY_FILE:classpath:license/public.key}
+  api:
+    response-timeout: ${APEX_RESPONSE_TIMEOUT:30s}
+  sql:
+    slow:
+      enabled: ${APEX_SQL_SLOW_ENABLED:true}
+      threshold-ms: ${APEX_SQL_SLOW_THRESHOLD_MS:1000}
+  database:
+    type: ${APEX_DATABASE_TYPE:mysql}
+  sentinel:
+    nacos:
+      enabled: ${SENTINEL_NACOS_ENABLED:false}
+      # Nacos 服务地址（默认取 NACOS_SERVER_ADDR）；不得自引用本属性，否则 Spring 解析占位符时报循环引用。
+      server-addr: ${SENTINEL_NACOS_SERVER_ADDR:${NACOS_SERVER_ADDR:127.0.0.1:18848}}
+      namespace: ${NACOS_NAMESPACE:}
+      group-id: ${SENTINEL_NACOS_GROUP:SENTINEL_GROUP}
+      flow-data-id: ${SENTINEL_NACOS_FLOW_DATA_ID:apex-sentinel-flow-rules}
+      degrade-data-id: ${SENTINEL_NACOS_DEGRADE_DATA_ID:apex-sentinel-degrade-rules}
+  circuit-breaker:
+    default-config:
+      failure-rate-threshold: 50
+      wait-duration-in-open-state: 60s
+      sliding-window-size: 100
+      minimum-number-of-calls: 10
+      permitted-calls-in-half-open: 5
+    strict:
+      failure-rate-threshold: 30
+      wait-duration-in-open-state: 30s
+      sliding-window-size: 50
+      minimum-number-of-calls: 5
+      permitted-calls-in-half-open: 5
+    lenient:
+      failure-rate-threshold: 80
+      wait-duration-in-open-state: 120s
+      sliding-window-size: 200
+      minimum-number-of-calls: 20
+      permitted-calls-in-half-open: 15
+  ratelimit:
+    local-fallback:
+      enabled: true
+  captcha:
+    enabled: ${APEX_CAPTCHA_ENABLED:true}
+    length: ${APEX_CAPTCHA_LENGTH:4}
+    ttl: ${APEX_CAPTCHA_TTL_SECONDS:120s}
+  gateway:
+    enabled: true
+    request-id-header: X-Request-Id
+    slow-request-threshold: 3000
+    metrics:
+      enabled: true
+      request-counter-enabled: true
+      response-timer-enabled: true
+      error-counter-enabled: true
+  cache:
+    local:
+      max-size: 10000
+      expire-after-write: 300
+      initial-capacity: 500
+    remote:
+      default-ttl: 3600
+      batch-size: 100
+    double-delete:
+      enabled: ${APEX_CACHE_DOUBLE_DELETE_ENABLED:true}
+      delay-millis: ${APEX_CACHE_DOUBLE_DELETE_DELAY_MILLIS:500}
+      retry-times: ${APEX_CACHE_DOUBLE_DELETE_RETRY_TIMES:3}
+  redis:
+    key-prefix: ${APEX_REDIS_KEY_PREFIX:}
+    lock-watchdog-timeout: ${APEX_REDIS_LOCK_WATCHDOG_TIMEOUT:30000}
+    command-timeout: ${APEX_REDIS_COMMAND_TIMEOUT:3000}
+    retry-attempts: ${APEX_REDIS_RETRY_ATTEMPTS:3}
+    retry-interval: ${APEX_REDIS_RETRY_INTERVAL:1500}
+    cleanup-on-startup: ${APEX_REDIS_CLEANUP_ON_STARTUP:true}
+  events:
+    outbox:
+      batch-size: ${OUTBOX_BATCH_SIZE:50}
+      max-attempts: ${OUTBOX_MAX_ATTEMPTS:8}
+      lock-timeout-seconds: ${OUTBOX_LOCK_TIMEOUT_SECONDS:120}
+      parallelism: ${OUTBOX_PARALLELISM:4}
+      retention-enabled: ${OUTBOX_RETENTION_ENABLED:true}
+      retention-delivered-hours: ${OUTBOX_RETENTION_DELIVERED_HOURS:168}
+      retention-dead-days: ${OUTBOX_RETENTION_DEAD_DAYS:30}
+      retention-batch-size: ${OUTBOX_RETENTION_BATCH_SIZE:5000}
+  degrade:
+    snapshot:
+      enabled: true
+      redis-throttle-seconds: 5
+      local-max-entries: 256
+      resources: []
+  security:
+    data-encryption-key: ${APEX_DATA_ENCRYPTION_KEY:}
+    guard:
+      enabled: true
+      ua-check-enabled: true
+    scan-guard:
+      enabled: true
+      block-status: 403
+      block-connect-method: true
+      path-patterns:
+        - /HNAP1
+        - /CFIDE
+        - /.git
+        - /.env
+        - /dana-cached
+        - /success.txt
+        - /confluence
+        - /devicedesc.xml
+        - /SDK
+        - /cgi-bin
+        - /boaform
+        - /GponForm
+        - /autodiscover
+        - /remote
+        - /owa
+        - /ecp
+        - /phpmyadmin
+        - /_ignition
+        - /WEB-INF
+        - /server-status
+        - /server-info
+        - /.aws
+        - /actuator/env
+        - /manager
+        - /host-manager
+    user-rate-limit:
+      enabled: ${APEX_USER_RATE_LIMIT_ENABLED:true}
+    ip-rate-limit:
+      enabled: true
+      default-limit: 120
+      default-window: 60
+      violation-window: 60
+      block-threshold: 30
+      block-duration: 300
+      # 可信反向代理网段（CIDR），逗号分隔；仅直连地址命中这些网段时才采信转发头
+      trusted-proxy-cidrs: ${APEX_TRUSTED_PROXY_CIDRS:}
+    login-protection:
+      enabled: true
+      ip-max-attempts: 20
+      username-max-attempts: 5
+      captcha-after-failures: 3
+      window-size: 600
+    sms-send-limit:
+      max-attempts: 3
+      window-seconds: 300
+    input-validation:
+      enabled: true
+    security-headers:
+      enabled: true
+    anti-replay:
+      enabled: true
+      nonce-ttl-seconds: ${APEX_ANTI_REPLAY_NONCE_TTL:360}
+  mq:
+    consumer:
+      enabled: ${APEX_MQ_CONSUMER_ENABLED:true}
+    dlq:
+      enabled: ${APEX_MQ_DLQ_ENABLED:true}
+    domain-event-enabled: ${APEX_MQ_DOMAIN_EVENT_ENABLED:true}
+    domain-event-topic: ${APEX_MQ_DOMAIN_EVENT_TOPIC:apex-domain-event}
+
+# ============================================================
+# 全文搜索（Meilisearch）
+# ============================================================
 server:
   # 系统服务端口（迁移方案 Phase 6 / §13 微服务拓扑）
   # （差异）单体为 8080，本服务独立端口 8082，经网关统一暴露
@@ -585,172 +757,6 @@ operation-log:
   max-param-length: 2000
   max-result-length: 2000
 
-# ============================================================
-# 业务自定义配置（apex.*）
-# ============================================================
-  license:
-    enabled: ${APEX_LICENSE_ENABLED:true}
-    file-path: ${APEX_LICENSE_FILE:classpath:license/license-basic.json}
-    public-key-file: ${APEX_LICENSE_PUBLIC_KEY_FILE:classpath:license/public.key}
-  api:
-    response-timeout: ${APEX_RESPONSE_TIMEOUT:30s}
-  sql:
-    slow:
-      enabled: ${APEX_SQL_SLOW_ENABLED:true}
-      threshold-ms: ${APEX_SQL_SLOW_THRESHOLD_MS:1000}
-  database:
-    type: ${APEX_DATABASE_TYPE:mysql}
-  sentinel:
-    nacos:
-      enabled: ${SENTINEL_NACOS_ENABLED:false}
-      server-addr: ${apex.sentinel.nacos.server-addr:${NACOS_SERVER_ADDR:127.0.0.1:18848}}
-      namespace: ${NACOS_NAMESPACE:}
-      group-id: ${SENTINEL_NACOS_GROUP:SENTINEL_GROUP}
-      flow-data-id: ${SENTINEL_NACOS_FLOW_DATA_ID:apex-sentinel-flow-rules}
-      degrade-data-id: ${SENTINEL_NACOS_DEGRADE_DATA_ID:apex-sentinel-degrade-rules}
-  circuit-breaker:
-    default-config:
-      failure-rate-threshold: 50
-      wait-duration-in-open-state: 60s
-      sliding-window-size: 100
-      minimum-number-of-calls: 10
-      permitted-calls-in-half-open: 5
-    strict:
-      failure-rate-threshold: 30
-      wait-duration-in-open-state: 30s
-      sliding-window-size: 50
-      minimum-number-of-calls: 5
-      permitted-calls-in-half-open: 5
-    lenient:
-      failure-rate-threshold: 80
-      wait-duration-in-open-state: 120s
-      sliding-window-size: 200
-      minimum-number-of-calls: 20
-      permitted-calls-in-half-open: 15
-  ratelimit:
-    local-fallback:
-      enabled: true
-  captcha:
-    enabled: ${APEX_CAPTCHA_ENABLED:true}
-    length: ${APEX_CAPTCHA_LENGTH:4}
-    ttl: ${APEX_CAPTCHA_TTL_SECONDS:120s}
-  gateway:
-    enabled: true
-    request-id-header: X-Request-Id
-    slow-request-threshold: 3000
-    metrics:
-      enabled: true
-      request-counter-enabled: true
-      response-timer-enabled: true
-      error-counter-enabled: true
-  cache:
-    local:
-      max-size: 10000
-      expire-after-write: 300
-      initial-capacity: 500
-    remote:
-      default-ttl: 3600
-      batch-size: 100
-    double-delete:
-      enabled: ${APEX_CACHE_DOUBLE_DELETE_ENABLED:true}
-      delay-millis: ${APEX_CACHE_DOUBLE_DELETE_DELAY_MILLIS:500}
-      retry-times: ${APEX_CACHE_DOUBLE_DELETE_RETRY_TIMES:3}
-  redis:
-    key-prefix: ${APEX_REDIS_KEY_PREFIX:}
-    lock-watchdog-timeout: ${APEX_REDIS_LOCK_WATCHDOG_TIMEOUT:30000}
-    command-timeout: ${APEX_REDIS_COMMAND_TIMEOUT:3000}
-    retry-attempts: ${APEX_REDIS_RETRY_ATTEMPTS:3}
-    retry-interval: ${APEX_REDIS_RETRY_INTERVAL:1500}
-    cleanup-on-startup: ${APEX_REDIS_CLEANUP_ON_STARTUP:true}
-  events:
-    outbox:
-      batch-size: ${OUTBOX_BATCH_SIZE:50}
-      max-attempts: ${OUTBOX_MAX_ATTEMPTS:8}
-      lock-timeout-seconds: ${OUTBOX_LOCK_TIMEOUT_SECONDS:120}
-      parallelism: ${OUTBOX_PARALLELISM:4}
-      retention-enabled: ${OUTBOX_RETENTION_ENABLED:true}
-      retention-delivered-hours: ${OUTBOX_RETENTION_DELIVERED_HOURS:168}
-      retention-dead-days: ${OUTBOX_RETENTION_DEAD_DAYS:30}
-      retention-batch-size: ${OUTBOX_RETENTION_BATCH_SIZE:5000}
-  degrade:
-    snapshot:
-      enabled: true
-      redis-throttle-seconds: 5
-      local-max-entries: 256
-      resources: []
-  security:
-    data-encryption-key: ${APEX_DATA_ENCRYPTION_KEY:}
-    guard:
-      enabled: true
-      ua-check-enabled: true
-    scan-guard:
-      enabled: true
-      block-status: 403
-      block-connect-method: true
-      path-patterns:
-        - /HNAP1
-        - /CFIDE
-        - /.git
-        - /.env
-        - /dana-cached
-        - /success.txt
-        - /confluence
-        - /devicedesc.xml
-        - /SDK
-        - /cgi-bin
-        - /boaform
-        - /GponForm
-        - /autodiscover
-        - /remote
-        - /owa
-        - /ecp
-        - /phpmyadmin
-        - /_ignition
-        - /WEB-INF
-        - /server-status
-        - /server-info
-        - /.aws
-        - /actuator/env
-        - /manager
-        - /host-manager
-    user-rate-limit:
-      enabled: ${APEX_USER_RATE_LIMIT_ENABLED:true}
-    ip-rate-limit:
-      enabled: true
-      default-limit: 120
-      default-window: 60
-      violation-window: 60
-      block-threshold: 30
-      block-duration: 300
-      # 可信反向代理网段（CIDR），逗号分隔；仅直连地址命中这些网段时才采信转发头
-      trusted-proxy-cidrs: ${APEX_TRUSTED_PROXY_CIDRS:}
-    login-protection:
-      enabled: true
-      ip-max-attempts: 20
-      username-max-attempts: 5
-      captcha-after-failures: 3
-      window-size: 600
-    sms-send-limit:
-      max-attempts: 3
-      window-seconds: 300
-    input-validation:
-      enabled: true
-    security-headers:
-      enabled: true
-    anti-replay:
-      enabled: true
-      nonce-ttl-seconds: ${APEX_ANTI_REPLAY_NONCE_TTL:360}
-  mq:
-    consumer:
-      enabled: ${APEX_MQ_CONSUMER_ENABLED:true}
-    dlq:
-      enabled: ${APEX_MQ_DLQ_ENABLED:true}
-    domain-event-enabled: ${APEX_MQ_DOMAIN_EVENT_ENABLED:true}
-    domain-event-topic: ${APEX_MQ_DOMAIN_EVENT_TOPIC:apex-domain-event}
-
-# ============================================================
-# 全文搜索（Meilisearch）
-# ============================================================
 meilisearch:
   enabled: ${MEILISEARCH_ENABLED:false}
   url: ${MEILISEARCH_URL:http://localhost:7700}

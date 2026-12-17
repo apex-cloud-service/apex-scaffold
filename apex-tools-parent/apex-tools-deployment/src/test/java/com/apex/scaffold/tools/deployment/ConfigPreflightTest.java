@@ -217,6 +217,33 @@ class ConfigPreflightTest {
         assertDoesNotThrow(() -> ComposeConfigValidator.validateCompose(anchor));
     }
 
+    /**
+     * License 路径不得被空串覆盖：环境变量优先级高于 yml 默认值，
+     * 锚点注入空串会让服务进入 License 降级模式。锚点默认值必须是随包基础版路径。
+     *
+     * @throws Exception 读取 Compose 文件失败时抛出
+     */
+    @Test
+    void composeAnchorDoesNotInjectBlankLicensePath() throws Exception {
+        Map<?, ?> services =
+                (Map<?, ?>) ComposeConfigValidator.yaml(Files.readString(ROOT.resolve("podman-compose.yml")))
+                        .get("services");
+        assertFalse(services.isEmpty(), "Compose 应有服务定义");
+        for (Map.Entry<?, ?> entry : services.entrySet()) {
+            Object environment = ((Map<?, ?>) entry.getValue()).get("environment");
+            if (!(environment instanceof Map<?, ?> vars) || !vars.containsKey("APEX_LICENSE_FILE")) {
+                continue;
+            }
+            String path = String.valueOf(vars.get("APEX_LICENSE_FILE"));
+            assertFalse(path.isBlank(), entry.getKey() + " ?? APEX_LICENSE_FILE 不得为空串");
+            assertFalse(path.equals("$" + "{APEX_LICENSE_FILE:-}"), entry.getKey() + " ?? APEX_LICENSE_FILE 不得无默认值");
+            assertTrue(
+                    path.startsWith("classpath:license/")
+                            || path.startsWith("$" + "{APEX_LICENSE_FILE:-classpath:license/"),
+                    entry.getKey() + " ?? APEX_LICENSE_FILE 默认路径应回退随包基础版，实际: " + path);
+        }
+    }
+
     @Test
     void operationsEntrypointUsesJavaArtifact() throws Exception {
         Path launcher = ROOT.resolve("scripts/utils/local-deployment.sh");
