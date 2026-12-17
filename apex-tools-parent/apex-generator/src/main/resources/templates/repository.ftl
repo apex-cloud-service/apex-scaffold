@@ -1,5 +1,6 @@
 package ${domainPackage}.repository;
 
+import com.apex.scaffold.common.dto.PageResponse;
 import ${domainPackage}.model.entity.${entityName}Entity;
 import java.util.List;
 import reactor.core.publisher.Mono;
@@ -29,6 +30,15 @@ public interface ${entityName}Repository {
      * @return ${tableComment}实体列表
      */
     Mono<List<${entityName}Entity>> findAll();
+
+    /**
+     * 分页查询${tableComment}。
+     *
+     * @param pageNum 页码，从 1 开始
+     * @param pageSize 每页大小
+     * @return 分页结果（list / total）
+     */
+    Mono<PageResponse<${entityName}Entity>> page(int pageNum, int pageSize);
 
     /**
      * 新增${tableComment}。

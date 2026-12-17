@@ -5,8 +5,10 @@ import ${domainPackage}.repository.${entityName}Repository;
 import ${infraPackage}.persistence.converter.${entityName}PoConverter;
 import ${infraPackage}.persistence.mapper.${entityName}Mapper;
 import ${infraPackage}.persistence.po.${entityName}PO;
-import ${infraPackage}.persistence.util.ConditionUtil;
+import com.apex.scaffold.common.dto.PageResponse;
+import com.apex.scaffold.common.persistence.util.ConditionUtil;
 import com.apex.scaffold.common.scheduler.BlockingIoSchedulers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -62,6 +64,30 @@ public class ${entityName}RepositoryImpl implements ${entityName}Repository {
                         ConditionUtil.lambda(${entityName}PO.class).orderByDesc(${entityName}PO::getCreateTime)))
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .map(${entityVar}PoConverter::toEntityList);
+    }
+
+    /**
+     * 分页查询${tableComment}。
+     *
+     * @param pageNum 页码，从 1 开始
+     * @param pageSize 每页大小
+     * @return 分页结果
+     */
+    @Override
+    public Mono<PageResponse<${entityName}Entity>> page(int pageNum, int pageSize) {
+        return Mono.fromCallable(() -> {
+                    Page<${entityName}PO> page = new Page<>(pageNum, pageSize);
+                    ${entityVar}Mapper.selectPage(
+                            page,
+                            ConditionUtil.lambda(${entityName}PO.class)
+                                    .orderByDesc(${entityName}PO::getCreateTime));
+                    return PageResponse.of(
+                            ${entityVar}PoConverter.toEntityList(page.getRecords()),
+                            page.getTotal(),
+                            pageNum,
+                            pageSize);
+                })
+                .subscribeOn(BlockingIoSchedulers.jdbc());
     }
 
     /**

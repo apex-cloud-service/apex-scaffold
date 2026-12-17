@@ -61,6 +61,14 @@ public class TableDefinition {
      */
     private String tableComment = "";
 
+    /**
+     * 生成代码的根包前缀。
+     *
+     * <p>默认 {@code com.apex.scaffold}（对应 apex-system 的根包布局）；
+     * 生成到其他业务库时传该库的包前缀，例如 {@code com.apex.scaffold.auth}。</p>
+     */
+    private String basePackage = "com.apex.scaffold";
+
     private boolean tenantAware;
 
     private StateMachineDefinition stateMachine;

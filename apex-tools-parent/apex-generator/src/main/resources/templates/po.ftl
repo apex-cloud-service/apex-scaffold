@@ -2,10 +2,14 @@ package ${infraPackage}.persistence.po;
 
 <#if tenantAware>import com.baomidou.mybatisplus.annotation.TableField;</#if>
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.apex.scaffold.common.persistence.po.BasePO;
 <#if hasBigDecimal>import java.math.BigDecimal;</#if>
 <#if hasLocalDateTime>import java.time.LocalDateTime;</#if>
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 /**
  * ${tableComment}持久化对象。
@@ -17,14 +21,12 @@ import lombok.EqualsAndHashCode;
  * @since 1.0.0
  */
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
 @EqualsAndHashCode(callSuper = true)
 @TableName("${tableName}")
 public class ${entityName}PO extends BasePO {
-
-    /**
-     * 构造${tableComment}持久化对象。
-     */
-    public ${entityName}PO() {}
 
 <#if tenantAware>
     @TableField("tenant_id")

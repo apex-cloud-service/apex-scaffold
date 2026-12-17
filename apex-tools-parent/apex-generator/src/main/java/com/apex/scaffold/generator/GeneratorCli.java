@@ -46,15 +46,17 @@ public final class GeneratorCli {
         String outputDir = "./generated";
         String frontendDir;
         int migrationVersion = 2;
+        boolean write;
     }
 
     /**
      * 命令行入口。
      *
      * <p>参数通过 {@link Map} 分发表按选项名定位，{@link #parseArgs(String[])} 完成收集
-     * 后交给 {@link #run(Args)} 执行生成。</p>
+     * 后交给 {@link #run(Args)} 执行生成。默认 dry-run（只渲染不写文件），
+     * 显式传 {@code --write} 才落盘。</p>
      *
-     * @param args 命令行参数（{@code -i} / {@code -o} / {@code -v} / {@code -f}）
+     * @param args 命令行参数（{@code -i} / {@code -o} / {@code -v} / {@code -f} / {@code --write} / {@code --dry-run}）
      */
     public static void main(String[] args) {
         Args parsed = parseArgs(args);
@@ -73,8 +75,9 @@ public final class GeneratorCli {
     /**
      * 解析命令行参数为 {@link Args} 容器。
      *
-     * <p>{@code -i/-o/-v/-f} 各选项按名称分派到对应的赋值 Lambda；未知参数或缺少
-     * 选项值时打印用法并以退出码 2 结束进程。</p>
+     * <p>{@code -i/-o/-v/-f} 按名称分派到对应的赋值 Lambda，{@code --write} 开启落盘、
+     * {@code --dry-run} 显式声明不落盘（缺省即不落盘）；未知参数或缺少选项值时打印用法
+     * 并以退出码 2 结束进程。</p>
      *
      * @param args 命令行参数
      * @return 解析后的参数容器；用例未提供 {@code -i} 时其 {@code inputFile} 为 {@code null}
@@ -86,9 +89,15 @@ public final class GeneratorCli {
         dispatcher.put("-o", value -> parsed.outputDir = value);
         dispatcher.put("-f", value -> parsed.frontendDir = value);
         dispatcher.put("-v", value -> parsed.migrationVersion = Integer.parseInt(value));
+        dispatcher.put("--write", value -> parsed.write = true);
+        dispatcher.put("--dry-run", value -> parsed.write = false);
 
         for (int i = 0; i < args.length; i++) {
             String argument = args[i];
+            if ("--write".equals(argument) || "--dry-run".equals(argument)) {
+                dispatcher.get(argument).accept(null);
+                continue;
+            }
             Consumer<String> setter = dispatcher.get(argument);
             if (setter != null) {
                 if (i + 1 >= args.length) {
@@ -123,17 +132,18 @@ public final class GeneratorCli {
 
         CodeGenerator generator = new CodeGenerator();
         Path outputRoot = Paths.get(parsed.outputDir).toAbsolutePath().normalize();
-        var files = generator.generate(definition, outputRoot, parsed.migrationVersion);
+        var files = generator.generate(definition, outputRoot, parsed.migrationVersion, parsed.write);
 
-        System.out.println("=== 后端代码生成完成，共 " + files.size() + " 个文件 ===");
+        String mode = parsed.write ? "" : "（dry-run：未写文件）";
+        System.out.println("=== 后端代码生成" + mode + "，共 " + files.size() + " 个文件 ===");
         files.forEach(file -> System.out.println("  " + file));
         System.out.println("输出目录: " + outputRoot);
 
         // 可选：同时生成 Vue3 管理前端页面
         if (parsed.frontendDir != null && !parsed.frontendDir.isBlank()) {
             Path frontendRoot = Paths.get(parsed.frontendDir).toAbsolutePath().normalize();
-            var frontendFiles = generator.generateFrontend(definition, frontendRoot);
-            System.out.println("=== 前端代码生成完成，共 " + frontendFiles.size() + " 个文件 ===");
+            var frontendFiles = generator.generateFrontend(definition, frontendRoot, parsed.write);
+            System.out.println("=== 前端代码生成" + mode + "，共 " + frontendFiles.size() + " 个文件 ===");
             frontendFiles.forEach(file -> System.out.println("  " + file));
             System.out.println("前端输出目录: " + frontendRoot);
         }
@@ -164,6 +174,6 @@ public final class GeneratorCli {
      */
     private static void printUsage() {
         System.out.println(
-                "用法: GeneratorCli -i <definition.json> [-o <outputDir>] [-v <migrationVersion>] [-f <frontendDir>]");
+                "用法: GeneratorCli -i <definition.json> [-o <outputDir>] [-v <migrationVersion>] [-f <frontendDir>] [--write|--dry-run]");
     }
 }

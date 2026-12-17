@@ -1,5 +1,6 @@
 package ${appPackage}.service;
 
+import com.apex.scaffold.common.dto.PageResponse;
 import ${appPackage}.dto.${module}.${entityName}DTO;
 import ${appPackage}.dto.${module}.${entityName}Request;
 import ${domainPackage}.model.entity.${entityName}Entity;
@@ -45,6 +46,21 @@ public class ${entityName}Service {
      */
     public Mono<List<${entityName}DTO>> list() {
         return ${entityVar}Repository.findAll().map(entities -> entities.stream().map(this::toDTO).toList());
+    }
+
+    /**
+     * 分页查询${tableComment}。
+     *
+     * @param pageNum 页码，从 1 开始
+     * @param pageSize 每页大小
+     * @return 分页结果（list 为 DTO，total 为总数）
+     */
+    public Mono<PageResponse<${entityName}DTO>> page(int pageNum, int pageSize) {
+        return ${entityVar}Repository.page(pageNum, pageSize).map(page -> PageResponse.of(
+                page.getList().stream().map(this::toDTO).toList(),
+                page.getTotal(),
+                pageNum,
+                pageSize));
     }
 
     /**

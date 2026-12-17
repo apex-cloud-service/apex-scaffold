@@ -100,6 +100,27 @@ class ${entityName}ServiceTest {
     }
 
     /**
+     * 测试分页查询${tableComment}成功。
+     */
+    @Test
+    @DisplayName("page - 分页查询${tableComment}")
+    void page_Success() {
+        com.apex.scaffold.common.dto.PageResponse<${entityName}Entity> page =
+                com.apex.scaffold.common.dto.PageResponse.of(List.of(entity), 1L, 1, 20);
+        when(${entityVar}Repository.page(1, 20)).thenReturn(Mono.just(page));
+
+        ${entityVar}Service
+                .page(1, 20)
+                .as(StepVerifier::create)
+                .assertNext(result -> {
+                    assertThat(result.getTotal()).isEqualTo(1L);
+                    assertThat(result.getList()).hasSize(1);
+                    assertThat(result.getList().get(0)).isInstanceOf(${entityName}DTO.class);
+                })
+                .verifyComplete();
+    }
+
+    /**
      * 测试删除${tableComment}成功。
      */
     @Test

@@ -21,8 +21,9 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <p>基于 FreeMarker 模板，按 {@link TableDefinition} 生成一套完整的
  * 通用 CRUD 代码：领域实体与仓储、持久化对象与 Mapper/转换器/仓储实现、
- * 应用服务与 DTO、接口层函数式 Handler，以及路由注册片段、数据库迁移
- * 片段与单元测试骨架。生成的代码遵循项目既有 Javadoc / Lombok / DDD 规范。</p>
+ * 应用服务与 DTO、接口层函数式 Handler、可直接落位的 Router 配置类、
+ * MySQL/PostgreSQL 双库 Flyway 迁移文件与单元测试骨架。生成的代码遵循项目既有
+ * Javadoc / Lombok / DDD 规范。</p>
  *
  * <h2>设计说明</h2>
  * <ul>
@@ -35,7 +36,7 @@ import lombok.extern.slf4j.Slf4j;
  *   <li>{@code application/dto/{module}/{Entity}Request.java} / {@code {Entity}DTO.java}</li>
  *   <li>{@code application/service/{Entity}Service.java}</li>
  *   <li>{@code interfaces/handler/{module}/{Entity}Handler.java}</li>
- *   <li>路由注册片段、迁移 SQL 片段、Service 单元测试骨架</li>
+ *   <li>可直接落位的 Router 配置类、MySQL/PostgreSQL 迁移 SQL 文件、Service 单元测试骨架</li>
  * </ul>
  *
  * @author Apex Team
@@ -85,14 +86,32 @@ public class CodeGenerator {
      * @throws IOException 当模板渲染或文件写入失败时抛出
      */
     public List<String> generate(TableDefinition definition, Path outputRoot, int migrationVersion) throws IOException {
+        return generate(definition, outputRoot, migrationVersion, true);
+    }
+
+    /**
+     * 依据表定义生成全套代码，可选择仅渲染不落盘（dry-run）。
+     *
+     * @param definition 表结构定义
+     * @param outputRoot 输出根目录（包结构在此目录下创建）
+     * @param migrationVersion 迁移脚本版本号（如 3）
+     * @param write true 落盘；false 仅渲染校验模板（dry-run）
+     * @return 生成的文件相对路径列表
+     * @throws IOException 当模板渲染或文件写入失败时抛出
+     */
+    public List<String> generate(TableDefinition definition, Path outputRoot, int migrationVersion, boolean write)
+            throws IOException {
         Map<String, Object> model = buildModel(definition, migrationVersion);
         List<GeneratedFile> files = collectFiles(definition, model);
 
         for (GeneratedFile file : files) {
             Path target = outputRoot.resolve(file.path()).normalize();
-            Files.createDirectories(target.getParent());
-            Files.writeString(target, render(file.template(), model), StandardCharsets.UTF_8);
-            log.info("生成: {}", file.path());
+            String content = render(file.template(), model);
+            if (write) {
+                Files.createDirectories(target.getParent());
+                Files.writeString(target, content, StandardCharsets.UTF_8);
+                log.info("生成: {}", file.path());
+            }
         }
         return files.stream().map(GeneratedFile::path).toList();
     }
@@ -100,14 +119,14 @@ public class CodeGenerator {
     /**
      * 依据表定义生成配套 Vue3 管理前端代码（前后端分离工程 apex-admin-web）。
      *
-     * <p>输出与 {@code apex-admin-web} 工程目录结构一致的页面，可直接消费：
+     * <p>输出与 {@code apex-admin-web} 工程目录结构一致的 schema 化页面：
      * <ul>
      *   <li>{@code src/api/{module}/{entityVar}.ts} - 类型化 API 封装（Result 解包）</li>
-     *   <li>{@code src/views/{module}/{entityVar}/index.vue} - 列表页（搜索 + 表格 + 分页）</li>
-     *   <li>{@code src/views/{module}/{entityVar}/form.vue} - 新增/编辑表单</li>
-     *   <li>{@code generated/{entityName}RouteFragment.txt} - 动态路由注册说明（VIEW_REGISTRY + 菜单）</li>
+     *   <li>{@code src/views/{module}/{entityVar}/schema.ts} - PageSchema 声明（列/搜索/表单/API）</li>
+     *   <li>{@code src/views/{module}/{entityVar}/index.vue} - 3 行 ProPage 装配页</li>
+     *   <li>{@code generated/{entityName}Registration.txt} - VIEW_REGISTRY + 权限码 + 菜单登记片段</li>
      * </ul>
-     * 代码风格与 apex-admin-web 的现有页面（如 system/user）保持一致。</p>
+     * 页面不再产出内联模板样板，与 {@code ProPage} schema 路线一致。</p>
      *
      * @param definition 表结构定义
      * @param outputRoot 前端工程根目录（含 src/）
@@ -115,6 +134,20 @@ public class CodeGenerator {
      * @throws IOException 当模板渲染或文件写入失败时抛出
      */
     public List<String> generateFrontend(TableDefinition definition, Path outputRoot) throws IOException {
+        return generateFrontend(definition, outputRoot, true);
+    }
+
+    /**
+     * 依据表定义生成配套 Vue3 管理前端代码，可选择仅渲染不落盘（dry-run）。
+     *
+     * @param definition 表结构定义
+     * @param outputRoot 前端工程根目录（含 src/）
+     * @param write true 落盘；false 仅渲染校验模板（dry-run）
+     * @return 生成的文件相对路径列表
+     * @throws IOException 当模板渲染或文件写入失败时抛出
+     */
+    public List<String> generateFrontend(TableDefinition definition, Path outputRoot, boolean write)
+            throws IOException {
         Map<String, Object> model = buildModel(definition, 0);
         String entity = definition.getEntityName();
         String module = definition.getModule();
@@ -122,15 +155,18 @@ public class CodeGenerator {
 
         List<GeneratedFile> files = new ArrayList<>();
         files.add(new GeneratedFile("frontendApi.ftl", "src/api/" + module + "/" + var + ".ts"));
-        files.add(new GeneratedFile("frontendList.ftl", "src/views/" + module + "/" + var + "/index.vue"));
-        files.add(new GeneratedFile("frontendForm.ftl", "src/views/" + module + "/" + var + "/form.vue"));
-        files.add(new GeneratedFile("frontendRouteFragment.ftl", "generated/" + entity + "RouteFragment.txt"));
+        files.add(new GeneratedFile("frontendSchema.ftl", "src/views/" + module + "/" + var + "/schema.ts"));
+        files.add(new GeneratedFile("frontendIndex.ftl", "src/views/" + module + "/" + var + "/index.vue"));
+        files.add(new GeneratedFile("frontendRegistration.ftl", "generated/" + entity + "Registration.txt"));
 
         for (GeneratedFile file : files) {
             Path target = outputRoot.resolve(file.path()).normalize();
-            Files.createDirectories(target.getParent());
-            Files.writeString(target, render(file.template(), model), StandardCharsets.UTF_8);
-            log.info("生成前端: {}", file.path());
+            String content = render(file.template(), model);
+            if (write) {
+                Files.createDirectories(target.getParent());
+                Files.writeString(target, content, StandardCharsets.UTF_8);
+                log.info("生成前端: {}", file.path());
+            }
         }
         return files.stream().map(GeneratedFile::path).toList();
     }
@@ -183,6 +219,20 @@ public class CodeGenerator {
     }
 
     /**
+     * 解析目标业务库的根包前缀（默认 {@code com.apex.scaffold}）。
+     *
+     * @param definition 表结构定义
+     * @return 根包前缀（去除尾部点号）
+     */
+    private static String resolveBasePackage(TableDefinition definition) {
+        String pkg = definition.getBasePackage();
+        if (pkg == null || pkg.isBlank()) {
+            return BASE_PACKAGE;
+        }
+        return pkg.trim().replaceAll("\\.+$", "");
+    }
+
+    /**
      * 数据库方言概要（驱动、URL 前缀、校验查询、迁移目录）。
      *
      * @param dbType 规范化后的数据库类型
@@ -232,11 +282,12 @@ public class CodeGenerator {
         model.put("tableName", definition.getTableName());
         model.put("tableComment", definition.getTableComment());
         model.put("tenantAware", definition.isTenantAware());
-        model.put("basePackage", BASE_PACKAGE);
-        model.put("domainPackage", BASE_PACKAGE + ".domain");
-        model.put("infraPackage", BASE_PACKAGE + ".infrastructure");
-        model.put("appPackage", BASE_PACKAGE + ".application");
-        model.put("ifacePackage", BASE_PACKAGE + ".interfaces");
+        String basePackage = resolveBasePackage(definition);
+        model.put("basePackage", basePackage);
+        model.put("domainPackage", basePackage + ".domain");
+        model.put("infraPackage", basePackage + ".infrastructure");
+        model.put("appPackage", basePackage + ".application");
+        model.put("ifacePackage", basePackage + ".interfaces");
         model.put("author", AUTHOR);
         model.put("migrationVersion", migrationVersion);
 
@@ -251,16 +302,10 @@ public class CodeGenerator {
         List<Map<String, Object>> formFields = new ArrayList<>();
         boolean hasBigDecimal = false;
         boolean hasLocalDateTime = false;
+        boolean hasRequiredString = false;
+        boolean hasRequiredNonString = false;
         for (FieldDefinition field : definition.getFields()) {
-            Map<String, Object> item = new HashMap<>(16);
-            item.put("name", field.getName());
-            item.put("type", field.simpleType());
-            item.put("comment", field.getComment());
-            item.put("required", field.isRequired());
-            item.put("columnName", field.columnName());
-            item.put("sqlType", field.sqlType());
-            // 前端 TypeScript 类型映射（供 Vue3 页面模板消费）
-            item.put("tsType", toTsType(field.simpleType()));
+            Map<String, Object> item = toFieldModel(field);
             fields.add(item);
             boolean managedStateField = stateMachineEnabled && stateField.equals(field.getName());
             if (!managedStateField) {
@@ -273,6 +318,10 @@ public class CodeGenerator {
             }
             hasBigDecimal |= "BigDecimal".equals(field.simpleType());
             hasLocalDateTime |= "LocalDateTime".equals(field.simpleType());
+            if (field.isRequired()) {
+                hasRequiredString |= "String".equals(field.simpleType());
+                hasRequiredNonString |= !"String".equals(field.simpleType());
+            }
         }
         model.put("fields", fields);
         model.put("createFields", createFields);
@@ -285,7 +334,33 @@ public class CodeGenerator {
         model.put("invalidState", stateMachineEnabled ? invalidState(stateMachine) : null);
         model.put("hasBigDecimal", hasBigDecimal);
         model.put("hasLocalDateTime", hasLocalDateTime);
+        model.put("hasRequiredString", hasRequiredString);
+        model.put("hasRequiredNonString", hasRequiredNonString);
         return model;
+    }
+
+    /**
+     * 单个字段的模板模型（名称/类型/列名/方言类型/TS 类型/控件标志）。
+     *
+     * @param field 字段定义
+     * @return 模板数据项
+     */
+    private Map<String, Object> toFieldModel(FieldDefinition field) {
+        Map<String, Object> item = new HashMap<>(16);
+        String simpleType = field.simpleType();
+        item.put("name", field.getName());
+        item.put("type", simpleType);
+        item.put("comment", field.getComment());
+        item.put("required", field.isRequired());
+        item.put("columnName", field.columnName());
+        item.put("sqlType", field.sqlType());
+        item.put("pgType", toPgType(simpleType));
+        item.put("tsType", toTsType(simpleType));
+        item.put("stringType", "String".equals(simpleType));
+        item.put(
+                "dateType",
+                "LocalDateTime".equals(simpleType) || "LocalDate".equals(simpleType) || "Date".equals(simpleType));
+        return item;
     }
 
     private static void validateStateMachine(TableDefinition definition, StateMachineDefinition stateMachine) {
@@ -374,6 +449,24 @@ public class CodeGenerator {
     }
 
     /**
+     * Java 字段类型 → PostgreSQL 列类型映射（与 MySQL sqlType 对齐，按方言转换）。
+     *
+     * @param javaType Java 类型全名
+     * @return PostgreSQL 列类型
+     */
+    private static String toPgType(String javaType) {
+        return switch (javaType) {
+            case "Long" -> "BIGINT";
+            case "Integer" -> "INT";
+            case "BigDecimal" -> "DECIMAL(18,2)";
+            case "LocalDateTime" -> "TIMESTAMP";
+            case "Boolean" -> "SMALLINT";
+            case "Double" -> "DOUBLE PRECISION";
+            default -> "VARCHAR(255)";
+        };
+    }
+
+    /**
      * 收集全部待生成文件（模板名 → 输出路径）。
      *
      * @param definition 表结构定义
@@ -383,7 +476,8 @@ public class CodeGenerator {
     private List<GeneratedFile> collectFiles(TableDefinition definition, Map<String, Object> model) {
         String entity = definition.getEntityName();
         String module = definition.getModule();
-        String pkgPath = BASE_PACKAGE.replace('.', '/');
+        String pkgPath = resolveBasePackage(definition).replace('.', '/');
+        String migrationVersion = String.valueOf(model.get("migrationVersion"));
 
         List<GeneratedFile> files = new ArrayList<>();
         files.add(new GeneratedFile("entity.ftl", pkgPath + "/domain/model/entity/" + entity + "Entity.java"));
@@ -403,10 +497,13 @@ public class CodeGenerator {
         files.add(new GeneratedFile("service.ftl", pkgPath + "/application/service/" + entity + "Service.java"));
         files.add(new GeneratedFile(
                 "handler.ftl", pkgPath + "/interfaces/handler/" + module + "/" + entity + "Handler.java"));
-        files.add(new GeneratedFile("routerFragment.ftl", "generated/" + entity + "RouterFragment.txt"));
+        files.add(new GeneratedFile("router.ftl", pkgPath + "/interfaces/router/" + entity + "Router.java"));
         files.add(new GeneratedFile(
-                "migrationFragment.ftl",
-                "generated/V" + model.get("migrationVersion") + "__create_" + definition.getTableName() + ".sql"));
+                "migrationMysql.ftl",
+                "db/migration/mysql/V" + migrationVersion + "__create_" + definition.getTableName() + ".sql"));
+        files.add(new GeneratedFile(
+                "migrationPostgresql.ftl",
+                "db/migration/postgresql/V" + migrationVersion + "__create_" + definition.getTableName() + ".sql"));
         files.add(new GeneratedFile("serviceTest.ftl", "generated/" + entity + "ServiceTest.java"));
         return files;
     }

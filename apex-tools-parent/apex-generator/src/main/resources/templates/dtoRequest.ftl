@@ -3,9 +3,8 @@ package ${appPackage}.dto.${module};
 import io.swagger.v3.oas.annotations.media.Schema;
 <#if hasLocalDateTime>import java.time.LocalDateTime;</#if>
 <#if hasBigDecimal>import java.math.BigDecimal;</#if>
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+<#if hasRequiredString>import jakarta.validation.constraints.NotBlank;</#if>
+<#if hasRequiredNonString>import jakarta.validation.constraints.NotNull;</#if>
 import lombok.Data;
 
 /**
@@ -32,7 +31,11 @@ public class ${entityName}Request {
      */
     @Schema(description = "${field.comment}")
 <#if field.required>
+<#if field.stringType>
     @NotBlank(message = "{param.not_null}")
+<#else>
+    @NotNull(message = "{param.not_null}")
+</#if>
 </#if>
     private ${field.type} ${field.name};
 

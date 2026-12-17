@@ -1,6 +1,7 @@
 package ${appPackage}.dto.${module};
 
 import io.swagger.v3.oas.annotations.media.Schema;
+<#if hasBigDecimal>import java.math.BigDecimal;</#if>
 import java.time.LocalDateTime;
 import lombok.Data;
 

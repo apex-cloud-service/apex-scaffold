@@ -1,8 +1,10 @@
 package ${domainPackage}.model.entity;
 
+<#if basePackage != "com.apex.scaffold">import com.apex.scaffold.domain.model.entity.BaseEntity;
+</#if>
 <#if stateMachineEnabled>import com.apex.scaffold.common.state.StateTransitionMachine;</#if>
-import java.time.LocalDateTime;
-import java.math.BigDecimal;
+<#if hasLocalDateTime>import java.time.LocalDateTime;</#if>
+<#if hasBigDecimal>import java.math.BigDecimal;</#if>
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;

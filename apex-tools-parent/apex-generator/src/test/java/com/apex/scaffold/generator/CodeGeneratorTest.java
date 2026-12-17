@@ -64,7 +64,7 @@ class CodeGeneratorTest {
         CodeGenerator generator = new CodeGenerator();
         List<String> files = generator.generate(definition, tempDir, 3);
 
-        assertThat(files).hasSize(13);
+        assertThat(files).hasSize(14);
         assertThat(files)
                 .contains(
                         "com/apex/scaffold/domain/model/entity/ProductEntity.java",
@@ -76,7 +76,10 @@ class CodeGeneratorTest {
                         "com/apex/scaffold/application/dto/demo/ProductRequest.java",
                         "com/apex/scaffold/application/dto/demo/ProductDTO.java",
                         "com/apex/scaffold/application/service/ProductService.java",
-                        "com/apex/scaffold/interfaces/handler/demo/ProductHandler.java");
+                        "com/apex/scaffold/interfaces/handler/demo/ProductHandler.java",
+                        "com/apex/scaffold/interfaces/router/ProductRouter.java",
+                        "db/migration/mysql/V3__create_biz_product.sql",
+                        "db/migration/postgresql/V3__create_biz_product.sql");
     }
 
     /**
@@ -121,12 +124,19 @@ class CodeGeneratorTest {
         CodeGenerator generator = new CodeGenerator();
         generator.generate(definition, tempDir, 3);
 
-        String migration = Files.readString(tempDir.resolve("generated/V3__create_biz_product.sql"));
+        String migration = Files.readString(tempDir.resolve("db/migration/mysql/V3__create_biz_product.sql"));
         assertThat(migration)
                 .contains("CREATE TABLE IF NOT EXISTS `biz_product`")
                 .contains("`product_name` VARCHAR(255)")
                 .contains("`price` DECIMAL(18,2)")
                 .contains("V3: 创建 商品表");
+
+        String pgMigration = Files.readString(tempDir.resolve("db/migration/postgresql/V3__create_biz_product.sql"));
+        assertThat(pgMigration)
+                .contains("CREATE TABLE IF NOT EXISTS biz_product")
+                .contains("product_name VARCHAR(255)")
+                .contains("price DECIMAL(18,2)")
+                .contains("COMMENT ON TABLE biz_product IS '商品'");
     }
 
     @Test
@@ -149,7 +159,7 @@ class CodeGeneratorTest {
 
         String entity = Files.readString(tempDir.resolve("com/apex/scaffold/domain/model/entity/OrderEntity.java"));
         String po = Files.readString(tempDir.resolve("com/apex/scaffold/infrastructure/persistence/po/OrderPO.java"));
-        String migration = Files.readString(tempDir.resolve("generated/V8__create_biz_order.sql"));
+        String migration = Files.readString(tempDir.resolve("db/migration/mysql/V8__create_biz_order.sql"));
 
         assertThat(entity)
                 .contains("import lombok.Setter;")
@@ -191,7 +201,7 @@ class CodeGeneratorTest {
         String service = Files.readString(tempDir.resolve("com/apex/scaffold/application/service/OrderService.java"));
         String test = Files.readString(tempDir.resolve("generated/OrderServiceTest.java"));
 
-        assertThat(files).hasSize(13);
+        assertThat(files).hasSize(14);
         assertThat(entity)
                 .contains("StateTransitionMachine<String>")
                 .contains(".allow(\"PENDING\", \"PROCESSING\")")
@@ -299,7 +309,7 @@ class CodeGeneratorTest {
 
         String entity = Files.readString(tempDir.resolve("com/apex/scaffold/domain/model/entity/ProductEntity.java"));
         String po = Files.readString(tempDir.resolve("com/apex/scaffold/infrastructure/persistence/po/ProductPO.java"));
-        String migration = Files.readString(tempDir.resolve("generated/V3__create_biz_product.sql"));
+        String migration = Files.readString(tempDir.resolve("db/migration/mysql/V3__create_biz_product.sql"));
 
         assertThat(entity).doesNotContain("tenantId");
         assertThat(po).doesNotContain("tenantId", "tenant_id");
@@ -310,16 +320,85 @@ class CodeGeneratorTest {
      * 测试路由片段渲染正确性。
      */
     @Test
-    @DisplayName("router - 路由片段包含路径与权限点")
-    void router_RendersPathAndPermission() throws Exception {
+    @DisplayName("router - 生成可直接落位的 ProductRouter.java")
+    void router_RendersRealRouterClass() throws Exception {
         CodeGenerator generator = new CodeGenerator();
         generator.generate(definition, tempDir, 3);
 
-        String router = Files.readString(tempDir.resolve("generated/ProductRouterFragment.txt"));
+        String router = Files.readString(tempDir.resolve("com/apex/scaffold/interfaces/router/ProductRouter.java"));
         assertThat(router)
+                .contains("package com.apex.scaffold.interfaces.router;")
+                .contains("public class ProductRouter")
+                .contains("import com.apex.scaffold.interfaces.handler.demo.ProductHandler;")
                 .contains("/admin-api/v1/demo/products")
-                .contains("demo:product:*")
+                .contains("handler::list")
+                .contains(".GET(\"/page\", handler::page)")
+                .contains("handler::create")
+                .contains("path = \"/admin-api/v1/demo/products/page\"")
+                .contains("beanMethod = \"page\"")
+                .contains("@Configuration")
+                .contains("@Bean")
                 .contains("adminProductRoutes");
+    }
+
+    @Test
+    @DisplayName("handler - 独立实现不依赖 system BaseHandler")
+    void handler_IsSelfContained() throws Exception {
+        CodeGenerator generator = new CodeGenerator();
+        generator.generate(definition, tempDir, 3);
+
+        String handler =
+                Files.readString(tempDir.resolve("com/apex/scaffold/interfaces/handler/demo/ProductHandler.java"));
+        assertThat(handler)
+                .contains("public class ProductHandler {")
+                .doesNotContain("BaseHandler")
+                .contains("parseBody(ServerRequest request, Class<T> bodyClass)")
+                .contains("requirePositiveId(ServerRequest request)")
+                .contains("@RequirePermission(\"demo:product:list\")")
+                .contains("@RequirePermission(\"demo:product:add\")")
+                .contains("public Mono<ServerResponse> page(ServerRequest request)")
+                .contains("queryInt(request, \"pageNum\", 1)");
+    }
+
+    @Test
+    @DisplayName("basePackage - 指定业务库包前缀时生成到该包并补 BaseEntity import")
+    void basePackage_GeneratesIntoBusinessLibraryPackage() throws Exception {
+        TableDefinition authDefinition = new TableDefinition();
+        authDefinition.setModule("role");
+        authDefinition.setEntityName("Role");
+        authDefinition.setTableName("auth_role");
+        authDefinition.setTableComment("角色");
+        authDefinition.setBasePackage("com.apex.scaffold.auth");
+        FieldDefinition roleName = new FieldDefinition();
+        roleName.setName("roleName");
+        roleName.setType("String");
+        roleName.setComment("角色名");
+        roleName.setRequired(true);
+        authDefinition.getFields().add(roleName);
+
+        new CodeGenerator().generate(authDefinition, tempDir, 20);
+
+        String entity = Files.readString(tempDir.resolve("com/apex/scaffold/auth/domain/model/entity/RoleEntity.java"));
+        String handler =
+                Files.readString(tempDir.resolve("com/apex/scaffold/auth/interfaces/handler/role/RoleHandler.java"));
+        String router = Files.readString(tempDir.resolve("com/apex/scaffold/auth/interfaces/router/RoleRouter.java"));
+        assertThat(entity)
+                .contains("package com.apex.scaffold.auth.domain.model.entity;")
+                .contains("import com.apex.scaffold.domain.model.entity.BaseEntity;");
+        assertThat(handler).contains("package com.apex.scaffold.auth.interfaces.handler.role;");
+        assertThat(router).contains("package com.apex.scaffold.auth.interfaces.router;");
+    }
+
+    @Test
+    @DisplayName("dry-run - write=false 时不落盘任何文件")
+    void dryRun_DoesNotWriteFiles() throws Exception {
+        CodeGenerator generator = new CodeGenerator();
+        List<String> files = generator.generate(definition, tempDir, 3, false);
+
+        assertThat(files).hasSize(14);
+        assertThat(Files.exists(tempDir.resolve("com"))).isFalse();
+        assertThat(Files.exists(tempDir.resolve("db"))).isFalse();
+        assertThat(Files.exists(tempDir.resolve("generated"))).isFalse();
     }
 
     /**
@@ -342,8 +421,8 @@ class CodeGeneratorTest {
      * 测试前端代码生成（Vue3 页面 + API + 路由说明）。
      */
     @Test
-    @DisplayName("generateFrontend - 生成 4 个前端文件且类型/路由正确")
-    void generateFrontend_ProducesVue3Files() throws Exception {
+    @DisplayName("generateFrontend - 生成 schema.ts + 3 行 index.vue + 登记片段")
+    void generateFrontend_ProducesSchemaFiles() throws Exception {
         CodeGenerator generator = new CodeGenerator();
         List<String> files = generator.generateFrontend(definition, tempDir);
 
@@ -351,9 +430,9 @@ class CodeGeneratorTest {
         assertThat(files)
                 .contains(
                         "src/api/demo/product.ts",
+                        "src/views/demo/product/schema.ts",
                         "src/views/demo/product/index.vue",
-                        "src/views/demo/product/form.vue",
-                        "generated/ProductRouteFragment.txt");
+                        "generated/ProductRegistration.txt");
 
         // API 模块：类型化接口 + 后端路径
         String api = Files.readString(tempDir.resolve("src/api/demo/product.ts"));
@@ -361,22 +440,48 @@ class CodeGeneratorTest {
                 .contains("export interface ProductItem")
                 .contains("productName?: string")
                 .contains("price?: number")
-                .contains("'/admin-api/v1/demo/products'");
+                .contains("'/admin-api/v1/demo/products'")
+                .contains("'/admin-api/v1/demo/products/page'");
 
-        // 列表页：表格列 + 分页组件引用
-        String listPage = Files.readString(tempDir.resolve("src/views/demo/product/index.vue"));
-        assertThat(listPage)
-                .contains("el-table")
-                .contains("productName")
-                .contains("Pagination")
-                .contains("import " + lowerFirst("product") + "Form from './form.vue'");
+        // schema：PageSchema 声明 + page/size 换算 + 权限码
+        String schema = Files.readString(tempDir.resolve("src/views/demo/product/schema.ts"));
+        assertThat(schema)
+                .contains("PageSchema<ProductItem, ProductForm>")
+                .contains("key: 'demo-product'")
+                .contains("prop: 'productName'")
+                .contains("control: 'number'")
+                .contains("permission: 'demo:product:edit'")
+                .contains("pageNum: Number(params.pageNum)")
+                .contains("pageSize: Number(params.pageSize)")
+                .contains("renderSchema");
 
-        // 路由说明：注册表 + 权限码
-        String route = Files.readString(tempDir.resolve("generated/ProductRouteFragment.txt"));
-        assertThat(route)
+        // index.vue：3 行 ProPage 装配，无内联表格/表单样板
+        String indexPage = Files.readString(tempDir.resolve("src/views/demo/product/index.vue"));
+        assertThat(indexPage)
+                .contains("<ProPage :schema=\"renderSchema\" />")
+                .contains("import { renderSchema } from './schema'")
+                .doesNotContain("el-table")
+                .doesNotContain("el-form")
+                .doesNotContain("FormRules");
+
+        // 登记片段：VIEW_REGISTRY + 权限码 + 菜单
+        String registration = Files.readString(tempDir.resolve("generated/ProductRegistration.txt"));
+        assertThat(registration)
                 .contains("VIEW_REGISTRY")
+                .contains("'demo/product/index': () => import('@/views/demo/product/index.vue')")
                 .contains("demo:product:list")
-                .contains("'demo/product/index'");
+                .contains("demo:product:add")
+                .contains("sys_menu");
+    }
+
+    @Test
+    @DisplayName("generateFrontend - dry-run 不落盘")
+    void generateFrontend_DryRunDoesNotWrite() throws Exception {
+        List<String> files = new CodeGenerator().generateFrontend(definition, tempDir, false);
+
+        assertThat(files).hasSize(4);
+        assertThat(Files.exists(tempDir.resolve("src"))).isFalse();
+        assertThat(Files.exists(tempDir.resolve("generated"))).isFalse();
     }
 
     @Test
