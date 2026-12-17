@@ -7,13 +7,14 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.apex.scaffold.office.interfaces.off.handler.MessageHandler;
+import com.apex.scaffold.office.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.office.interfaces.util.RequestHandlerUtil;
 import com.apex.scaffold.office.off.application.dto.InboxCursorItemDTO;
 import com.apex.scaffold.office.off.application.dto.MessageDTO;
 import com.apex.scaffold.office.off.application.dto.MessageDeliveryDTO;
 import com.apex.scaffold.office.off.application.dto.SendMessageRequest;
 import com.apex.scaffold.office.off.application.service.OffMessageService;
-import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
-import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import java.util.List;

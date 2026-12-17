@@ -9,8 +9,9 @@ import com.apex.scaffold.auth.application.dto.CreateAuthConfigRequest;
 import com.apex.scaffold.auth.application.dto.UpdateAuthConfigRequest;
 import com.apex.scaffold.auth.application.service.AuthConfigService;
 import com.apex.scaffold.auth.domain.model.entity.AuthConfigEntity;
+import com.apex.scaffold.auth.interfaces.handler.AuthConfigHandler;
+import com.apex.scaffold.auth.interfaces.router.AuthConfigRouter;
 import com.apex.scaffold.authservice.AuthCenterSliceTestConfiguration;
-import com.apex.scaffold.authservice.interfaces.router.AuthConfigRouter;
 import com.apex.scaffold.common.result.Result;
 import com.apex.scaffold.common.result.ResultCode;
 import jakarta.annotation.Resource;
@@ -40,6 +41,7 @@ import reactor.core.publisher.Mono;
         })
 @AutoConfigureWebTestClient
 @Import({
+    AuthConfigHandler.class,
     AuthConfigRouter.class,
     com.apex.scaffold.auth.application.assembler.AuthConfigAssemblerImpl.class,
     AuthCenterSliceTestConfiguration.class

@@ -33,7 +33,7 @@
 | --- | --- |
 | `fileservice` | 启动类与文件服务装配 |
 | `fileservice/config` | 安全、数据源等配置 |
-| `fileservice/interfaces` | `FileRouter` 与 Handler |
+| ~~`fileservice/interfaces`~~ | **已迁出**（2026-12-15 ADR-002 方案乙）→ 见 `apex-components-parent/apex-file` 的 `file/interfaces` |
 
 ## 构建与运行
 

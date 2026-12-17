@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.ResultCode;
-import com.apex.scaffold.knowledgeservice.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.knowledge.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.knowledge.interfaces.util.KnowledgeRequestHandlerUtil;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;

@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 import com.apex.scaffold.auth.application.service.UnifiedAuthorizationQueryService;
-import com.apex.scaffold.authservice.interfaces.util.RequestHandlerUtil;
+import com.apex.scaffold.auth.interfaces.handler.UnifiedAuthorizationHandler;
+import com.apex.scaffold.auth.interfaces.util.RequestHandlerUtil;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
@@ -48,8 +49,7 @@ class UnifiedAuthorizationHandlerTest {
         UnifiedAuthorizationQueryService service = mock(UnifiedAuthorizationQueryService.class);
         RequestHandlerUtil responses = mock(RequestHandlerUtil.class);
         var data = new UnifiedAuthorizationQueryService.Authorization("center", 99L, List.of(), List.of());
-        when(responses.validateAndMap(
-                        any(com.apex.scaffold.authservice.interfaces.dto.UnifiedAuthorizationRequest.class)))
+        when(responses.validateAndMap(any(com.apex.scaffold.auth.interfaces.dto.UnifiedAuthorizationRequest.class)))
                 .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
         when(service.queryForReader("center", 1L, 99L)).thenReturn(Mono.just(data));
         when(responses.buildSuccessResponse(any()))

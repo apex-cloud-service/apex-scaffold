@@ -474,9 +474,9 @@ public Mono<ServerResponse> exportUsers(ServerRequest request) {
 > **例外**：`apex-system` 采用集中式策略——`RouterOpenApiConfig` 内嵌完整 `@Operation`，`OpenApiDocumentationCustomizer` 按 `operationId` 程序化注入请求体与响应模型。该模块有最严守护测试（`RouterOpenApiCoverageTest`），保持现状，不套用本模板。
 
 ```java
-package com.apex.scaffold.fileservice.interfaces.router;
+package com.apex.scaffold.file.interfaces.router;
 
-import com.apex.scaffold.fileservice.interfaces.handler.OpenFileHandler;
+import com.apex.scaffold.file.interfaces.handler.OpenFileHandler;
 import org.springdoc.core.annotations.RouterOperation;
 import org.springdoc.core.annotations.RouterOperations;
 import org.springframework.context.annotation.Bean;

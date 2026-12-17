@@ -12,6 +12,10 @@ import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.annotation.RequirePermission;
 import com.apex.scaffold.common.audit.AuditLogService;
 import com.apex.scaffold.common.result.Result;
+import com.apex.scaffold.office.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.office.interfaces.security.OfficePermissionClient;
+import com.apex.scaffold.office.interfaces.security.OfficePermissionProperties;
+import com.apex.scaffold.office.interfaces.security.OfficeSecurityAspect;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
@@ -63,7 +67,7 @@ class OfficeAuthorizationTest {
     void publicOfficeStatusRemainsAnonymousAndAudited() throws Throwable {
         var point = mock(org.aspectj.lang.ProceedingJoinPoint.class);
         var signature = mock(org.aspectj.lang.reflect.MethodSignature.class);
-        var method = com.apex.scaffold.officeservice.interfaces.handler.OfficeHandler.class.getMethod(
+        var method = com.apex.scaffold.office.interfaces.handler.OfficeHandler.class.getMethod(
                 "status", org.springframework.web.reactive.function.server.ServerRequest.class);
         when(point.getSignature()).thenReturn(signature);
         when(signature.getMethod()).thenReturn(method);

@@ -10,16 +10,16 @@ import com.apex.scaffold.office.infrastructure.persistence.OfficeBindingMapper;
 import com.apex.scaffold.office.infrastructure.persistence.OfficeOrganizationMappingMapper;
 import com.apex.scaffold.office.infrastructure.persistence.OfficeSyncTaskMapper;
 import com.apex.scaffold.office.infrastructure.persistence.mapper.OfficeMessageMapper;
+import com.apex.scaffold.office.interfaces.handler.OfficeAdminHandler;
+import com.apex.scaffold.office.interfaces.handler.OfficeHandler;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeApprovalHandler;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeCalendarHandler;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeDocumentHandler;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeMeetingRoomHandler;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeMessageHandler;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeOrganizationHandler;
+import com.apex.scaffold.office.interfaces.security.IdentityRelayAuthenticationFilter;
 import com.apex.scaffold.office.meetingroom.infrastructure.persistence.mapper.MeetingRoomMapper;
-import com.apex.scaffold.officeservice.interfaces.handler.OfficeAdminHandler;
-import com.apex.scaffold.officeservice.interfaces.handler.OfficeHandler;
-import com.apex.scaffold.officeservice.interfaces.handler.office.OfficeApprovalHandler;
-import com.apex.scaffold.officeservice.interfaces.handler.office.OfficeCalendarHandler;
-import com.apex.scaffold.officeservice.interfaces.handler.office.OfficeDocumentHandler;
-import com.apex.scaffold.officeservice.interfaces.handler.office.OfficeMeetingRoomHandler;
-import com.apex.scaffold.officeservice.interfaces.handler.office.OfficeMessageHandler;
-import com.apex.scaffold.officeservice.interfaces.handler.office.OfficeOrganizationHandler;
-import com.apex.scaffold.officeservice.interfaces.security.IdentityRelayAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -105,8 +105,7 @@ class OfficeServiceContextLoadTest {
         assertThat(context.getBeanNamesForType(OfficeAdminHandler.class)).hasSize(1);
         assertThat(org.springframework.aop.support.AopUtils.isAopProxy(context.getBean(OfficeAdminHandler.class)))
                 .isTrue();
-        assertThat(context.getBeanNamesForType(
-                        com.apex.scaffold.officeservice.interfaces.security.OfficeSecurityAspect.class))
+        assertThat(context.getBeanNamesForType(com.apex.scaffold.office.interfaces.security.OfficeSecurityAspect.class))
                 .hasSize(1);
         assertThat(context.getBeanNamesForType(com.apex.scaffold.common.audit.AuditLogService.class))
                 .hasSize(1);
@@ -134,7 +133,7 @@ class OfficeServiceContextLoadTest {
                         com.apex.scaffold.office.off.domain.repository.MessageDeliveryRepository.class))
                 .hasSize(1);
         assertThat(context.getBeanNamesForType(
-                        com.apex.scaffold.officeservice.interfaces.security.MessageSocketRegistry.class))
+                        com.apex.scaffold.office.interfaces.security.MessageSocketRegistry.class))
                 .hasSize(1);
         assertThat(context.getBean(org.springframework.transaction.PlatformTransactionManager.class))
                 .isInstanceOf(org.springframework.jdbc.datasource.DataSourceTransactionManager.class);

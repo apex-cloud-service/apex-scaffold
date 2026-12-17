@@ -6,10 +6,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.apex.scaffold.office.interfaces.assembler.office.NotifyAssembler;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeNotifyHandler;
+import com.apex.scaffold.office.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.office.interfaces.util.RequestHandlerUtil;
 import com.apex.scaffold.office.notify.application.NotifyApplicationService;
-import com.apex.scaffold.officeservice.interfaces.assembler.office.NotifyAssembler;
-import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
-import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import jakarta.validation.Validator;
 import java.util.List;
 import org.junit.jupiter.api.Test;

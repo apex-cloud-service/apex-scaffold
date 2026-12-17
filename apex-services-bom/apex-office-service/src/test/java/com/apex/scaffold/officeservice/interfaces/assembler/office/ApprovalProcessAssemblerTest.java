@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.apex.scaffold.office.domain.approval.ApprovalProcess;
 import com.apex.scaffold.office.domain.approval.ApprovalStatus;
-import com.apex.scaffold.officeservice.interfaces.dto.office.approval.ApprovalProcessResponse;
+import com.apex.scaffold.office.interfaces.assembler.office.ApprovalProcessAssembler;
+import com.apex.scaffold.office.interfaces.dto.office.approval.ApprovalProcessResponse;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

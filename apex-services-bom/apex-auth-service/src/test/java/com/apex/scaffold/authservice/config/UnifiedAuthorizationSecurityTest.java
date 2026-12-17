@@ -7,8 +7,8 @@ import com.apex.scaffold.auth.application.service.UnifiedAuthorizationQueryServi
 import com.apex.scaffold.auth.domain.model.entity.RoleEntity;
 import com.apex.scaffold.auth.domain.model.entity.TokenEntity;
 import com.apex.scaffold.auth.domain.service.TokenService;
-import com.apex.scaffold.authservice.interfaces.handler.UnifiedAuthorizationHandler;
-import com.apex.scaffold.authservice.interfaces.util.RequestHandlerUtil;
+import com.apex.scaffold.auth.interfaces.handler.UnifiedAuthorizationHandler;
+import com.apex.scaffold.auth.interfaces.util.RequestHandlerUtil;
 import com.apex.scaffold.common.config.JwtProperties;
 import jakarta.validation.Validation;
 import java.util.List;

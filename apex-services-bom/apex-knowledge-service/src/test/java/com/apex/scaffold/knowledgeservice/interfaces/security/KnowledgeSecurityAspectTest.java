@@ -5,6 +5,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import com.apex.scaffold.common.annotation.RequirePermission;
+import com.apex.scaffold.knowledge.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.knowledge.interfaces.security.KnowledgeAuditLogServiceImpl;
+import com.apex.scaffold.knowledge.interfaces.security.KnowledgePermissionClient;
+import com.apex.scaffold.knowledge.interfaces.security.KnowledgeSecurityAspect;
 import java.lang.reflect.Method;
 import java.util.List;
 import org.aspectj.lang.ProceedingJoinPoint;

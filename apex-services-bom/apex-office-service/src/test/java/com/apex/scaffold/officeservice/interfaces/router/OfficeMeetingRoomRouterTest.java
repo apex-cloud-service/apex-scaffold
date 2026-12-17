@@ -9,10 +9,10 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.office.application.OfficeMeetingRoomService;
-import com.apex.scaffold.officeservice.interfaces.assembler.office.MeetingRoomAssembler;
-import com.apex.scaffold.officeservice.interfaces.handler.office.OfficeMeetingRoomHandler;
-import com.apex.scaffold.officeservice.interfaces.router.office.OfficeMeetingRoomRouter;
-import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
+import com.apex.scaffold.office.interfaces.assembler.office.MeetingRoomAssembler;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeMeetingRoomHandler;
+import com.apex.scaffold.office.interfaces.router.office.OfficeMeetingRoomRouter;
+import com.apex.scaffold.office.interfaces.util.RequestHandlerUtil;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

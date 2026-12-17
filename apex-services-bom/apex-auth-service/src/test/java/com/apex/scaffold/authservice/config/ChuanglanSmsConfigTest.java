@@ -151,9 +151,10 @@ class ChuanglanSmsConfigTest {
         SpringBootApplication application = AuthServiceApplication.class.getAnnotation(SpringBootApplication.class);
 
         assertThat(application).isNotNull();
+        // 业务库（apex-auth）不再由运行模块全包扫描：改由 AuthComponentAutoConfiguration 装配，
+        // 使 apex.component.auth.interfaces-enabled 开关能真正控制协议层装配。
         assertThat(application.scanBasePackages())
-                .containsExactlyInAnyOrder(
-                        "com.apex.scaffold.authservice", "com.apex.scaffold.auth", "com.apex.scaffold.common");
+                .containsExactlyInAnyOrder("com.apex.scaffold.authservice", "com.apex.scaffold.common");
         assertThat(application.scanBasePackageClasses()).isEmpty();
     }
 

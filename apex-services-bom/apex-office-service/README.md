@@ -35,7 +35,7 @@
 | `officeservice` | 启动类与办公服务装配 |
 | `officeservice/config` | 安全、数据源、WebSocket 等配置 |
 | `officeservice/infrastructure` | 服务侧基础设施适配 |
-| `officeservice/interfaces` | 办公路由与处理器 |
+| ~~`officeservice/interfaces`~~ | **已迁出**（2026-12-15 ADR-002 方案乙）→ 见 `apex-components-parent/apex-office` 的 `office/interfaces` |
 
 ## 构建与运行
 

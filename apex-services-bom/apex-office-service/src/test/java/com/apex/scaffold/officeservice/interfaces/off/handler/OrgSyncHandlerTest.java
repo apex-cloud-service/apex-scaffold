@@ -9,11 +9,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.apex.scaffold.common.dto.PageResponse;
+import com.apex.scaffold.office.interfaces.off.handler.OrgSyncHandler;
+import com.apex.scaffold.office.interfaces.util.RequestHandlerUtil;
 import com.apex.scaffold.office.off.application.dto.DepartmentDTO;
 import com.apex.scaffold.office.off.application.dto.EmployeeDTO;
 import com.apex.scaffold.office.off.application.dto.SyncHistoryDTO;
 import com.apex.scaffold.office.off.application.service.OrgSyncService;
-import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeEach;

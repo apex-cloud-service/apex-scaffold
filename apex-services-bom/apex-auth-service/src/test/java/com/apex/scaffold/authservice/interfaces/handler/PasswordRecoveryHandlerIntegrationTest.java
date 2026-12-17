@@ -14,8 +14,9 @@ import com.apex.scaffold.auth.application.dto.PasswordRecoveryInitiateResponse;
 import com.apex.scaffold.auth.application.dto.PasswordRecoveryVerifyRequest;
 import com.apex.scaffold.auth.application.dto.PasswordRecoveryVerifyResponse;
 import com.apex.scaffold.auth.application.service.PasswordRecoveryApplicationService;
+import com.apex.scaffold.auth.interfaces.handler.PasswordRecoveryHandler;
+import com.apex.scaffold.auth.interfaces.router.PasswordRecoveryRouter;
 import com.apex.scaffold.authservice.AuthCenterSliceTestConfiguration;
-import com.apex.scaffold.authservice.interfaces.router.PasswordRecoveryRouter;
 import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.ResultCode;
 import jakarta.annotation.Resource;
@@ -58,7 +59,7 @@ import reactor.core.publisher.Mono;
             org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration.class
         })
 @AutoConfigureWebTestClient
-@Import({PasswordRecoveryRouter.class, AuthCenterSliceTestConfiguration.class})
+@Import({PasswordRecoveryHandler.class, PasswordRecoveryRouter.class, AuthCenterSliceTestConfiguration.class})
 @DisplayName("自助密码找回 Handler 集成测试")
 class PasswordRecoveryHandlerIntegrationTest {
 

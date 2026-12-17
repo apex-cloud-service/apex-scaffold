@@ -7,6 +7,10 @@ import static org.mockito.Mockito.when;
 
 import com.apex.scaffold.common.annotation.Logical;
 import com.apex.scaffold.common.annotation.RequirePermission;
+import com.apex.scaffold.workflow.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.workflow.interfaces.security.WorkflowPermissionClient;
+import com.apex.scaffold.workflow.interfaces.security.WorkflowPermissionProperties;
+import com.apex.scaffold.workflow.interfaces.security.WorkflowSecurityAspect;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;

@@ -30,12 +30,25 @@ public class ReactiveOperationLogAspect {
     /**
      * 延迟调用目标方法，每次订阅只订阅原发布者一次，并保留原响应与异常。
      *
+     * <p>切点覆盖两类包，缺一不可（2026-12-15 ADR-002 方案乙）：
+     * <ul>
+     *   <li><b>业务库包</b> {@code com.apex.scaffold.auth..} / {@code file..} 等——
+     *       协议层（Router/Handler）迁入业务库后，带 {@code @OperationLog} 的 Handler
+     *       方法位于这里；</li>
+     *   <li><b>运行模块包</b> {@code *service..}——workflow/office/integration 等尚未搬迁的
+     *       协议层仍在运行模块中。</li>
+     * </ul>
+     * 原先只写 {@code authservice..} 等运行模块包，auth 协议层迁入业务库后
+     * {@code OperationAuditWiringTest} 立刻失败（切点匹配不到，审计日志 0 条）。
+     *
      * @param point 四个目标服务中带操作日志注解的方法连接点
      * @return 附加审计观察的原始响应式信号
      */
     @Around("@annotation(com.apex.scaffold.common.annotation.OperationLog) && ("
+            + "execution(reactor.core.publisher.Mono com.apex.scaffold.auth..*(..)) || "
             + "execution(reactor.core.publisher.Mono com.apex.scaffold.authservice..*(..)) || "
             + "execution(reactor.core.publisher.Mono com.apex.scaffold.fileservice..*(..)) || "
+            + "execution(reactor.core.publisher.Mono com.apex.scaffold.file..*(..)) || "
             + "execution(reactor.core.publisher.Mono com.apex.scaffold.gateway..*(..)) || "
             + "execution(reactor.core.publisher.Mono com.apex.scaffold.maskingservice..*(..)))")
     public Object intercept(ProceedingJoinPoint point) {

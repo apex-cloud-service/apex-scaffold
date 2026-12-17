@@ -1,5 +1,6 @@
 package com.apex.scaffold.knowledgeservice.config;
 
+import com.apex.scaffold.knowledge.interfaces.util.KnowledgeInterfaceConstants;
 import java.util.Locale;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
@@ -19,8 +20,8 @@ import org.springframework.context.support.ReloadableResourceBundleMessageSource
 @Configuration
 public class KnowledgeI18nConfig {
 
-    /** 默认语言：简体中文，用于无法解析请求 Locale 的异步链路。 */
-    public static final Locale DEFAULT_LOCALE = Locale.SIMPLIFIED_CHINESE;
+    /** 默认语言：简体中文，用于无法解析请求 Locale 的异步链路；恒等于 {@link KnowledgeInterfaceConstants#DEFAULT_LOCALE}。 */
+    public static final Locale DEFAULT_LOCALE = KnowledgeInterfaceConstants.DEFAULT_LOCALE;
 
     /**
      * 创建消息源。

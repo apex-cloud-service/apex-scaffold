@@ -2,6 +2,9 @@ package com.apex.scaffold.officeservice.interfaces.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.apex.scaffold.office.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.office.interfaces.security.IdentityRelayAuthenticationFilter;
+import com.apex.scaffold.office.interfaces.security.MessageSocketRegistry;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;

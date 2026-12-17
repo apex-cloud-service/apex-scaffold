@@ -3,7 +3,10 @@ package com.apex.scaffold.knowledgeservice.interfaces.security;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.apex.scaffold.common.result.Result;
-import com.apex.scaffold.knowledgeservice.interfaces.security.KnowledgePermissionClient.Snapshot;
+import com.apex.scaffold.knowledge.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.knowledge.interfaces.security.KnowledgePermissionClient;
+import com.apex.scaffold.knowledge.interfaces.security.KnowledgePermissionClient.Snapshot;
+import com.apex.scaffold.knowledge.interfaces.security.KnowledgePermissionProperties;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;

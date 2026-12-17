@@ -3,17 +3,19 @@ package com.apex.scaffold.officeservice.interfaces.router;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import com.apex.scaffold.officeservice.interfaces.handler.OfficeAdminHandler;
-import com.apex.scaffold.officeservice.interfaces.handler.OfficeHandler;
-import com.apex.scaffold.officeservice.interfaces.handler.office.OfficeApprovalHandler;
-import com.apex.scaffold.officeservice.interfaces.handler.office.OfficeMessageHandler;
-import com.apex.scaffold.officeservice.interfaces.off.handler.MessageHandler;
-import com.apex.scaffold.officeservice.interfaces.off.handler.MessageTemplateHandler;
-import com.apex.scaffold.officeservice.interfaces.off.handler.OrgSyncHandler;
-import com.apex.scaffold.officeservice.interfaces.off.router.MessageRouter;
-import com.apex.scaffold.officeservice.interfaces.off.router.OrgSyncRouter;
-import com.apex.scaffold.officeservice.interfaces.router.office.OfficeApprovalRouter;
-import com.apex.scaffold.officeservice.interfaces.router.office.OfficeMessageRouter;
+import com.apex.scaffold.office.interfaces.handler.OfficeAdminHandler;
+import com.apex.scaffold.office.interfaces.handler.OfficeHandler;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeApprovalHandler;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeMessageHandler;
+import com.apex.scaffold.office.interfaces.off.handler.MessageHandler;
+import com.apex.scaffold.office.interfaces.off.handler.MessageTemplateHandler;
+import com.apex.scaffold.office.interfaces.off.handler.OrgSyncHandler;
+import com.apex.scaffold.office.interfaces.off.router.MessageRouter;
+import com.apex.scaffold.office.interfaces.off.router.OrgSyncRouter;
+import com.apex.scaffold.office.interfaces.router.OfficeAdminRouter;
+import com.apex.scaffold.office.interfaces.router.OfficeRouter;
+import com.apex.scaffold.office.interfaces.router.office.OfficeApprovalRouter;
+import com.apex.scaffold.office.interfaces.router.office.OfficeMessageRouter;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringBootConfiguration;
@@ -358,9 +360,9 @@ class OfficeOpenApiContractTest {
         OfficeMessageRouter.class,
         OfficeApprovalRouter.class,
         MessageRouter.class,
-        com.apex.scaffold.officeservice.interfaces.router.office.OfficeDocumentRouter.class,
-        com.apex.scaffold.officeservice.interfaces.router.office.OfficeCalendarRouter.class,
-        com.apex.scaffold.officeservice.interfaces.router.office.OfficeOrganizationRouter.class
+        com.apex.scaffold.office.interfaces.router.office.OfficeDocumentRouter.class,
+        com.apex.scaffold.office.interfaces.router.office.OfficeCalendarRouter.class,
+        com.apex.scaffold.office.interfaces.router.office.OfficeOrganizationRouter.class
     })
     static class Application {
         @Bean
@@ -374,19 +376,18 @@ class OfficeOpenApiContractTest {
         }
 
         @Bean
-        com.apex.scaffold.officeservice.interfaces.handler.office.OfficeDocumentHandler officeDocumentHandler() {
-            return mock(com.apex.scaffold.officeservice.interfaces.handler.office.OfficeDocumentHandler.class);
+        com.apex.scaffold.office.interfaces.handler.office.OfficeDocumentHandler officeDocumentHandler() {
+            return mock(com.apex.scaffold.office.interfaces.handler.office.OfficeDocumentHandler.class);
         }
 
         @Bean
-        com.apex.scaffold.officeservice.interfaces.handler.office.OfficeCalendarHandler officeCalendarHandler() {
-            return mock(com.apex.scaffold.officeservice.interfaces.handler.office.OfficeCalendarHandler.class);
+        com.apex.scaffold.office.interfaces.handler.office.OfficeCalendarHandler officeCalendarHandler() {
+            return mock(com.apex.scaffold.office.interfaces.handler.office.OfficeCalendarHandler.class);
         }
 
         @Bean
-        com.apex.scaffold.officeservice.interfaces.handler.office.OfficeOrganizationHandler
-                officeOrganizationHandler() {
-            return mock(com.apex.scaffold.officeservice.interfaces.handler.office.OfficeOrganizationHandler.class);
+        com.apex.scaffold.office.interfaces.handler.office.OfficeOrganizationHandler officeOrganizationHandler() {
+            return mock(com.apex.scaffold.office.interfaces.handler.office.OfficeOrganizationHandler.class);
         }
 
         @Bean

@@ -38,7 +38,7 @@
 | `authservice` | 启动类与认证服务装配 |
 | `authservice/config` | 安全、数据源等配置 |
 | `authservice/infrastructure` | 服务侧基础设施适配 |
-| `authservice/interfaces` | 认证路由与处理器 |
+| ~~`authservice/interfaces`~~ | **已迁出**（2026-12-15 ADR-002 方案乙）→ 见 `apex-components-parent/apex-auth` 的 `auth/interfaces` |
 
 ## 构建与运行
 

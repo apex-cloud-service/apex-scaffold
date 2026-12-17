@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.apex.scaffold.auth.domain.model.IpAccessControl;
 import com.apex.scaffold.auth.domain.service.IpAccessControlService;
+import com.apex.scaffold.auth.interfaces.handler.IpAccessControlHandler;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

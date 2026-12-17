@@ -6,9 +6,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.apex.scaffold.office.interfaces.off.handler.MessageTemplateHandler;
+import com.apex.scaffold.office.interfaces.util.RequestHandlerUtil;
 import com.apex.scaffold.office.off.application.dto.MessageTemplateDTO;
 import com.apex.scaffold.office.off.application.service.OffMessageTemplateService;
-import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeEach;

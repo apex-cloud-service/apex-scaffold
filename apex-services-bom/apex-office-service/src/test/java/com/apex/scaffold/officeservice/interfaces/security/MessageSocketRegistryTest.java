@@ -2,6 +2,8 @@ package com.apex.scaffold.officeservice.interfaces.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.apex.scaffold.office.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.office.interfaces.security.MessageSocketRegistry;
 import java.util.ArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;

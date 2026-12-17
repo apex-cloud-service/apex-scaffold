@@ -2,6 +2,7 @@ package com.apex.scaffold.officeservice.interfaces.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.apex.scaffold.office.interfaces.security.AuthenticatedUser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

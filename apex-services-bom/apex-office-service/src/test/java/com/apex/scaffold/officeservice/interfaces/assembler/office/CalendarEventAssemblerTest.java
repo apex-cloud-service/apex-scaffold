@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.apex.scaffold.office.domain.calendar.CalendarEvent;
 import com.apex.scaffold.office.domain.calendar.CalendarEventType;
-import com.apex.scaffold.officeservice.interfaces.dto.office.calendar.CalendarEventResponse;
+import com.apex.scaffold.office.interfaces.assembler.office.CalendarEventAssembler;
+import com.apex.scaffold.office.interfaces.dto.office.calendar.CalendarEventResponse;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

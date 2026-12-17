@@ -2,8 +2,10 @@ package com.apex.scaffold.workflowservice.interfaces.router;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.apex.scaffold.workflowservice.interfaces.handler.WorkflowDefinitionHandler;
-import com.apex.scaffold.workflowservice.interfaces.handler.WorkflowHandler;
+import com.apex.scaffold.workflow.interfaces.handler.WorkflowDefinitionHandler;
+import com.apex.scaffold.workflow.interfaces.handler.WorkflowHandler;
+import com.apex.scaffold.workflow.interfaces.router.WorkflowDefinitionRouter;
+import com.apex.scaffold.workflow.interfaces.router.WorkflowRouter;
 import java.util.ArrayDeque;
 import java.util.LinkedHashSet;
 import java.util.List;

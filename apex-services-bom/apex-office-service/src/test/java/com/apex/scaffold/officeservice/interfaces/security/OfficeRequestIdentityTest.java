@@ -1,5 +1,7 @@
 package com.apex.scaffold.officeservice.interfaces.security;
 
+import com.apex.scaffold.office.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.office.interfaces.security.OfficeRequestIdentity;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

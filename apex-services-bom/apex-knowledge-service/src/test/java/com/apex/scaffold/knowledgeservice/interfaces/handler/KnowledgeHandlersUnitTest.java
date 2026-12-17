@@ -21,11 +21,15 @@ import com.apex.scaffold.knowledge.application.service.KnowledgeDocumentAppServi
 import com.apex.scaffold.knowledge.application.service.KnowledgeSearchAppService;
 import com.apex.scaffold.knowledge.application.service.KnowledgeSpaceAppService;
 import com.apex.scaffold.knowledge.config.KnowledgeProperties;
-import com.apex.scaffold.knowledgeservice.interfaces.router.KnowledgeChatRouter;
-import com.apex.scaffold.knowledgeservice.interfaces.router.KnowledgeDocumentRouter;
-import com.apex.scaffold.knowledgeservice.interfaces.router.KnowledgeSearchRouter;
-import com.apex.scaffold.knowledgeservice.interfaces.router.KnowledgeSpaceRouter;
-import com.apex.scaffold.knowledgeservice.interfaces.util.KnowledgeRequestHandlerUtil;
+import com.apex.scaffold.knowledge.interfaces.handler.KnowledgeChatHandler;
+import com.apex.scaffold.knowledge.interfaces.handler.KnowledgeDocumentHandler;
+import com.apex.scaffold.knowledge.interfaces.handler.KnowledgeSearchHandler;
+import com.apex.scaffold.knowledge.interfaces.handler.KnowledgeSpaceHandler;
+import com.apex.scaffold.knowledge.interfaces.router.KnowledgeChatRouter;
+import com.apex.scaffold.knowledge.interfaces.router.KnowledgeDocumentRouter;
+import com.apex.scaffold.knowledge.interfaces.router.KnowledgeSearchRouter;
+import com.apex.scaffold.knowledge.interfaces.router.KnowledgeSpaceRouter;
+import com.apex.scaffold.knowledge.interfaces.util.KnowledgeRequestHandlerUtil;
 import jakarta.validation.Validation;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -86,9 +90,7 @@ class KnowledgeHandlersUnitTest {
         // 伪身份过滤器：模拟独立验签过滤器写入身份与租户（bindToRouterFunction 不含安全链）
         org.springframework.web.server.WebFilter fakeIdentity = (exchange, chain) -> {
             var authentication = new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                    new com.apex.scaffold.knowledgeservice.interfaces.security.AuthenticatedUser(7L, "t1"),
-                    null,
-                    List.of());
+                    new com.apex.scaffold.knowledge.interfaces.security.AuthenticatedUser(7L, "t1"), null, List.of());
             return com.apex.scaffold.common.context.TenantContext.withTenant(chain.filter(exchange))
                     .contextWrite(com.apex.scaffold.common.context.TenantContext.withTenant("t1"))
                     .contextWrite(

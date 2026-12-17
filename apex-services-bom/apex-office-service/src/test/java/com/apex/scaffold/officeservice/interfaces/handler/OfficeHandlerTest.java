@@ -14,6 +14,7 @@ import com.apex.scaffold.office.application.dto.LoginResponse;
 import com.apex.scaffold.office.domain.OfficePlatform;
 import com.apex.scaffold.office.infrastructure.config.OfficePlatformProperties;
 import com.apex.scaffold.office.infrastructure.spi.OfficeOAuthClient;
+import com.apex.scaffold.office.interfaces.handler.OfficeHandler;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

@@ -2,6 +2,7 @@ package com.apex.scaffold.authservice.interfaces.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.apex.scaffold.auth.interfaces.dto.UnifiedAuthorizationResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.core.converter.AnnotatedType;
 import io.swagger.v3.core.converter.ModelConverters;

@@ -3,6 +3,12 @@ package com.apex.scaffold.officeservice.interfaces.security;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.apex.scaffold.common.context.TenantContext;
+import com.apex.scaffold.office.interfaces.off.handler.MessageHandler;
+import com.apex.scaffold.office.interfaces.off.router.MessageRouter;
+import com.apex.scaffold.office.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.office.interfaces.security.IdentityRelayAuthenticationFilter;
+import com.apex.scaffold.office.interfaces.security.MessageSocketRegistry;
+import com.apex.scaffold.office.interfaces.util.RequestHandlerUtil;
 import com.apex.scaffold.office.off.application.assembler.OffMessageAssembler;
 import com.apex.scaffold.office.off.application.service.OffMessageService;
 import com.apex.scaffold.office.off.infrastructure.persistence.converter.OffMessageDeliveryPoConverter;
@@ -17,9 +23,6 @@ import com.apex.scaffold.office.off.infrastructure.persistence.repository.OffMes
 import com.apex.scaffold.office.off.infrastructure.persistence.repository.OffMessageRecipientRepositoryImpl;
 import com.apex.scaffold.office.off.infrastructure.persistence.repository.OffMessageRepositoryImpl;
 import com.apex.scaffold.officeservice.config.MessageWebSocketConfig;
-import com.apex.scaffold.officeservice.interfaces.off.handler.MessageHandler;
-import com.apex.scaffold.officeservice.interfaces.off.router.MessageRouter;
-import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
 import com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean;
 import com.fasterxml.jackson.databind.JsonNode;
 import io.jsonwebtoken.Jwts;

@@ -8,7 +8,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.apex.scaffold.auth.application.service.InternalAuthService;
-import com.apex.scaffold.authservice.interfaces.util.RequestHandlerUtil;
+import com.apex.scaffold.auth.interfaces.handler.InternalAuthHandler;
+import com.apex.scaffold.auth.interfaces.util.RequestHandlerUtil;
 import com.apex.scaffold.contract.dto.internal.TokenValidationDTO;
 import com.apex.scaffold.contract.dto.internal.TokenValidationRequest;
 import java.time.LocalDateTime;

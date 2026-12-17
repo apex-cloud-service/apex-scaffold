@@ -2,8 +2,8 @@ package com.apex.scaffold.officeservice.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
-import com.apex.scaffold.officeservice.interfaces.security.MessageSocketRegistry;
+import com.apex.scaffold.office.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.office.interfaces.security.MessageSocketRegistry;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;

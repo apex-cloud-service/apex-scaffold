@@ -40,22 +40,50 @@ class ComponentAssemblyContextTest {
     }
 
     @Test
-    @DisplayName("业务库不应再声明不存在的 interfaces 扫描目录")
-    void businessLibrariesHaveNoInterfacesDirectory() {
-        // 嵌套布局：业务库位于 apex-components-parent/<module>；先自检业务库源码目录真实存在，
-        // 再断言其 interfaces 目录不存在——防止路径漂移时守护面静默缩水。
-        for (String domain : new String[] {"auth", "workflow", "file", "office"}) {
-            java.nio.file.Path librarySources = java.nio.file.Path.of(
-                    "..",
-                    "..",
-                    "apex-components-parent",
-                    "apex-" + domain,
-                    "src/main/java/com/apex/scaffold/" + domain);
+    @DisplayName("五域协议层（interfaces）归属业务库，运行模块不再保留")
+    void businessLibrariesOwnInterfacesDirectory() {
+        // 2026-12-15 ADR-002 方案乙：协议层统一进业务库。
+        // 本断言原为「业务库不应有 interfaces 目录」（旧约定：协议层属运行模块）；
+        // 方案乙翻转后改为「业务库必须有 interfaces 目录」，并反向断言运行模块不再有。
+        // 保留目录守护的意义：路径漂移或只搬一半时能立刻失败。
+        String[] modules = {
+            "apex-components-parent/apex-auth",
+            "apex-components-parent/apex-workflow",
+            "apex-components-parent/apex-file",
+            "apex-components-parent/apex-office",
+            "apex-business-parent/apex-knowledge"
+        };
+        String[] domains = {"auth", "workflow", "file", "office", "knowledge"};
+        String[] services = {
+            "apex-auth-service",
+            "apex-workflow-service",
+            "apex-file-service",
+            "apex-office-service",
+            "apex-knowledge-service"
+        };
+
+        for (int i = 0; i < domains.length; i++) {
+            String domain = domains[i];
+            java.nio.file.Path librarySources =
+                    java.nio.file.Path.of("..", "..", modules[i], "src/main/java/com/apex/scaffold/" + domain);
             assertThat(java.nio.file.Files.isDirectory(librarySources))
                     .as("业务库源码目录必须存在（守护面自检）：" + domain)
                     .isTrue();
-            assertThat(java.nio.file.Files.exists(librarySources.resolve("interfaces")))
-                    .as("业务库协议层应归属运行模块：" + domain)
+            assertThat(java.nio.file.Files.isDirectory(librarySources.resolve("interfaces")))
+                    .as("ADR-002 方案乙：业务库必须持有协议层 interfaces 目录：" + domain)
+                    .isTrue();
+
+            // 反向：运行模块的旧协议层目录应已被删除，避免同一套 Router/Handler 两份并存
+            // apex-auth-service -> 旧包前缀 authservice（apex- 与 -service 之间那段 + service）
+            String svcPkg = services[i].replace("apex-", "").replace("-service", "") + "service";
+            java.nio.file.Path oldRunModuleInterfaces = java.nio.file.Path.of(
+                    "..",
+                    "..",
+                    "apex-services-bom",
+                    services[i],
+                    "src/main/java/com/apex/scaffold/" + svcPkg + "/interfaces");
+            assertThat(java.nio.file.Files.exists(oldRunModuleInterfaces))
+                    .as("运行模块不应保留旧协议层目录：" + services[i])
                     .isFalse();
         }
     }

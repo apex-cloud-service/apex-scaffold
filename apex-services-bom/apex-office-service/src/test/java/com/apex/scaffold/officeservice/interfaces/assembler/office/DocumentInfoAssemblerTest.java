@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.apex.scaffold.office.domain.document.DocumentInfo;
 import com.apex.scaffold.office.domain.document.DocumentType;
-import com.apex.scaffold.officeservice.interfaces.dto.office.document.DocumentInfoResponse;
+import com.apex.scaffold.office.interfaces.assembler.office.DocumentInfoAssembler;
+import com.apex.scaffold.office.interfaces.dto.office.document.DocumentInfoResponse;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

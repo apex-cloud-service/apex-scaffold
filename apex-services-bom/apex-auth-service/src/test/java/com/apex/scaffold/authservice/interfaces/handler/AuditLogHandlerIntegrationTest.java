@@ -9,8 +9,9 @@ import com.apex.scaffold.auth.application.dto.AuditLogDTO;
 import com.apex.scaffold.auth.application.dto.AuditLogQueryRequest;
 import com.apex.scaffold.auth.application.service.AuditLogService;
 import com.apex.scaffold.auth.domain.model.entity.AuditLogEntity;
+import com.apex.scaffold.auth.interfaces.handler.AuditLogHandler;
+import com.apex.scaffold.auth.interfaces.router.AuditLogRouter;
 import com.apex.scaffold.authservice.AuthCenterSliceTestConfiguration;
-import com.apex.scaffold.authservice.interfaces.router.AuditLogRouter;
 import com.apex.scaffold.common.result.Result;
 import com.apex.scaffold.common.result.ResultCode;
 import jakarta.annotation.Resource;
@@ -40,7 +41,7 @@ import reactor.core.publisher.Mono;
             org.springframework.boot.autoconfigure.security.reactive.ReactiveSecurityAutoConfiguration.class,
             org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration.class
         })
-@Import({AuditLogRouter.class, AuthCenterSliceTestConfiguration.class})
+@Import({AuditLogHandler.class, AuditLogRouter.class, AuthCenterSliceTestConfiguration.class})
 @DisplayName("审计日志Handler集成测试")
 class AuditLogHandlerIntegrationTest {
 

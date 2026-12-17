@@ -7,9 +7,10 @@ import static org.mockito.Mockito.when;
 import com.apex.scaffold.auth.application.dto.MfaSetupRequest;
 import com.apex.scaffold.auth.application.dto.MfaVerifyRequest;
 import com.apex.scaffold.auth.application.service.TotpService;
+import com.apex.scaffold.auth.interfaces.handler.MfaHandler;
+import com.apex.scaffold.auth.interfaces.router.MfaRouter;
+import com.apex.scaffold.auth.interfaces.util.RequestHandlerUtil;
 import com.apex.scaffold.authservice.AuthCenterSliceTestConfiguration;
-import com.apex.scaffold.authservice.interfaces.router.MfaRouter;
-import com.apex.scaffold.authservice.interfaces.util.RequestHandlerUtil;
 import com.apex.scaffold.common.result.ResultCode;
 import jakarta.annotation.Resource;
 import java.util.List;
@@ -38,7 +39,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
             org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration.class
         })
 @AutoConfigureWebTestClient
-@Import({MfaRouter.class, RequestHandlerUtil.class, AuthCenterSliceTestConfiguration.class})
+@Import({MfaHandler.class, MfaRouter.class, RequestHandlerUtil.class, AuthCenterSliceTestConfiguration.class})
 @DisplayName("MFA Handler 集成测试")
 class MfaHandlerIntegrationTest {
 

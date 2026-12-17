@@ -80,6 +80,6 @@ graph LR
 
 ## 5. 演进方向
 
-- C7（已交付）：六个业务库均具备组件入口（`autoconfigure` + `AutoConfiguration.imports` + `apex.component.<域>.enabled` 总开关）。协议层归属两种形态并存：auth/file/office/workflow 在运行模块（Phase 6 历史形态）；integration 为自含协议层组件试点（接口层在库内、`apex.component.integration.interfaces-enabled` 开关守护），使 boot-all 薄 jar 能提供 integration 域 HTTP；system 接口层维持业务库现状（D07 裁决，见下）。
+- C7（已交付，2026-12-15 更新）：六个业务库均具备组件入口（`autoconfigure` + `AutoConfiguration.imports` + `apex.component.<域>.enabled` 总开关）。**协议层落位已统一到业务库**（ADR-002 方案乙，2026-12-15）：auth/workflow/file/office 的 `interfaces` 已从运行模块迁入业务库（`com.apex.scaffold.<域>.interfaces`），knowledge 同批迁入；system/integration 原就在业务库。运行模块不再保留 `<域>service/interfaces`。此前「auth/file/office/workflow 在运行模块、integration 自含、system 维持业务库」的三形态并存已结束；`interfaces-enabled` 子开关已于 2026-12-16 真实化（覆盖 auth/workflow/file/office 四域）：四个业务库 `*ComponentAutoConfiguration` 的 interfaces 配置类 `@ComponentScan("com.apex.scaffold.<域>.interfaces")` 且受开关条件控制（默认 true）；四个运行模块 `scanBasePackages` 不再包含业务库根包（仅自身包 + `common`），关闭开关时核心装配保留、协议层不装配。knowledge 无 `*ComponentAutoConfiguration` 组件入口与 `interfaces-enabled` 开关，其协议层仍由 `KnowledgeServiceApplication.scanBasePackages`（含 `com.apex.scaffold.knowledge`）直接扫描。
 - C8/C9（已交付）：事件通道抽象（`apex.events.channel` local/remote 自适应）与组合部署拓扑（`apex-boot-all` 按域子上下文装配）已上线。
 - C4/D07（已裁决）：apex-system interfaces 层迁移经 2026-11-01 裁决维持现状不实施（记录见 `docs/08-project-management/plans/unified-auth-tenant-platform-remediation-plan.md` v3.2、`docs/08-project-management/plans/platform-closure-remediation-plan.md`）；包根命名空间差异如需变更须单独立项。

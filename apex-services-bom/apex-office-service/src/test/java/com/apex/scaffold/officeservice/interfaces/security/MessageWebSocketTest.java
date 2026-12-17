@@ -2,6 +2,8 @@ package com.apex.scaffold.officeservice.interfaces.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.apex.scaffold.office.interfaces.security.IdentityRelayAuthenticationFilter;
+import com.apex.scaffold.office.interfaces.security.MessageSocketRegistry;
 import com.apex.scaffold.officeservice.config.MessageWebSocketConfig;
 import com.fasterxml.jackson.databind.JsonNode;
 import io.jsonwebtoken.Jwts;

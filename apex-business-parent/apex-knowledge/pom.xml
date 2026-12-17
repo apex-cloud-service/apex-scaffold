@@ -3,8 +3,8 @@
   - Apex Scaffold - 知识库业务库 POM
   - 项目专属业务库：知识空间、知识文档摄取（解析/分块/向量化）、混合检索与问答编排的
   -   DDD 四层实现（domain / application / infrastructure）。
-  - 约束：本模块 <parent> 指向 apex-business-parent；协议层（Router/Handler）位于
-  -   apex-knowledge-service 运行模块，不在此重复。
+  - 约束：本模块 <parent> 指向 apex-business-parent；协议层（Router/Handler）原位于
+  -   apex-knowledge-service 运行模块，2026-12-15 随 ADR-002 方案乙迁入本库。
   - @author Apex Team
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -63,6 +63,25 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!--
+          WebFlux + springdoc + Security：协议层（interfaces）所需。
+          协议层（Router/Handler/DTO/Security）原在运行模块 apex-knowledge-service，
+          2026-12-15 随 ADR-002 方案乙迁入本业务库（com.apex.scaffold.knowledge.interfaces）。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webflux-api</artifactId>
+            <optional>true</optional>
+        </dependency>
         <dependency>
             <groupId>io.projectreactor</groupId>
             <artifactId>reactor-test</artifactId>
@@ -106,6 +125,13 @@
                         <exclude>com/apex/scaffold/knowledge/infrastructure/persistence/po/**</exclude>
                         <exclude>com/apex/scaffold/knowledge/infrastructure/persistence/mapper/**</exclude>
                         <exclude>com/apex/scaffold/knowledge/config/**</exclude>
+                        <!--
+                          协议层（interfaces）由运行模块 apex-knowledge-service 的测试覆盖，
+                          本库的覆盖率门禁统计不到那些测试（2026-12-15 随 ADR-002 方案乙迁入）。
+                          与上面 dto/model/po/config 同属结构性代码排除：
+                          协议层的验证在运行模块集成/切片测试中，不在本库单测里。
+                        -->
+                        <exclude>com/apex/scaffold/knowledge/interfaces/**</exclude>
                     </excludes>
                 </configuration>
             </plugin>

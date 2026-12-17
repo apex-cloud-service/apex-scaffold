@@ -11,6 +11,7 @@ import com.apex.scaffold.auth.domain.service.MfaService;
 import com.apex.scaffold.auth.domain.service.MfaService.BackupCodesResult;
 import com.apex.scaffold.auth.domain.service.MfaService.MfaActivationResult;
 import com.apex.scaffold.auth.domain.service.MfaService.TotpSetupInfo;
+import com.apex.scaffold.auth.interfaces.handler.MfaManagementHandler;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;

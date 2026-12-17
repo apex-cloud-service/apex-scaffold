@@ -35,7 +35,7 @@
 | `workflowservice` | 启动类与工作流服务装配 |
 | `workflowservice/config` | 安全、数据源等配置 |
 | `workflowservice/infrastructure` | 服务侧基础设施适配 |
-| `workflowservice/interfaces` | `WorkflowRouter` 与 Handler |
+| ~~`workflowservice/interfaces`~~ | **已迁出**（2026-12-15 ADR-002 方案乙）→ 见 `apex-components-parent/apex-workflow` 的 `workflow/interfaces` |
 | `workflowservice/WorkflowJobPortConfiguration` | 任务端口配置 |
 
 ## 构建与运行

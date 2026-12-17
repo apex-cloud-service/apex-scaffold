@@ -52,6 +52,25 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
+
+        <!--
+          Spring Security：协议层 Handler 的 ReactiveSecurityContextHolder 与 security 子包所需。
+          协议层原在运行模块（由运行模块提供该依赖），2026-12-15 随 ADR-002 方案乙迁入本业务库。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!--
+          接口契约：协议层 DTO 与内部端点契约（com.apex.scaffold.contract.*）。
+          同上，随协议层迁入本业务库而补齐。
+        -->
+        <dependency>
+            <groupId>com.apex.scaffold</groupId>
+            <artifactId>apex-api-contract</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot3-starter</artifactId>

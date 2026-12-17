@@ -2,10 +2,10 @@ package com.apex.scaffold.knowledgeservice;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.apex.scaffold.knowledge.interfaces.filter.KnowledgeLocaleWebFilter;
+import com.apex.scaffold.knowledge.interfaces.security.KnowledgeAuditLogServiceImpl;
+import com.apex.scaffold.knowledge.interfaces.util.KnowledgeMessageUtils;
 import com.apex.scaffold.knowledgeservice.config.KnowledgeI18nConfig;
-import com.apex.scaffold.knowledgeservice.interfaces.filter.KnowledgeLocaleWebFilter;
-import com.apex.scaffold.knowledgeservice.interfaces.security.KnowledgeAuditLogServiceImpl;
-import com.apex.scaffold.knowledgeservice.interfaces.util.KnowledgeMessageUtils;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;

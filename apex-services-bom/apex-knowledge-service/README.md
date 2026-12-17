@@ -30,7 +30,7 @@
 | --- | --- |
 | `knowledgeservice` | 启动类与知识库服务装配 |
 | `knowledgeservice/config` | 安全、数据源、检索等配置 |
-| `knowledgeservice/interfaces` | 知识库路由与处理器 |
+| ~~`knowledgeservice/interfaces`~~ | **已迁出**（2026-12-15 ADR-002 方案乙）→ 见 `apex-business-parent/apex-knowledge` 的 `knowledge/interfaces` |
 
 ## 构建与运行
 

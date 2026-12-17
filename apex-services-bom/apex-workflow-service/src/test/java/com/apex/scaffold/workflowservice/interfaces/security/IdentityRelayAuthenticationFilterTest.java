@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.apex.scaffold.common.context.TenantContext;
+import com.apex.scaffold.workflow.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.workflow.interfaces.security.IdentityRelayAuthenticationFilter;
 import com.apex.scaffold.workflowservice.config.WorkflowSecurityConfig;
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;

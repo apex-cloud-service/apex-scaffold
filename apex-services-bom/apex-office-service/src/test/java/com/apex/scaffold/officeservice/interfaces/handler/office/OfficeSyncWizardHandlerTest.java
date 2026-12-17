@@ -6,9 +6,10 @@ import static org.mockito.Mockito.when;
 
 import com.apex.scaffold.office.application.OfficeOrganizationSyncService;
 import com.apex.scaffold.office.domain.OfficePlatform;
-import com.apex.scaffold.officeservice.interfaces.dto.office.organization.SyncPreflightRequest;
-import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
-import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
+import com.apex.scaffold.office.interfaces.dto.office.organization.SyncPreflightRequest;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeSyncWizardHandler;
+import com.apex.scaffold.office.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.office.interfaces.util.RequestHandlerUtil;
 import jakarta.validation.Validation;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;

@@ -8,11 +8,11 @@ import static org.mockito.Mockito.when;
 
 import com.apex.scaffold.office.application.OfficeCalendarService;
 import com.apex.scaffold.office.domain.calendar.CalendarEvent;
-import com.apex.scaffold.officeservice.interfaces.assembler.office.CalendarEventAssembler;
-import com.apex.scaffold.officeservice.interfaces.dto.office.calendar.CalendarEventResponse;
-import com.apex.scaffold.officeservice.interfaces.handler.office.OfficeCalendarHandler;
-import com.apex.scaffold.officeservice.interfaces.router.office.OfficeCalendarRouter;
-import com.apex.scaffold.officeservice.interfaces.util.RequestHandlerUtil;
+import com.apex.scaffold.office.interfaces.assembler.office.CalendarEventAssembler;
+import com.apex.scaffold.office.interfaces.dto.office.calendar.CalendarEventResponse;
+import com.apex.scaffold.office.interfaces.handler.office.OfficeCalendarHandler;
+import com.apex.scaffold.office.interfaces.router.office.OfficeCalendarRouter;
+import com.apex.scaffold.office.interfaces.util.RequestHandlerUtil;
 import jakarta.validation.Validator;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -46,7 +46,7 @@ class OfficeCalendarRouterTest {
                 new OfficeCalendarHandler(calendarService, assembler, new RequestHandlerUtil(mock(Validator.class)));
         var authentication =
                 org.springframework.security.authentication.UsernamePasswordAuthenticationToken.authenticated(
-                        new com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser(100L, "openid", "1"),
+                        new com.apex.scaffold.office.interfaces.security.AuthenticatedUser(100L, "openid", "1"),
                         null,
                         List.of());
         client = WebTestClient.bindToRouterFunction(new OfficeCalendarRouter(handler).officeCalendarRoutes())
