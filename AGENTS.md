@@ -116,6 +116,15 @@ bash scripts/governance/audit-backend-rules.sh   # 后端红线静态扫描（�
 7. **异常接管**：两个活跃任务写同一路径时立即暂停后到任务；执行者失联时 R0 先核验提交、工作区和阻塞项，再决定续租、改派或回退，不得覆盖原成果。P0 可先指定单一写者并冻结并行合并，恢复后 24 小时内补卡、补记录、补台账。
 8. **关闭条件**：状态只能由 R0 从 `待复核` 改为 `已完成`，且必须同时具备 R5 结论、集成 commit、治理校验结果、`docs/records/` 记录及索引、记忆台账条目和回滚方式。入口规范见 `docs/tasks/README.md`，完整规则见 `docs/specs/project-governance.md` §2.6、§4.4–§4.11。
 
+### 0.10 附录 A 事实勘误（ADR-002 方案乙，2026-12-15/16）
+
+附录 A 为受哈希保护的冻结原文（`apex-preflight.sh` 校验后 306 行 SHA-256 = `2747ea02…`）。原文「协议层（Router/Handler）归属按域区分：auth/file/office/workflow 位于各自 service 运行模块……integration 为 C7 自含组件试点……」的表述已被 ADR-002 方案乙取代，**不在附录 A 内修改**，以本节为准：
+
+| 附录 A 位置 | 原文写法 | 当前事实 | 取证 |
+| --- | --- | --- | --- |
+| 「Router 与 Handler」§协议层归属 | auth/file/office/workflow 协议层在 service 运行模块；integration 自含；system 维持业务库 | 协议层统一位于业务库 `interfaces` 包（auth 32 / workflow 25 / file 21 / office 83 / knowledge 17 共 178 文件已迁入；system/integration 原就在）；运行模块不再保留 `<域>service/interfaces` | 各业务库 `interfaces/` 目录；`ComponentAssemblyContextTest.businessLibrariesOwnInterfacesDirectory` |
+| 「Router 与 Handler」§interfaces-enabled 开关 | 仅 integration 经 `apex.component.integration.interfaces-enabled` 守护 | auth/workflow/file/office 的 `interfaces-enabled` 子开关已于 2026-12-16 真实化：业务库 `*ComponentAutoConfiguration` 的 interfaces 配置类 `@ComponentScan("com.apex.scaffold.<域>.interfaces")` 且受开关条件控制（默认 true）；运行模块 `scanBasePackages` 不再含业务库根包（只扫自身包 + `common`）；`interfaces-enabled=false` 时核心装配保留、协议层 Router 不装配 | 四个 `*ComponentAutoConfiguration` 的 `*InterfacesConfiguration`；四个服务 `*InterfacesSwitchContextTest`；前端 `config/architecture-baseline.json` `interfacesEnabledSwitches[*].effective=true` |
+
 ---
 
 ## 附录 A：原始仓库开发与协作规范（原文完整保留，未删改）

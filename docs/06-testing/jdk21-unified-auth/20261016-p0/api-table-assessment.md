@@ -46,10 +46,10 @@
 | 域 | Router 实现入口 | 代表 Handler 入口 |
 | --- | --- | --- |
 | system | [interfaces/router](../../../../apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/router/)，并检查 [interfaces/config](../../../../apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/config/) 内协议路由配置 | [AuthorizationHandler](../../../../apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/handler/AuthorizationHandler.java) |
-| auth | [authservice/interfaces/router](../../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/router/) | [AuthenticationHandler](../../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/handler/AuthenticationHandler.java)、[InternalAuthHandler](../../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/handler/InternalAuthHandler.java) |
-| workflow | [workflowservice/interfaces/router](../../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/router/) | [WorkflowHandler](../../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/handler/WorkflowHandler.java) |
-| file | [fileservice/interfaces/router](../../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/router/) | [FileHandler](../../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/handler/FileHandler.java) |
-| office | [interfaces/router](../../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/router/) 及 [interfaces/off/router](../../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/router/) | [MessageHandler](../../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/handler/MessageHandler.java) |
+| auth | [authservice/interfaces/router](../../../../apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/interfaces/router/) | [AuthenticationHandler](../../../../apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/interfaces/handler/AuthenticationHandler.java)、[InternalAuthHandler](../../../../apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/interfaces/handler/InternalAuthHandler.java) |
+| workflow | [workflowservice/interfaces/router](../../../../apex-components-parent/apex-workflow/src/main/java/com/apex/scaffold/workflow/interfaces/router/) | [WorkflowHandler](../../../../apex-components-parent/apex-workflow/src/main/java/com/apex/scaffold/workflow/interfaces/handler/WorkflowHandler.java) |
+| file | [fileservice/interfaces/router](../../../../apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/interfaces/router/) | [FileHandler](../../../../apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/interfaces/handler/FileHandler.java) |
+| office | [interfaces/router](../../../../apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office/interfaces/router/) 及 [interfaces/off/router](../../../../apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office/interfaces/off/router/) | [MessageHandler](../../../../apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office/interfaces/off/handler/MessageHandler.java) |
 
 此表是入口地图，不声称目录内已逐方法完成核验；协议端点、WebSocket、内部端点及非 Router 类名的配置也不能遗漏。
 
@@ -75,55 +75,55 @@
 
 ### 3.2 auth：用户主体一致性与内部调用者认证必须分开
 
-[AuthenticationRouter](../../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/router/AuthenticationRouter.java) L192–205 注册：
+[AuthenticationRouter](../../../../apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/interfaces/router/AuthenticationRouter.java) L192–205 注册：
 
 | 接口 | Handler 已确认行为 |
 | --- | --- |
-| `POST /auth/v1/login` | [AuthenticationHandler](../../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/handler/AuthenticationHandler.java) L130–145 解析 LoginRequest 并委托认证服务；该 Handler 不单独证明账号、成员、client 的联合准入已成立。 |
+| `POST /auth/v1/login` | [AuthenticationHandler](../../../../apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/interfaces/handler/AuthenticationHandler.java) L130–145 解析 LoginRequest 并委托认证服务；该 Handler 不单独证明账号、成员、client 的联合准入已成立。 |
 | `POST /auth/v1/logout/{userId}` | 同文件 L198–211 要求已认证且 details 为 String；主体 name 必须等于路径 userId，不等返回403，无身份返回401；随后用主体 id 与 details tenant 调用 logout，成功返回200。不能按注释写成204或宣称全部 access token 已即时失效。 |
 | `POST /auth/v1/refresh` | 注册已确认；刷新重放、撤销范围、租户/会话绑定尚需沿完整服务链验证，不继承注释的安全承诺。 |
 
 [AuthCenterConfig](../../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/config/AuthCenterConfig.java) L193–226 的 Bearer 链调用 token 校验，要求 ACCESS、正 userId、非空 tenant，并将 tenant 放入认证 details；L173–177 对登录/OAuth 部分入口使用服务配置 `auth-center.login-tenant`（缺省 default）。这只是配置/过滤链事实，不等于已验证多租户成员模型。
 
-内部入口由 [InternalAuthRouter](../../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/router/InternalAuthRouter.java) L177–187 注册：
+内部入口由 [InternalAuthRouter](../../../../apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/interfaces/router/InternalAuthRouter.java) L177–187 注册：
 
-- `GET /internal/v1/users/{accountId}/permissions`： [InternalAuthHandler](../../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/handler/InternalAuthHandler.java) L44–69 校验 accountId 为正整数，tenantId 来自必填查询参数，然后调用权限服务。
+- `GET /internal/v1/users/{accountId}/permissions`： [InternalAuthHandler](../../../../apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/interfaces/handler/InternalAuthHandler.java) L44–69 校验 accountId 为正整数，tenantId 来自必填查询参数，然后调用权限服务。
 - `POST /internal/v1/tokens/validate`：同文件 L82–88 校验请求 DTO 后委托 token 验证；**验证被提交 token 不等于验证调用者身份**。
 
 [AuthCenterConfig](../../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/config/AuthCenterConfig.java) L147–159 将 `/internal/v1/**` 列为 permitAll；L163–171 对内部请求从租户头读取 tenant，缺失时回退配置。所读 Handler 没有调用者凭据检查。**这是需要阻断式核验的内部信任边界：源码片段不要求调用者先取得 Bearer 认证，且存在请求可携带的租户输入。** 网关公开路由表没有这些内部路径不能替代服务直连保护；部署网络、mTLS/代理约束、是否另有生效的过滤器尚未验证，本文不声称已完成网络可利用性复现。
 
 ### 3.3 workflow：已有用户传递，不等于服务独立验签或对象隔离已闭环
 
-[WorkflowRouter](../../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/router/WorkflowRouter.java) 的实际注册包括：
+[WorkflowRouter](../../../../apex-components-parent/apex-workflow/src/main/java/com/apex/scaffold/workflow/interfaces/router/WorkflowRouter.java) 的实际注册包括：
 
 - L185–188：`GET /admin-api/v1/workflows/instances`、`GET /admin-api/v1/workflows/instances/{instanceId}` 等查询。
 - L305–313：`POST /api/v1/workflows/{workflowCode}/instances`、`GET /api/v1/workflows/tasks/pending`、`POST /api/v1/workflows/tasks/{taskId}/complete`。
 - L507–520：`POST /api/workflow/tasks/{taskId}/transfer`、delegate、rollback，以及实例 suspend/resume。不能统一改写为 `/api/v1/workflows`。
 
-[WorkflowHandler](../../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/handler/WorkflowHandler.java) L432–440 的 transfer 从路径取 taskId、验证 DTO，将 `getCurrentUserId()` 的用户和新办理人传给服务；L640–647 从已认证 `AuthenticatedUser` 取 userId。实例详情 L250–253 则按 instanceId 委托查询。**这些方法不能独立证明 task/instance、新办理人与当前 tenant 的关联检查成立。**
+[WorkflowHandler](../../../../apex-components-parent/apex-workflow/src/main/java/com/apex/scaffold/workflow/interfaces/handler/WorkflowHandler.java) L432–440 的 transfer 从路径取 taskId、验证 DTO，将 `getCurrentUserId()` 的用户和新办理人传给服务；L640–647 从已认证 `AuthenticatedUser` 取 userId。实例详情 L250–253 则按 instanceId 委托查询。**这些方法不能独立证明 task/instance、新办理人与当前 tenant 的关联检查成立。**
 
-[IdentityRelayAuthenticationFilter](../../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/security/IdentityRelayAuthenticationFilter.java) L52–81 直接读取 `X-User-Id`、`X-Tenant-Id`，构建已认证主体；本过滤器未验签。与 [WorkflowSecurityConfig](../../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/config/WorkflowSecurityConfig.java) L52–62 的 authenticated 要求组合后，仍依赖身份头来源可信。不能把“存在 Spring Security”写成“服务独立验证 JWT”。服务直连/代理伪造身份头、tenant 缺失和跨租户对象负例需运行验证。
+[IdentityRelayAuthenticationFilter](../../../../apex-components-parent/apex-workflow/src/main/java/com/apex/scaffold/workflow/interfaces/security/IdentityRelayAuthenticationFilter.java) L52–81 直接读取 `X-User-Id`、`X-Tenant-Id`，构建已认证主体；本过滤器未验签。与 [WorkflowSecurityConfig](../../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/config/WorkflowSecurityConfig.java) L52–62 的 authenticated 要求组合后，仍依赖身份头来源可信。不能把“存在 Spring Security”写成“服务独立验证 JWT”。服务直连/代理伪造身份头、tenant 缺失和跨租户对象负例需运行验证。
 
 ### 3.4 file：代表性对象存储入口已有显式归属链
 
-[FileRouter](../../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/router/FileRouter.java) L294–300 注册 `/api/v1/file` 下 upload、content、preview、url、delete、orphan retry、exists。
+[FileRouter](../../../../apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/interfaces/router/FileRouter.java) L294–300 注册 `/api/v1/file` 下 upload、content、preview、url、delete、orphan retry、exists。
 
-- [FileHandler](../../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/handler/FileHandler.java) L501–507 的 `GET /url` 委托 `fileService.getUrl`；L665–671 的 `GET /content`、L731–739 的 preview 委托 download。bucket/key 是对象定位输入，不是身份来源。
+- [FileHandler](../../../../apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/interfaces/handler/FileHandler.java) L501–507 的 `GET /url` 委托 `fileService.getUrl`；L665–671 的 `GET /content`、L731–739 的 preview 委托 download。bucket/key 是对象定位输入，不是身份来源。
 - [FileService](../../../../apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/application/service/FileService.java) L274–300 的 URL/下载/删除先走 authorized；L323–333 先查存储位置对应记录、调用 identity.authorize，再检查 STORED 状态，之后才触达记录指定的存储提供商。
 - [FileAccessContext](../../../../apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/application/service/FileAccessContext.java) L19–43 拒绝缺失 tenant/正 userId；授权比较记录 tenant、user，并拒绝空 storageType。
-- [文件身份过滤器](../../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/security/IdentityRelayAuthenticationFilter.java) L74–100、L109–136 从 Bearer 验签结果读取 ACCESS/userId/tenant，注入 FileAccessContext，而非仅信任外部身份头；无有效结果时不注入身份，最终是否返回401需结合实际安全链运行确认。
+- [文件身份过滤器](../../../../apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/interfaces/security/IdentityRelayAuthenticationFilter.java) L74–100、L109–136 从 Bearer 验签结果读取 ACCESS/userId/tenant，注入 FileAccessContext，而非仅信任外部身份头；无有效结果时不注入身份，最终是否返回401需结合实际安全链运行确认。
 
 **边界结论：**以上对象访问调用链有明确 tenant+owner+存储归属/状态防线；不能推广成所有文件、文档、图表、分片、后台清理接口都已逐项核验。历史 NULL 归属不会被此链自动接受，应与迁移回填策略一起验证。
 
 ### 3.5 office：消息对象关系已检查，插件覆盖不等于全域覆盖
 
-[MessageRouter](../../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/router/MessageRouter.java) L258–265 注册 `POST /api/v1/messages`、GET inbox/sent/消息详情、PUT `/{messageId}/read`、PUT read-all、GET unread/count；L437–441 另注册 `/admin-api/v1/message-templates` 根及子路径。
+[MessageRouter](../../../../apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office/interfaces/off/router/MessageRouter.java) L258–265 注册 `POST /api/v1/messages`、GET inbox/sent/消息详情、PUT `/{messageId}/read`、PUT read-all、GET unread/count；L437–441 另注册 `/admin-api/v1/message-templates` 根及子路径。
 
-[MessageHandler](../../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/handler/MessageHandler.java) L195–205 将当前用户传给消息详情；L222–231 将当前用户传给标记已读；L279–286 仅从已认证 `AuthenticatedUser` 取 id，不使用客户端 recipientId 代替当前用户。
+[MessageHandler](../../../../apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office/interfaces/off/handler/MessageHandler.java) L195–205 将当前用户传给消息详情；L222–231 将当前用户传给标记已读；L279–286 仅从已认证 `AuthenticatedUser` 取 id，不使用客户端 recipientId 代替当前用户。
 
 [OffMessageService](../../../../apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office/off/application/service/OffMessageService.java) L131–140 对详情要求消息 tenant 等于 Reactor tenant，且用户是发件人或同租户接收人。不存在或不可见返回空，Handler 转404。已读接口的具体更新行数/接收人条件还需仓储及运行负例确认，不能由详情方法外推。
 
-[MessageTenantConfig](../../../../`apex-office-service/.../config/MessageTenantConfig.java`（B7 已移除）) L25–50 的 MyBatis 租户处理器缺租户即失败，且仅对 `off_message`、`off_message_recipient` 生效；**不证明模板、部门、员工及其他 office 表也被该插件隔离**。[office 身份过滤器](../../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/security/IdentityRelayAuthenticationFilter.java) L88–104 对 HTTP 调用 verify，对 WS 校验 Origin/GET/Upgrade 并消费票据；票据跨实例、身份注入、重连补偿需独立运行验证。
+[MessageTenantConfig](../../../../`apex-office-service/.../config/MessageTenantConfig.java`（B7 已移除）) L25–50 的 MyBatis 租户处理器缺租户即失败，且仅对 `off_message`、`off_message_recipient` 生效；**不证明模板、部门、员工及其他 office 表也被该插件隔离**。[office 身份过滤器](../../../../apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office/interfaces/security/IdentityRelayAuthenticationFilter.java) L88–104 对 HTTP 调用 verify，对 WS 校验 Origin/GET/Upgrade 并消费票据；票据跨实例、身份注入、重连补偿需独立运行验证。
 
 ## 4. 五域真实表定义例证与 tenant/索引缺口
 

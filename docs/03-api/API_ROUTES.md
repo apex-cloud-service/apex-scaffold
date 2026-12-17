@@ -120,7 +120,7 @@
 
 ### 2.4 组织同步和办公平台管理
 
-> 运行边界：`OrgSyncRouter`（含本节 `/admin-api/v1/org/**`）位于 `apex-office-service` 的 `officeservice/interfaces/off/router/` 子包，网关 `/admin-api/v1/org/**` 路由 office 域，非 system 域路由（2026-11-28 BE-066 注记）。
+> 运行边界：`OrgSyncRouter`（含本节 `/admin-api/v1/org/**`）位于 `apex-office` 业务库的 `office/interfaces/off/router/` 子包，网关 `/admin-api/v1/org/**` 路由 office 域，非 system 域路由（2026-11-28 BE-066 注记）。
 
 | 方法 | 路径 | Router | Handler 方法 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -748,14 +748,14 @@ system 域（`apex-system-service` 装配，业务实现在 `apex-system`）：
 
 认证中心（`apex-auth-service`）：
 
-- 认证、MFA 与 OAuth2 端点：`apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/router/`
+- 认证、MFA 与 OAuth2 端点：`apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/interfaces/router/`
 - MFA 与 IP 访问控制路由装配：`apex-auth-service/src/main/java/com/apex/scaffold/authservice/config/AuthCenterRouterConfig.java`
 - 配置及审计：同目录下 `AuthConfigRouter.java`、`AuditLogRouter.java`
 - 安全规则：`apex-auth-service/src/main/java/com/apex/scaffold/authservice/config/AuthCenterConfig.java`
 
 其他业务服务：
 
-- 工作流路由：`apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/router/`（`WorkflowRouter.java`、`WorkflowDefinitionRouter.java`）
-- 文件路由：`apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/router/`
-- 办公路由：`apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/router/`（含 `office/` 与 `off/router/` 两个子包，`OrgSyncRouter`/`MessageRouter` 在后者）
+- 工作流路由：`apex-components-parent/apex-workflow/src/main/java/com/apex/scaffold/workflow/interfaces/router/`（`WorkflowRouter.java`、`WorkflowDefinitionRouter.java`）
+- 文件路由：`apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/interfaces/router/`
+- 办公路由：`apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office/interfaces/router/`（含 `office/` 与 `off/router/` 两个子包，`OrgSyncRouter`/`MessageRouter` 在后者）
 - 集成路由：`apex-integration/src/main/java/com/apex/scaffold/integration/`

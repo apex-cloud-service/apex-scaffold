@@ -477,7 +477,7 @@ apex-api-contract/src/main/java/com/apex/scaffold/contract/
 
 ### B. 路由注册机制
 
-业务路由由各域的 Router 以 `@Bean` 方式注册，返回 `RouterFunction<ServerResponse>`。例如，system 的菜单路由位于 [RbacRouter.java](../../apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/router/RbacRouter.java)，workflow 的管理路由位于 [WorkflowRouter.java](../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/router/WorkflowRouter.java)。
+业务路由由各域的 Router 以 `@Bean` 方式注册，返回 `RouterFunction<ServerResponse>`。例如，system 的菜单路由位于 [RbacRouter.java](../../apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/router/RbacRouter.java)，workflow 的管理路由位于 [WorkflowRouter.java](../../apex-components-parent/apex-workflow/src/main/java/com/apex/scaffold/workflow/interfaces/router/WorkflowRouter.java)。
 
 **示例**：
 ```java

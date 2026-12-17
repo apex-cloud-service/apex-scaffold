@@ -1,6 +1,10 @@
 # 📚 Apex Scaffold 文档中心
 
+- [2026-12-16 全栈编排（Podman Compose）实跑验证与启动缺陷修复](./records/2026-12-16-fullstack-compose-verification.md) — 17 容器全栈（16 个带 healthcheck 容器 healthy + alloy Up）健康与端到端 HTTP 取证；修复 13 项启动/配置缺陷（含授权配置接入）（system apex 缩进、integration 数据源、job 探针、网关 TimeLimiter、JWKS 重试、aggregation jwks、backfill 脚本、License 默认路径）。
 - [BE-078 日期时间改造记录](records/2026-12-01-be078-datetime-migration.md) — 变更、验证与发布边界。
+- [ADR-002 方案乙：五域协议层迁入业务库（2026-12-15）](./records/2026-12-15-adr002-interface-placement-migration.md) — auth/workflow/file/office/knowledge 共 178 个 interfaces 迁入业务库，切点/常量/测试修复与全量验证。
+- [W2：apex-generator 模板重写（2026-12-16）](./records/2026-12-16-w2-generator-rewrite.md) — 正式 Router/双库迁移文件直出、前端 schema 模板、默认 dry-run；含 §3.5 interfaces-enabled 死开关真实化与 §3.6 独立进程实测。
+- [2026-12-16 独立 R5 复核：中台/DDD 模板化重构](./reviews/2026-12-16-middle-platform-r5-review.md) — 独立上下文只读复核首轮 REQUEST_CHANGES → 整改 → 复验 APPROVE_WITH_NITS（无必须修项）。
 
 欢迎来到 Apex Scaffold 文档中心！这里汇集了系统架构、开发指南、API 接口、运维部署等全方位的技术文档。
 

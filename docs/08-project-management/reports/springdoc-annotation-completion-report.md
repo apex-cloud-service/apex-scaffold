@@ -129,7 +129,7 @@ import com.apex.scaffold.interfaces.dto.workflow.TransferTaskRequest;
 - ✅ `resumeInstance`
 
 #### 文件路径
-[apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/router/WorkflowRouter.java](../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/router/WorkflowRouter.java)
+[apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/router/WorkflowRouter.java](../../../apex-components-parent/apex-workflow/src/main/java/com/apex/scaffold/workflow/interfaces/router/WorkflowRouter.java)
 
 ---
 
@@ -200,8 +200,8 @@ public static class UpdateStatusRequest {
 - ✅ `updateChartStatus`
 
 #### 文件路径
-- [apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/router/ChartRouter.java](../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/router/ChartRouter.java)
-- [apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/handler/ChartHandler.java](../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/handler/ChartHandler.java)
+- [apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/router/ChartRouter.java](../../../apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/interfaces/router/ChartRouter.java)
+- [apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/handler/ChartHandler.java](../../../apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/interfaces/handler/ChartHandler.java)
 
 ---
 
@@ -280,8 +280,8 @@ public static class UpdateStatusRequest {
 - ✅ `getDocumentDownloadUrl`
 
 #### 文件路径
-- [apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/router/DocumentRouter.java](../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/router/DocumentRouter.java)
-- [apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/handler/DocumentHandler.java](../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/handler/DocumentHandler.java)
+- [apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/router/DocumentRouter.java](../../../apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/interfaces/router/DocumentRouter.java)
+- [apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/handler/DocumentHandler.java](../../../apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file/interfaces/handler/DocumentHandler.java)
 
 ---
 

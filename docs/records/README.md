@@ -1,5 +1,8 @@
 # 变更与改造记录（docs/records）
 
+- [2026-12-16 Podman Compose 全栈编排实跑验证与启动缺陷修复](./2026-12-16-fullstack-compose-verification.md) — 真实 17 容器全栈（网关+6 服务+聚合/任务+Nacos+MySQL+Redis+admin-web 等，16 个带 healthcheck 容器 healthy + alloy Up）健康与端到端 HTTP 取证；修复 13 项启动/配置缺陷（含授权配置接入）（system `apex:` 缩进错位、integration 动态数据源、job 探针、compose 依赖、网关 TimeLimiter 1s、JWKS 初始重试、aggregation jwks、回填脚本 COLLATE、License 默认路径）。
+- [W2：apex-generator 模板重写（2026-12-16）](./2026-12-16-w2-generator-rewrite.md) — 正式 Router/双库迁移文件直出、前端 schema 模板、默认 dry-run，生成物过 javac + ArchUnit + vue-tsc。
+- [ADR-002 方案乙：五域协议层迁入业务库（2026-12-15）](./2026-12-15-adr002-interface-placement-migration.md) — auth/workflow/file/office/knowledge 共 178 个 interfaces 文件迁入业务库，修复切点硬编码与反向依赖。
 - [BE-102 / BE-103 会议室预约与办公认证主体修复（2026-12-12）](./2026-12-12-be102-be103-office-identity-booking.md) — 真实包装主体、预约入库及工作区验收。
 - [BE-104 办公遗留数字租户表的字符串租户收口（2026-12-12）](./2026-12-12-be104-office-legacy-tenant-code.md) — 四张表改按租户编码隔离、V12 配对迁移与双库升级回归。
 - [BE-105 办公审批域操作人绑定登录用户（2026-12-12）](./2026-12-12-be105-office-approval-operator-identity.md) — 五个自助入口取登录用户，声明他人拒绝，已办缺少主体统一 401。
@@ -64,3 +67,4 @@
 | 2026-12-08 | [2026-12-08-be096-openapi-map-inference.md](./2026-12-08-be096-openapi-map-inference.md) | BE-096 修 master 镜像构建偶发失败：`OpenApiDocumentationCustomizer` 的 `Map.ofEntries` 在 61 个 `Map.entry` 下依赖目标类型传播做泛型推断，javac 在并发/不同推断顺序下退化为求最小上界，报 `Class<RoleDTO>` 与 `Class<PermissionDTO>` 冲突；同 run 内其他 job 编译同一源码成功、`rerun` 后也成功，确证为偶发。给 95 处 `Map.entry` 加显式类型参数 `Map.<String, Class<?>>entry(...)`，零语义变化；本地 enterprise 档编译 + spotless 0 违规 + 1826 用例 0 失败、CI 同版镜像 JDK 21.0.12.1 内同样通过 |
 | 2026-12-09 | [2026-12-09-incident-modified-applied-migration.md](./2026-12-09-incident-modified-applied-migration.md) | **事故**：处置 R5 nit 时改写了已推送三支的 integration V4 迁移文件，Flyway checksum 漂移（PG `9061dda3→4572c733`、MySQL `a0c945bf→b042cd14`），已执行过旧字节的库升级后会 `Migration checksum mismatch` 导致 integration-service 起不来；R5 实测复现后执行者 `git checkout 5ac7512e` 逐字节回退，「PG 幂等」改为纯文档说明；治理规范 §7 新增第 6 条「已发布迁移文件视为只读（checksum 含注释）」固化教训 |
 | 2026-12-10 | [2026-12-10-be064-be074-be076-rerun-evidence.md](./2026-12-10-be064-be074-be076-rerun-evidence.md) | BE-064 握手用例 1/1；BE-074 的 V92 迁移与成功启动为两次尝试；BE-076 取得组件级运行证据。后补独立裁决、锁表种子与回滚边界见 [12-11 交接](./2026-12-11-be098-acceptance-review.md)，不以局部证据关卡 |
+| 2026-12-16 | [2026-12-16-fullstack-compose-verification.md](./2026-12-16-fullstack-compose-verification.md) | 全栈编排实跑验证（BE-113）：17 容器（16 个带 healthcheck 的容器 healthy + alloy Up）、Nacos 8 服务、7 库 Flyway 成功；端到端登录/菜单/工作流/待办/总览/通知/job 经网关 200；修复 9 项启动缺陷（system apex 缩进错位与 jwks、integration 动态数据源、job 健康探针、compose nacos healthy 依赖与 job 200 探针、网关 TimeLimiter 默认 30s、JWKS 初始退避重试、aggregation jwks、backfill COLLATE/库限定） |

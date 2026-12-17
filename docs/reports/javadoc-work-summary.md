@@ -1104,7 +1104,7 @@ mvnd clean compile -DskipTests
 - 消息类型: 用户消息、系统通知、审批消息、任务消息
 - 接口清单: 4 个主要接口
 
-**文件位置**: [MessageHandler.java](../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/handler/MessageHandler.java)
+**文件位置**: [MessageHandler.java](../../apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office/interfaces/off/handler/MessageHandler.java)
 
 #### OrgSyncHandler
 
@@ -1116,7 +1116,7 @@ mvnd clean compile -DskipTests
 - 同步策略: 全量同步、增量同步、双向同步
 - 接口清单: 5 个主要接口
 
-**文件位置**: [OrgSyncHandler.java](../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/handler/OrgSyncHandler.java)
+**文件位置**: [OrgSyncHandler.java](../../apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office/interfaces/off/handler/OrgSyncHandler.java)
 
 ### 3. 补充 @author 标签
 
