@@ -44,7 +44,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * @since 1.3.1
  */
 @SpringBootApplication(
-        scanBasePackages = {"com.apex.scaffold.authservice", "com.apex.scaffold.auth", "com.apex.scaffold.common"})
+        // 业务库装配交给组件自动配置入口（apex.component.auth.enabled / interfaces-enabled）：
+        // 本服务只扫描自身包与共享 common，避免运行模块全包扫描绕过协议层开关。
+        scanBasePackages = {"com.apex.scaffold.authservice", "com.apex.scaffold.common"})
 @MapperScan(basePackages = "com.apex.scaffold.auth.infrastructure.persistence.mapper", annotationClass = Mapper.class)
 @EnableR2dbcRepositories(basePackages = "com.apex.scaffold.auth.infrastructure.repository")
 @EnableDiscoveryClient

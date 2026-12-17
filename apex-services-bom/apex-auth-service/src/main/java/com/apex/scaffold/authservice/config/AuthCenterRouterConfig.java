@@ -3,11 +3,12 @@ package com.apex.scaffold.authservice.config;
 import static org.springframework.web.reactive.function.server.RequestPredicates.*;
 import static org.springframework.web.reactive.function.server.RouterFunctions.route;
 
-import com.apex.scaffold.authservice.interfaces.handler.IpAccessControlHandler;
-import com.apex.scaffold.authservice.interfaces.handler.MfaManagementHandler;
+import com.apex.scaffold.auth.interfaces.handler.IpAccessControlHandler;
+import com.apex.scaffold.auth.interfaces.handler.MfaManagementHandler;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.RouterOperation;
 import org.springdoc.core.annotations.RouterOperations;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -22,7 +23,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
  *   <li>{@code /api/ip-access-control/**}：IP 黑白名单规则管理。
  * </ul>
  *
- * <p>这两组路径不带版本号，与 {@link com.apex.scaffold.authservice.interfaces.router.MfaRouter}
+ * <p>这两组路径不带版本号，与 {@link com.apex.scaffold.auth.interfaces.router.MfaRouter}
  * 声明的 {@code /api/v1/mfa/**} 路由集并存且互不重叠，各自登记为独立 Bean；
  * 网关的 auth 路由需同时覆盖两套前缀，缺少任一前缀时对应接口不可达。
  * Handler 通过构造器注入，故 Bean 方法不接收参数。
@@ -33,13 +34,18 @@ import org.springframework.web.reactive.function.server.ServerResponse;
  */
 @Configuration
 @RequiredArgsConstructor
+@ConditionalOnProperty(
+        prefix = "apex.component.auth",
+        name = "interfaces-enabled",
+        havingValue = "true",
+        matchIfMissing = true)
 public class AuthCenterRouterConfig {
 
     private final MfaManagementHandler mfaHandler;
     private final IpAccessControlHandler ipAccessControlHandler;
 
     /**
-     * MFA 多因素认证管理路由（{@code /api/mfa/**}，与 {@link com.apex.scaffold.authservice.interfaces.router.MfaRouter}
+     * MFA 多因素认证管理路由（{@code /api/mfa/**}，与 {@link com.apex.scaffold.auth.interfaces.router.MfaRouter}
      * 的 {@code /api/v1/mfa/**} 路由集相互独立，Bean 命名区分避免冲突）。
      *
      * <p>覆盖 TOTP/SMS/邮件方式的启用与激活、按类型关闭、验证码校验与发送、

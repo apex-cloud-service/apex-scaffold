@@ -1,12 +1,13 @@
 package com.apex.scaffold.officeservice.config;
 
 import com.apex.scaffold.common.result.Result;
-import com.apex.scaffold.officeservice.interfaces.security.AuthenticatedUser;
-import com.apex.scaffold.officeservice.interfaces.security.MessageSocketRegistry;
+import com.apex.scaffold.office.interfaces.security.AuthenticatedUser;
+import com.apex.scaffold.office.interfaces.security.MessageSocketRegistry;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import org.springdoc.core.annotations.RouterOperation;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.core.Authentication;
@@ -28,10 +29,12 @@ import reactor.core.publisher.Mono;
  * @since 1.3.1
  */
 @Configuration
+@ConditionalOnProperty(
+        prefix = "apex.component.office",
+        name = "interfaces-enabled",
+        havingValue = "true",
+        matchIfMissing = true)
 public class MessageWebSocketConfig {
-    /** 站内信 WebSocket 握手路径，握手鉴权与处理器映射必须引用同一常量。 */
-    public static final String MESSAGE_SOCKET_PATH = "/api/v1/messages/ws";
-
     /** 服务端心跳探测帧，客户端需按协议回送 {@link #PONG_FRAME}。 */
     private static final String PING_FRAME = "{\"type\":\"ping\"}";
 
@@ -146,7 +149,7 @@ public class MessageWebSocketConfig {
                             .then(Mono.defer(() -> session.close(CloseStatus.NORMAL)))
                             .doFinally(signal -> registry.disconnect(connection));
                 }));
-        return new SimpleUrlHandlerMapping(Map.of(MESSAGE_SOCKET_PATH, handler), -2);
+        return new SimpleUrlHandlerMapping(Map.of(MessageSocketRegistry.MESSAGE_SOCKET_PATH, handler), -2);
     }
 
     /**

@@ -56,6 +56,9 @@ public class FileComponentAutoConfiguration {
 
     /**
      * 协议层（interfaces）：可由 {@code interfaces-enabled=false} 单独关闭。
+     *
+     * <p>协议层（Router/Handler/Security）已在业务库 {@code com.apex.scaffold.file.interfaces}
+     * （ADR-002 方案乙）；此处扫描该包，关闭后仅装配核心领域/应用/基础设施，不暴露 HTTP 端点。</p>
      */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnProperty(
@@ -63,10 +66,6 @@ public class FileComponentAutoConfiguration {
             name = "interfaces-enabled",
             havingValue = "true",
             matchIfMissing = true)
-    /**
-     * 协议层（Router/Handler/Security）归属运行模块而非本业务库：此处不再扫描不存在的
-     * {@code com.apex.scaffold.file.interfaces} 包。组合部署由各 service 的协议层装配入口负责，开关仍保留以保持
-     * 配置契约兼容。
-     */
+    @ComponentScan(basePackages = "com.apex.scaffold.file.interfaces")
     static class FileInterfacesConfiguration {}
 }

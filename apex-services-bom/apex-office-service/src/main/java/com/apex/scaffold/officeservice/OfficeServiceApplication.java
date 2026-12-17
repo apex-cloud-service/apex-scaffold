@@ -38,7 +38,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * @since 1.3.1
  */
 @SpringBootApplication(
-        scanBasePackages = {"com.apex.scaffold.officeservice", "com.apex.scaffold.office", "com.apex.scaffold.common"})
+        // 业务库装配交给组件自动配置入口（apex.component.office.enabled / interfaces-enabled）：
+        // 本服务只扫描自身包与共享 common，避免运行模块全包扫描绕过协议层开关。
+        scanBasePackages = {"com.apex.scaffold.officeservice", "com.apex.scaffold.common"})
 @EnableConfigurationProperties(OfficePlatformProperties.class)
 @MapperScan(basePackages = "com.apex.scaffold.office", annotationClass = Mapper.class)
 @EnableDiscoveryClient
