@@ -1,6 +1,6 @@
 # 01 · 项目地图
 
-> 采集：**2026-12-11**（源码 + `pom.xml` + `git log` 实测）。回答「有几个项目、怎么连、东西在哪」。
+> 采集：**2026-12-16**（源码 + `pom.xml` + `git log` 实测）。回答「有几个项目、怎么连、东西在哪」。
 
 ## 1. 三个活跃仓库
 
@@ -42,7 +42,7 @@
 | `apex-auth-service` | `AuthServiceApplication` | 8081 | `apex_auth`（dev `apex_auth_dev`） | **V66** | `apex-services-bom/apex-auth-service/src/main/resources/db/migration` |
 | `apex-system-service` | `SystemServiceApplication` | 8082（管理端口缺省 8083） | `apex_system` | **V92** | **`apex-components-parent/apex-system`**/…/db/migration |
 | `apex-workflow-service` | `WorkflowServiceApplication` | 8093（2026-11-07 起，原 8083） | `apex_workflow` | V6 | `apex-services-bom/apex-workflow-service` |
-| `apex-office-service` | `OfficeServiceApplication` | 8084 | `apex_office` | V11 | `apex-services-bom/apex-office-service` |
+| `apex-office-service` | `OfficeServiceApplication` | 8084 | `apex_office` | V12 | `apex-services-bom/apex-office-service` |
 | `apex-file-service` | `FileServiceApplication` | 8085 | `apex_file` | V7 | `apex-services-bom/apex-file-service` |
 | `apex-integration-service` | `IntegrationServiceApplication` | 8094（管理端口缺省 8097） | `apex_integration` | V4 | **`apex-components-parent/apex-integration`**/…/db/migration |
 | `apex-knowledge-service` | `KnowledgeServiceApplication` | 8100 | `apex_knowledge`（可选档） | V2 | `apex-services-bom/apex-knowledge-service`/…/db/migration |
@@ -51,7 +51,7 @@
 | `apex-masking-service` | `MaskingServiceApplication` | 8096 | 无 | — | — |
 | `apex-boot-all` | `BootAllApplication` | 缺省 8080（未覆写） | 单进程连多库 | 复用各组件迁移 | — |
 
-> 合计 **MySQL 146 + PostgreSQL 146 = 292 个已跟踪迁移**（12-11 实测；11-14 起增 system V91 知识库菜单种子与 knowledge V1，11-15～11-16 增 auth V65 与 knowledge V2，12-01～12-02 增 system V92、auth V66、office V11，12-08 增 integration **V4** 与网关 **V1**，均双方言配对）；其中 `apex-integration` 的 V1–V4、`apex-gateway` 的 V1 已入库跟踪。网关自 12-08（BE-088）起自带迁移链（`sys_gateway_access_log` 由 system V60 改归 `apex_gateway` 库），与「一个可部署服务 = 一个数据库 = 一条迁移链」一致。
+> 合计 **MySQL 147 + PostgreSQL 147 = 294 个已跟踪迁移**（12-16 实测；11-14 起增 system V91 知识库菜单种子与 knowledge V1，11-15～11-16 增 auth V65 与 knowledge V2，12-01～12-02 增 system V92、auth V66、office V11，12-08 增 integration **V4** 与网关 **V1**，12-12 增 office **V12**，均双方言配对）；其中 `apex-integration` 的 V1–V4、`apex-gateway` 的 V1 已入库跟踪。网关自 12-08（BE-088）起自带迁移链（`sys_gateway_access_log` 由 system V60 改归 `apex_gateway` 库），与「一个可部署服务 = 一个数据库 = 一条迁移链」一致。
 > 迁移**必须留在自己服务/业务库**的 `src/main/resources/db/migration/{mysql,postgresql}`，双方言齐备；跨服务加迁移会破坏 Flyway 历史。11-14 两级布局后模块目录带分组父目录，`maintain.py` 的迁移键相应变为 `分组/模块`（如 `apex-components-parent/apex-system`）。
 
 ## 4. 模块地图（根直接聚合 7 组、递归 44 个模块、含根 45 个 reactor 项目，2026-11-14）
@@ -82,7 +82,7 @@ Maven 结构：根 POM 直接聚合 `apex-shared-parent`(9) / `apex-components-p
 
 ## 5. 文档入口（按用途）
 
-2026-12-11 基线 `7b003c32`：`docs/` 下有 **878** 个已跟踪的 Markdown 文件，含当日日报。按 Git 树的 NUL 分隔路径计数，包含非 ASCII 文件名；`git ls-files` 默认引号转义口径会漏计 58 个中文名，得 **820**（`maintain.py status` 取后者，故其基线记 820，与 878 的差为口径差而非缺文件）。
+2026-12-16 基线 `1e64c34f`（末次提交 12-13）：`docs/` 下有 **893** 个已跟踪的 Markdown 文件。按 Git 树的 NUL 分隔路径计数，包含非 ASCII 文件名；`git ls-files` 默认引号转义口径会漏计 58 个中文名，得 **835**（`maintain.py status` 取后者，与 893 的差为口径差而非缺文件）。
 
 | 想知道 | 去哪 |
 | --- | --- |
