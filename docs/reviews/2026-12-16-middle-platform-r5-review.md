@@ -22,7 +22,7 @@
 
 - 红线 0 命中（无越权 Axios、无会话键直读、无 `ts-ignore`、全部 `<script setup lang="ts">`、迁移页均登记 `VIEW_REGISTRY`）。
 - 治理六脚本 `--strict` 均 exit 0；`vue-tsc --noEmit` exit 0；`gen-schema-sample --check` exit 0；`check:registry` 51 项/65 视图；`vitest run` 80 文件/715 用例；`playwright test` 9 spec/24 用例；三个 selftest 10/7/8 通过。
-- 工作区 88 项改动，`.zcode/plans/*.md` 均为指针文件（≤10 行），无产物（除已跟踪的 `reports/e2e/e2e-results.xml`）。
+- 工作区 88 项改动，工具会话计划缓存中的计划文件均为指针文件（≤10 行），无产物（除已跟踪的 `reports/e2e/e2e-results.xml`）。
 
 ## 4. 整改（执行体修订）——复验结论：APPROVE_WITH_NITS（2026-12-16）
 
