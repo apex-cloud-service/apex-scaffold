@@ -3,8 +3,8 @@
 - 关联任务：BE-114（P1，后端）；前端 FE-038
 - 计划：[2026-12-18-lowcode-platform-gap-closure.md](../plans/2026-12-18-lowcode-platform-gap-closure.md)
 - 规格：[2026-12-18-lowcode-platform-runtime-metadata.md](../specs/2026-12-18-lowcode-platform-runtime-metadata.md)
-- 评审记录：[2026-12-18-lowcode-platform-r5-review.md](../reviews/2026-12-18-lowcode-platform-r5-review.md)（执行体自检材料 + 独立 R5 首轮 `REQUEST_CHANGES` 与整改，见 §8）
-- 状态：功能基线 `993e1c3a` + 独立 R5 首轮 3 项必须修与建议修整改完成，全量回归通过；待新的独立上下文 R5 复验后再由 R0 关闭 BE-114。
+- 评审记录：[2026-12-18-lowcode-platform-r5-review.md](../reviews/2026-12-18-lowcode-platform-r5-review.md)（执行体自检材料 + 独立 R5 首轮 `REQUEST_CHANGES` 与整改 + 复验 `APPROVE_WITH_NITS`，见 §8、§9）
+- 状态：**已关闭（2026-12-19 R0 关闭）**。功能基线 `993e1c3a` + 首轮整改 `5599feea` + 文档 `be250cc5` + 关闭文档；独立 R5 首轮 `REQUEST_CHANGES` → 整改 → 新的独立上下文复验 `APPROVE_WITH_NITS`（必须修 0 项）；全量回归通过（7049/0/0/34）。
 
 ## 1. 范围
 
@@ -78,7 +78,7 @@ R5 整改过程真实记录：第一次整改后全量 verify 因 spotless 失�
 | 命令 | 结果 |
 | --- | --- |
 | `bash scripts/governance/audit-backend-rules.sh` / `--strict` | 退出 0，`后端红线扫描无阻断项` |
-| `bash scripts/governance/verify-docs.sh` / `--strict` | 退出 0；`docs/` 文件总数 1536（md=901、svg=271、mmd=92），图表配对缺口 0；方案迁入 `docs/plans/` 并创建本记录后，私有目录正文告警与 3 处断链清零（`--strict` 实测 0 项） |
+| `bash scripts/governance/verify-docs.sh` / `--strict` | 退出 0；`docs/` 文件总数 1538（md=903、svg=271、mmd=92；整改提交时点快照 1536/901，关闭时点复验实测 1538/903，以后者为准），图表配对缺口 0；方案迁入 `docs/plans/` 并创建本记录后，私有目录正文告警与 3 处断链清零（`--strict` 实测 0 项） |
 | `bash scripts/governance/check-doc-refs.sh` / `--strict` | 退出 0，0 项 |
 | `bash scripts/governance/check-memory-sync.sh --strict` | 暂存区含台账文件且提交信息带 `memory:` 标记，通过 |
 | `git diff --check` | 退出 0，无空白错误 |
@@ -96,7 +96,7 @@ R5 整改过程真实记录：第一次整改后全量 verify 因 spotless 失�
 
 1. **真实容器全栈联调**：未启动 MySQL/PostgreSQL 容器对 V93/V94/workflow V7 实测升级链（双库迁移集成测试在默认 failsafe 中以既有用例覆盖历史链，新版本仅经版本集合一致与 H2 basic schema 验证；真实双库升级待 BE-113 类全栈实跑或独立环境补验）。
 2. **前后端真实链路**：前端 FE-038 已实施并独立复核 `APPROVE_WITH_NITS`（已提交 `2c1ae24`、`0f8c364`，不 push），但未在真实运行栈中做浏览器经网关到本后端 17 端点的端到端联调；接口契约由后端 Handler 测试、Router 元数据与前端 Mock 单测/E2E 覆盖。
-3. **独立 R5 复核**：首轮已由未参与执行的独立上下文子代理只读复核，结论 `REQUEST_CHANGES`；整改后待**新的独立上下文**复验（执行体不自审自放），复验 `APPROVE`/`APPROVE_WITH_NITS` 且必须修清零后再由 R0 将 BE-114 置为「已完成」。
+3. **独立 R5 复核**：首轮由未参与执行的独立上下文子代理只读复核得 `REQUEST_CHANGES`；整改后由**新的独立上下文**子代理复验得 `APPROVE_WITH_NITS`（必须修 0 项，R0 于 2026-12-19 关闭 BE-114，见 §9）。
 4. **权限种子与套餐 JSON**：V94 仅在静态 SQL 与迁移版本一致性层面验证，未在真实数据库执行后逐条比对 `sys_role_permission` 与套餐 JSON 数据。
 
 ## 6. 已知问题与修复记录
@@ -114,7 +114,7 @@ R5 整改过程真实记录：第一次整改后全量 verify 因 spotless 失�
 
 ## 8. 独立 R5 首轮结论与整改（2026-12-18）
 
-首轮独立 R5 结论 **REQUEST_CHANGES**（3 项必须修 + 5 项建议修），整改后待新的独立上下文复验。完整对照表见 [R5 复核记录](../reviews/2026-12-18-lowcode-platform-r5-review.md) §5，要点：
+首轮独立 R5 结论 **REQUEST_CHANGES**（3 项必须修 + 5 项建议修），整改后由新的独立上下文复验 **APPROVE_WITH_NITS**（必须修 0 项，见 §9 与 [R5 复核记录](../reviews/2026-12-18-lowcode-platform-r5-review.md) §5.3）。完整对照表见 [R5 复核记录](../reviews/2026-12-18-lowcode-platform-r5-review.md) §5，要点：
 
 - M1：`GET /forms/by-code/{code}`、`GET /pages/by-code/{code}` 改为仓储 `findPublishedByCode`（`eq(code)+eq(status,PUBLISHED)`），草稿返回 `NOT_FOUND`；`findByCode` 保留给编码占用检测。
 - M2：更新乐观锁全链——请求 `version`、响应 DTO `lockVersion`；Service update 校验草稿状态与版本（已发布报「请先下线」、缺版本报「乐观锁版本号不能为空」、不匹配报「数据已被更新，请刷新后重试」），`updateById`/`publish`/`unpublish` 0 行均报冲突；仓储 `updateById` 成功回写 `lockVersion`；前端 FE-038 已同步回传 `version`。
@@ -122,3 +122,12 @@ R5 整改过程真实记录：第一次整改后全量 verify 因 spotless 失�
 - S1–S5：`parseOptionalStatus` 仅接受 `0/1`（常量抽离满足 PMD）；`LowCodeRouter` 17 个 `@RouterOperation` 补 `method`；`SchemaJsonValidator` 可选字段显式 JSON `null` 按缺省放行；`list` 租户过滤后 total 按实际记录数修正；核对 `statusMap.value` 必填保持拒绝。
 
 整改后全量 verify：`BUILD SUCCESS`，`EXIT=0`，Tests run: 7049, Failures: 0, Errors: 0, Skipped: 34（见 §3.1）。
+
+## 9. 独立 R5 复验结论与关闭（2026-12-19）
+
+- **复验**：由未参与设计、编码、测试与文档撰写的新的独立上下文子代理只读完成，结论 **APPROVE_WITH_NITS**（必须修 0 项；M1/M2/M3、S1–S5、回归红线、文档一致性、治理脚本全部 PASS），完整证据表见 [R5 复核记录](../reviews/2026-12-18-lowcode-platform-r5-review.md) §5.3。
+- **复验建议修（NIT）**：NIT-1 本文档 §3.2 快照数字已更正为 1538/903；NIT-2 任务盘与三处 README 状态已同步为复验通过并关闭；NIT-3 `list` 租户过滤后 total 为既有口径（整页恰好全属当前租户时取 `page.getTotal()` 全表 count），非本次引入，记录为后续迭代把租户条件下推 `search` 查询。
+- **R0 关闭**：BE-114 于 2026-12-19 置「已完成」；全局集成租约释放。
+- **集成 commit（不 push）**：后端 `993e1c3a`（功能）、`058351ec`（首轮文档）、`5599feea`（R5 首轮整改：by-code 仅已发布、乐观锁全链、MySQL V94 授权主键、S1–S5、测试与台账 #288）、`be250cc5`（首轮评审与整改证据文档）、本次关闭文档提交（台账 #289）；前端 FE-038 `2c1ae24`（功能，含 R5 建议修）、`0f8c364`（文档，R5 复核记录/任务盘/台账 #220）。
+- **关闭前治理校验**：`verify-docs.sh --strict` 0 项（docs 1538 / md=903 / svg=271 / mmd=92，配对缺口 0）、`audit-backend-rules.sh --strict` 无阻断项、`check-doc-refs.sh --strict` 0 项、`git diff --check` 退出 0、暂存区含台账文件且提交信息带 `memory: 07-change-memory.md#289` 时 `check-memory-sync.sh --strict` 通过。
+- **回滚**：按 §7，分别 `git revert 993e1c3a 5599feea`（功能）与文档提交；不得 `reset --hard`、不得 `push -f`。

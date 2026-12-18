@@ -1,14 +1,14 @@
 # 低代码平台运行期元数据（BE-114）执行体自检材料
 
 - 日期：2026-12-18
-- 对象：低代码平台运行期元数据（表单/页面 Schema）与工作流表单绑定后端改动（分支 `dev`，`993e1c3a` 功能提交 + 本轮 R5 整改工作区）
+- 对象：低代码平台运行期元数据（表单/页面 Schema）与工作流表单绑定后端改动（分支 `dev`，功能 `993e1c3a` + 首轮整改 `5599feea` + 文档 `be250cc5`）
 - 性质：**执行体自检清单，非独立 R5 结论**。按治理规范 §0.9 / 角色卡，R5 必须由未参与执行的独立上下文只读复核；本文件仅记录执行体自查项与待独立复核点，不得据此关闭任务。
 
 ## 1. 评审对象与版本
 
 | 项 | 内容 |
 | --- | --- |
-| 仓库 / 分支 | 后端 `apex-scaffold` / `dev`（功能基线 `993e1c3a`，R5 整改工作区待提交） |
+| 仓库 / 分支 | 后端 `apex-scaffold` / `dev`（功能基线 `993e1c3a`，首轮整改 `5599feea`，文档 `be250cc5`） |
 | 规格 | [2026-12-18-lowcode-platform-runtime-metadata.md](../specs/2026-12-18-lowcode-platform-runtime-metadata.md) |
 | 交付记录 | [2026-12-18-lowcode-platform-delivery.md](../records/2026-12-18-lowcode-platform-delivery.md) |
 | 任务卡 | BE-114（P1，待复核） |
@@ -66,14 +66,14 @@
 | --- | --- |
 | 执行体自检结论 | 自查项全部满足（§2） |
 | 独立复核结论（首轮） | **REQUEST_CHANGES**（3 项必须修 + 建议修，见 §5） |
-| 整改状态 | 3 项必须修与建议修已全部编码并补单测（§5）；待新的独立 R5 复验 |
+| 整改状态 | 3 项必须修与建议修已全部编码并补单测（§5）；独立 R5 复验 **APPROVE_WITH_NITS**（必须修 0 项，NIT 3 项见 §5.3） |
 | 执行者 | 本轮执行体（Trae 会话） |
-| 独立复核者 | 首轮：未参与执行的独立上下文子代理；复验：新的独立上下文子代理（不得由执行体自审自放） |
-| R0 | 待复验 APPROVE / APPROVE_WITH_NITS 且必须修清零后由 R0 关闭 BE-114 |
+| 独立复核者 | 首轮与复验均由未参与执行的独立上下文子代理只读完成（不得由执行体自审自放） |
+| R0 | 2026-12-19 R0 关闭 BE-114（复验 `APPROVE_WITH_NITS` 且必须修 0 项；集成 commit `5599feea`、`be250cc5` 与本关闭文档提交） |
 
 ## 4. 后续动作与任务 ID
 
-1. 首轮独立 R5 已出 REQUEST_CHANGES；执行体已按 §5 完成 3 项必须修与建议修整改，复验由新的独立 R5 上下文执行；执行体不关闭 BE-114。
+1. 首轮独立 R5 已出 REQUEST_CHANGES；执行体已按 §5 完成 3 项必须修与建议修整改；新的独立上下文复验 `APPROVE_WITH_NITS`（§5.3），R0 于 2026-12-19 关闭 BE-114。
 2. 构建与治理门禁真实结果见交付记录 [2026-12-18-lowcode-platform-delivery.md](../records/2026-12-18-lowcode-platform-delivery.md)。
 3. 运行期全栈联调与真实容器端到端验证留待环境就绪后补测并追加记录。
 
@@ -96,3 +96,27 @@
 | S3 | `SchemaJsonValidator` 对显式 JSON `null` 的可选字段报类型错误，与缺省语义不一致 | 可选 string/boolean/positiveInt、rule `trigger`/`validator`、column `fixed`/`format`、row 与 toolbar action `type`/`visibleWhen` 显式 `null` 按缺省放行；`defaultValue` 用 `requireScalar` 允许 `null`（含数组元素） |
 | S4 | `list` 在租户过滤后直接沿用 `page.getTotal()`，跨租户时总数偏大 | `long total = records.size() == page.getRecords().size() ? page.getTotal() : records.size();`；测试补 `list_keepsTotalWhenAllOwn` 与租户过滤 total=1 断言 |
 | S5 | `SchemaJsonValidator.validateStatusMap.value` 显式 `null` 是否放行 | 核对：`value` 为必填字段（`!entry.has("value")` 报必填缺失），显式 `null` 非字符串/数字/布尔仍拒绝，符合必填语义，无需改动 |
+
+### 5.3 复验结论（2026-12-19，新的独立上下文子代理只读复核）
+
+**结论：APPROVE_WITH_NITS**（必须修 0 项；M1/M2/M3 与 S1–S5 逐项 PASS，证据见下表）。
+
+| 项 | 复验结论 | 关键证据 |
+| --- | --- | --- |
+| M1 by-code 仅已发布 | PASS | `FormSchemaService.getByCode` 与 `PageSchemaService.getByCode` 均调 `findPublishedByCode`（`eq(code)+eq(status,PUBLISHED)`）并对草稿/不存在返回 `NOT_FOUND`；`ensureCodeAvailable` 仍用 `findByCode` |
+| M2 乐观锁全链 | PASS | 请求 `version`、DTO `lockVersion`、Service `requireDraftAndVersion` 三分支、`updateById`/`publish`/`unpublish` 0 行冲突、仓储回写 `lockVersion`、前端 `src/api/lowcode.ts` 与设计器/列表页回传一致 |
+| M3 MySQL V94 授权主键 | PASS | MySQL `INSERT IGNORE ... SELECT 500000 + p.id, 1, p.id ...` 与 PostgreSQL `CROSS JOIN ... ON CONFLICT DO NOTHING` 主键公式一致；V1–V93 历史迁移零改动 |
+| S1–S5 | PASS | `parseOptionalStatus` 常量抽离且仅 0/1；`LowCodeRouter` 17 个 `@RouterOperation` 全含 `method`；`SchemaJsonValidator` 可选字段显式 null 放行且 `statusMap.value` 必填保持拒绝；`list` total 修正与测试齐备 |
+| 回归与红线 | PASS | `be-verify5.log`：`BUILD SUCCESS`、7049 用例 0 失败 0 错误 34 跳过；五类低代码测试用例数与交付记录一致；整改 diff 无 .block()/@Autowired/@Controller/BeanUtils/LoggerFactory 等新增违规 |
+| 文档一致性 | PASS | 评审/交付/任务盘/索引/台账 #288 互相一致，未验证项如实保留 |
+| 治理脚本 | PASS | `verify-docs.sh --strict` 0 项（docs 1538 / md=903 / svg=271 / mmd=92）、`audit-backend-rules.sh --strict` 无阻断项、`check-doc-refs.sh --strict` 0 项、`git diff --check` 退出 0 |
+
+复验建议修（NIT，不阻断关闭）：
+
+| # | 内容 | 处理 |
+| --- | --- | --- |
+| NIT-1 | 交付记录 §3.2 `verify-docs.sh` 快照为 1536/901，复验实测 1538/903（文档自增） | 已在交付记录 §3.2 更新为「整改提交时点 1536/901；关闭时点复核 1538/903，以后者为准」 |
+| NIT-2 | 索引/任务盘仍写「整改完成待复验」 | 本次关闭文档统一更新为「复验 APPROVE_WITH_NITS，R0 已关闭」 |
+| NIT-3 | `list` 租户过滤后 total 仍可能取全表 count（整页恰好全属当前租户时） | 既有口径、非本次引入；记录为后续迭代把租户条件下推 `search` 查询，不阻断本次交付 |
+
+独立性声明：复验由未参与 BE-114 设计、编码、测试与文档撰写的独立上下文子代理完成，只读复核、未修改任何仓库文件、未执行提交或推送。
