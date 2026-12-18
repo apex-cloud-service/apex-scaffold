@@ -128,6 +128,25 @@ class PageSchemaHandlerTest {
                     .verifyComplete();
             verify(pageSchemaService).list("abc", 0, 2, 5);
         }
+
+        @Test
+        @DisplayName("非法 status 应解析为 null")
+        void list_invalidStatusBecomesNull() {
+            when(pageSchemaService.list(null, null, 1, 20))
+                    .thenReturn(Mono.just(PageResponse.of(List.of(), 0L, 1, 20)));
+
+            ServerRequest outOfRange = MockServerRequest.builder()
+                    .method(HttpMethod.GET)
+                    .uri(java.net.URI.create("/admin-api/v1/lowcode/pages"))
+                    .queryParam("status", "2")
+                    .build();
+            StepVerifier.create(handler.list(outOfRange))
+                    .assertNext(response ->
+                            assertThat(response.statusCode().value()).isEqualTo(200))
+                    .verifyComplete();
+
+            verify(pageSchemaService).list(null, null, 1, 20);
+        }
     }
 
     @Nested

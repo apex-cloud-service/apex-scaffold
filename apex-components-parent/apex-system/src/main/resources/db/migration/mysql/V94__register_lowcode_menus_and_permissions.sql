@@ -96,8 +96,8 @@ ON DUPLICATE KEY UPDATE menu_name = '页面设计器', parent_id = 7225, menu_ty
 -- ============================================================
 -- 3. 超管授权（INSERT IGNORE 防重）
 -- ============================================================
-INSERT IGNORE INTO sys_role_permission (role_id, permission_id)
-SELECT 1, p.id
+INSERT IGNORE INTO sys_role_permission (id, role_id, permission_id)
+SELECT 500000 + p.id, 1, p.id
 FROM sys_permission p
 WHERE p.code IN (
     'lowcode:form:read', 'lowcode:form:create', 'lowcode:form:update', 'lowcode:form:delete', 'lowcode:form:publish',

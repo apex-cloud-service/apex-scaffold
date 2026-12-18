@@ -51,6 +51,9 @@ public class PageSchemaDTO {
             example = "{\"key\":\"customer\",\"title\":\"客户管理\",\"form\":[],\"columns\":[]}")
     private String schemaJson;
 
+    @Schema(description = "乐观锁版本号（更新时回传）", example = "0")
+    private Integer lockVersion;
+
     @Schema(description = "发布状态：0 草稿 / 1 已发布", example = "0")
     private Integer status;
 

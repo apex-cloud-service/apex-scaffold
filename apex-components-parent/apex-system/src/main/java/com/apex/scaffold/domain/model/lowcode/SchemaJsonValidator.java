@@ -383,7 +383,7 @@ public class SchemaJsonValidator {
      * @param path 当前路径
      */
     private void validateOptionalString(JsonNode node, String field, String path) {
-        if (!node.has(field)) {
+        if (!node.has(field) || node.get(field).isNull()) {
             return;
         }
         JsonNode value = node.get(field);
@@ -400,7 +400,7 @@ public class SchemaJsonValidator {
      * @param path 当前路径
      */
     private void validateOptionalBoolean(JsonNode node, String field, String path) {
-        if (!node.has(field)) {
+        if (!node.has(field) || node.get(field).isNull()) {
             return;
         }
         if (!node.get(field).isBoolean()) {
@@ -416,7 +416,7 @@ public class SchemaJsonValidator {
      * @param path 当前路径
      */
     private void validateOptionalPositiveInt(JsonNode node, String field, String path) {
-        if (!node.has(field)) {
+        if (!node.has(field) || node.get(field).isNull()) {
             return;
         }
         JsonNode value = node.get(field);
@@ -508,7 +508,7 @@ public class SchemaJsonValidator {
      * @param path 当前路径
      */
     private void validateOptionalNumberField(JsonNode node, String field, String path) {
-        if (node.has(field) && !node.get(field).isNumber()) {
+        if (node.has(field) && !node.get(field).isNull() && !node.get(field).isNumber()) {
             throw new SchemaValidationException(childPath(path, field), "必须为数字");
         }
     }
@@ -557,10 +557,10 @@ public class SchemaJsonValidator {
         }
         validateOptionalString(node, "message", path);
         validateOptionalString(node, "pattern", path);
-        if (node.has(KEY_TRIGGER)) {
+        if (node.has(KEY_TRIGGER) && !node.get(KEY_TRIGGER).isNull()) {
             validateEnumString(node.get(KEY_TRIGGER), RULE_TRIGGERS, childPath(path, KEY_TRIGGER));
         }
-        if (node.has(KEY_VALIDATOR)) {
+        if (node.has(KEY_VALIDATOR) && !node.get(KEY_VALIDATOR).isNull()) {
             validateEnumString(node.get(KEY_VALIDATOR), RULE_VALIDATORS, childPath(path, KEY_VALIDATOR));
         }
         validateOptionalNumberField(node, KEY_MIN, path);
@@ -629,10 +629,10 @@ public class SchemaJsonValidator {
                     && !node.get("showOverflowTooltip").isBoolean()) {
                 throw new SchemaValidationException(childPath(columnPath, "showOverflowTooltip"), "必须为布尔值");
             }
-            if (node.has("fixed")) {
+            if (node.has("fixed") && !node.get("fixed").isNull()) {
                 validateEnumString(node.get("fixed"), COLUMN_FIXED, childPath(columnPath, "fixed"));
             }
-            if (node.has("format")) {
+            if (node.has("format") && !node.get("format").isNull()) {
                 validateEnumString(node.get("format"), COLUMN_FORMATS, childPath(columnPath, "format"));
             }
         }
@@ -646,7 +646,7 @@ public class SchemaJsonValidator {
      * @param path 当前路径
      */
     private void validateOptionalNumber(JsonNode node, String field, String path) {
-        if (node.has(field) && !node.get(field).isNumber()) {
+        if (node.has(field) && !node.get(field).isNull() && !node.get(field).isNumber()) {
             throw new SchemaValidationException(childPath(path, field), "必须为数字");
         }
     }
@@ -699,10 +699,10 @@ public class SchemaJsonValidator {
             validateOptionalString(action, "permission", actionPath);
             validateOptionalString(action, "labelOn", actionPath);
             validateOptionalString(action, "labelOff", actionPath);
-            if (action.has("type")) {
+            if (action.has("type") && !action.get("type").isNull()) {
                 validateEnumString(action.get("type"), ACTION_TYPES, childPath(actionPath, "type"));
             }
-            if (action.has("visibleWhen")) {
+            if (action.has("visibleWhen") && !action.get("visibleWhen").isNull()) {
                 JsonNode visibleWhen = action.get("visibleWhen");
                 if (!visibleWhen.isTextual() || !VISIBLE_WHEN.contains(visibleWhen.asText())) {
                     throw new SchemaValidationException(
@@ -755,7 +755,7 @@ public class SchemaJsonValidator {
             validateRequiredString(action, "label", actionPath);
             validateOptionalString(action, "permission", actionPath);
             validateOptionalString(action, "icon", actionPath);
-            if (action.has("type")) {
+            if (action.has("type") && !action.get("type").isNull()) {
                 validateEnumString(action.get("type"), ACTION_TYPES, childPath(actionPath, "type"));
             }
         }
@@ -783,7 +783,7 @@ public class SchemaJsonValidator {
                 throw new SchemaValidationException(childPath(entryPath, "value"), "必须为字符串、数字或布尔值");
             }
             validateRequiredString(entry, "label", entryPath);
-            if (entry.has("type")) {
+            if (entry.has("type") && !entry.get("type").isNull()) {
                 validateEnumString(entry.get("type"), ACTION_TYPES, childPath(entryPath, "type"));
             }
         }

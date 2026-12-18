@@ -45,6 +45,9 @@ public class FormSchemaDTO {
     @Schema(description = "业务发布版本号（每次发布递增）", example = "1")
     private Integer version;
 
+    @Schema(description = "乐观锁版本号（更新时回传）", example = "0")
+    private Integer lockVersion;
+
     @Schema(description = "发布状态：0 草稿 / 1 已发布", example = "0")
     private Integer status;
 

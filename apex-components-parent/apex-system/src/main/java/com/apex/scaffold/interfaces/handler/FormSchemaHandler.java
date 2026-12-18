@@ -53,6 +53,16 @@ import reactor.core.publisher.Mono;
 public class FormSchemaHandler extends BaseHandler {
 
     /**
+     * 草稿状态查询参数值。
+     */
+    private static final String STATUS_DRAFT_PARAM = "0";
+
+    /**
+     * 已发布状态查询参数值。
+     */
+    private static final String STATUS_PUBLISHED_PARAM = "1";
+
+    /**
      * 表单 Schema 应用服务。
      */
     private final FormSchemaService formSchemaService;
@@ -433,7 +443,13 @@ public class FormSchemaHandler extends BaseHandler {
         if (value == null || value.isBlank()) {
             return null;
         }
-        Integer parsed = safeParseInt(value, -1);
-        return parsed < 0 ? null : parsed;
+        String trimmed = value.trim();
+        if (STATUS_DRAFT_PARAM.equals(trimmed)) {
+            return 0;
+        }
+        if (STATUS_PUBLISHED_PARAM.equals(trimmed)) {
+            return 1;
+        }
+        return null;
     }
 }

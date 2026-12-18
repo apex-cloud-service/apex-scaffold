@@ -69,6 +69,21 @@ public class FormSchemaRepositoryImpl implements FormSchemaRepository {
     }
 
     /**
+     * 根据编码查询已发布的低代码表单。
+     *
+     * @param code 表单编码
+     * @return 已发布表单实体，不存在或未发布时返回 {@link Mono#empty()}
+     */
+    @Override
+    public Mono<FormSchemaEntity> findPublishedByCode(String code) {
+        return Mono.fromCallable(() -> formSchemaMapper.selectOne(ConditionUtil.lambda(FormSchemaPO.class)
+                        .eq(FormSchemaPO::getCode, code)
+                        .eq(FormSchemaPO::getStatus, SchemaStatus.PUBLISHED.getCode())))
+                .subscribeOn(BlockingIoSchedulers.jdbc())
+                .flatMap(po -> po == null ? Mono.empty() : Mono.just(formSchemaPoConverter.toEntity(po)));
+    }
+
+    /**
      * 查询全部已发布的低代码表单。
      *
      * <p>按创建时间倒序返回当前租户下状态为已发布的表单。</p>
@@ -131,7 +146,14 @@ public class FormSchemaRepositoryImpl implements FormSchemaRepository {
      */
     @Override
     public Mono<Integer> updateById(FormSchemaEntity entity) {
-        return Mono.fromCallable(() -> formSchemaMapper.updateById(formSchemaPoConverter.toPo(entity)))
+        return Mono.fromCallable(() -> {
+                    FormSchemaPO po = formSchemaPoConverter.toPo(entity);
+                    int rows = formSchemaMapper.updateById(po);
+                    if (rows > 0 && po.getLockVersion() != null) {
+                        entity.setLockVersion(po.getLockVersion());
+                    }
+                    return rows;
+                })
                 .subscribeOn(BlockingIoSchedulers.jdbc());
     }
 

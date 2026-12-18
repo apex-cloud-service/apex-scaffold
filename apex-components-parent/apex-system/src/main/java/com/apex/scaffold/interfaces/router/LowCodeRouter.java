@@ -13,6 +13,7 @@ import org.springdoc.webflux.core.fn.SpringdocRouteBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
@@ -73,70 +74,87 @@ public class LowCodeRouter {
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/forms",
+                method = RequestMethod.GET,
                 beanClass = FormSchemaHandler.class,
                 beanMethod = "list"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/forms",
+                method = RequestMethod.POST,
                 beanClass = FormSchemaHandler.class,
                 beanMethod = "create"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/forms/by-code/{code}",
+                method = RequestMethod.GET,
                 beanClass = FormSchemaHandler.class,
                 beanMethod = "getByCode"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/forms/{id}",
+                method = RequestMethod.GET,
                 beanClass = FormSchemaHandler.class,
                 beanMethod = "getById"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/forms/{id}",
+                method = RequestMethod.PUT,
                 beanClass = FormSchemaHandler.class,
                 beanMethod = "update"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/forms/{id}",
+                method = RequestMethod.DELETE,
                 beanClass = FormSchemaHandler.class,
                 beanMethod = "delete"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/forms/{id}/publish",
+                method = RequestMethod.POST,
                 beanClass = FormSchemaHandler.class,
                 beanMethod = "publish"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/forms/{id}/unpublish",
+                method = RequestMethod.POST,
                 beanClass = FormSchemaHandler.class,
                 beanMethod = "unpublish"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/pages",
+                method = RequestMethod.GET,
                 beanClass = PageSchemaHandler.class,
                 beanMethod = "list"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/pages",
+                method = RequestMethod.POST,
                 beanClass = PageSchemaHandler.class,
                 beanMethod = "create"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/pages/published",
+                method = RequestMethod.GET,
                 beanClass = PageSchemaHandler.class,
                 beanMethod = "published"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/pages/by-code/{code}",
+                method = RequestMethod.GET,
                 beanClass = PageSchemaHandler.class,
                 beanMethod = "getByCode"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/pages/{id}",
+                method = RequestMethod.GET,
                 beanClass = PageSchemaHandler.class,
                 beanMethod = "getById"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/pages/{id}",
+                method = RequestMethod.PUT,
                 beanClass = PageSchemaHandler.class,
                 beanMethod = "update"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/pages/{id}",
+                method = RequestMethod.DELETE,
                 beanClass = PageSchemaHandler.class,
                 beanMethod = "delete"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/pages/{id}/publish",
+                method = RequestMethod.POST,
                 beanClass = PageSchemaHandler.class,
                 beanMethod = "publish"),
         @RouterOperation(
                 path = "/admin-api/v1/lowcode/pages/{id}/unpublish",
+                method = RequestMethod.POST,
                 beanClass = PageSchemaHandler.class,
                 beanMethod = "unpublish")
     })

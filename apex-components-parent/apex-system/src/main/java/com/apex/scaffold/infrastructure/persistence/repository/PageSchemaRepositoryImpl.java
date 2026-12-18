@@ -69,6 +69,21 @@ public class PageSchemaRepositoryImpl implements PageSchemaRepository {
     }
 
     /**
+     * 根据编码查询已发布的低代码页面。
+     *
+     * @param code 页面编码
+     * @return 已发布页面实体，不存在或未发布时返回 {@link Mono#empty()}
+     */
+    @Override
+    public Mono<PageSchemaEntity> findPublishedByCode(String code) {
+        return Mono.fromCallable(() -> pageSchemaMapper.selectOne(ConditionUtil.lambda(PageSchemaPO.class)
+                        .eq(PageSchemaPO::getCode, code)
+                        .eq(PageSchemaPO::getStatus, SchemaStatus.PUBLISHED.getCode())))
+                .subscribeOn(BlockingIoSchedulers.jdbc())
+                .flatMap(po -> po == null ? Mono.empty() : Mono.just(pageSchemaPoConverter.toEntity(po)));
+    }
+
+    /**
      * 查询全部已发布的低代码页面。
      *
      * @return 已发布页面实体列表
@@ -129,7 +144,14 @@ public class PageSchemaRepositoryImpl implements PageSchemaRepository {
      */
     @Override
     public Mono<Integer> updateById(PageSchemaEntity entity) {
-        return Mono.fromCallable(() -> pageSchemaMapper.updateById(pageSchemaPoConverter.toPo(entity)))
+        return Mono.fromCallable(() -> {
+                    PageSchemaPO po = pageSchemaPoConverter.toPo(entity);
+                    int rows = pageSchemaMapper.updateById(po);
+                    if (rows > 0 && po.getLockVersion() != null) {
+                        entity.setLockVersion(po.getLockVersion());
+                    }
+                    return rows;
+                })
                 .subscribeOn(BlockingIoSchedulers.jdbc());
     }
 

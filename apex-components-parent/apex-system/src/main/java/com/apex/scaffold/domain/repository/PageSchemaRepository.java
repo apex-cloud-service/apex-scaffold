@@ -42,6 +42,16 @@ public interface PageSchemaRepository {
     Mono<PageSchemaEntity> findByCode(String code);
 
     /**
+     * 根据编码查询已发布的页面元数据（租户内唯一）。
+     *
+     * <p>专供运行期只读端点使用，仅返回状态为已发布的记录；草稿状态视为不存在。</p>
+     *
+     * @param code 页面编码
+     * @return 已发布页面实体，不存在或未发布时返回 {@code Mono.empty()}
+     */
+    Mono<PageSchemaEntity> findPublishedByCode(String code);
+
+    /**
      * 查询当前租户下全部已发布的页面元数据。
      *
      * <p>按创建时间倒序排列，用于动态路由注册与运行期渲染。</p>

@@ -89,8 +89,9 @@ public class PageSchemaService {
     /**
      * 更新低代码页面草稿。
      *
-     * <p>校验租户归属、schema 合法性与编码唯一性后覆盖可编辑业务字段，
-     * 保留主键、租户与状态。</p>
+     * <p>校验租户归属、schema 合法性、编码唯一性与乐观锁版本后覆盖可编辑业务字段，
+     * 保留主键、租户与状态。已发布的页面不允许直接更新，需先下线；
+     * 请求必须携带与当前记录一致的乐观锁版本号，否则返回参数错误。</p>
      *
      * @param id 页面主键
      * @param request 页面更新请求
@@ -105,13 +106,18 @@ public class PageSchemaService {
                                 .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "页面不存在")))
                                 .flatMap(entity -> requireTenant(entity.getTenantId(), tenant)
                                         .thenReturn(entity))
+                                .flatMap(entity -> requireDraftAndVersion(entity, request.getVersion())
+                                        .thenReturn(entity))
                                 .flatMap(entity -> ensureCodeAvailable(request.getCode(), id)
                                         .thenReturn(entity))
                                 .flatMap(entity -> {
                                     pageSchemaAssembler.updateEntity(request, entity);
                                     return pageSchemaRepository
                                             .updateById(entity)
-                                            .thenReturn(pageSchemaAssembler.toDTO(entity));
+                                            .flatMap(rows -> rows > 0
+                                                    ? Mono.just(pageSchemaAssembler.toDTO(entity))
+                                                    : Mono.error(new BusinessException(
+                                                            ResultCode.PARAM_ERROR, "数据已被更新，请刷新后重试")));
                                 }))));
     }
 
@@ -161,17 +167,18 @@ public class PageSchemaService {
     }
 
     /**
-     * 按编码查询低代码页面。
+     * 按编码查询已发布的低代码页面（运行期只读端点）。
      *
-     * <p>校验租户归属，页面不存在时返回 {@link ResultCode#NOT_FOUND} 业务异常。</p>
+     * <p>仅已发布的页面可见；页面不存在或仍为草稿时返回 {@link ResultCode#NOT_FOUND} 业务异常，
+     * 草稿不对外暴露。</p>
      *
      * @param code 页面编码
-     * @return 页面 DTO
+     * @return 已发布页面 DTO
      */
     public Mono<PageSchemaDTO> getByCode(String code) {
         return tenantId()
                 .flatMap(tenant -> requireCode(code)
-                        .then(Mono.defer(() -> pageSchemaRepository.findByCode(code)))
+                        .then(Mono.defer(() -> pageSchemaRepository.findPublishedByCode(code)))
                         .switchIfEmpty(Mono.error(new BusinessException(ResultCode.NOT_FOUND, "页面不存在")))
                         .flatMap(entity ->
                                 requireTenant(entity.getTenantId(), tenant).thenReturn(entity))
@@ -194,14 +201,14 @@ public class PageSchemaService {
         return tenantId()
                 .flatMap(tenant -> pageSchemaRepository
                         .search(keyword, status, pageNum, pageSize)
-                        .map(page -> PageResponse.of(
-                                page.getRecords().stream()
-                                        .filter(item -> tenant.equals(item.getTenantId()))
-                                        .map(pageSchemaAssembler::toDTO)
-                                        .toList(),
-                                page.getTotal(),
-                                pageNum,
-                                pageSize)));
+                        .map(page -> {
+                            List<PageSchemaDTO> records = page.getRecords().stream()
+                                    .filter(item -> tenant.equals(item.getTenantId()))
+                                    .map(pageSchemaAssembler::toDTO)
+                                    .toList();
+                            long total = records.size() == page.getRecords().size() ? page.getTotal() : records.size();
+                            return PageResponse.of(records, total, pageNum, pageSize);
+                        }));
     }
 
     /**
@@ -227,7 +234,10 @@ public class PageSchemaService {
                                     entity.publish();
                                     return pageSchemaRepository
                                             .updateById(entity)
-                                            .thenReturn(pageSchemaAssembler.toDTO(entity));
+                                            .flatMap(rows -> rows > 0
+                                                    ? Mono.just(pageSchemaAssembler.toDTO(entity))
+                                                    : Mono.error(new BusinessException(
+                                                            ResultCode.PARAM_ERROR, "数据已被更新，请刷新后重试")));
                                 }))));
     }
 
@@ -252,7 +262,10 @@ public class PageSchemaService {
                                     entity.unpublish();
                                     return pageSchemaRepository
                                             .updateById(entity)
-                                            .thenReturn(pageSchemaAssembler.toDTO(entity));
+                                            .flatMap(rows -> rows > 0
+                                                    ? Mono.just(pageSchemaAssembler.toDTO(entity))
+                                                    : Mono.error(new BusinessException(
+                                                            ResultCode.PARAM_ERROR, "数据已被更新，请刷新后重试")));
                                 }))));
     }
 
@@ -307,6 +320,26 @@ public class PageSchemaService {
                     return Mono.empty();
                 })
                 .then();
+    }
+
+    /**
+     * 校验页面处于草稿状态且请求携带的乐观锁版本与当前记录一致。
+     *
+     * @param entity 当前页面实体
+     * @param version 请求携带的乐观锁版本号
+     * @return 校验通过时返回空 Mono，否则返回参数错误异常
+     */
+    private Mono<Void> requireDraftAndVersion(PageSchemaEntity entity, Integer version) {
+        if (entity.isPublished()) {
+            return Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "页面已发布，请先下线"));
+        }
+        if (version == null) {
+            return Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "乐观锁版本号不能为空"));
+        }
+        if (!version.equals(entity.getLockVersion())) {
+            return Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "数据已被更新，请刷新后重试"));
+        }
+        return Mono.empty();
     }
 
     /**

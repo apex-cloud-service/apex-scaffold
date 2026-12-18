@@ -170,15 +170,77 @@ class PageSchemaServiceTest {
     @DisplayName("update 成功应更新并返回 DTO")
     void update_success() {
         PageSchemaEntity existing = entity(10L, TENANT, 0);
+        existing.setLockVersion(0);
+        PageSchemaRequest req = request();
+        req.setVersion(0);
         when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
         when(pageSchemaRepository.findByCode("customer-page")).thenReturn(Mono.just(existing));
         when(pageSchemaRepository.updateById(existing)).thenReturn(Mono.just(1));
 
-        runInTenant(service.update(10L, request()))
+        runInTenant(service.update(10L, req))
                 .assertNext(dto -> assertThat(dto.getId()).isEqualTo(10L))
                 .verifyComplete();
         verify(pageSchemaAssembler).updateEntity(any(), eq(existing));
         verify(pageSchemaRepository).updateById(existing);
+    }
+
+    @Test
+    @DisplayName("update 已发布应拒绝")
+    void update_publishedRejected() {
+        PageSchemaEntity existing = entity(10L, TENANT, SchemaStatus.PUBLISHED.getCode());
+        existing.setLockVersion(0);
+        PageSchemaRequest req = request();
+        req.setVersion(0);
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+
+        runInTenant(service.update(10L, req))
+                .expectErrorMatches(e -> e instanceof BusinessException && "页面已发布，请先下线".equals(e.getMessage()))
+                .verify();
+        verify(pageSchemaRepository, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("update 缺少乐观锁版本号应报错")
+    void update_missingVersion() {
+        PageSchemaEntity existing = entity(10L, TENANT, 0);
+        existing.setLockVersion(0);
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+
+        runInTenant(service.update(10L, request()))
+                .expectErrorMatches(e -> e instanceof BusinessException && "乐观锁版本号不能为空".equals(e.getMessage()))
+                .verify();
+        verify(pageSchemaRepository, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("update 乐观锁版本号不一致应报错")
+    void update_versionMismatch() {
+        PageSchemaEntity existing = entity(10L, TENANT, 0);
+        existing.setLockVersion(2);
+        PageSchemaRequest req = request();
+        req.setVersion(1);
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+
+        runInTenant(service.update(10L, req))
+                .expectErrorMatches(e -> e instanceof BusinessException && "数据已被更新，请刷新后重试".equals(e.getMessage()))
+                .verify();
+        verify(pageSchemaRepository, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("update 影响行数为 0 应报冲突")
+    void update_rowsZeroConflict() {
+        PageSchemaEntity existing = entity(10L, TENANT, 0);
+        existing.setLockVersion(0);
+        PageSchemaRequest req = request();
+        req.setVersion(0);
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+        when(pageSchemaRepository.findByCode("customer-page")).thenReturn(Mono.just(existing));
+        when(pageSchemaRepository.updateById(existing)).thenReturn(Mono.just(0));
+
+        runInTenant(service.update(10L, req))
+                .expectErrorMatches(e -> e instanceof BusinessException && "数据已被更新，请刷新后重试".equals(e.getMessage()))
+                .verify();
     }
 
     @Test
@@ -204,10 +266,14 @@ class PageSchemaServiceTest {
     @Test
     @DisplayName("update 编码被其他记录占用应报错")
     void update_duplicateCode() {
-        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(entity(10L, TENANT, 0)));
+        PageSchemaEntity existing = entity(10L, TENANT, 0);
+        existing.setLockVersion(0);
+        PageSchemaRequest req = request();
+        req.setVersion(0);
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
         when(pageSchemaRepository.findByCode("customer-page")).thenReturn(Mono.just(entity(20L, TENANT, 0)));
 
-        runInTenant(service.update(10L, request()))
+        runInTenant(service.update(10L, req))
                 .expectErrorMatches(e -> e instanceof BusinessException && "页面编码已存在".equals(e.getMessage()))
                 .verify();
         verify(pageSchemaRepository, never()).updateById(any());
@@ -258,18 +324,25 @@ class PageSchemaServiceTest {
     }
 
     @Test
-    @DisplayName("getByCode 空编码、跨租户与成功")
+    @DisplayName("getByCode 空编码、跨租户、仅已发布与成功")
     void getByCode_cases() {
         runInTenant(service.getByCode(null))
                 .expectErrorMatches(e -> e instanceof BusinessException && "页面编码不能为空".equals(e.getMessage()))
                 .verify();
 
-        when(pageSchemaRepository.findByCode("other")).thenReturn(Mono.just(entity(10L, "tenant-b", 0)));
+        when(pageSchemaRepository.findPublishedByCode("other"))
+                .thenReturn(Mono.just(entity(10L, "tenant-b", SchemaStatus.PUBLISHED.getCode())));
         runInTenant(service.getByCode("other"))
                 .expectErrorMatches(e -> e instanceof BusinessException && "无权访问其他租户的数据".equals(e.getMessage()))
                 .verify();
 
-        when(pageSchemaRepository.findByCode("customer-page")).thenReturn(Mono.just(entity(10L, TENANT, 0)));
+        when(pageSchemaRepository.findPublishedByCode("draft")).thenReturn(Mono.empty());
+        runInTenant(service.getByCode("draft"))
+                .expectErrorMatches(e -> e instanceof BusinessException && "页面不存在".equals(e.getMessage()))
+                .verify();
+
+        when(pageSchemaRepository.findPublishedByCode("customer-page"))
+                .thenReturn(Mono.just(entity(10L, TENANT, SchemaStatus.PUBLISHED.getCode())));
         runInTenant(service.getByCode("customer-page")).expectNextCount(1).verifyComplete();
     }
 
@@ -291,9 +364,24 @@ class PageSchemaServiceTest {
 
         runInTenant(service.list("k", 0, 1, 10))
                 .assertNext(page -> {
-                    assertThat(page.getTotal()).isEqualTo(2L);
+                    assertThat(page.getTotal()).isEqualTo(1L);
                     assertThat(page.getRecords()).hasSize(1);
                     assertThat(page.getRecords().get(0).getId()).isEqualTo(1L);
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    @DisplayName("list 全部属于当前租户时应保留分页总数")
+    void list_keepsTotalWhenAllOwn() {
+        PageSchemaEntity mine = entity(1L, TENANT, 0);
+        when(pageSchemaRepository.search(eq(null), eq(null), anyInt(), anyInt()))
+                .thenReturn(Mono.just(PageResponse.of(List.of(mine), 30L, 1, 10)));
+
+        runInTenant(service.list(null, null, 1, 10))
+                .assertNext(page -> {
+                    assertThat(page.getTotal()).isEqualTo(30L);
+                    assertThat(page.getRecords()).hasSize(1);
                 })
                 .verifyComplete();
     }
@@ -309,6 +397,18 @@ class PageSchemaServiceTest {
                 .assertNext(dto -> assertThat(dto.getStatus()).isEqualTo(SchemaStatus.PUBLISHED.getCode()))
                 .verifyComplete();
         verify(schemaJsonValidator).validatePageSchema("{\"form\":[],\"columns\":[]}");
+    }
+
+    @Test
+    @DisplayName("publish 影响行数为 0 应报冲突")
+    void publish_rowsZeroConflict() {
+        PageSchemaEntity existing = entity(10L, TENANT, SchemaStatus.DRAFT.getCode());
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+        when(pageSchemaRepository.updateById(existing)).thenReturn(Mono.just(0));
+
+        runInTenant(service.publish(10L))
+                .expectErrorMatches(e -> e instanceof BusinessException && "数据已被更新，请刷新后重试".equals(e.getMessage()))
+                .verify();
     }
 
     @Test
@@ -336,6 +436,18 @@ class PageSchemaServiceTest {
         runInTenant(service.unpublish(10L))
                 .assertNext(dto -> assertThat(dto.getStatus()).isEqualTo(SchemaStatus.DRAFT.getCode()))
                 .verifyComplete();
+    }
+
+    @Test
+    @DisplayName("unpublish 影响行数为 0 应报冲突")
+    void unpublish_rowsZeroConflict() {
+        PageSchemaEntity existing = entity(10L, TENANT, SchemaStatus.PUBLISHED.getCode());
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+        when(pageSchemaRepository.updateById(existing)).thenReturn(Mono.just(0));
+
+        runInTenant(service.unpublish(10L))
+                .expectErrorMatches(e -> e instanceof BusinessException && "数据已被更新，请刷新后重试".equals(e.getMessage()))
+                .verify();
     }
 
     @Test

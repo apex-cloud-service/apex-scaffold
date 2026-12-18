@@ -153,7 +153,17 @@ class FormSchemaHandlerTest {
                             assertThat(response.statusCode().value()).isEqualTo(200))
                     .verifyComplete();
 
-            verify(formSchemaService, org.mockito.Mockito.times(2)).list(null, null, 1, 20);
+            ServerRequest outOfRange = MockServerRequest.builder()
+                    .method(HttpMethod.GET)
+                    .uri(java.net.URI.create("/admin-api/v1/lowcode/forms"))
+                    .queryParam("status", "2")
+                    .build();
+            StepVerifier.create(handler.list(outOfRange))
+                    .assertNext(response ->
+                            assertThat(response.statusCode().value()).isEqualTo(200))
+                    .verifyComplete();
+
+            verify(formSchemaService, org.mockito.Mockito.times(3)).list(null, null, 1, 20);
         }
 
         @Test

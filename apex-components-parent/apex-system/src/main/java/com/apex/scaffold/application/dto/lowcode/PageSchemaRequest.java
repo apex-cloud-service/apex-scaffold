@@ -58,4 +58,7 @@ public class PageSchemaRequest {
     @Schema(description = "描述说明", example = "客户管理低代码页面")
     @Size(max = 500, message = "描述长度不能超过500")
     private String description;
+
+    @Schema(description = "乐观锁版本号（更新时回传，需与当前记录的 lockVersion 一致；创建时忽略）", example = "0")
+    private Integer version;
 }
