@@ -92,7 +92,7 @@
 ### BE-114 执行租约（2026-12-18 业主批准方案并续作；2026-12-19 R0 关闭并释放）
 
 - **R0 / 执行者**：Trae 会话（业主 2026-12-18 批准方案并续作；单写者，工作区串行）。
-- **独立 R5**：首轮由未参与执行的独立上下文子代理只读复核，结论 `REQUEST_CHANGES`（3 项必须修 + 建议修，见 [R5 复核记录](../reviews/2026-12-18-lowcode-platform-r5-review.md) §5）；复验由新的独立上下文子代理只读完成，结论 `APPROVE_WITH_NITS`（必须修 0 项，见 §5.3、§6），执行体不自审自放。
+- **独立 R5**：首轮由未参与执行的独立上下文子代理只读复核，结论 `REQUEST_CHANGES`（3 项必须修 + 建议修，见 [R5 复核记录](../reviews/2026-12-18-lowcode-platform-r5-review.md) §5）；复验由新的独立上下文子代理只读完成，结论 `APPROVE_WITH_NITS`（必须修 0 项，见 §5.3），执行体不自审自放。
 - **执行基线**：后端 `dev @ 058351ec`（功能 `993e1c3a` + 文档 `058351ec`）；整改提交 `5599feea`（功能/测试/MySQL V94）+ `be250cc5`（首轮评审与整改证据文档）；关闭文档随 2026-12-19 文档提交入库。
 - **写入范围**：`apex-components-parent/apex-system/src/{main,test}/**` 低代码域与迁移 `V93`/`V94`、`apex-components-parent/apex-workflow/**`、`apex-services-bom/apex-workflow-service/**`、`docs/{specs,plans,records,reviews,tasks}/**`、`docs/reference/ai-knowledge/07-change-memory.md`、`docs/README.md`。
 - **禁止触碰**：根 POM / 分组 POM / 运行模块清单、网关路由、历史迁移、图表资产（SVG 271 / MMD 92）、认证/租户/令牌语义、前端仓库源码；他人未提交文件 `MEMORY-CARD.md`、`docs/reference/ai-knowledge/{01-project-map,02-apex-scaffold-current-state,06-delivery-status-and-next,README}.md`。

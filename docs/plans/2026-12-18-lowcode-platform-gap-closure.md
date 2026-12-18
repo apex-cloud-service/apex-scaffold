@@ -115,9 +115,11 @@
 
 ## 五、验证清单
 
-- [ ] 后端 migration `{mysql,postgresql}` V93/V94 配对、`FlywayMigrationVersionTest` 通过
-- [ ] 新增 Handler 纳入 OpenAPI 覆盖测试，`@RequirePermission` 权限码与 SQL 种子一致
-- [ ] `mvnd -T4 -B -pl :apex-system,:apex-workflow,:apex-system-service,:apex-workflow-service -am verify` BUILD SUCCESS，Failures 0 / Errors 0
-- [ ] `verify-docs.sh`、`audit-backend-rules.sh`、`check-memory-sync.sh` 通过并留痕
-- [ ] 前端 `npm run test:report` 全绿、`npm run build` 通过、`check:registry`/`check-arch-baseline.sh`/`verify-docs.sh` 通过
-- [ ] 交付记录含真实命令、原始结果摘要、测试报告、未验证项与回滚方式
+- [x] 后端 migration `{mysql,postgresql}` V93/V94 配对、`FlywayMigrationVersionTest` 通过（迁移清单见[交付记录](../records/2026-12-18-lowcode-platform-delivery.md) §2.1；全量 verify 见 §3.1）
+- [x] 新增 Handler 纳入 OpenAPI 覆盖测试，`@RequirePermission` 权限码与 SQL 种子一致（`LowCodeRouter` `@RouterOperations` 17 端点全覆盖见交付记录 §2.1，权限码保护见 §4，R5 勾选 B8 见[复核记录](../reviews/2026-12-18-lowcode-platform-r5-review.md) §2.2）
+- [x] `mvnd -T4 -B -pl :apex-system,:apex-workflow,:apex-system-service,:apex-workflow-service -am verify` BUILD SUCCESS，Failures 0 / Errors 0（含全量 `clean verify` 7049/0/0/34，见交付记录 §3.1）
+- [x] `verify-docs.sh`、`audit-backend-rules.sh`、`check-memory-sync.sh` 通过并留痕（证据见交付记录 §3.2）
+- [x] 前端 `npm run test:report` 全绿、`npm run build` 通过、`check:registry`/`check-arch-baseline.sh`/`verify-docs.sh` 通过（证据见 `apex-admin-web/docs/records/2026-12-18-lowcode-designer-delivery.md` §8：单测 86/776、E2E 29/29、治理脚本全 0）
+- [x] 交付记录含真实命令、原始结果摘要、测试报告、未验证项与回滚方式（后端见[交付记录](../records/2026-12-18-lowcode-platform-delivery.md) §3/§5/§7；前端见 `apex-admin-web/docs/records/2026-12-18-lowcode-designer-delivery.md` §5/§7）
+
+> 复核（2026-12-19）：以上 6 项已全部满足；BE-114 与 FE-038 均已由 R0 关闭（两仓均未 push）。
