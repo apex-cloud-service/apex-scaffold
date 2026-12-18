@@ -1,0 +1,439 @@
+package com.apex.scaffold.interfaces.handler;
+
+import com.apex.scaffold.application.dto.lowcode.FormSchemaDTO;
+import com.apex.scaffold.application.dto.lowcode.FormSchemaRequest;
+import com.apex.scaffold.application.service.lowcode.FormSchemaService;
+import com.apex.scaffold.common.annotation.OperationLog;
+import com.apex.scaffold.common.annotation.RequirePermission;
+import com.apex.scaffold.common.dto.PageResponse;
+import com.apex.scaffold.interfaces.util.MessageUtils;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Validator;
+import java.util.Map;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.server.ServerRequest;
+import org.springframework.web.reactive.function.server.ServerResponse;
+import reactor.core.publisher.Mono;
+
+/**
+ * 低代码表单元数据处理器（函数式端点）。
+ *
+ * <p>提供表单 Schema 的增删改查、按编码查询、发布与下线 API，
+ * 所有端点要求 {@code lowcode:form:*} 权限；写操作记录操作日志。</p>
+ *
+ * <h2>职责范围</h2>
+ * <ul>
+ *   <li>GET /admin-api/v1/lowcode/forms - 分页查询表单列表</li>
+ *   <li>POST /admin-api/v1/lowcode/forms - 新增表单草稿</li>
+ *   <li>GET /admin-api/v1/lowcode/forms/{id} - 按主键查询表单</li>
+ *   <li>PUT /admin-api/v1/lowcode/forms/{id} - 更新表单草稿</li>
+ *   <li>DELETE /admin-api/v1/lowcode/forms/{id} - 删除表单</li>
+ *   <li>POST /admin-api/v1/lowcode/forms/{id}/publish - 发布表单</li>
+ *   <li>POST /admin-api/v1/lowcode/forms/{id}/unpublish - 下线表单</li>
+ *   <li>GET /admin-api/v1/lowcode/forms/by-code/{code} - 按编码查询表单</li>
+ * </ul>
+ *
+ * @author Apex Team
+ * @version 1.0.0
+ * @since 1.0.0
+ * @see FormSchemaService
+ * @see LowCodeRouter
+ */
+@Component
+@Tag(name = "后台-低代码平台-表单", description = "低代码表单 Schema 管理")
+public class FormSchemaHandler extends BaseHandler {
+
+    /**
+     * 表单 Schema 应用服务。
+     */
+    private final FormSchemaService formSchemaService;
+
+    /**
+     * 创建低代码表单处理器。
+     *
+     * @param formSchemaService 表单 Schema 应用服务
+     * @param messageUtils 国际化消息工具
+     * @param validator Jakarta Bean Validation 校验器
+     */
+    public FormSchemaHandler(FormSchemaService formSchemaService, MessageUtils messageUtils, Validator validator) {
+        super(messageUtils, validator);
+        this.formSchemaService = formSchemaService;
+    }
+
+    /**
+     * 分页查询表单列表。
+     *
+     * <p>读取可选查询参数 page/size（缺省 1/20）、keyword（编码或名称模糊匹配）与
+     * status（0 草稿 / 1 已发布），委托应用服务分页查询。</p>
+     *
+     * @param request HTTP 请求，支持分页与过滤参数
+     * @return 带 traceId 的统一成功响应，data 为表单分页结果
+     */
+    @RequirePermission("lowcode:form:read")
+    @Operation(
+            operationId = "adminListLowcodeForms",
+            summary = "查询表单列表",
+            description = "分页查询当前租户的低代码表单 Schema 元数据，支持关键字与发布状态过滤")
+    @Parameters({
+        @Parameter(
+                name = "page",
+                description = "页码（从1开始）",
+                in = ParameterIn.QUERY,
+                schema = @Schema(type = "integer", example = "1")),
+        @Parameter(
+                name = "size",
+                description = "每页数量",
+                in = ParameterIn.QUERY,
+                schema = @Schema(type = "integer", example = "20")),
+        @Parameter(
+                name = "keyword",
+                description = "关键字（匹配编码或名称）",
+                in = ParameterIn.QUERY,
+                schema = @Schema(type = "string")),
+        @Parameter(
+                name = "status",
+                description = "发布状态：0 草稿 / 1 已发布",
+                in = ParameterIn.QUERY,
+                schema = @Schema(type = "integer", example = "0"))
+    })
+    @ApiResponses({
+        @ApiResponse(
+                responseCode = "200",
+                description = "查询成功，data 为表单分页结果",
+                content =
+                        @Content(
+                                mediaType = "application/json",
+                                schema = @Schema(implementation = PageResponse.class))),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:read 权限")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.SELECT,
+            description = "查询表单列表",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> list(ServerRequest request) {
+        int page = safeParseInt(request.queryParam("page").orElse("1"), 1);
+        int size = safeParseInt(request.queryParam("size").orElse("20"), 20);
+        String keyword = request.queryParam("keyword").orElse(null);
+        Integer status = parseOptionalStatus(request.queryParam("status").orElse(null));
+        return formSchemaService.list(keyword, status, page, size).flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 新增表单草稿。
+     *
+     * <p>解析并校验 {@link FormSchemaRequest} 后委托应用服务创建，schema 结构与编码唯一性
+     * 由服务层校验。</p>
+     *
+     * @param request HTTP 请求，请求体包含表单编码、名称、Schema JSON 与描述
+     * @return 带 traceId 的统一成功响应，data 为已创建的表单 DTO
+     */
+    @RequirePermission("lowcode:form:create")
+    @Operation(
+            operationId = "adminCreateLowcodeForm",
+            summary = "新增表单",
+            description = "创建低代码表单草稿，校验 schema JSON 白名单结构与租户内编码唯一性")
+    @RequestBody(
+            description = "表单创建请求信息",
+            required = true,
+            content =
+                    @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = FormSchemaRequest.class)))
+    @ApiResponses({
+        @ApiResponse(
+                responseCode = "200",
+                description = "创建成功，data 为已创建的表单",
+                content =
+                        @Content(
+                                mediaType = "application/json",
+                                schema = @Schema(implementation = FormSchemaDTO.class))),
+        @ApiResponse(responseCode = "400", description = "参数校验失败或 schema 非法"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:create 权限")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.INSERT,
+            description = "新增表单",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> create(ServerRequest request) {
+        return parseBody(request, FormSchemaRequest.class)
+                .flatMap(formSchemaService::create)
+                .flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 按主键查询表单。
+     *
+     * <p>解析路径正整数 {@code id}，委托应用服务查询当前租户下的表单，不存在时返回 404 业务异常。</p>
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 必须为正整数
+     * @return 带 traceId 的统一成功响应，data 为表单 DTO
+     */
+    @RequirePermission("lowcode:form:read")
+    @Operation(operationId = "adminGetLowcodeForm", summary = "查询表单详情", description = "按主键查询当前租户的低代码表单 Schema 元数据")
+    @Parameter(
+            name = "id",
+            description = "表单ID",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64"))
+    @ApiResponses({
+        @ApiResponse(
+                responseCode = "200",
+                description = "查询成功，data 为表单详情",
+                content =
+                        @Content(
+                                mediaType = "application/json",
+                                schema = @Schema(implementation = FormSchemaDTO.class))),
+        @ApiResponse(responseCode = "400", description = "参数错误，ID必须为正整数"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:read 权限"),
+        @ApiResponse(responseCode = "404", description = "表单不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.SELECT,
+            description = "查询表单详情",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> getById(ServerRequest request) {
+        return formSchemaService.findById(requirePositiveId(request)).flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 按编码查询表单。
+     *
+     * <p>解析路径参数 {@code code}，委托应用服务查询当前租户下的表单，不存在时返回 404 业务异常。</p>
+     *
+     * @param request HTTP 请求，路径参数 {@code code} 为表单编码
+     * @return 带 traceId 的统一成功响应，data 为表单 DTO
+     */
+    @RequirePermission("lowcode:form:read")
+    @Operation(
+            operationId = "adminGetLowcodeFormByCode",
+            summary = "按编码查询表单",
+            description = "按表单编码查询当前租户的低代码表单 Schema 元数据")
+    @Parameter(
+            name = "code",
+            description = "表单编码",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "string"))
+    @ApiResponses({
+        @ApiResponse(
+                responseCode = "200",
+                description = "查询成功，data 为表单详情",
+                content =
+                        @Content(
+                                mediaType = "application/json",
+                                schema = @Schema(implementation = FormSchemaDTO.class))),
+        @ApiResponse(responseCode = "400", description = "参数错误，编码不能为空"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:read 权限"),
+        @ApiResponse(responseCode = "404", description = "表单不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.SELECT,
+            description = "按编码查询表单",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> getByCode(ServerRequest request) {
+        return formSchemaService.getByCode(request.pathVariable("code")).flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 更新表单草稿。
+     *
+     * <p>解析路径正整数 {@code id} 与 {@link FormSchemaRequest}，委托应用服务按 ID 更新表单。</p>
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 必须为正整数，请求体包含更新信息
+     * @return 带 traceId 的统一成功响应，data 为已更新的表单 DTO
+     */
+    @RequirePermission("lowcode:form:update")
+    @Operation(
+            operationId = "adminUpdateLowcodeForm",
+            summary = "更新表单",
+            description = "更新低代码表单草稿的名称、Schema JSON 与描述，校验 schema 合法性与编码唯一性")
+    @Parameter(
+            name = "id",
+            description = "表单ID",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64"))
+    @RequestBody(
+            description = "表单更新请求信息",
+            required = true,
+            content =
+                    @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = FormSchemaRequest.class)))
+    @ApiResponses({
+        @ApiResponse(
+                responseCode = "200",
+                description = "更新成功，data 为已更新的表单",
+                content =
+                        @Content(
+                                mediaType = "application/json",
+                                schema = @Schema(implementation = FormSchemaDTO.class))),
+        @ApiResponse(responseCode = "400", description = "参数校验失败或 schema 非法"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:update 权限"),
+        @ApiResponse(responseCode = "404", description = "表单不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.UPDATE,
+            description = "更新表单",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> update(ServerRequest request) {
+        Long id = requirePositiveId(request);
+        return parseBody(request, FormSchemaRequest.class)
+                .flatMap(body -> formSchemaService.update(id, body))
+                .flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 删除表单。
+     *
+     * <p>解析路径正整数 {@code id}，委托应用服务删除后返回 {@code {"deleted": 是否删除成功}}；
+     * 已发布的表单需先下线，表单不存在时返回 404 业务异常。</p>
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 必须为正整数
+     * @return 带 traceId 的统一成功响应，data 为 {@code {"deleted": 是否删除成功}}
+     */
+    @RequirePermission("lowcode:form:delete")
+    @Operation(operationId = "adminDeleteLowcodeForm", summary = "删除表单", description = "删除指定的低代码表单草稿，已发布的表单需先下线")
+    @Parameter(
+            name = "id",
+            description = "表单ID",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64"))
+    @ApiResponses({
+        @ApiResponse(
+                responseCode = "200",
+                description = "删除成功，data 为 {\"deleted\": 是否删除成功}",
+                content =
+                        @Content(
+                                mediaType = "application/json",
+                                schema =
+                                        @Schema(
+                                                type = "object",
+                                                additionalProperties = Schema.AdditionalPropertiesValue.TRUE))),
+        @ApiResponse(responseCode = "400", description = "参数错误，ID必须为正整数或表单已发布"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:delete 权限"),
+        @ApiResponse(responseCode = "404", description = "表单不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.DELETE,
+            description = "删除表单",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> delete(ServerRequest request) {
+        return formSchemaService
+                .delete(requirePositiveId(request))
+                .flatMap(deleted -> buildSuccess(Map.of("deleted", deleted)));
+    }
+
+    /**
+     * 发布表单。
+     *
+     * <p>解析路径正整数 {@code id}，校验 schema 合法性后将状态置为已发布并递增业务版本号。</p>
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 必须为正整数
+     * @return 带 traceId 的统一成功响应，data 为发布后的表单 DTO
+     */
+    @RequirePermission("lowcode:form:publish")
+    @Operation(operationId = "adminPublishLowcodeForm", summary = "发布表单", description = "发布低代码表单，校验 schema 合法性并递增业务版本号")
+    @Parameter(
+            name = "id",
+            description = "表单ID",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64"))
+    @ApiResponses({
+        @ApiResponse(
+                responseCode = "200",
+                description = "发布成功，data 为发布后的表单",
+                content =
+                        @Content(
+                                mediaType = "application/json",
+                                schema = @Schema(implementation = FormSchemaDTO.class))),
+        @ApiResponse(responseCode = "400", description = "参数错误或 schema 非法"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:publish 权限"),
+        @ApiResponse(responseCode = "404", description = "表单不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.UPDATE,
+            description = "发布表单",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> publish(ServerRequest request) {
+        return formSchemaService.publish(requirePositiveId(request)).flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 下线表单。
+     *
+     * <p>解析路径正整数 {@code id}，将已发布表单状态回退为草稿。</p>
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 必须为正整数
+     * @return 带 traceId 的统一成功响应，data 为下线后的表单 DTO
+     */
+    @RequirePermission("lowcode:form:publish")
+    @Operation(operationId = "adminUnpublishLowcodeForm", summary = "下线表单", description = "下线低代码表单，将状态回退为草稿")
+    @Parameter(
+            name = "id",
+            description = "表单ID",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64"))
+    @ApiResponses({
+        @ApiResponse(
+                responseCode = "200",
+                description = "下线成功，data 为下线后的表单",
+                content =
+                        @Content(
+                                mediaType = "application/json",
+                                schema = @Schema(implementation = FormSchemaDTO.class))),
+        @ApiResponse(responseCode = "400", description = "参数错误"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:publish 权限"),
+        @ApiResponse(responseCode = "404", description = "表单不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.UPDATE,
+            description = "下线表单",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> unpublish(ServerRequest request) {
+        return formSchemaService.unpublish(requirePositiveId(request)).flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 解析可选发布状态查询参数。
+     *
+     * @param value 状态字符串，可为空
+     * @return 合法状态值（0 或 1），为空或非法时返回 {@code null}
+     */
+    private Integer parseOptionalStatus(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        Integer parsed = safeParseInt(value, -1);
+        return parsed < 0 ? null : parsed;
+    }
+}

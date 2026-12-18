@@ -425,6 +425,117 @@ class WorkflowServiceTest {
 
             verify(workflowDefinitionRepository, times(1)).findByCode("leave_approval");
         }
+
+        @Test
+        @DisplayName("创建草稿时 formCode 去空白并保留")
+        void testCreateDraft_NormalizesFormCode() {
+            WorkflowDefinition payload = new WorkflowDefinition();
+            payload.setWorkflowCode("leave_approval");
+            payload.setWorkflowName("请假审批流程");
+            payload.setFormCode("  leave_form  ");
+            payload.setDagJson(VALID_DAG_JSON);
+            when(workflowDefinitionRepository.findVersionsByCode("leave_approval"))
+                    .thenReturn(Mono.just(List.of()));
+            when(workflowDefinitionRepository.insert(any(WorkflowDefinition.class)))
+                    .thenReturn(Mono.just(1));
+
+            StepVerifier.create(workflowService.createDraft(payload, 10000L))
+                    .assertNext(draft -> assertEquals("leave_form", draft.getFormCode()))
+                    .verifyComplete();
+        }
+
+        @Test
+        @DisplayName("创建草稿时空白 formCode 视为未绑定")
+        void testCreateDraft_BlankFormCodeBecomesNull() {
+            WorkflowDefinition payload = new WorkflowDefinition();
+            payload.setWorkflowCode("leave_approval");
+            payload.setWorkflowName("请假审批流程");
+            payload.setFormCode("   ");
+            payload.setDagJson(VALID_DAG_JSON);
+            when(workflowDefinitionRepository.findVersionsByCode("leave_approval"))
+                    .thenReturn(Mono.just(List.of()));
+            when(workflowDefinitionRepository.insert(any(WorkflowDefinition.class)))
+                    .thenReturn(Mono.just(1));
+
+            StepVerifier.create(workflowService.createDraft(payload, 10000L))
+                    .assertNext(draft -> assertNull(draft.getFormCode()))
+                    .verifyComplete();
+        }
+
+        @Test
+        @DisplayName("创建草稿时超长 formCode 应被拒绝")
+        void testCreateDraft_RejectsTooLongFormCode() {
+            WorkflowDefinition payload = new WorkflowDefinition();
+            payload.setWorkflowCode("leave_approval");
+            payload.setWorkflowName("请假审批流程");
+            payload.setFormCode("a".repeat(101));
+            payload.setDagJson(VALID_DAG_JSON);
+
+            StepVerifier.create(workflowService.createDraft(payload, 10000L))
+                    .expectErrorMatches(
+                            error -> error instanceof BusinessException && "关联表单编码长度不能超过100".equals(error.getMessage()))
+                    .verify();
+
+            verify(workflowDefinitionRepository, never()).insert(any(WorkflowDefinition.class));
+        }
+
+        @Test
+        @DisplayName("更新草稿时 formCode 去空白保存")
+        void testUpdateDraft_NormalizesFormCode() {
+            WorkflowDefinition draft = new WorkflowDefinition();
+            draft.setId(2L);
+            draft.setWorkflowCode("leave_approval");
+            draft.setStatus(WorkflowDefinitionStatus.DRAFT);
+            draft.setDagJson(VALID_DAG_JSON);
+            when(workflowDefinitionRepository.findById(2L)).thenReturn(Mono.just(draft));
+            when(workflowDefinitionRepository.updateById(draft)).thenReturn(Mono.just(1));
+            WorkflowDefinition payload = new WorkflowDefinition();
+            payload.setWorkflowName("新名称");
+            payload.setFormCode("  leave_form  ");
+            payload.setDagJson(VALID_DAG_JSON);
+
+            StepVerifier.create(workflowService.updateDraft(2L, payload, 10000L))
+                    .assertNext(updated -> assertEquals("leave_form", updated.getFormCode()))
+                    .verifyComplete();
+        }
+
+        @Test
+        @DisplayName("更新草稿时空白 formCode 置空")
+        void testUpdateDraft_BlankFormCodeBecomesNull() {
+            WorkflowDefinition draft = new WorkflowDefinition();
+            draft.setId(3L);
+            draft.setWorkflowCode("leave_approval");
+            draft.setStatus(WorkflowDefinitionStatus.DRAFT);
+            draft.setFormCode("leave_form");
+            draft.setDagJson(VALID_DAG_JSON);
+            when(workflowDefinitionRepository.findById(3L)).thenReturn(Mono.just(draft));
+            when(workflowDefinitionRepository.updateById(draft)).thenReturn(Mono.just(1));
+            WorkflowDefinition payload = new WorkflowDefinition();
+            payload.setWorkflowName("新名称");
+            payload.setFormCode(" ");
+            payload.setDagJson(VALID_DAG_JSON);
+
+            StepVerifier.create(workflowService.updateDraft(3L, payload, 10000L))
+                    .assertNext(updated -> assertNull(updated.getFormCode()))
+                    .verifyComplete();
+        }
+
+        @Test
+        @DisplayName("更新草稿时超长 formCode 应直接报错且不访问仓储")
+        void testUpdateDraft_RejectsTooLongFormCode() {
+            WorkflowDefinition payload = new WorkflowDefinition();
+            payload.setWorkflowName("新名称");
+            payload.setFormCode("a".repeat(101));
+            payload.setDagJson(VALID_DAG_JSON);
+
+            StepVerifier.create(workflowService.updateDraft(4L, payload, 10000L))
+                    .expectErrorMatches(
+                            error -> error instanceof BusinessException && "关联表单编码长度不能超过100".equals(error.getMessage()))
+                    .verify();
+
+            verify(workflowDefinitionRepository, never()).findById(any());
+            verify(workflowDefinitionRepository, never()).updateById(any(WorkflowDefinition.class));
+        }
     }
 
     @Nested

@@ -27,6 +27,10 @@ public class UpdateWorkflowDefinitionRequest {
     @Schema(description = "流程描述", example = "员工请假申请审批流程")
     private String description;
 
+    @Size(max = 100, message = "关联表单编码不能超过100字")
+    @Schema(description = "关联的低代码表单编码，可空；仅弱关联，不校验表单是否存在", example = "leave_form")
+    private String formCode;
+
     @NotBlank(message = "流程定义 JSON 不能为空")
     @Size(max = 60000, message = "流程定义 JSON 过大")
     @Schema(

@@ -49,6 +49,13 @@ public class WorkflowDefinition {
     private String description;
 
     /**
+     * 关联的低代码表单编码（可空，弱关联）。
+     *
+     * <p>仅保存表单编码，不建立跨库外键；为空表示该流程不绑定表单。</p>
+     */
+    private String formCode;
+
+    /**
      * 流程版本号。
      *
      * <p>同一 {@link #workflowCode} 下可存在多个版本，数值越大表示越新的版本。</p>

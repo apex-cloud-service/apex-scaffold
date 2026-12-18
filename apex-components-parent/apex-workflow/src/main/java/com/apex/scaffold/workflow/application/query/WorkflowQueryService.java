@@ -428,6 +428,7 @@ public class WorkflowQueryService {
         dto.setCode(po.getWorkflowCode());
         dto.setName(po.getWorkflowName());
         dto.setDescription(po.getDescription());
+        dto.setFormCode(po.getFormCode());
         dto.setVersion(po.getVersion());
         dto.setEnabled(Integer.valueOf(1).equals(po.getEnabled()));
         dto.setStatus(WorkflowDefinitionStatus.from(po.getStatus()).name());

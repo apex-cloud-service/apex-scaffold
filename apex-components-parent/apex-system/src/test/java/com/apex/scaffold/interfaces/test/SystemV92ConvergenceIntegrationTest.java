@@ -94,6 +94,8 @@ class SystemV92ConvergenceIntegrationTest {
             Flyway upgrade = Flyway.configure()
                     .dataSource(container.getJdbcUrl(), container.getUsername(), container.getPassword())
                     .locations(migrations)
+                    // 本用例聚焦 V91→V92 收敛终态；V93 起的后续迁移由空库全链用例与双库迁移用例覆盖。
+                    .target("92")
                     .load();
             String[] checksumsBefore = appliedChecksums(container);
             assertThat(upgrade.migrate().migrationsExecuted).isEqualTo(1);

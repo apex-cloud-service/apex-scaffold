@@ -40,6 +40,9 @@ public class WorkflowDefinitionPO extends BasePO {
     /** 流程描述，说明该流程的业务用途。 */
     private String description;
 
+    /** 关联的低代码表单编码（可空，弱关联）。 */
+    private String formCode;
+
     /**
      * 节点定义 JSON。
      *

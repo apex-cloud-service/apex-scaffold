@@ -195,6 +195,7 @@ public class WorkflowDefinitionHandler {
                     payload.setWorkflowCode(req.getWorkflowCode());
                     payload.setWorkflowName(req.getWorkflowName());
                     payload.setDescription(req.getDescription());
+                    payload.setFormCode(req.getFormCode());
                     payload.setDagJson(req.getDagJson());
                     return workflowService.createDraft(payload, userId);
                 }))
@@ -281,6 +282,7 @@ public class WorkflowDefinitionHandler {
                     WorkflowDefinition payload = new WorkflowDefinition();
                     payload.setWorkflowName(req.getWorkflowName());
                     payload.setDescription(req.getDescription());
+                    payload.setFormCode(req.getFormCode());
                     payload.setDagJson(req.getDagJson());
                     return workflowService.updateDraft(definitionId, payload, userId);
                 }))

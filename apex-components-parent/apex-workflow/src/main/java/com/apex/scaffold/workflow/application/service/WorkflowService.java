@@ -123,6 +123,9 @@ public class WorkflowService {
     /** 超时策略：升级 */
     private static final String TIMEOUT_STRATEGY_ESCALATE = "ESCALATE";
 
+    /** 关联表单编码最大长度 */
+    private static final int MAX_FORM_CODE_LENGTH = 100;
+
     /** 工作流定义仓储，负责流程定义的持久化操作 */
     private final WorkflowDefinitionRepository workflowDefinitionRepository;
 
@@ -149,7 +152,11 @@ public class WorkflowService {
         if (workflowCode == null || workflowCode.isBlank()) {
             return Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "流程编码不能为空"));
         }
-        log.info("创建流程定义草稿: code={}, name={}", workflowCode, payload.getWorkflowName());
+        String formCode = normalizeFormCode(payload.getFormCode());
+        if (isFormCodeTooLong(formCode)) {
+            return Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "关联表单编码长度不能超过100"));
+        }
+        log.info("创建流程定义草稿: code={}, name={}, formCode={}", workflowCode, payload.getWorkflowName(), formCode);
         return workflowDefinitionRepository
                 .findVersionsByCode(workflowCode)
                 .map(versions -> versions.isEmpty() ? 1 : versions.get(0).getVersion() + 1)
@@ -160,6 +167,7 @@ public class WorkflowService {
                     draft.setWorkflowCode(workflowCode);
                     draft.setWorkflowName(payload.getWorkflowName());
                     draft.setDescription(payload.getDescription());
+                    draft.setFormCode(formCode);
                     draft.setDagJson(payload.getDagJson());
                     draft.setVersion(version);
                     draft.setStatus(WorkflowDefinitionStatus.DRAFT);
@@ -176,11 +184,15 @@ public class WorkflowService {
      * 更新流程定义草稿。
      *
      * @param id         流程定义ID
-     * @param payload    更新负载，仅覆盖 workflowName、description、dagJson
+     * @param payload    更新负载，仅覆盖 workflowName、description、formCode、dagJson
      * @param operatorId 操作人ID
      * @return 更新后的草稿
      */
     public Mono<WorkflowDefinition> updateDraft(Long id, WorkflowDefinition payload, Long operatorId) {
+        String formCode = normalizeFormCode(payload.getFormCode());
+        if (isFormCodeTooLong(formCode)) {
+            return Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "关联表单编码长度不能超过100"));
+        }
         log.info("更新流程定义草稿: id={}, operatorId={}", id, operatorId);
         return workflowDefinitionRepository
                 .findById(id)
@@ -191,6 +203,7 @@ public class WorkflowService {
                     }
                     definition.setWorkflowName(payload.getWorkflowName());
                     definition.setDescription(payload.getDescription());
+                    definition.setFormCode(formCode);
                     definition.setDagJson(payload.getDagJson());
                     definition.setUpdateBy(operatorId);
                     definition.setUpdateTime(LocalDateTime.now());
@@ -854,6 +867,32 @@ public class WorkflowService {
         if (count != 1) {
             throw new IllegalStateException(message);
         }
+    }
+
+    /**
+     * 归一化关联表单编码：去除首尾空白，空串视为未绑定。
+     *
+     * <p>仅做弱校验（去空白与长度校验），不跨库查询表单元数据是否存在。</p>
+     *
+     * @param formCode 原始表单编码
+     * @return 归一化后的表单编码；空值或空白返回 {@code null}
+     */
+    private String normalizeFormCode(String formCode) {
+        if (formCode == null) {
+            return null;
+        }
+        String trimmed = formCode.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    /**
+     * 判断归一化后的表单编码是否超长。
+     *
+     * @param formCode 已归一化的表单编码
+     * @return 非空且长度超过上限返回 {@code true}
+     */
+    private boolean isFormCodeTooLong(String formCode) {
+        return formCode != null && formCode.length() > MAX_FORM_CODE_LENGTH;
     }
 
     /**

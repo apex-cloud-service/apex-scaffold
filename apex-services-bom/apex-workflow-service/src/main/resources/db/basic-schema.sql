@@ -6,7 +6,7 @@
 --   通过 spring.sql.init 加载本脚本初始化表结构，替代 Flyway。
 --   表结构与应用代码 PO 保持一致（与 db/migration 下 MySQL/PostgreSQL 迁移链对齐，
 --   含 V3 的租户唯一键与 version 乐观锁列、V4 的后台调度租约表、
---   V5 的流程定义生命周期列）。
+--   V5 的流程定义生命周期列、V7 的流程定义关联表单编码列）。
 --
 -- @author Apex Team
 -- @version 1.0.0
@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS wf_workflow_definition (
     workflow_code   VARCHAR(100) NOT NULL,
     workflow_name   VARCHAR(200) NOT NULL,
     description     VARCHAR(500),
+    form_code       VARCHAR(100),
     node_definition CLOB,
     version         INT          NOT NULL DEFAULT 1,
     enabled         INT          NOT NULL DEFAULT 1,
@@ -39,6 +40,7 @@ CREATE INDEX IF NOT EXISTS idx_wf_def_tenant ON wf_workflow_definition (tenant_i
 CREATE INDEX IF NOT EXISTS idx_wf_def_enabled ON wf_workflow_definition (enabled);
 CREATE INDEX IF NOT EXISTS idx_wf_def_status ON wf_workflow_definition (status);
 CREATE INDEX IF NOT EXISTS idx_wf_def_update_time ON wf_workflow_definition (update_time);
+CREATE INDEX IF NOT EXISTS idx_wf_def_form_code ON wf_workflow_definition (form_code);
 
 -- ------------------------------------------------------------
 -- 流程实例表

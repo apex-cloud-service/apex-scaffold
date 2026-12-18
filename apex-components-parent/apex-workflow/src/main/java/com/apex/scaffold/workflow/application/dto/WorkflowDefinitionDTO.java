@@ -41,6 +41,10 @@ public class WorkflowDefinitionDTO {
     @Schema(description = "流程描述", example = "员工请假申请审批流程，支持多级审批")
     private String description;
 
+    /** 关联的低代码表单编码（可空） */
+    @Schema(description = "关联的低代码表单编码，可空；为空表示未绑定表单", example = "leave_form")
+    private String formCode;
+
     /** 版本号 */
     @Schema(description = "流程版本号", example = "1")
     private Integer version;
