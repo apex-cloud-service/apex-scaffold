@@ -1,14 +1,14 @@
 # 低代码平台运行期元数据（BE-114）执行体自检材料
 
 - 日期：2026-12-18
-- 对象：低代码平台运行期元数据（表单/页面 Schema）与工作流表单绑定后端改动（分支 `dev`，未提交工作区）
+- 对象：低代码平台运行期元数据（表单/页面 Schema）与工作流表单绑定后端改动（分支 `dev`，`993e1c3a` 功能提交 + 本轮 R5 整改工作区）
 - 性质：**执行体自检清单，非独立 R5 结论**。按治理规范 §0.9 / 角色卡，R5 必须由未参与执行的独立上下文只读复核；本文件仅记录执行体自查项与待独立复核点，不得据此关闭任务。
 
 ## 1. 评审对象与版本
 
 | 项 | 内容 |
 | --- | --- |
-| 仓库 / 分支 | 后端 `apex-scaffold` / `dev`（工作区，未提交） |
+| 仓库 / 分支 | 后端 `apex-scaffold` / `dev`（功能基线 `993e1c3a`，R5 整改工作区待提交） |
 | 规格 | [2026-12-18-lowcode-platform-runtime-metadata.md](../specs/2026-12-18-lowcode-platform-runtime-metadata.md) |
 | 交付记录 | [2026-12-18-lowcode-platform-delivery.md](../records/2026-12-18-lowcode-platform-delivery.md) |
 | 任务卡 | BE-114（P1，待复核） |
@@ -64,14 +64,35 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行体自检结论 | 自查项全部满足；待独立 R5 复核 |
-| 独立复核结论 | **待独立 R5 复核（未出结论）** |
+| 执行体自检结论 | 自查项全部满足（§2） |
+| 独立复核结论（首轮） | **REQUEST_CHANGES**（3 项必须修 + 建议修，见 §5） |
+| 整改状态 | 3 项必须修与建议修已全部编码并补单测（§5）；待新的独立 R5 复验 |
 | 执行者 | 本轮执行体（Trae 会话） |
-| 独立复核者 | 待指派独立上下文（不得由执行体自审自放） |
-| R0 | 待主控确认任务卡 BE-114 与集成提交 |
+| 独立复核者 | 首轮：未参与执行的独立上下文子代理；复验：新的独立上下文子代理（不得由执行体自审自放） |
+| R0 | 待复验 APPROVE / APPROVE_WITH_NITS 且必须修清零后由 R0 关闭 BE-114 |
 
 ## 4. 后续动作与任务 ID
 
-1. 指派独立 R5 上下文按 §2.5 复核，产出独立结论；执行体不关闭 BE-114。
+1. 首轮独立 R5 已出 REQUEST_CHANGES；执行体已按 §5 完成 3 项必须修与建议修整改，复验由新的独立 R5 上下文执行；执行体不关闭 BE-114。
 2. 构建与治理门禁真实结果见交付记录 [2026-12-18-lowcode-platform-delivery.md](../records/2026-12-18-lowcode-platform-delivery.md)。
 3. 运行期全栈联调与真实容器端到端验证留待环境就绪后补测并追加记录。
+
+## 5. 独立 R5 首轮结论（REQUEST_CHANGES）与整改
+
+### 5.1 必须修（3 项，已全部整改）
+
+| # | R5 问题 | 整改 | 验证 |
+| --- | --- | --- | --- |
+| M1 | `GET /forms/by-code/{code}`、`GET /pages/by-code/{code}` 运行期读取未限定仅已发布，草稿会被返回，违反规格「运行期只读仅已发布（草稿返回不存在）」 | 仓储端口新增 `findPublishedByCode`（`eq(code).eq(status, PUBLISHED)`，`BlockingIoSchedulers.jdbc()`）；Service `getByCode` 改用该方法，不存在统一报「表单/页面不存在」；`findByCode` 保留用于 `ensureCodeAvailable` 编码占用检测 | 两个 Service 测试 `getByCode_cases` 改 mock `findPublishedByCode` 并断言草稿 `NOT_FOUND` |
+| M2 | 更新接口无乐观锁：`PUT /forms/{id}`、`PUT /pages/{id}` 未校验 `version`、已发布仍可更新、`updateById` 返回 0 行（版本冲突）被静默忽略；响应 DTO 未返回 `lockVersion`，前端无法回传 | 请求增 `Integer version`、响应 DTO 增 `Integer lockVersion`；Service update 顺序 `validateSchema → findById → requireTenant → requireDraftAndVersion(entity, request.getVersion()) → ensureCodeAvailable → updateEntity → updateById`；已发布报「表单/页面已发布，请先下线」、`version` 为空报「乐观锁版本号不能为空」、不匹配报「数据已被更新，请刷新后重试」；`updateById` 返回 0 行抛 `BusinessException(PARAM_ERROR, "数据已被更新，请刷新后重试")`；`publish`/`unpublish` 同样对 0 行报冲突；仓储 `updateById` 成功回写 `lockVersion` | 两个 Service 测试新增 `update_publishedRejected`、`update_missingVersion`、`update_versionMismatch`、`update_rowsZeroConflict`、`publish_rowsZeroConflict`、`unpublish_rowsZeroConflict`；update 用例设 `lockVersion=0` + `version=0`；前端 FE-038 同步回传 `version` |
+| M3 | MySQL `V94__register_lowcode_menus_and_permissions.sql` 的 `sys_role_permission` 授权 INSERT 未提供 `id` 列，在 `id` 非自增/需显式主键的库上失败 | 改为 `INSERT IGNORE INTO sys_role_permission (id, role_id, permission_id) SELECT 500000 + p.id, 1, p.id ...` 显式主键，与 PostgreSQL 版本语义一致 | 迁移版本集合一致测试；真实双库升级仍列未验证项 |
+
+### 5.2 建议修（已处理）
+
+| # | 建议 | 处理 |
+| --- | --- | --- |
+| S1 | Handler `parseOptionalStatus` 把任意非 `"0"` 输入当 `1`，非法状态静默变已发布 | 仅 `"0"`→0、`"1"`→1（trim 后），其余返回 null；`FormSchemaHandlerTest`/`PageSchemaHandlerTest` 新增 `list_invalidStatusBecomesNull` 断言 `"2"` 等非法值 |
+| S2 | `LowCodeRouter` 17 个 `@RouterOperation` 缺 `method`，OpenAPI 方法语义不完整 | 全部补 `method = RequestMethod.XXX`（forms：list GET、create POST、by-code GET、getById GET、update PUT、delete DELETE、publish POST、unpublish POST；pages：list GET、create POST、published GET、by-code GET、getById GET、update PUT、delete DELETE、publish POST、unpublish POST） |
+| S3 | `SchemaJsonValidator` 对显式 JSON `null` 的可选字段报类型错误，与缺省语义不一致 | 可选 string/boolean/positiveInt、rule `trigger`/`validator`、column `fixed`/`format`、row 与 toolbar action `type`/`visibleWhen` 显式 `null` 按缺省放行；`defaultValue` 用 `requireScalar` 允许 `null`（含数组元素） |
+| S4 | `list` 在租户过滤后直接沿用 `page.getTotal()`，跨租户时总数偏大 | `long total = records.size() == page.getRecords().size() ? page.getTotal() : records.size();`；测试补 `list_keepsTotalWhenAllOwn` 与租户过滤 total=1 断言 |
+| S5 | `SchemaJsonValidator.validateStatusMap.value` 显式 `null` 是否放行 | 核对：`value` 为必填字段（`!entry.has("value")` 报必填缺失），显式 `null` 非字符串/数字/布尔仍拒绝，符合必填语义，无需改动 |
