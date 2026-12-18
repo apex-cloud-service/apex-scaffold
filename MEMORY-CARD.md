@@ -1,7 +1,7 @@
 # 记忆卡 · apex-scaffold（后端基座）
 
 > **用法**：新会话 / 换机器先读本卡（约 3 分钟），需要细节再按文末指针进入知识库与文档。
-> **基线**：2026-12-16 实测（源码 + `git log` + `pom.xml`，跟踪状态截至 12-13 `1e64c34f`）· 版本 1.3.1 · 根直接聚合 7 组、递归 44 个模块、含根 45 个 reactor 项目；第二阶段叶子物理嵌套于各分组父目录
+> **基线**：2026-12-18 实测（源码 + `git log` + `pom.xml`，跟踪状态截至 12-17 `e98b0191`）· 版本 1.3.1 · 根直接聚合 7 组、递归 44 个模块、含根 45 个 reactor 项目；第二阶段叶子物理嵌套于各分组父目录
 > **仓库基线**：默认工作分支 **`dev`**（长期分支 `master`/`dev`/`test`，`main` 已删除）· 远端 `origin` = `git@github.com:apex-cloud-service/apex-scaffold.git`（固定 SSH 443）· 许可 **MIT** + `LICENSE-COMMERCIAL.md` 商业双轨
 > **权威优先级**：源码 > `AGENTS.md` > `docs/`（含 `docs/reference/ai-knowledge/`，原 `.workbuddy/knowledge/` 已于 11-16 迁入）> 本卡。本卡是**导航与结论**，不是规范原文；私有目录（`.workbuddy/`、`.zcode/`、`.trae/`）不入版本库，只留指针。
 
@@ -70,9 +70,10 @@ mvnd -T4 -B clean verify                  # 全量基线
 | 统一授权「默认开启」判断错误 | 组件库缺省 true，但 `apex-services-bom/apex-system-service/application.yml` 覆盖为 `${APEX_AUTH_CENTER_PERMISSION_ENABLED:false}` → 排查按「运行模块 yml → 环境变量 → 组件默认」 |
 | 集成服务启动即失败 | 连接器/设备子域依赖外部 EMQX；本地无 broker 时需显式关闭 MQTT 并核 `hivemq-mqtt-client` 为 optional |
 
-## 6. 当前状态（2026-12-16）
+## 6. 当前状态（2026-12-18）
 
-- **规模**：主源码 **2265** 个 Java 文件、测试类 **784** 个（`src/test/**/*Test.java`；`src/test` 下全部 Java 为 **818** 个，含测试支撑类）；启动入口 **13** 个（12 个部署单元含 `apex-knowledge-service` 8100 与 `apex-example` + `apex-boot-all` 组合档）。
+- **规模**：主源码 **2266** 个 Java 文件、测试类 **792** 个（`src/test/**/*Test.java`；`src/test` 下全部 Java 为 **826** 个，含测试支撑类）；启动入口 **13** 个（12 个部署单元含 `apex-knowledge-service` 8100 与 `apex-example` + `apex-boot-all` 组合档）。
+- **12-16～12-17 中台/DDD 重构与全栈验证批次**（`af3755da`～`e98b0191`，7 次提交）：`af3755da` BE-112 W1 按 ADR-002 方案乙把 auth/workflow/file/office/knowledge 五域共 178 个 `interfaces` 主源码由运行模块 `*-service` 迁入业务库（包名改为 `com.apex.scaffold.<域>.interfaces`，HTTP 契约/拓扑/数据库/路由未动）；`5b0d4826` W2 重写 apex-generator 模板（模板 18→19、删 5 旧模板，`migrationFragment` 拆为 mysql/postgresql 双方言直出、前端模板改 schema 化）；`ad97ee0f` 四个业务库 `*ComponentAutoConfiguration` 的 `interfaces-enabled` 开关真实化（运行模块 `scanBasePackages` 去掉业务库根包）并新增 8 个测试；`20a6e9c7` BE-113 Podman Compose 17 容器全栈实跑（8 服务注册、7 库 Flyway、端到端 200）并修复 13 项启动/配置缺陷；`c58f2958` 重构记录与独立 R5 复核、`32a39da9`/`e98b0191` 知识快照与评审收口。主源码 2265→**2266**、测试类 784→**792**（`src/test` 全量 818→**826**）、`docs/` Markdown 835→**841**（git 跟踪口径；全量 893→**899**，+6 篇）；迁移 294、模块/端口/启动入口拓扑未变。
 - **12-12～12-13 办公身份与租户隔离整改批次**（`bd1b5ae1`～`1e64c34f`，17 次提交）：BE-040 auth 审计字段填充真实持久化回归；BE-074 basic 档隔离 Sentinel 专用回调与规则读取（新增 `AuthSentinelCallbacks`/`SentinelRuleMetrics`）；BE-038/BE-099 日历空绑定改走业务错误、范围查询与写入绑定可信租户；BE-102 会议室预约使用真实认证主体并补日历必填列（新增 `OfficeRequestIdentity`）；BE-103 通知/同步向导/已办审批改从安全上下文读身份；BE-104/BE-109 办公遗留数字租户表改按字符串租户编码隔离（office **V12** 双方言，新增 `TrustedTenant`）；BE-105 审批自助入口操作人只取登录用户；BE-052/BE-054/BE-108/BE-110 未读分页、单次验签与身份补齐；BE-059 auth 撤销流改 `(revoked_at, id)` 复合游标；BE-100/BE-101 交付校验与集群检查脚本修正；同日收口 BE-098 复核及上述各卡的规格/记录/台账，关闭 19 张任务卡（9+10）并清理已合并短分支与 worktree。主源码 2261→**2265**、测试类 773→**784**（`src/test` 全量 807→**818**）、迁移 292→**294**、`docs/` Markdown 819→**835**（git 跟踪口径；全量 878→**893**，+15 篇）。未改变模块、端口与启动入口拓扑。
 - **12-10～12-11 复跑取证与 Javadoc 清零批次**（`b2af81ad`～`4dc94d3a`，12 次提交）：BE-097 Javadoc 重复 `<h2>` 标题两批清零（`b2af81ad` 151 个文件 + `d2c917be` 104 个，全仓无残留）；`376fc4ca` 补 Seata `store.session.mode`/`store.lock.mode` 并完成 BE-064/BE-074/BE-076 复跑取证（`docs/plans/2026-12-10-*`、`docs/records/2026-12-10-*`）；`e03afde7` `CreditServiceTest` 时区对齐、`145ec8cc` `MessageDeliveryTransactionTest` Lambda 缓存预热（消除三支 CI 时间炸弹）；台账 #223–#227 登记。`docs/` Markdown 816→**819**（git 跟踪口径；全量实为 874→**877**，随 12-11 日报入库后为 **878**）；主源码 2261、测试类 773（`src/test` 全量 807）、迁移 292、模块/端口/启动入口拓扑未变。
 - **12-07～12-09 网关迁移归属与交付复核批次**（`95c034e1`～`48e60cf3`，31 次提交）：BE-088 网关自有 Flyway 迁移链（`V1__create_gateway_access_log` 把 `sys_gateway_access_log` 由 system V60 收回 `apex_gateway` 库，`spring.flyway.url` 直连绕开 DataSource；配套 compose 账号联动修复与双库迁移结构等价测试 `GatewayDualDatabaseMigrationIntegrationTest`）；BE-090 档位标识改由 `apex-common` 提供、8 个服务 JAR 全覆盖；BE-095 `iot_command` 补 `(tenant_id, status)` 索引（integration **V4**）；BE-096 system OpenAPI 类型映射改显式泛型参数消除偶发编译失败；BE-097 非环境原因未完成项排查；`e0107cd9` spotless 2.43.0→3.12.0 全仓重排、SpringDoc 门禁扩 58 个 DTO + 25 个写端点。`docs/` Markdown 806→**816**（git 跟踪口径；非 ASCII 路径另有 58 个未计入，全量实为 **874**）；测试类 772→**773**（`src/test` 全量 806→**807**，新增网关双库迁移测试），迁移 288→**292**，模块、端口与启动入口拓扑未变。
