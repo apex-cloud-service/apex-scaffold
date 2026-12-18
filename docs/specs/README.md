@@ -6,6 +6,7 @@
 
 > 规则：涉及模块坐标、parent 继承、运行模块清单、数据库迁移、网关路由的改动，必须先在此出方案，评审通过后再动代码。
 >
+- [2026-12-18 低代码平台运行期元数据（表单/页面 Schema + workflow 关联表单）](2026-12-18-lowcode-platform-runtime-metadata.md) — BE-114：system 四层低代码 Schema 元数据与 17 端点、V93/V94 配对迁移、workflow `form_code` 可空列与弱校验；影响面/兼容性/回滚/验收见正文。
 - [2026-12-01 BE-078 日期时间接口与 MySQL 列迁移](2026-12-01-be078-datetime-migration.md) — auth 正向迁移、API 兼容和双库演练。
 - [2026-12-02 BE-081 SpringDoc 覆盖率整改规格](2026-12-02-be081-springdoc-coverage-repair.md) — ConfigHandler 错误映射提取为独立组件，零语义变更。
 - [2026-12-07 BE-092 租户上下文跨调度器传播规格](2026-12-07-be092-tenant-context-propagation.md) — 受保护接口纯 403 根因收口方案；**待评审**。两版切面补丁端到端均未通过，含 A/B/C 候选方案与「单测假阳性」教训。

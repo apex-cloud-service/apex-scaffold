@@ -14,6 +14,7 @@
 
 | 日期 | 对象 | 结论 | 状态 | 文件 |
 | --- | --- | --- | --- | --- |
+| 2026-12-18 | 低代码平台运行期元数据（BE-114：system 四层表单/页面 Schema + 17 端点 + V93/V94 + workflow `form_code` V7） | 执行体自检（非独立 R5 结论）：DDD 分层 / B1–B10 / 迁移 / 文档治理逐项自检，5 项待独立复核点 | 待独立 R5 复核 | [2026-12-18-lowcode-platform-r5-review.md](./2026-12-18-lowcode-platform-r5-review.md) |
 | 2026-12-16 | 中台/DDD 模板化重构（W1 五域 interfaces 迁移 + W2 生成器重写 + interfaces-enabled 真实化，基线 `1e64c34f` 未提交工作区） | 独立子代理只读复核 **REQUEST_CHANGES**——必须修 6 项（生成模板缺 `/page` SpringDoc、活跃文档 22 处旧路径断链、台账表格竖线未转义、交接包引不存在的评审文件、日报提前宣称结论、任务卡待 R0 补登）；执行体已逐项整改，待复验 | **复验 APPROVE_WITH_NITS**（2026-12-16，无必须修项） | [2026-12-16-middle-platform-r5-review.md](./2026-12-16-middle-platform-r5-review.md) |
 | 2026-12-09 | 非环境原因未完成项排查 | 排查出 **5 项非环境原因**未完成项并全部处置：`BootAllApplication` javadoc 与代码语义相反、`KnowledgeServiceApplication` javadoc 端口 8099→8100、BE-060 的 DTO 扫描遗漏 4 模块 58 个 DTO（212→270）、第 4 项检查对 6 个 auth Router 全跳过（60→85）、`LocalIdempotentCache` 三段 javadoc 标题重复。另发现 255 文件 416 处 Javadoc `<h2>` 标题重复，因改动面过大登记 **BE-097** 而非顺手改；两个门禁扩展均做负向验证 | 处置完毕 | [2026-12-09-non-environment-outstanding-items.md](./2026-12-09-non-environment-outstanding-items.md) |
 | 2026-12-09 | 剩余 9 张待复核卡的静态产物核对 | 9 张卡的代码/配置/迁移**全部真实存在**，全反应堆 6732 用例 0 失败；但原卡的运行期验收（真实平台凭据/中间件容器栈/K8s 集群）**未复验**，故**全部保持待复核不虚关**，并列出 5 条可执行的下一步 | 产物已确认，运行期待环境 | [2026-12-09-remaining-9-static-artifact-check.md](./2026-12-09-remaining-9-static-artifact-check.md) |

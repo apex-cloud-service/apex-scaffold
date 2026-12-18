@@ -1,0 +1,106 @@
+# 低代码平台运行期元数据与表单/页面设计器后端交付（BE-114）
+
+- 关联任务：BE-114（P1，后端）；前端 FE-038
+- 计划：[2026-12-18-lowcode-platform-gap-closure.md](../plans/2026-12-18-lowcode-platform-gap-closure.md)
+- 规格：[2026-12-18-lowcode-platform-runtime-metadata.md](../specs/2026-12-18-lowcode-platform-runtime-metadata.md)
+- 自检评审：[2026-12-18-lowcode-platform-r5-review.md](../reviews/2026-12-18-lowcode-platform-r5-review.md)（执行体自检材料，**待独立 R5 复核**，不自审自放）
+- 状态：代码与测试完成，全量回归通过；独立 R5 复核待指派后再由 R0 关闭。
+
+## 1. 范围
+
+在既有模块边界内补齐低代码平台的后端运行期元数据闭环，作为前端可视化设计器与运行期渲染器的服务端能力：
+
+- 表单 Schema、页面 Schema 的增删改查、发布/下线、按编码读取已发布数据、已发布页面清单。
+- Schema JSON 保存前白名单结构校验，拒绝非可序列化结构并给出字段路径。
+- 10 个权限码与目录+4 个菜单的 Flyway 注册（含管理员授权与套餐 JSON 同步）。
+- 工作流定义新增可空 `formCode` 弱校验绑定。
+
+明确未做（按已批准计划的裁决）：不新建 Maven 模块、不改根 POM/父 POM/运行模块清单/网关路由、不新增图表、不改写历史迁移、不跨库强校验表单编码存在性（后续由前端与运行期渲染端按返回 404 的明确契约处理）。
+
+## 2. 改动清单
+
+### 2.1 功能代码
+
+| 模块 | 类型 | 改动 |
+| --- | --- | --- |
+| `apex-components-parent/apex-system` | 新增（domain） | `domain/model/lowcode/{FormSchemaEntity,PageSchemaEntity,SchemaStatus,SchemaJsonValidator}`、`domain/model/exception/SchemaValidationException`、`domain/repository/{FormSchemaRepository,PageSchemaRepository}` |
+| `apex-components-parent/apex-system` | 新增（infrastructure） | `infrastructure/persistence/{po,mapper,converter,repository}` 下 8 个低代码持久化类（MyBatis-Plus PO/Mapper、MapStruct Converter、RepositoryImpl） |
+| `apex-components-parent/apex-system` | 新增（application） | `application/dto/lowcode/{FormSchemaDTO,FormSchemaRequest,PageSchemaDTO,PageSchemaRequest,PublishedPageDTO}`、`application/assembler/lowcode/{FormSchemaAssembler,PageSchemaAssembler}`、`application/service/lowcode/{FormSchemaService,PageSchemaService}` |
+| `apex-components-parent/apex-system` | 新增（interfaces） | `interfaces/router/LowCodeRouter`（`/admin-api/v1/lowcode`，17 端点，`@RouterOperations` 全覆盖）、`interfaces/handler/{FormSchemaHandler,PageSchemaHandler}`（`@Tag`/`@Operation`，返回 `Mono`） |
+| `apex-components-parent/apex-system` | 新增（迁移） | `db/migration/{mysql,postgresql}/V93__create_lowcode_form_and_page_schema.sql`、`V94__register_lowcode_menus_and_permissions.sql`（MySQL/PostgreSQL 成对，版本集合一致） |
+| `apex-components-parent/apex-system` | 修改（测试） | `interfaces/test/SystemV92ConvergenceIntegrationTest.java` 增加 `.target("92")` 固定其验证范围，新版本由空库全链与双库迁移用例覆盖 |
+| `apex-components-parent/apex-workflow` | 修改 | `WorkflowDefinition`、`WorkflowDefinitionPO`、`WorkflowDefinitionDTO`、`WorkflowQueryService`、`CreateWorkflowDefinitionRequest`、`UpdateWorkflowDefinitionRequest`、`WorkflowDefinitionHandler` 增 `formCode` 并透传；`WorkflowService` 增 `normalizeFormCode`（trim、空串归 null）与 `MAX_FORM_CODE_LENGTH = 100` 长度校验（超长抛 `BusinessException(PARAM_ERROR, ...)`） |
+| `apex-services-bom/apex-workflow-service` | 新增（迁移） | `db/migration/{mysql,postgresql}/V7__add_workflow_definition_form_code.sql`（`wf_definition.form_code` 可空列） |
+| `apex-services-bom/apex-workflow-service` | 修改（测试基线） | `db/basic-schema.sql`（H2 basic schema）补 `wf_workflow_definition.form_code` 列与 `idx_wf_def_form_code` 索引，使 PO 与迁移前导列断言一致 |
+
+统计：新增 33 个主源码文件（低代码 26 + `SchemaValidationException` 1 + 工作流服务迁移 2 + 4 个表结构/菜单权限迁移计入 resources）、6 个资源迁移文件、5 个测试文件。完整路径清单见本轮提交 diff。
+
+### 2.2 文档与治理
+
+| 文件 | 改动 |
+| --- | --- |
+| `docs/plans/2026-12-18-lowcode-platform-gap-closure.md` | 已批准实施方案从工具会话缓存迁入 `docs/plans/`（正文唯一存放位置）；原缓存位置仅留指针 |
+| `docs/specs/2026-12-18-lowcode-platform-runtime-metadata.md` | 规格（背景/目标/影响面/兼容性/回滚/验收） |
+| `docs/reviews/2026-12-18-lowcode-platform-r5-review.md` | 执行体自检材料（非独立 R5 结论） |
+| `docs/tasks/project-tasks.md` | 登记 BE-114（状态「待复核」，注明独立 R5 待指派） |
+| `docs/README.md`、`docs/plans/README.md`、`docs/specs/README.md`、`docs/records/README.md`、`docs/reviews/README.md` | 新增条目登记 |
+| `docs/reference/ai-knowledge/07-change-memory.md` | 追加本轮记忆台账条目（见 #285、#286） |
+
+## 3. 验证证据
+
+### 3.1 全量回归门禁
+
+命令（根目录，`source scripts/build/init-build-env.sh` 激活 JDK `21.0.13.0+9-tem` + `mvnd 2.0.0-rc-3`）：
+
+```bash
+mvnd -T4 -B clean verify
+```
+
+结果：`BUILD SUCCESS`，`EXIT=0`，`Total time: 15:48 min (Wall Clock)`；测试汇总 **Tests run: 7034, Failures: 0, Errors: 0, Skipped: 34**（含 surefire 单测与 failsafe IT 两段计数）。
+
+本轮新增/调整的测试类（均来自全量日志）：
+
+| 测试类 | 用例数 | 结果 |
+| --- | ---: | --- |
+| `application.service.lowcode.FormSchemaServiceTest` | 20 | 0 失败 / 0 错误 |
+| `application.service.lowcode.PageSchemaServiceTest` | 19 | 0 失败 / 0 错误 |
+| `domain.model.lowcode.SchemaJsonValidatorTest`（Root 4 + Form 11 + Page 11） | 26 | 0 失败 / 0 错误 |
+| `interfaces.handler.FormSchemaHandlerTest` | 12 | 0 失败 / 0 错误 |
+| `interfaces.handler.PageSchemaHandlerTest` | 10 | 0 失败 / 0 错误 |
+| `workflow.application.service.WorkflowServiceTest` | 含新增 formCode 规范化/长度校验用例 | 0 失败 / 0 错误 |
+
+说明：Skipped 34 为既有依赖外部环境（真实 TC、MQTT 等）的用例，与本次改动无关；首次全量 verify 曾因 H2 basic schema 缺 `form_code` 导致 `WorkflowFlywayMigrationTest` 失败，已在 `basic-schema.sql` 修复后重跑通过（见 §2.1、§6）。
+
+### 3.2 治理脚本
+
+| 命令 | 结果 |
+| --- | --- |
+| `bash scripts/governance/audit-backend-rules.sh` / `--strict` | 退出 0，`后端红线扫描无阻断项` |
+| `bash scripts/governance/verify-docs.sh` / `--strict` | 退出 0；`docs/` 文件总数 1536（md=901、svg=271、mmd=92），图表配对缺口 0；方案迁入 `docs/plans/` 并创建本记录后，私有目录正文告警与 3 处断链清零（`--strict` 实测 0 项） |
+| `bash scripts/governance/check-doc-refs.sh` / `--strict` | 退出 0，0 项 |
+| `bash scripts/governance/check-memory-sync.sh --strict` | 暂存区含台账文件且提交信息带 `memory:` 标记，通过 |
+
+## 4. 影响面
+
+- 接口：新增 `/admin-api/v1/lowcode/**` 17 个只经 `RouterFunction` 注册的端点，均受 `@RequirePermission` 细粒度权限码保护；既有接口零变更。
+- 数据：system 库新增 2 张表、10 条权限、5 条菜单及管理员角色绑定与套餐 JSON；workflow 库新增 1 个可空列。均为追加迁移，历史迁移文件字节不变。
+- 模块/拓扑：无新模块、无 POM 坐标与依赖变化、无网关路由与运行拓扑变化。
+- 兼容：`formCode` 可空，既有创建/更新/详情调用方与响应结构兼容（新增可选字段）。
+
+## 5. 未验证项（如实标注，不宣称已通过）
+
+1. **真实容器全栈联调**：未启动 MySQL/PostgreSQL 容器对 V93/V94/workflow V7 实测升级链（双库迁移集成测试在默认 failsafe 中以既有用例覆盖历史链，新版本仅经版本集合一致与 H2 basic schema 验证；真实双库升级待 BE-113 类全栈实跑或独立环境补验）。
+2. **前后端真实链路**：前端设计器/渲染器尚未实施（FE-038），因此未验证浏览器端经网关到本后端 17 端点的真实请求；接口契约由后端 Handler 测试与 Router 元数据覆盖。
+3. **独立 R5 复核**：执行体自检材料不等同独立复核；按 AGENTS.md §0.9 需指派未参与执行的独立复核者，结论后再由 R0 将 BE-114 置为「已完成」。
+4. **权限种子与套餐 JSON**：V94 仅在静态 SQL 与迁移版本一致性层面验证，未在真实数据库执行后逐条比对 `sys_role_permission` 与套餐 JSON 数据。
+
+## 6. 已知问题与修复记录
+
+- `WorkflowFlywayMigrationTest.shouldKeepPoFieldsLeadingMigrationColumns` 在首次全量 verify 失败：H2 `basic-schema.sql` 的 `wf_workflow_definition` 缺 `form_code`。修复：在 `wf_workflow_definition` 补可空列并加索引，同步更新文件头注释；修复后模块 verify 与全量 verify 均通过。
+- `verify-docs.sh` 首次运行报两项 WARN：①方案正文位于工具会话缓存目录（违反 §0.2/§0.4）→ 已迁入 `docs/plans/2026-12-18-lowcode-platform-gap-closure.md`，原位置留指针；②3 处指向本交付记录的断链 → 本记录创建后清零。
+
+## 7. 回滚方式
+
+- 代码：对本轮功能提交与文档提交分别 `git revert <commit>`；禁止 `reset --hard`、禁止强制推送。
+- 数据：V93 新增表可保留（无副作用）或人工 drop；V94 新增权限（ID 3020–3029）、菜单（ID 7225–7229）与角色绑定按 ID 段定向清理并恢复套餐 JSON 快照；workflow V7 的 `form_code` 可空列保留兼容，如需回收另走新版本迁移。
+- 已执行迁移文件视为只读，回滚不改写已发布 SQL。

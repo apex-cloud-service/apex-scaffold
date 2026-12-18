@@ -1,5 +1,9 @@
 # 📚 Apex Scaffold 文档中心
 
+- [2026-12-18 低代码平台运行期元数据与表单/页面设计器后端交付](./records/2026-12-18-lowcode-platform-delivery.md) — BE-114：system 四层低代码 Schema 元数据（17 端点）、V93/V94 与 workflow V7 配对迁移、workflow 可空 `form_code` 关联；含规格、自检评审与验证证据。
+- [2026-12-18 低代码平台运行期元数据规格](./specs/2026-12-18-lowcode-platform-runtime-metadata.md) — BE-114 事前方案：背景/目标/影响面/兼容性/回滚/验收。
+- [2026-12-18 低代码平台运行期元数据执行体自检评审](./reviews/2026-12-18-lowcode-platform-r5-review.md) — 执行体自检材料（非独立 R5 结论），待独立 R5 复核。
+- [2026-12-18 低代码平台能力补齐与 DDD 中台收口实施计划](./plans/2026-12-18-lowcode-platform-gap-closure.md) — BE-114 / FE-038：现状评估、后端运行期元数据 + 前端设计器与渲染器方案、执行顺序与验证清单。
 - [2026-12-16 全栈编排（Podman Compose）实跑验证与启动缺陷修复](./records/2026-12-16-fullstack-compose-verification.md) — 17 容器全栈（16 个带 healthcheck 容器 healthy + alloy Up）健康与端到端 HTTP 取证；修复 13 项启动/配置缺陷（含授权配置接入）（system apex 缩进、integration 数据源、job 探针、网关 TimeLimiter、JWKS 重试、aggregation jwks、backfill 脚本、License 默认路径）。
 - [BE-078 日期时间改造记录](records/2026-12-01-be078-datetime-migration.md) — 变更、验证与发布边界。
 - [ADR-002 方案乙：五域协议层迁入业务库（2026-12-15）](./records/2026-12-15-adr002-interface-placement-migration.md) — auth/workflow/file/office/knowledge 共 178 个 interfaces 迁入业务库，切点/常量/测试修复与全量验证。
