@@ -20,6 +20,22 @@ echo "== 1. @Autowired（红线：必须构造器注入） =="
 R=$(ANNO "^[[:space:]]*@(org\.springframework\.beans\.factory\.annotation\.)?Autowired")
 if [ -n "$R" ]; then hit "@Autowired 命中文件：$(echo "$R" | tr '\n' ' ')"; else ok "无 @Autowired"; fi
 
+echo "== 1b. 字段级 @Value（红线：配置注入亦须走构造器/参数，含全限定注解） =="
+R=$(find . -name '*.java' -not -path '*/target/*' -not -path '*/src/test/*' -print0 | xargs -0 awk '
+/^[[:space:]]*@(org\.springframework\.beans\.factory\.annotation\.)?Value\(/ {
+  if ($0 ~ /\)[[:space:]]*(private|protected|public)[[:space:]]/) { print FILENAME ":" FNR ":" $0; pending=""; next }
+  pending = FILENAME ":" FNR ":" $0
+  next
+}
+pending != "" {
+  if ($0 ~ /^[[:space:]]*$/) next
+  if ($0 ~ /^[[:space:]]*@/) next
+  if ($0 ~ /^[[:space:]]*(private|protected|public)[[:space:]]/ && $0 !~ /\(/) { print pending; print FILENAME ":" FNR ":" $0 }
+  pending = ""
+}
+' 2>/dev/null)
+if [ -n "$R" ]; then hit "@Value 字段注入：$(echo "$R" | tr '\n' ' ')"; else ok "无字段级 @Value"; fi
+
 echo "== 2. @Controller / @RestController（红线：只允许 Handler + RouterFunction） =="
 R=$(ANNO "^[[:space:]]*@RestController\(|^[[:space:]]*@Controller\(")
 if [ -n "$R" ]; then
