@@ -1,7 +1,7 @@
 # 记忆卡 · apex-scaffold（后端基座）
 
 > **用法**：新会话 / 换机器先读本卡（约 3 分钟），需要细节再按文末指针进入知识库与文档。
-> **基线**：2026-12-18 实测（源码 + `git log` + `pom.xml`，跟踪状态截至 12-17 `e98b0191`）· 版本 1.3.1 · 根直接聚合 7 组、递归 44 个模块、含根 45 个 reactor 项目；第二阶段叶子物理嵌套于各分组父目录
+> **基线**：2026-12-19 实测（源码 + `git log` + `pom.xml`，跟踪状态截至 12-19 `a59f8486`）· 版本 1.3.1 · 根直接聚合 7 组、递归 44 个模块、含根 45 个 reactor 项目；第二阶段叶子物理嵌套于各分组父目录
 > **仓库基线**：默认工作分支 **`dev`**（长期分支 `master`/`dev`/`test`，`main` 已删除）· 远端 `origin` = `git@github.com:apex-cloud-service/apex-scaffold.git`（固定 SSH 443）· 许可 **MIT** + `LICENSE-COMMERCIAL.md` 商业双轨
 > **权威优先级**：源码 > `AGENTS.md` > `docs/`（含 `docs/reference/ai-knowledge/`，原 `.workbuddy/knowledge/` 已于 11-16 迁入）> 本卡。本卡是**导航与结论**，不是规范原文；私有目录（`.workbuddy/`、`.zcode/`、`.trae/`）不入版本库，只留指针。
 
@@ -28,8 +28,8 @@ mvnd -T4 -B clean verify                  # 全量基线
 | --- | --- | --- | --- |
 | `apex-gateway` | 8080 | `apex_gateway`（访问日志，可选） | V1（12-08 起网关自有迁移链） |
 | `apex-auth-service` | 8081 | `apex_auth`（dev `apex_auth_dev`） | V66 |
-| `apex-system-service` | 8082（管理 8083） | `apex_system` | V92 |
-| `apex-workflow-service` | 8093 | `apex_workflow` | V6 |
+| `apex-system-service` | 8082（管理 8083） | `apex_system` | V94 |
+| `apex-workflow-service` | 8093 | `apex_workflow` | V7 |
 | `apex-office-service` | 8084 | `apex_office` | V12 |
 | `apex-file-service` | 8085 | `apex_file` | V7 |
 | `apex-integration-service` | 8094（管理 8097） | `apex_integration` | V4 |
@@ -41,7 +41,7 @@ mvnd -T4 -B clean verify                  # 全量基线
 | `apex-boot-all` | 缺省 8080 | 单进程组合多库 | 复用组件迁移 |
 
 - 迁移**按服务归位**在业务库 / 运行模块的 `src/main/resources/db/migration/{mysql,postgresql}`。注意物理位置有历史遗留：system 迁移在 **`apex-components-parent/apex-system`**（不在 `-service`）、auth 迁移在 **`apex-services-bom/apex-auth-service`**（不在 `apex-auth`）、integration 迁移在 **`apex-components-parent/apex-integration`**（库模块，不在 `-service`）；11-14 两级布局后模块目录前面带分组父目录，`maintain.py` 的迁移键也随之变为 `分组/模块`；新增时跟随现有位置，不要另起一套。
-- 规模：MySQL 147 + PostgreSQL 147 = **294 个已跟踪迁移**（office 域 11-12～11-13 增 V9/V10；system V91 与 knowledge V1 为 11-14 知识库落地新增、knowledge V2 与 auth V65 为 11-15～11-16 加固批次新增；12-01～12-02 增 system **V92** 孤儿域表清理、auth **V66** 时间列规范化、office **V11** 文档租户隔离；12-08 增 integration **V4** `iot_command` 覆盖索引与网关 **V1** 访问日志表；12-12 增 office **V12** 遗留数字租户表改字符串租户编码隔离，均双方言配对）。网关 12-08（BE-088）起自带迁移链，`sys_gateway_access_log` 由 system V60 改归 `apex_gateway` 库管理。
+- 规模：MySQL 150 + PostgreSQL 150 = **300 个已跟踪迁移**（office 域 11-12～11-13 增 V9/V10；system V91 与 knowledge V1 为 11-14 知识库落地新增、knowledge V2 与 auth V65 为 11-15～11-16 加固批次新增；12-01～12-02 增 system **V92** 孤儿域表清理、auth **V66** 时间列规范化、office **V11** 文档租户隔离；12-08 增 integration **V4** `iot_command` 覆盖索引与网关 **V1** 访问日志表；12-12 增 office **V12** 遗留数字租户表改字符串租户编码隔离；12-18～12-19 增 system **V93**/`V94` 低代码平台表单/页面 Schema 与菜单权限种子、workflow **V7** 定义关联表单 `form_code`，均双方言配对）。网关 12-08（BE-088）起自带迁移链，`sys_gateway_access_log` 由 system V60 改归 `apex_gateway` 库管理。
 - system 管理端口缺省 8083；workflow 业务端口 2026-11-07 起为 8093，两者不再冲突，同机直跑无须改端口。
 - 组合档 `apex-boot-all` 只装配不实现，无自有 `application.yml`；多实例部署必须显式选 MQ，否则 `apex.events.channel=auto` 退化为进程内派发。
 
@@ -70,9 +70,11 @@ mvnd -T4 -B clean verify                  # 全量基线
 | 统一授权「默认开启」判断错误 | 组件库缺省 true，但 `apex-services-bom/apex-system-service/application.yml` 覆盖为 `${APEX_AUTH_CENTER_PERMISSION_ENABLED:false}` → 排查按「运行模块 yml → 环境变量 → 组件默认」 |
 | 集成服务启动即失败 | 连接器/设备子域依赖外部 EMQX；本地无 broker 时需显式关闭 MQTT 并核 `hivemq-mqtt-client` 为 optional |
 
-## 6. 当前状态（2026-12-18）
+## 6. 当前状态（2026-12-19）
 
-- **规模**：主源码 **2266** 个 Java 文件、测试类 **792** 个（`src/test/**/*Test.java`；`src/test` 下全部 Java 为 **826** 个，含测试支撑类）；启动入口 **13** 个（12 个部署单元含 `apex-knowledge-service` 8100 与 `apex-example` + `apex-boot-all` 组合档）。
+- **规模**：主源码 **2293** 个 Java 文件、测试类 **797** 个（`src/test/**/*Test.java`；`src/test` 下全部 Java 为 **831** 个，含测试支撑类）；启动入口 **13** 个（12 个部署单元含 `apex-knowledge-service` 8100 与 `apex-example` + `apex-boot-all` 组合档）。
+- **12-19 多租户、DDD 护栏与低代码 dataSource 批次**（`7510b8d2`～`a59f8486`，3 次提交；BE-115）：`7510b8d2` 多租户开关缺省 `true` + 构造器参数注入（basic/example/auth-service 显式关闭）、低代码分页租户条件下推 SQL、`SchemaJsonValidator` 增加 dataSource 同源白名单、`SystemMessageHandler` 用例下沉 `SystemMessageApplicationService`、`NoAutowiredArchTest` 识别全限定 `@Value` 并修复 auth 两处字段注入、新增 `BusinessDddLayeringArchTest` 覆盖七业务库（子域感知，连接器 `WebClient` 精确例外）；`e28ada47` 红线脚本增字段级 `@Value` 扫描；`a59f8486` 计划/评审/整改记录/全量验证报告与交付文档收口（独立 R5 首轮 REQUEST_CHANGES 2 项 → 整改 → 复验 APPROVE_WITH_NITS）。主源码 2293→**2294**、测试类 797→**798**（`src/test` 全量 831→**832**）、`docs/` Markdown 903→**907**；全量 `mvnd -T1 -B clean verify` 45/45、6989 用例 0 失败 34 跳过；迁移/模块/端口/启动入口未变。
+- **12-18～12-19 低代码平台运行期元数据批次**（`993e1c3a`～`fbcb3635`，7 次提交；BE-114）：`993e1c3a` 在 `apex-system` 新增低代码表单/页面 Schema 四层实现（domain/infrastructure/application/interfaces 共 27 个主源码文件），`LowCodeRouter` 提供 `/admin-api/v1/lowcode` 17 个端点（表单/页面增删改查、发布/下线、按 `code` 读取已发布与清单），`SchemaJsonValidator` 保存前白名单结构校验；`WorkflowDefinition` 及 DTO/请求增可空 `formCode` 弱校验绑定（trim、空串归 null、长度 ≤ 100）；system **V93**（`sys_lowcode_form_schema`/`sys_lowcode_page_schema` 表）与 **V94**（低代码菜单与权限种子）、workflow **V7**（`wf_definition.form_code`）双方言迁移；`5599feea` 采纳独立 R5 首轮整改后复验 `APPROVE_WITH_NITS`，12-19 R0 关闭（`clean verify` 7049 用例 0 失败 34 跳过）。`058351ec`/`0f9861a3`/`576b69f6`/`fbcb3635` 同步计划/规格/记录/Review/任务盘/知识快照。主源码 2266→**2293**、测试类 792→**797**（`src/test` 全量 826→**831**）、`docs/` Markdown 841→**845**（git 跟踪口径；全量 899→**903**，+4 篇）；迁移 294→**300**（MySQL 150 + PG 150）；模块/端口/启动入口拓扑未变。
 - **12-16～12-17 中台/DDD 重构与全栈验证批次**（`af3755da`～`e98b0191`，7 次提交）：`af3755da` BE-112 W1 按 ADR-002 方案乙把 auth/workflow/file/office/knowledge 五域共 178 个 `interfaces` 主源码由运行模块 `*-service` 迁入业务库（包名改为 `com.apex.scaffold.<域>.interfaces`，HTTP 契约/拓扑/数据库/路由未动）；`5b0d4826` W2 重写 apex-generator 模板（模板 18→19、删 5 旧模板，`migrationFragment` 拆为 mysql/postgresql 双方言直出、前端模板改 schema 化）；`ad97ee0f` 四个业务库 `*ComponentAutoConfiguration` 的 `interfaces-enabled` 开关真实化（运行模块 `scanBasePackages` 去掉业务库根包）并新增 8 个测试；`20a6e9c7` BE-113 Podman Compose 17 容器全栈实跑（8 服务注册、7 库 Flyway、端到端 200）并修复 13 项启动/配置缺陷；`c58f2958` 重构记录与独立 R5 复核、`32a39da9`/`e98b0191` 知识快照与评审收口。主源码 2265→**2266**、测试类 784→**792**（`src/test` 全量 818→**826**）、`docs/` Markdown 835→**841**（git 跟踪口径；全量 893→**899**，+6 篇）；迁移 294、模块/端口/启动入口拓扑未变。
 - **12-12～12-13 办公身份与租户隔离整改批次**（`bd1b5ae1`～`1e64c34f`，17 次提交）：BE-040 auth 审计字段填充真实持久化回归；BE-074 basic 档隔离 Sentinel 专用回调与规则读取（新增 `AuthSentinelCallbacks`/`SentinelRuleMetrics`）；BE-038/BE-099 日历空绑定改走业务错误、范围查询与写入绑定可信租户；BE-102 会议室预约使用真实认证主体并补日历必填列（新增 `OfficeRequestIdentity`）；BE-103 通知/同步向导/已办审批改从安全上下文读身份；BE-104/BE-109 办公遗留数字租户表改按字符串租户编码隔离（office **V12** 双方言，新增 `TrustedTenant`）；BE-105 审批自助入口操作人只取登录用户；BE-052/BE-054/BE-108/BE-110 未读分页、单次验签与身份补齐；BE-059 auth 撤销流改 `(revoked_at, id)` 复合游标；BE-100/BE-101 交付校验与集群检查脚本修正；同日收口 BE-098 复核及上述各卡的规格/记录/台账，关闭 19 张任务卡（9+10）并清理已合并短分支与 worktree。主源码 2261→**2265**、测试类 773→**784**（`src/test` 全量 807→**818**）、迁移 292→**294**、`docs/` Markdown 819→**835**（git 跟踪口径；全量 878→**893**，+15 篇）。未改变模块、端口与启动入口拓扑。
 - **12-10～12-11 复跑取证与 Javadoc 清零批次**（`b2af81ad`～`4dc94d3a`，12 次提交）：BE-097 Javadoc 重复 `<h2>` 标题两批清零（`b2af81ad` 151 个文件 + `d2c917be` 104 个，全仓无残留）；`376fc4ca` 补 Seata `store.session.mode`/`store.lock.mode` 并完成 BE-064/BE-074/BE-076 复跑取证（`docs/plans/2026-12-10-*`、`docs/records/2026-12-10-*`）；`e03afde7` `CreditServiceTest` 时区对齐、`145ec8cc` `MessageDeliveryTransactionTest` Lambda 缓存预热（消除三支 CI 时间炸弹）；台账 #223–#227 登记。`docs/` Markdown 816→**819**（git 跟踪口径；全量实为 874→**877**，随 12-11 日报入库后为 **878**）；主源码 2261、测试类 773（`src/test` 全量 807）、迁移 292、模块/端口/启动入口拓扑未变。
@@ -93,7 +95,7 @@ mvnd -T4 -B clean verify                  # 全量基线
   - 批次 **E1–E4 已完成并提交**（11-02）：`apex-integration`（connector/device 双子域）+ `apex-integration-service` 8094，含 EMQX ACL 与真实环境验证。
 - **中台架构整改 G1–G8**（`docs/08-project-management/plans/middle-platform-remediation-plan.md`）：11-10 提交 `3b61027b` 实施完成——服务侧能力二次校验默认开启、auth 域分层倒置清理、治理字段与守卫覆盖补齐；`clean verify` 6,251 测试通过，真实 Nacos/MySQL/RocketMQ/EMQX/Seata TC 与第三方消费方验收仍未验证。
 - **Maven 分组**：`63e858b1`（11-13）根聚合收拢为七组并新增 6 个分组 parent（根直接 7 组、递归 44 模块/含根 45 项目，11-14 两级布局后计数；22 叶子迁移 parent、13 保留 services-bom 继承），`bba338e5` 同步文档与图表；11-13 同批提交聚合服务、办公双库迁移回归与 K8s 八服务拓扑；11-14 第二阶段叶子物理归位（37 叶子移入分组父目录、-pl 冒号化、Containerfile 两级化，起于 `4d1d9008`/`82c0632e`/`81b16a51`/`93d0015b`）。**11-14 分组收尾核验入库**（CI 八服务矩阵、start-local 数据源注入收窄、R-01 关闭、文档基线刷新，见 14.6 节），**同日 RAG 知识库落地提交**（后端 `a63e6666` 140 文件 / 前端 `1efc3cf` 8 文件，45/45 模块 verify 全绿），同日 B5/B6（`1f60da62` 测试路径适配、`e968a02d` 文档与图表同步）提交后，11-14 17:10 实测工作树 **16 项全部为修改**（`.gitignore`、`README` 与若干测试/方案文档的两级布局收尾），**不得把在途改动当作已提交**。
-- **结构债**：`apex-system` 仍四层合一（interfaces/application/domain/infrastructure 同包），875 个主源码文件（12-16 实测）；C4/D07 已于 2026-11-01 裁决维持现状不实施（记录于 `docs/08-project-management/plans/platform-closure-remediation-plan.md`）。
+- **结构债**：`apex-system` 仍四层合一（interfaces/application/domain/infrastructure 同包），902 个主源码文件（12-19 实测）；C4/D07 已于 2026-11-01 裁决维持现状不实施（记录于 `docs/08-project-management/plans/platform-closure-remediation-plan.md`）。
 
 ## 7. 下一步
 

@@ -47,7 +47,7 @@ mvnd -T4 -B clean verify
 ## 5. 数据与迁移
 
 - 迁移**按服务归位**：`apex-system` / `apex-auth-service` / `apex-file-service` / `apex-office-service` / `apex-workflow-service` / `apex-gateway` 各自的 `db/migration/{mysql,postgresql}`。
-- 双方言必须同时补；迁移一旦合并**不可改历史文件**，只能追加新版本（2026-12-16 实测最高：system **V92**、auth **V66**、file **V7**、office **V12**、workflow **V6**、integration **V4**、gateway **V1**、knowledge **V2**；合计 **294** 个文件，`apex-integration` V1–V4 与 `apex-gateway` V1 已跟踪）。网关自 12-08（BE-088）起也有自有迁移链，不再是「无迁移服务」。
+- 双方言必须同时补；迁移一旦合并**不可改历史文件**，只能追加新版本（2026-12-19 实测最高：system **V94**、auth **V66**、file **V7**、office **V12**、workflow **V7**、integration **V4**、gateway **V1**、knowledge **V2**；合计 **300** 个文件，`apex-integration` V1–V4 与 `apex-gateway` V1 已跟踪）。网关自 12-08（BE-088）起也有自有迁移链，不再是「无迁移服务」。
 - 注意迁移**物理位置与逻辑归属不一致的历史遗留**：system 迁移在 `apex-system`（不在 `apex-system-service`），auth 迁移在 `apex-auth-service`（不在 `apex-auth`）。新增时跟随现有位置，别另起一套。
 - 测试里断言迁移数量的用例（`FlywayMigrationStartupTest` 等）要随版本更新，否则红灯。
 - 分页依赖 PageHelper 兼容层，**勿引 `mybatis-plus-jsqlparser`**。

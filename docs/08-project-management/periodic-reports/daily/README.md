@@ -42,6 +42,7 @@
 | 2026-12-11 | all-projects | 全量门禁取证与验收复核 | [2026-12-11-all-projects-daily-report.md](./2026-12-11-all-projects-daily-report.md) |
 | 2026-12-16 | all-projects | 模板重写与接口开关收口 | [2026-12-16-all-projects-daily-report.md](./2026-12-16-all-projects-daily-report.md) |
 | 2026-12-17 | all-projects | 在途改动待验证 | [2026-12-17-all-projects-daily-report.md](./2026-12-17-all-projects-daily-report.md) |
+| 2026-12-19 | all-projects | 低代码平台双端收口关闭 | [2026-12-19-all-projects-daily-report.md](./2026-12-19-all-projects-daily-report.md) |
 
 ## 生成与补写约定
 
