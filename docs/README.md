@@ -1,5 +1,8 @@
 # 📚 Apex Scaffold 文档中心
 
+- [2026-12-19 BE-115 多租户、DDD 与交付整改记录](./records/2026-12-19-be115-platform-remediation.md) — 多租户默认值与构造器注入、低代码分页租户下推、字段级 @Value 红线与 DDD 七业务库守卫、lowcode dataSource 白名单、交付文档与全量验证报告。
+- [2026-12-19 多租户、DDD、低代码与交付规范评估及整改评审](./reviews/2026-12-19-platform-tenant-ddd-lowcode-delivery-review.md) — 四维现状评估、整改落地证据与未验证项；独立 R5 首轮 REQUEST_CHANGES（2 项必须修）→ 整改 → 新的独立实例复验 APPROVE_WITH_NITS（必须修 0，建议修已处置）。
+- [2026-12-19 全量验证报告](./06-testing/2026-12-19-full-verify-report.md) — 当前基线 `mvnd -T1 -B clean verify` 45/45 BUILD SUCCESS、6989 用例 0 失败 / 34 跳过（含 `-T2/-T4` 下 daemon 崩溃与计时 flake 的处置记录）。
 - [2026-12-18 低代码平台运行期元数据与表单/页面设计器后端交付](./records/2026-12-18-lowcode-platform-delivery.md) — BE-114：system 四层低代码 Schema 元数据（17 端点）、V93/V94 与 workflow V7 配对迁移、workflow 可空 `form_code` 关联；含规格、R5 首轮复核与整改、复验 `APPROVE_WITH_NITS` 与验证证据（BE-114 已关闭）。
 - [2026-12-18 低代码平台运行期元数据规格](./specs/2026-12-18-lowcode-platform-runtime-metadata.md) — BE-114 事前方案：背景/目标/影响面/兼容性/回滚/验收。
 - [2026-12-18 低代码平台运行期元数据 R5 复核记录](./reviews/2026-12-18-lowcode-platform-r5-review.md) — 执行体自检材料 + 独立 R5 首轮 **REQUEST_CHANGES**（3 项必须修 + 5 项建议修，均已整改）→ 新的独立上下文复验 **APPROVE_WITH_NITS**（必须修 0 项，NIT 已处理/记录）。

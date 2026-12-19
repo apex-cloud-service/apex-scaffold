@@ -1,8 +1,8 @@
 # 质量与验证计划
 
 > **版本**: v1.1
-> **核对日期**: 2026-12-05
-> **基线提交**: `4469936e`（`dev`；2026-10-30 建立时为 `b8e5733`）
+> **核对日期**: 2026-12-19
+> **基线提交**: `fbcb3635`（`dev`；本轮整改工作区增量验证，提交后由 R0 回填哈希；2026-10-30 建立时为 `b8e5733`）
 > **维护者**: Apex Team
 
 本文档定义交付质量的判定方式：用哪些门禁、覆盖什么范围、以什么证据判定质量。**门禁通过不等于运行验收通过**，两类证据分别登记。
@@ -91,6 +91,9 @@ mvnd -T4 -B clean verify
 | 检查 | 模块 | 覆盖内容 | 不覆盖 |
 | --- | --- | --- | --- |
 | `LayeringArchTest` | apex-system | domain/application/infrastructure 分层；部分 Query/Statistics/LogService 例外 | 其他业务库 |
+| `BusinessDddLayeringArchTest` | apex-system（源码扫描七业务库） | system/auth/workflow/file/office/integration/knowledge 的 domain/application/infrastructure 依赖方向；按路径段识别层归属（含 integration 的 `connector/domain`、`device/infrastructure` 子域），并断言 integration 三层均被实际命中；连接器 Domain 直接使用 `WebClient` 为登记例外 | 运行期装配、跨库调用语义 |
+| `NoAutowiredArchTest` | apex-system | `@Autowired` 与字段注入（含全限定 `@Value` 写法） | 构造器参数语义、运行期注入结果 |
+| `ContextBoundaryArchTest` | apex-system | 上下文边界（含 knowledge 上下文） | 跨上下文调用语义 |
 | `TenantIsolationArchTest` | apex-infrastructure-persistence | persistence 范围 `@InterceptorIgnore` 禁用 | 业务表字段完整性 |
 | `TimeFieldArchTest` | apex-infrastructure-persistence | 指定命名时间字段类型 | 全部时间字段 |
 | `GatewayArchTest` | apex-gateway | 网关包边界、业务层与 Servlet 依赖 | 路由正确性 |
@@ -108,29 +111,29 @@ mvnd -T4 -B clean verify
 
 | 模块 | 测试类数量 | 说明 |
 | --- | --- | --- |
-| `apex-system` | 274 | 主要业务域 |
-| `apex-auth` | 65 | 认证域 |
+| `apex-system` | 282 | 主要业务域 |
+| `apex-auth` | 67 | 认证域 |
 | `apex-common` | 61 | 共享工具与注解 |
-| `apex-office-service` | 42 | 办公服务与迁移 |
-| `apex-auth-service` | 30 | 认证服务与集成测试 |
-| `apex-integration` | 28 | 连接器与设备接入 |
+| `apex-office-service` | 50 | 办公服务与迁移 |
+| `apex-auth-service` | 31 | 认证服务与集成测试 |
+| `apex-integration` | 29 | 连接器与设备接入 |
 | `apex-infrastructure-messaging` | 26 | 消息与 Outbox |
-| `apex-gateway` | 24 | 路由与熔断 |
-| `apex-office` | 21 | 办公域 |
+| `apex-gateway` | 25 | 路由与熔断 |
+| `apex-office` | 22 | 办公域 |
 | `apex-infrastructure-cache` | 21 | 缓存 |
-| `apex-workflow-service` | 20 | 工作流服务 |
+| `apex-workflow-service` | 21 | 工作流服务 |
 | `apex-knowledge` | 17 | 知识库域 |
 | `apex-infrastructure-integration` | 16 | 第三方集成 |
 | `apex-infrastructure-persistence` | 14 | 持久化与数据权限 |
 | `apex-knowledge-service` | 11 | 知识库服务 |
 | `apex-tools-deployment` | 10 | 运维工具 |
-| `apex-file` | 10 | 文件域 |
+| `apex-file` | 11 | 文件域 |
 | `apex-aggregation-service` | 8 | 只读聚合 |
-| `apex-file-service` | 8 | 文件服务 |
+| `apex-file-service` | 9 | 文件服务 |
 | `apex-infrastructure-remote` | 8 | 远程调用 |
 | `apex-seata-spring-boot-starter` | 8 | 分布式事务模式 |
 | `apex-integration-service` | 7 | 集成服务装配 |
-| `apex-workflow` | 6 | 工作流域 |
+| `apex-workflow` | 7 | 工作流域 |
 | `apex-boot-all` | 5 | 组合装配 |
 | `apex-tools-build` | 5 | 构建管理 |
 | `apex-api-contract` | 4 | 跨服务契约 |
@@ -140,14 +143,14 @@ mvnd -T4 -B clean verify
 | `apex-masking-service` | 3 | 脱敏服务 |
 | `apex-job-service` | 2 | 任务代理 |
 | `apex-license-spring-boot-starter` | 2 | 授权校验 |
-| `apex-system-service` | 2 | 启动装配 |
+| `apex-system-service` | 3 | 启动装配 |
 | `apex-domain` | 1 | 基础实体 |
 | `apex-generator` | 1 | 代码生成 |
 | `apex-infrastructure`、`apex-license-tools` | 0 | 旧坐标兼容聚合 / 无测试 |
 
-**合计**: 771 个测试类（2026-12-05 统计，覆盖全部 37 个 JAR 模块）。
+**合计**: 798 个测试类（2026-12-19 逐模块实测求和，覆盖全部 37 个 JAR 模块；含新增 `BusinessDddLayeringArchTest` 等）。
 
-> 数量为各模块 `src/test` 下 `*Test.java` 文件数（2026-12-05 统计），不等于用例数，也不代表全部通过。通过与否以最近一次 `verify` 的实际报告为准。
+> 数量为各模块 `src/test` 下 `*Test.java` 文件数（2026-12-19 统计），不等于用例数，也不代表全部通过。通过与否以最近一次 `verify` 的实际报告为准。
 
 ---
 
@@ -155,7 +158,7 @@ mvnd -T4 -B clean verify
 
 | 证据 | 位置 | 结论 | 时效 |
 | --- | --- | --- | --- |
-| 完整回归门禁 | [2026-12-03 全量验证报告](../../06-testing/2026-12-03-full-verify-report.md) | `mvnd -T4 -B clean verify` 45/45 BUILD SUCCESS（25 分 32 秒）；单元 6310 + 集成 413 = 6723 用例，`Failures: 0 / Errors: 0`，34 跳过（均为 TC/双库、RocketMQ 等外部环境依赖） | 2026-12-03，`dev` |
+| 完整回归门禁 | [2026-12-03 全量验证报告](../../06-testing/2026-12-03-full-verify-report.md)；[2026-12-19 全量验证报告](../../06-testing/2026-12-19-full-verify-report.md) | 门禁命令 `mvnd -T4 -B clean verify`；最新实跑结果与计数以 2026-12-19 报告为准（含 TC/双库、RocketMQ 等外部环境跳过项） | 2026-12-19，`dev` |
 | 完整回归门禁（历史） | [虚拟线程压测报告](../../06-testing/virtual-thread-bench/20261027/report.md) | `mvnd -T4 -B clean verify` BUILD SUCCESS，31 模块，Surefire 5057 / Failsafe 389，`Failures: 0 / Errors: 0` | 2026-10-27，早于 `b8e5733` |
 | 各模块测试报告 | [TEST_REPORT.md](../../06-testing/TEST_REPORT.md)、[gateway](../../06-testing/gateway-module-test-report.md)、[workflow](../../06-testing/workflow-module-test-report.md)、[contract](../../06-testing/contract-module-test-report.md)、[auth-center JWT/JWKS](../../06-testing/auth-center-jwt-jwks-test-report.md) | 模块级结论，范围见各报告 | 2026-10-29 前后 |
 | 微服务验收 | [microservice-acceptance-checklist.md](../checklists/microservice-acceptance-checklist.md) | 离线项已满足，在线项待环境 | 2026-10-12 |

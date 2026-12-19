@@ -1,8 +1,8 @@
 # 需求追踪矩阵
 
 > **版本**: v1.1
-> **核对日期**: 2026-12-05（证据引用复核：本表引用的测试类逐个核实存在，实现位置链接经 `check-doc-links.sh` 校验可达；各条目的状态判定沿用 2026-10-30 逐条核对结论）
-> **基线提交**: `4469936e`（`dev`；2026-10-30 建立时为 `b8e5733`）
+> **核对日期**: 2026-12-19（证据引用复核：本表引用的测试类逐个核实存在，实现位置链接经 `check-doc-links.sh` 校验可达；各条目的历史状态判定沿用 2026-10-30 逐条核对结论；2026-12-19 增补 §8.1 平台能力与工程护栏条目）
+> **基线提交**: `fbcb3635`（`dev`；本轮整改工作区增量验证，提交后由 R0 回填哈希；2026-10-30 建立时为 `b8e5733`）
 > **需求原文**: [功能增强需求方案](../function-enhancement-requirements.md)
 > **维护者**: Apex Team
 
@@ -90,6 +90,17 @@
 | INT-002 国产化适配 | `未实现` | — | 未发现达梦、人大金仓、openGauss、OceanBase 驱动或方言配置 |
 | INT-003 企业消息与数据交换 | `部分实现` | RocketMQ 集成、Outbox | 有消息与 Outbox；无跨企业数据交换标准 |
 | INT-004 规则引擎集成 | `未实现` | — | 未发现 Drools、EasyRules 或规则引擎接入 |
+
+---
+
+## 8.1 平台能力与工程护栏（2026-12-19 增补）
+
+| 需求 | 状态 | 实现位置 | 证据 | 缺口说明 |
+| --- | --- | --- | --- | --- |
+| TENANT-003 多租户默认隔离收口 | `已实现` | [MybatisPlusConfig.java](../../../apex-shared-parent/apex-infrastructure-persistence/src/main/java/com/apex/scaffold/infrastructure/persistence/config/MybatisPlusConfig.java)（`apex.tenant.enabled` 缺省 `true` + 构造器注入） | `MybatisPlusConfigTest`、`TenantLineE2eTest`、`ReactorMdcTenantIsolationTest`；basic/example 与 `apex-auth-service` 显式 `false`（认证库为单租户、仓储显式租户条件） | 在线跨租户联调未在本轮执行 |
+| ARCH-001 业务库 DDD 分层守卫 | `已实现` | [BusinessDddLayeringArchTest.java](../../../apex-components-parent/apex-system/src/test/java/com/apex/scaffold/arch/BusinessDddLayeringArchTest.java)（源码扫描七业务库，含 integration 子域层识别） | `BusinessDddLayeringArchTest` 通过；连接器 Domain 直用 `WebClient` 为登记例外（后续迭代抽端口） | 不覆盖运行期装配与跨库调用语义 |
+| ARCH-002 依赖注入红线 | `已实现` | [NoAutowiredArchTest.java](../../../apex-components-parent/apex-system/src/test/java/com/apex/scaffold/arch/NoAutowiredArchTest.java)（识别字段级 `@Value`） | `NoAutowiredArchTest`；`AuthenticationApplicationService`、`SessionService` 已改构造器注入 | 不覆盖运行期注入结果 |
+| LC-001 低代码元数据与数据源白名单 | `已实现` | [SchemaJsonValidator.java](../../../apex-components-parent/apex-system/src/main/java/com/apex/scaffold/domain/model/lowcode/SchemaJsonValidator.java)、[LowCodeRouter.java](../../../apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/router/LowCodeRouter.java)、`FormSchemaService`/`PageSchemaService` | `SchemaJsonValidatorTest`、`FormSchemaServiceTest`、`PageSchemaServiceTest`；前端 `lowcodeDataSource` 仅支持 `/api/`、`/admin-api/` 同源路径 | 真实网关全链路联调未在本轮执行 |
 
 ---
 

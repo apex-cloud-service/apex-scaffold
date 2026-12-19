@@ -38,5 +38,6 @@
 | 2026-12-03 | 目录规划合规整改与链接可用性保障（BE-084） | 执行中 | [2026-12-03-docs-directory-compliance-plan.md](./2026-12-03-docs-directory-compliance-plan.md) |
 | 2026-12-05 | 项目交付合规评审与整改（BE-087） | 执行中 | [2026-12-05-delivery-compliance-plan.md](./2026-12-05-delivery-compliance-plan.md) |
 | 2026-12-10 | BE-064/074/076 复跑取证（从 `.zcode/plans` 迁入） | 已完成 | [2026-12-10-be064-be074-be076-rerun-plan.md](./2026-12-10-be064-be074-be076-rerun-plan.md) |
+| 2026-12-19 | 多租户、DDD、低代码与交付规范评估及整改（BE-115 / FE-039） | 已完成（R5 复验 APPROVE_WITH_NITS，必须修 0；工作区整改未提交） | [2026-12-19-platform-tenant-ddd-lowcode-delivery-remediation-plan.md](./2026-12-19-platform-tenant-ddd-lowcode-delivery-remediation-plan.md) |
 | 2026-12-18 | 低代码平台能力补齐与 DDD 中台收口（BE-114 / FE-038） | 双端已执行并关闭（BE-114 后端记录见 `docs/records/2026-12-18-lowcode-platform-delivery.md`；FE-038 前端见 `apex-admin-web/docs/records/2026-12-18-lowcode-designer-delivery.md`） | [2026-12-18-lowcode-platform-gap-closure.md](./2026-12-18-lowcode-platform-gap-closure.md) |
 - [2026-12-01 office 文档字符串租户隔离实施计划](2026-12-01-office-document-tenant-isolation.md) — BE-077：tenant_code 配对迁移、读写租户边界与升级回退口径。

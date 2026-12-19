@@ -1,8 +1,8 @@
 # 验收方案
 
 > **版本**: v1.1
-> **核对日期**: 2026-12-05
-> **基线提交**: `4469936e`（`dev`；2026-10-30 建立时为 `b8e5733`）
+> **核对日期**: 2026-12-19
+> **基线提交**: `fbcb3635`（`dev`；本轮整改工作区增量验证，提交后由 R0 回填哈希；2026-10-30 建立时为 `b8e5733`）
 > **维护者**: Apex Team
 
 本文档定义交付验收的验收项、判定标准、证据要求与准出条件。**离线可验证项**与**在线运行项**分开判定，缺少环境取证的项不得记为通过。
@@ -49,6 +49,9 @@
 | A-05 | 静态规则 | PMD/p3c 无阻断违规 | 构建日志 |
 | A-06 | 覆盖率 | JaCoCo 行 ≥ 60%、分支 ≥ 50%（按模块实际配置） | JaCoCo 报告 |
 | A-07 | 架构约束 | 各 ArchUnit 测试通过 | 测试报告 |
+| A-08 | 多租户默认隔离 | `apex.tenant.enabled` 缺省 `true`；basic/example 与 `apex-auth-service` 显式 `false`；`TenantLineE2eTest`、`ReactorMdcTenantIsolationTest` 通过 | 测试报告 + 配置核对 |
+| A-09 | DDD 与注入红线 | `BusinessDddLayeringArchTest`（七业务库，含 integration 子域三层命中）与 `NoAutowiredArchTest` 通过；已登记例外仅连接器 Domain 直用 `WebClient` | 测试报告 |
+| A-10 | 低代码元数据白名单 | `SchemaJsonValidatorTest` 覆盖 `dataSource` 同源路径/Method/拒绝外部 URL 与路径穿越；`FormSchemaServiceTest`、`PageSchemaServiceTest` 通过 | 测试报告 |
 
 ### 3.2 交付物
 
@@ -101,6 +104,7 @@
 | E-05 | 权限拦截 | 无权限用户返回统一错误码与 traceId |
 | E-06 | 数据权限 | 不同数据范围用户看到的数据集合不同 |
 | E-07 | 租户隔离 | 跨租户访问被拒绝 |
+| E-08 | 低代码发布页权限 | 低代码 `/admin-api/v1/lowcode` 端点按 `@RequirePermission` 拦截；运行期页面仅按同源 `dataSource` 请求业务接口，无权限跳转 403 |
 
 ### 4.3 业务功能
 

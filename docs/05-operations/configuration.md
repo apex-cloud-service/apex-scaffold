@@ -831,7 +831,7 @@ apex:
 | `server.port` | `KNOWLEDGE_PORT` | 8100 | 业务端口（宿主 8099 被 XXL 控制台占用） |
 | `spring.datasource.*` | `KNOWLEDGE_DB_URL` 等 | MySQL `apex_knowledge` | 独立库；Flyway 双目录迁移 |
 | `security.config.encryption.key` | `APEX_CONFIG_ENCRYPTION_KEY` | 空（启动失败） | 恰好 32 字节，与认证中心口径一致 |
-| `apex.tenant.enabled` | `APEX_TENANT_ENABLED` | true | 多租户行级隔离；kb_* 全表租户过滤 |
+| `apex.tenant.enabled` | `APEX_TENANT_ENABLED` | true | 共享 MyBatis-Plus 租户拦截器开关；缺省开启，`basic` 档与能力演示应用 `apex-example` 显式关闭；`apex-auth-service` 全 profile（`application.yml`）显式关闭，认证仓储统一按显式 `tenantId` 参数 / `JdbcTenantScope` / 显式 `tenant_id` 条件隔离，不依赖共享拦截器（其 MFA/密码找回链路在无 ThreadLocal 租户上下文时会被 fail-closed 拦截或错误注入 default 租户）；office 不注册共享拦截器，其遗留租户表由仓储显式 `tenant_id/tenant_code` 条件隔离（BE-104）；workflow 为 JdbcTemplate 手写口径；知识库 `kb_*` 由共享拦截器全表过滤 |
 | `apex.knowledge.security.jwt-public-keys-base64` | `KNOWLEDGE_JWT_PUBLIC_KEYS_BASE64` | 空 | 独立验签多公钥（`kid=Base64X509` 逗号分隔）；生产推荐配 `apex.jwks.remote-url` |
 | `apex.knowledge.security.authorization.*` | `KNOWLEDGE_AUTH_BASE_URL` 等 | 未确认即拒绝 | 授权中心 reader 凭据按租户注入；未配置时受 `@RequirePermission` 保护的端点 fail-closed 拒绝 |
 | `apex.knowledge.meilisearch.enabled` | `KNOWLEDGE_MEILISEARCH_ENABLED` | false | 知识分块索引引擎总开关（独立于 system 的 `meilisearch.*`）；关闭时检索空结果、摄取只入库 |

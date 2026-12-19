@@ -1,10 +1,10 @@
 # 交付范围与基线
 
 > **版本**: v1.1
-> **核对日期**: 2026-12-05
-> **基线提交**: `4469936e`（`dev`）
+> **核对日期**: 2026-12-19
+> **基线提交**: `fbcb3635`（`dev`；本轮整改工作区增量验证，提交后由 R0 回填哈希）
 > **项目版本**: 1.3.1（根 [pom.xml](../../../pom.xml)）
-> **当前结构同步**: 2026-11-13（第 2 节七组/递归模块口径）；2026-11-14（第 4 节数据库基线刷新并核对版本）；2026-12-05（BE-087 复核：分支模型、叶子物理归位、七域迁移基线、可选运行依赖；历史基线与验证记录不追溯改写）
+> **当前结构同步**: 2026-11-13（第 2 节七组/递归模块口径）；2026-11-14（第 4 节数据库基线刷新并核对版本）；2026-12-05（BE-087 复核：分支模型、叶子物理归位、七域迁移基线、可选运行依赖）；2026-12-19（BE-115：迁移基线刷新至 system V94 / workflow V7 / office V12，低代码元数据 capability、多租户缺省值与 office 显式租户例外、DDD 七业务库守卫；历史基线与验证记录不追溯改写）
 > **维护者**: Apex Team
 
 本文档定义一次交付的边界：包含哪些模块、依赖哪些运行组件、数据库处在什么版本、哪些内容**不在**本次交付内。范围和基线变化时先改本文档。
@@ -99,15 +99,15 @@
 
 | 业务域 | 数据库 | 迁移目录 | 当前最新版本 |
 | --- | --- | --- | --- |
-| system | `apex_system` | [mysql](../../../apex-components-parent/apex-system/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-components-parent/apex-system/src/main/resources/db/migration/postgresql/) | V92（V92 为 2026-12-01 孤儿域表清理） |
+| system | `apex_system` | [mysql](../../../apex-components-parent/apex-system/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-components-parent/apex-system/src/main/resources/db/migration/postgresql/) | V94（V93/V94 为低代码表单/页面元数据表，BE-114） |
 | auth | `apex_auth` | [mysql](../../../apex-services-bom/apex-auth-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-auth-service/src/main/resources/db/migration/postgresql/) | V66（V66 为 2026-12-01 时间列规范化） |
-| workflow | `apex_workflow` | [mysql](../../../apex-services-bom/apex-workflow-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-workflow-service/src/main/resources/db/migration/postgresql/) | V6 |
+| workflow | `apex_workflow` | [mysql](../../../apex-services-bom/apex-workflow-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-workflow-service/src/main/resources/db/migration/postgresql/) | V7（工作流表单绑定，BE-114） |
 | file | `apex_file` | [mysql](../../../apex-services-bom/apex-file-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-file-service/src/main/resources/db/migration/postgresql/) | V7 |
-| office | `apex_office` | [mysql](../../../apex-services-bom/apex-office-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-office-service/src/main/resources/db/migration/postgresql/) | V11（V11 为 2026-12-02 文档租户隔离） |
+| office | `apex_office` | [mysql](../../../apex-services-bom/apex-office-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-office-service/src/main/resources/db/migration/postgresql/) | V12 |
 | integration | `apex_integration` | [mysql](../../../apex-components-parent/apex-integration/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-components-parent/apex-integration/src/main/resources/db/migration/postgresql/) | V4（V4 为 iot_command 租户状态组合索引，BE-095） |
 | knowledge | `apex_knowledge` | [mysql](../../../apex-services-bom/apex-knowledge-service/src/main/resources/db/migration/mysql/) / [postgresql](../../../apex-services-bom/apex-knowledge-service/src/main/resources/db/migration/postgresql/) | V2（V2 为文档删除持久清理） |
 
-**基线注意**：上表按工作区当前文件统计（2026-12-08 核对 integration 增至 V4，各域 MySQL 与 PostgreSQL 版本文件数量一致，合计 145 + 145 = 290 个迁移，均已提交入库）。已执行迁移禁止修改或重排，破坏 Flyway checksum 会导致存量环境启动失败。
+**基线注意**：上表按工作区当前文件统计（2026-12-19 复核：system V94、auth V66、workflow V7、file V7、office V12、integration V4、knowledge V2、gateway V1；各域 MySQL 与 PostgreSQL 版本文件数量一致，合计 150 + 150 = 300 个迁移）。已执行迁移禁止修改或重排，破坏 Flyway checksum 会导致存量环境启动失败。
 
 ---
 

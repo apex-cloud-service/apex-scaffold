@@ -22,6 +22,8 @@
 
 ## 中台架构整改验证
 
+- [2026-12-19 全量验证报告](./2026-12-19-full-verify-report.md)：`mvnd -T1 -B clean verify` 45/45 BUILD SUCCESS（22:00:31，25:19）；XML 口径单元 6563 + 集成 426 = 6989 用例，0 失败 / 0 错误 / 34 跳过；含 `-T2/-T4` 下 daemon 崩溃与三条计时 flake 的处置记录及环境跳过明细。
+
 - [中台架构整改完成测试报告](middle-platform/20261110-completion/report.md)：记录 G1–G8 代码/静态契约关闭、定向 `mvnd` 测试、完整 `clean verify`、双库迁移测试结果及真实环境未验证项。该报告不构成完整中台生产验收结论。
 - [BE-079 中台能力运营落地测试报告](middle-platform/20261202-be079/report.md)：能力目录治理契约测试 28/28（SLO 告警接线/生命周期/版本映射）、契约门禁脚本 7 冒烟、office 独立构建演练；定向验证，非全仓 verify 结论。
 

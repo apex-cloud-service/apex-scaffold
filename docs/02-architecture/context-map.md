@@ -58,12 +58,12 @@ graph LR
 
 ## 3. 编码约束（ArchUnit 固化）
 
-由 `LayeringArchTest`（system）、`GatewayArchTest`、`TenantIsolationArchTest`，以及 M3 新增的跨上下文守卫共同保证：
+由 `LayeringArchTest`（system）、`BusinessDddLayeringArchTest`（七个业务库源码级分层守卫）、`GatewayArchTest`、`TenantIsolationArchTest`，以及 M3 新增的跨上下文守卫（`ContextBoundaryArchTest`，含 knowledge）共同保证：
 
-1. **分层**：domain 不依赖 interfaces/infrastructure；application 不依赖 interfaces/infrastructure（既有）。
+1. **分层**：domain 不依赖 interfaces/infrastructure；application 不依赖 interfaces/infrastructure（只读 QueryService/StatisticsService/StatsService/LogService 例外在测试中具体列名登记）；infrastructure 不依赖 interfaces。
 2. **跨上下文**：业务库之间不得相互 `import` 对方的 `domain/application/infrastructure` 包；跨上下文只能经 `apex-domain` 的 gateway 契约、`apex-api-contract` 的 DTO/事件，或 HTTP 防腐层（M3 新增）。
 3. **事件发布**：业务代码不得直接持有 MQ 客户端；领域事件必须经 `DomainEventPublisher` / `DomainEventBus` 端口（M3 新增）。
-4. **租户隔离**：持久层禁用 `@InterceptorIgnore`（既有 `TenantIsolationArchTest`）。
+4. **租户隔离**：持久层禁用 `@InterceptorIgnore`（既有 `TenantIsolationArchTest`）；共享 MyBatis-Plus 租户拦截器由 `apex.tenant.enabled` 控制（缺省 true，basic 档显式 false），office 遗留租户表由仓储显式 `tenant_id/tenant_code` 条件隔离（BE-104），workflow/auth 为 JdbcTemplate 手写租户条件口径。
 5. **时间字段**：指定命名的时间字段类型受 `TimeFieldArchTest` 约束（既有）。
 
 ## 4. 聚合与值对象示范基线
