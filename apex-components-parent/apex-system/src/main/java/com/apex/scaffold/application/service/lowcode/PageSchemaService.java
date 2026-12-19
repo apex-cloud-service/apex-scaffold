@@ -200,14 +200,12 @@ public class PageSchemaService {
         validatePage(pageNum, pageSize);
         return tenantId()
                 .flatMap(tenant -> pageSchemaRepository
-                        .search(keyword, status, pageNum, pageSize)
+                        .search(tenant, keyword, status, pageNum, pageSize)
                         .map(page -> {
                             List<PageSchemaDTO> records = page.getRecords().stream()
-                                    .filter(item -> tenant.equals(item.getTenantId()))
                                     .map(pageSchemaAssembler::toDTO)
                                     .toList();
-                            long total = records.size() == page.getRecords().size() ? page.getTotal() : records.size();
-                            return PageResponse.of(records, total, pageNum, pageSize);
+                            return PageResponse.of(records, page.getTotal(), pageNum, pageSize);
                         }));
     }
 

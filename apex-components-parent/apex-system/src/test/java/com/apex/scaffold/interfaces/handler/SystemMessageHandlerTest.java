@@ -7,6 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.apex.scaffold.application.service.SystemMessageApplicationService;
 import com.apex.scaffold.application.service.UserService;
 import com.apex.scaffold.common.dto.PageResponse;
 import com.apex.scaffold.common.exception.BusinessException;
@@ -65,7 +66,8 @@ class SystemMessageHandlerTest {
     void setUp() {
         when(messageUtils.get(anyString())).thenReturn(Mono.just("错误消息"));
         when(messageUtils.get(anyString(), any())).thenReturn(Mono.just("错误消息"));
-        handler = new SystemMessageHandler(systemMessageRepository, userService, messageUtils);
+        handler = new SystemMessageHandler(
+                new SystemMessageApplicationService(systemMessageRepository), userService, messageUtils);
 
         UserEntity user = new UserEntity();
         user.setId(TEST_USER_ID);

@@ -13,6 +13,7 @@ import java.util.Properties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.mapping.DatabaseIdProvider;
 import org.apache.ibatis.mapping.VendorDatabaseIdProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -25,7 +26,7 @@ import org.springframework.context.annotation.Bean;
  * <p>配置 MyBatis-Plus 扩展插件：
  * <ul>
  *   <li><strong>多租户插件</strong>：{@link TenantLineInnerInterceptor} + {@link DefaultTenantLineHandler}，
- *       当 {@code apex.tenant.enabled=true}（Enterprise 默认开启）时自动注入
+ *       {@code apex.tenant.enabled} 缺省为 {@code true}（basic 档与认证中心等显式声明黑名单例外关闭）时自动注入
  *       {@code tenant_id} 过滤条件，实现 SaaS 行级租户隔离；
  *       忽略平台级系统表（sys_menu、sys_permission 等）</li>
  *   <li><strong>数据权限插件</strong>：{@link DataScopeInnerInterceptor}，
@@ -38,13 +39,11 @@ import org.springframework.context.annotation.Bean;
  * 多租户 → 数据权限 → 乐观锁。多租户先于数据权限执行，确保数据权限的部门过滤
  * 已在租户过滤之后，避免同 ID 跨租户部门污染。</p>
  *
- * <p><b>分页插件说明</b>：MyBatis-Plus 3.5.9 起分页插件 {@code PaginationInnerInterceptor}
- * 从 {@code mybatis-plus-extension} 拆分为独立模块 {@code mybatis-plus-jsqlparser}
- * （依赖 JSQLParser），Starter 不再自动注册。本脚手架的分页统一走
- * {@link com.apex.scaffold.infrastructure.persistence.repository.BaseRepositoryImpl} 的
- * PageHelper 分页（见 {@code findPage}）；如需在业务 Mapper 上直接使用
- * {@code selectPage}，请引入 {@code mybatis-plus-jsqlparser} 并在此显式注册分页插件。
- * 数据权限拦截器的 SQL 改写基于 PageHelper 传递依赖的 JSQLParser 4.7，无需新增依赖。</p>
+ * <p><b>分页插件说明</b>：{@code PaginationInnerInterceptor} 依据
+ * {@link DatabaseProperties#resolveDbType()} 解析的方言显式注册，供业务 Mapper 直接使用
+ * {@code selectPage}；{@link com.apex.scaffold.infrastructure.persistence.repository.BaseRepositoryImpl}
+ * 的 PageHelper 分页（见 {@code findPage}）仍保持原有行为。分页插件依赖的 JSQLParser
+ * 由现有依赖提供，无需新增依赖。</p>
  *
  * @author Apex Team
  * @version 2.3.0
@@ -53,15 +52,25 @@ import org.springframework.context.annotation.Bean;
 @Slf4j
 @AutoConfiguration
 @EnableConfigurationProperties({SlowSqlProperties.class, DatabaseProperties.class})
-@lombok.RequiredArgsConstructor
 public class MybatisPlusConfig {
 
-    /** 是否启用多租户行级隔离（Enterprise 默认 true） */
-    @org.springframework.beans.factory.annotation.Value("${apex.tenant.enabled:false}")
-    private boolean tenantEnabled;
+    /** 是否启用多租户行级隔离（未配置时默认开启，basic 档显式关闭） */
+    private final boolean tenantEnabled;
 
     /** 数据库配置属性（驱动分页方言与迁移目录） */
     private final DatabaseProperties databaseProperties;
+
+    /**
+     * 构造 MyBatis-Plus 配置。
+     *
+     * @param databaseProperties 数据库配置属性
+     * @param tenantEnabled 是否启用共享租户拦截器，不可配置时默认 {@code true}
+     */
+    public MybatisPlusConfig(
+            DatabaseProperties databaseProperties, @Value("${apex.tenant.enabled:true}") boolean tenantEnabled) {
+        this.databaseProperties = databaseProperties;
+        this.tenantEnabled = tenantEnabled;
+    }
 
     /**
      * 注册 MyBatis-Plus 拦截器链（多租户 + 数据权限 + 乐观锁）。

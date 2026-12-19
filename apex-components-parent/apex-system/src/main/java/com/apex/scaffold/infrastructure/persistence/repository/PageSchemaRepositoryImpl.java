@@ -98,8 +98,9 @@ public class PageSchemaRepositoryImpl implements PageSchemaRepository {
     }
 
     /**
-     * 分页查询低代码页面。
+     * 分页查询低代码页面（显式按租户过滤，保证分页总数与列表同口径）。
      *
+     * @param tenantId 当前租户 ID
      * @param keyword 关键字，模糊匹配编码或名称，可为 {@code null}
      * @param status 发布状态精确匹配条件，可为 {@code null}
      * @param pageNum 页码，从 1 开始
@@ -107,11 +108,13 @@ public class PageSchemaRepositoryImpl implements PageSchemaRepository {
      * @return 分页结果
      */
     @Override
-    public Mono<PageResponse<PageSchemaEntity>> search(String keyword, Integer status, int pageNum, int pageSize) {
+    public Mono<PageResponse<PageSchemaEntity>> search(
+            String tenantId, String keyword, Integer status, int pageNum, int pageSize) {
         return Mono.fromCallable(() -> {
                     Page<PageSchemaPO> page = new Page<>(pageNum, pageSize);
                     var wrapper = ConditionUtil.lambda(PageSchemaPO.class)
-                            .eqIfPresent(PageSchemaPO::getStatus, status)
+                            .eq(PageSchemaPO::getTenantId, tenantId)
+                            .eq(status != null, PageSchemaPO::getStatus, status)
                             .orderByDesc(PageSchemaPO::getCreateTime);
                     if (keyword != null && !keyword.isBlank()) {
                         wrapper.and(

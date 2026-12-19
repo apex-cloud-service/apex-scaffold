@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -74,7 +73,6 @@ class AuthenticationApplicationServiceTest {
     @Mock
     private org.springframework.data.redis.core.ReactiveValueOperations<String, String> challengeValueOps;
 
-    @InjectMocks
     private AuthenticationApplicationService authenticationService;
 
     private UserEntity mockUser;
@@ -82,6 +80,17 @@ class AuthenticationApplicationServiceTest {
 
     @BeforeEach
     void setUp() {
+        authenticationService = new AuthenticationApplicationService(
+                userRepository,
+                tokenService,
+                passwordEncoder,
+                domainEventPublisher,
+                totpService,
+                sessionService,
+                jwtKeyMaterialService,
+                "default",
+                tenantStatusPort,
+                challengeRedisTemplate);
         mockUser = UserEntity.builder()
                 .id(100L)
                 .username("testuser")

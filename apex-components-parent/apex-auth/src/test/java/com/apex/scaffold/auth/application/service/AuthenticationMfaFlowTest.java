@@ -63,6 +63,7 @@ class AuthenticationMfaFlowTest {
                 totpService,
                 sessionService,
                 keyMaterialService,
+                "default",
                 tenantStatusPort,
                 challengeRedisTemplate);
     }

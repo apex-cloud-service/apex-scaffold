@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
  *       {@code @WebFluxTest} 切片测试的 {@code WebTestClient} 字段——该上下文无法
  *       构造器解析该 Bean，属框架约束而非代码选择。其余 {@code @Resource} 按违规处理。</li>
  *   <li>Mockito 的 {@code @InjectMocks} 不属于 Spring 注入，不参与匹配。</li>
- *   <li>字段级 {@code @Value} 同样视为字段注入并禁止；构造器参数或 {@code @Bean} 方法参数上的
- *       {@code @Value} 属于受支持的配置注入方式，不参与匹配。</li>
+ *   <li>字段级 {@code @Value}（含全限定名写法）同样视为字段注入并禁止；构造器参数或
+ *       {@code @Bean} 方法参数上的 {@code @Value} 属于受支持的配置注入方式，不参与匹配。</li>
  * </ul>
  *
  * @author Apex Team
@@ -198,6 +198,17 @@ class NoAutowiredArchTest {
     }
 
     /**
+     * 判定当前行是否包含 {@code @Value} 注解（同时覆盖全限定名写法）。
+     *
+     * @param line 待匹配代码行
+     * @return 命中时为 true
+     */
+    private static boolean matchesValueAnnotation(String line) {
+        return matchesAnnotation(line, "@Value")
+                || matchesAnnotation(line, "@org.springframework.beans.factory.annotation.Value");
+    }
+
+    /**
      * 判定 {@code @Value} 是否落在字段上（字段注入）。
      *
      * <p>构造器参数与 {@code @Bean} 方法参数中的 {@code @Value} 是受支持的配置注入方式；
@@ -283,7 +294,7 @@ class NoAutowiredArchTest {
                         break;
                     }
                 }
-                if (matchesAnnotation(line, "@Value") && isFieldLevelValue(lines, i)) {
+                if (matchesValueAnnotation(line) && isFieldLevelValue(lines, i)) {
                     violations.add(new Violation(relativePath, i + 1, line.trim(), "@Value(字段注入)"));
                 }
             }

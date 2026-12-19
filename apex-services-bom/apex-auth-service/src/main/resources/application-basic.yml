@@ -23,6 +23,9 @@ spring:
       mode: always
       schema-locations: classpath:db/basic-schema.sql
 apex:
+  tenant:
+    # basic 档（H2 单机）不启用多租户行级拦截；认证仓储仍按显式 tenantId 参数隔离。
+    enabled: false
   events:
     outbox:
       # basic/H2 环境关闭事务 Outbox：Outbox 存储 SQL 使用 MySQL 方言（ON DUPLICATE KEY UPDATE ... IF()），

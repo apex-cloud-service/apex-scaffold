@@ -89,6 +89,9 @@ mybatis-plus:
 #   3. 将公钥保存到服务器路径,配置 public-key-file
 #   4. 设置 enabled: true 并重启应用
 apex:
+  tenant:
+    # 能力演示应用不含租户上下文装配，关闭多租户行级拦截以保持演示接口可用。
+    enabled: false
   license:
     enabled: false
     file-path: classpath:license.json

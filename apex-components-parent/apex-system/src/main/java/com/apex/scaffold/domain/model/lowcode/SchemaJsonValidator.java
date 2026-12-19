@@ -106,7 +106,8 @@ public class SchemaJsonValidator {
             "statusMap",
             "statusProp",
             "statusOnValue",
-            "messages");
+            "messages",
+            "dataSource");
 
     /**
      * 表单字段对象字段白名单。
@@ -179,6 +180,34 @@ public class SchemaJsonValidator {
     private static final Set<String> MESSAGE_KEYS = Set.of("create", "update", "remove", "toggle");
 
     /**
+     * 页面数据源对象字段白名单。
+     */
+    private static final Set<String> DATA_SOURCE_KEYS =
+            Set.of("baseUrl", "operations", "idField", "pageParam", "sizeParam");
+
+    /**
+     * 页面数据源操作白名单。
+     */
+    private static final Set<String> DATA_SOURCE_OPERATIONS =
+            Set.of("list", "page", "create", "update", "remove", "toggleStatus");
+
+    /**
+     * 数据源操作对象字段白名单。
+     */
+    private static final Set<String> DATA_SOURCE_OPERATION_KEYS = Set.of("url", "method");
+
+    /**
+     * 数据源同源路径允许前缀。
+     */
+    private static final String[] DATA_SOURCE_ALLOWED_PREFIXES = {"/api/", "/admin-api/"};
+
+    /**
+     * 数据源参数名字符集。
+     */
+    private static final java.util.regex.Pattern DATA_SOURCE_PARAM_NAME =
+            java.util.regex.Pattern.compile("^[A-Za-z_][A-Za-z0-9_]*$");
+
+    /**
      * 页面状态值字段名。
      */
     private static final String KEY_STATUS_ON_VALUE = "statusOnValue";
@@ -207,6 +236,16 @@ public class SchemaJsonValidator {
      * 页面文案字段名。
      */
     private static final String KEY_MESSAGES = "messages";
+
+    /**
+     * 页面数据源字段名。
+     */
+    private static final String KEY_DATA_SOURCE = "dataSource";
+
+    /**
+     * 数据源操作集合字段名。
+     */
+    private static final String KEY_OPERATIONS = "operations";
 
     /**
      * 自定义渲染控件类型。
@@ -316,6 +355,9 @@ public class SchemaJsonValidator {
         }
         if (root.has(KEY_MESSAGES)) {
             validateMessages(root.get(KEY_MESSAGES), KEY_MESSAGES);
+        }
+        if (root.has(KEY_DATA_SOURCE)) {
+            validateDataSource(root.get(KEY_DATA_SOURCE), KEY_DATA_SOURCE);
         }
     }
 
@@ -786,6 +828,107 @@ public class SchemaJsonValidator {
             if (entry.has("type") && !entry.get("type").isNull()) {
                 validateEnumString(entry.get("type"), ACTION_TYPES, childPath(entryPath, "type"));
             }
+        }
+    }
+
+    /**
+     * 校验页面运行期数据源配置。
+     *
+     * <p>仅允许同源相对路径（{@code /api/} 或 {@code /admin-api/} 前缀）与白名单 HTTP 方法，
+     * 拒绝外部 URL、路径穿越、内部接口路径与脚本协议。</p>
+     *
+     * @param node 数据源节点
+     * @param path 当前路径
+     */
+    private void validateDataSource(JsonNode node, String path) {
+        validateObjectKeys(node, DATA_SOURCE_KEYS, path);
+        validateRequiredString(node, "baseUrl", path);
+        validateSafeUrl(node.get("baseUrl").asText(), childPath(path, "baseUrl"));
+        validateOptionalParamName(node, "idField", path);
+        validateOptionalParamName(node, "pageParam", path);
+        validateOptionalParamName(node, "sizeParam", path);
+        if (node.has(KEY_OPERATIONS)) {
+            JsonNode operations = node.get(KEY_OPERATIONS);
+            validateObjectKeys(operations, DATA_SOURCE_OPERATIONS, childPath(path, KEY_OPERATIONS));
+            Iterator<String> names = operations.fieldNames();
+            while (names.hasNext()) {
+                String operation = names.next();
+                String operationPath = childPath(path, KEY_OPERATIONS) + "." + operation;
+                JsonNode config = operations.get(operation);
+                validateObjectKeys(config, DATA_SOURCE_OPERATION_KEYS, operationPath);
+                validateRequiredString(config, "url", operationPath);
+                validateSafeUrl(config.get("url").asText(), childPath(operationPath, "url"));
+                validateRequiredString(config, "method", operationPath);
+                validateOperationMethod(operation, config.get("method").asText(), operationPath);
+            }
+        }
+    }
+
+    /**
+     * 校验数据源参数名。
+     *
+     * @param node 数据源对象
+     * @param field 字段名
+     * @param path 当前路径
+     */
+    private void validateOptionalParamName(JsonNode node, String field, String path) {
+        if (!node.has(field) || node.get(field).isNull()) {
+            return;
+        }
+        JsonNode value = node.get(field);
+        if (!value.isTextual()
+                || !DATA_SOURCE_PARAM_NAME.matcher(value.asText()).matches()) {
+            throw new SchemaValidationException(childPath(path, field), "必须为合法参数名");
+        }
+    }
+
+    /**
+     * 校验数据源路径为允许的同源安全路径。
+     *
+     * @param url 路径字符串
+     * @param path 当前路径
+     */
+    private void validateSafeUrl(String url, String path) {
+        if (url == null
+                || url.contains("://")
+                || url.startsWith("//")
+                || url.contains("..")
+                || url.contains("\\")
+                || url.contains("javascript:")
+                || url.contains("/internal/")
+                || url.chars().anyMatch(Character::isWhitespace)) {
+            throw new SchemaValidationException(path, "数据源地址不合法");
+        }
+        boolean allowed = false;
+        for (String prefix : DATA_SOURCE_ALLOWED_PREFIXES) {
+            if (url.startsWith(prefix)) {
+                allowed = true;
+                break;
+            }
+        }
+        if (!allowed) {
+            throw new SchemaValidationException(path, "数据源地址必须使用 /api/ 或 /admin-api/ 同源路径");
+        }
+    }
+
+    /**
+     * 校验操作对应的 HTTP 方法。
+     *
+     * @param operation 操作名
+     * @param method HTTP 方法
+     * @param path 当前路径
+     */
+    private void validateOperationMethod(String operation, String method, String path) {
+        boolean allowed = switch (operation) {
+            case "list", "page" -> "GET".equals(method);
+            case "create" -> "POST".equals(method);
+            case "update" -> "PUT".equals(method) || "PATCH".equals(method);
+            case "remove" -> "DELETE".equals(method);
+            case "toggleStatus" -> "POST".equals(method) || "PUT".equals(method);
+            default -> false;
+        };
+        if (!allowed) {
+            throw new SchemaValidationException(childPath(path, "method"), "操作 " + operation + " 不支持方法: " + method);
         }
     }
 

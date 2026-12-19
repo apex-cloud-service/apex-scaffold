@@ -475,6 +475,64 @@ class SchemaJsonValidatorTest {
                     "{\"form\": [], \"columns\": [], \"messages\": {\"create\": 1}}", "messages.create", "必须为字符串");
         }
 
+        @Test
+        @DisplayName("合法 dataSource 同源路径与 CRUD 操作应校验通过")
+        void validDataSource_shouldPass() {
+            String schema = "{\"form\": [], \"columns\": [], \"dataSource\": {"
+                    + "\"baseUrl\": \"/admin-api/v1/customers\", \"idField\": \"id\","
+                    + "\"pageParam\": \"page\", \"sizeParam\": \"size\","
+                    + "\"operations\": {"
+                    + "\"list\": {\"url\": \"/admin-api/v1/customers\", \"method\": \"GET\"},"
+                    + "\"create\": {\"url\": \"/admin-api/v1/customers\", \"method\": \"POST\"},"
+                    + "\"update\": {\"url\": \"/admin-api/v1/customers/{id}\", \"method\": \"PUT\"},"
+                    + "\"remove\": {\"url\": \"/admin-api/v1/customers/{id}\", \"method\": \"DELETE\"}"
+                    + "}}}";
+            validator.validatePageSchema(schema);
+        }
+
+        @Test
+        @DisplayName("dataSource 非法路径、协议与操作应拒绝")
+        void invalidDataSource_shouldReject() {
+            assertInvalidPage(
+                    "{\"form\": [], \"columns\": [], \"dataSource\": {\"baseUrl\": \"/api/v1/x\"}, \"dataSourceX\": 1}",
+                    "dataSourceX",
+                    "不支持的字段");
+            assertInvalidPage(
+                    "{\"form\": [], \"columns\": [], \"dataSource\": {}}", "dataSource.baseUrl", "必填字符串字段缺失或为空");
+            assertInvalidPage(
+                    "{\"form\": [], \"columns\": [], \"dataSource\": {\"baseUrl\": \"https://evil.example/x\"}}",
+                    "dataSource.baseUrl",
+                    "数据源地址不合法");
+            assertInvalidPage(
+                    "{\"form\": [], \"columns\": [], \"dataSource\": {\"baseUrl\": \"/api/v1/../internal/x\"}}",
+                    "dataSource.baseUrl",
+                    "数据源地址不合法");
+            assertInvalidPage(
+                    "{\"form\": [], \"columns\": [], \"dataSource\": {\"baseUrl\": \"javascript:alert(1)\"}}",
+                    "dataSource.baseUrl",
+                    "数据源地址不合法");
+            assertInvalidPage(
+                    "{\"form\": [], \"columns\": [], \"dataSource\": {\"baseUrl\": \"//evil.example/x\"}}",
+                    "dataSource.baseUrl",
+                    "数据源地址不合法");
+            assertInvalidPage(
+                    "{\"form\": [], \"columns\": [], \"dataSource\": {\"baseUrl\": \"/api/v1/internal/x\"}}",
+                    "dataSource.baseUrl",
+                    "数据源地址不合法");
+            assertInvalidPage(
+                    "{\"form\": [], \"columns\": [], \"dataSource\": {\"baseUrl\": \"/api/v1/x\", \"idField\": \"1bad\"}}",
+                    "dataSource.idField",
+                    "合法参数名");
+            assertInvalidPage(
+                    "{\"form\": [], \"columns\": [], \"dataSource\": {\"baseUrl\": \"/api/v1/x\", \"operations\": {\"drop\": {\"url\": \"/api/v1/x\", \"method\": \"POST\"}}}}",
+                    "dataSource.operations.drop",
+                    "不支持的字段");
+            assertInvalidPage(
+                    "{\"form\": [], \"columns\": [], \"dataSource\": {\"baseUrl\": \"/api/v1/x\", \"operations\": {\"list\": {\"url\": \"/api/v1/x\", \"method\": \"POST\"}}}}",
+                    "dataSource.operations.list.method",
+                    "不支持方法");
+        }
+
         private void assertInvalidPage(String schema, String path, String messagePart) {
             assertThatThrownBy(() -> validator.validatePageSchema(schema))
                     .isInstanceOf(SchemaValidationException.class)

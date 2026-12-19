@@ -7,7 +7,6 @@ import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.ResultCode;
 import java.time.LocalDateTime;
 import java.util.UUID;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -24,7 +23,6 @@ import reactor.core.publisher.Mono;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class SessionService {
 
     private final SessionRepository sessionRepository;
@@ -40,8 +38,24 @@ public class SessionService {
     /**
      * 最大并发会话数（默认 5，部署可经 auth-center.session.max-concurrent 覆盖；下限 1）
      */
-    @org.springframework.beans.factory.annotation.Value("${auth-center.session.max-concurrent:5}")
-    private int maxConcurrentSessions = 5;
+    private final int maxConcurrentSessions;
+
+    /**
+     * 构造会话服务。
+     *
+     * @param sessionRepository 会话仓储
+     * @param tokenRepository 令牌仓储
+     * @param maxConcurrentSessions 最大并发会话数，缺省 5，下限 1
+     */
+    public SessionService(
+            SessionRepository sessionRepository,
+            TokenRepository tokenRepository,
+            @org.springframework.beans.factory.annotation.Value("${auth-center.session.max-concurrent:5}")
+                    int maxConcurrentSessions) {
+        this.sessionRepository = sessionRepository;
+        this.tokenRepository = tokenRepository;
+        this.maxConcurrentSessions = maxConcurrentSessions;
+    }
 
     /**
      * 创建会话

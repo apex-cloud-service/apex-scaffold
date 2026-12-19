@@ -9,7 +9,6 @@ import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.domain.event.TokenRevokedEvent;
 import com.apex.scaffold.domain.service.DomainEventPublisher;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -40,7 +39,6 @@ import reactor.core.publisher.Mono;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class AuthenticationApplicationService {
 
     /** 登出撤销令牌的事件原因标识。 */
@@ -69,14 +67,51 @@ public class AuthenticationApplicationService {
     private final com.apex.scaffold.auth.domain.service.JwtKeyMaterialService jwtKeyMaterialService;
 
     /** 未声明租户的登录请求使用的默认租户编码；部署租户编码非 default 时经 auth-center.login.default-tenant 覆盖。 */
-    @org.springframework.beans.factory.annotation.Value("${auth-center.login.default-tenant:default}")
-    private String defaultLoginTenant;
+    private final String defaultLoginTenant;
 
     /** 租户认证期状态校验端口（统一认证收口 A6，登录前置；未配置时适配器跳过）。 */
     private final com.apex.scaffold.auth.domain.service.TenantStatusPort tenantStatusPort;
 
     /** MFA 挑战一次性消费存储（Redis SETNX，TTL 与挑战凭据一致）。 */
     private final org.springframework.data.redis.core.ReactiveStringRedisTemplate challengeRedisTemplate;
+
+    /**
+     * 构造认证应用服务。
+     *
+     * @param userRepository 用户仓储
+     * @param tokenService 令牌服务
+     * @param passwordEncoder 密码编码器
+     * @param domainEventPublisher 领域事件发布器
+     * @param totpService TOTP MFA 服务
+     * @param sessionService 会话服务
+     * @param jwtKeyMaterialService JWT 密钥材料服务
+     * @param defaultLoginTenant 未声明租户的登录请求默认租户编码
+     * @param tenantStatusPort 租户认证期状态校验端口
+     * @param challengeRedisTemplate MFA 挑战一次性消费存储
+     */
+    public AuthenticationApplicationService(
+            UserRepository userRepository,
+            TokenService tokenService,
+            PasswordEncoder passwordEncoder,
+            DomainEventPublisher domainEventPublisher,
+            TotpService totpService,
+            SessionService sessionService,
+            com.apex.scaffold.auth.domain.service.JwtKeyMaterialService jwtKeyMaterialService,
+            @org.springframework.beans.factory.annotation.Value("${auth-center.login.default-tenant:default}")
+                    String defaultLoginTenant,
+            com.apex.scaffold.auth.domain.service.TenantStatusPort tenantStatusPort,
+            org.springframework.data.redis.core.ReactiveStringRedisTemplate challengeRedisTemplate) {
+        this.userRepository = userRepository;
+        this.tokenService = tokenService;
+        this.passwordEncoder = passwordEncoder;
+        this.domainEventPublisher = domainEventPublisher;
+        this.totpService = totpService;
+        this.sessionService = sessionService;
+        this.jwtKeyMaterialService = jwtKeyMaterialService;
+        this.defaultLoginTenant = defaultLoginTenant;
+        this.tenantStatusPort = tenantStatusPort;
+        this.challengeRedisTemplate = challengeRedisTemplate;
+    }
 
     /**
      * 用户名密码登录

@@ -100,8 +100,9 @@ public class FormSchemaRepositoryImpl implements FormSchemaRepository {
     }
 
     /**
-     * 分页查询低代码表单。
+     * 分页查询低代码表单（显式按租户过滤，保证分页总数与列表同口径）。
      *
+     * @param tenantId 当前租户 ID
      * @param keyword 关键字，模糊匹配编码或名称，可为 {@code null}
      * @param status 发布状态精确匹配条件，可为 {@code null}
      * @param pageNum 页码，从 1 开始
@@ -109,11 +110,13 @@ public class FormSchemaRepositoryImpl implements FormSchemaRepository {
      * @return 分页结果
      */
     @Override
-    public Mono<PageResponse<FormSchemaEntity>> search(String keyword, Integer status, int pageNum, int pageSize) {
+    public Mono<PageResponse<FormSchemaEntity>> search(
+            String tenantId, String keyword, Integer status, int pageNum, int pageSize) {
         return Mono.fromCallable(() -> {
                     Page<FormSchemaPO> page = new Page<>(pageNum, pageSize);
                     var wrapper = ConditionUtil.lambda(FormSchemaPO.class)
-                            .eqIfPresent(FormSchemaPO::getStatus, status)
+                            .eq(FormSchemaPO::getTenantId, tenantId)
+                            .eq(status != null, FormSchemaPO::getStatus, status)
                             .orderByDesc(FormSchemaPO::getCreateTime);
                     if (keyword != null && !keyword.isBlank()) {
                         wrapper.and(

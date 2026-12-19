@@ -64,7 +64,7 @@ apex:
   # 💡 开启后：MybatisPlusConfig 注册 TenantLineInnerInterceptor，通过
   #    DefaultTenantLineHandler 自动为业务表注入 tenant_id 过滤条件，
   #    配合 @TenantAware / TenantAspect / TenantContext 形成完整 SaaS 隔离链。
-  #    basic/standard 默认关闭（apex.tenant.enabled=false）。
+  #    未配置时默认开启；basic 档显式关闭（apex.tenant.enabled=false）。
   tenant:
     enabled: true
 

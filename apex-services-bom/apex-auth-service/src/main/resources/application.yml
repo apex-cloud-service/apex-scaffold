@@ -1,4 +1,9 @@
 apex:
+  tenant:
+    # 认证中心仓储统一走 JdbcTemplate 显式 tenantId / JdbcTenantScope 或 MyBatis-Plus 显式 tenant_id 条件，
+    # 不依赖共享行级拦截器；缺省 true 时 dev/prod 的 MFA/密码找回链路（未安装 ThreadLocal 租户上下文）
+    # 会被 DefaultTenantLineHandler fail-closed 拦截或错误注入 default 租户，故 auth-service 全 profile 显式关闭。
+    enabled: false
   internal-auth:
     # 内部契约（/internal/v1/**）签名校验。共享密钥必须由部署编排注入；
     # 启用但未配置密钥时一律 503 拒绝。仅本地单测可显式关闭。

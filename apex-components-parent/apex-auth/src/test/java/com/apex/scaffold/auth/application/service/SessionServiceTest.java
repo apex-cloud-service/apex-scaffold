@@ -17,7 +17,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import reactor.core.publisher.Flux;
@@ -39,13 +38,13 @@ class SessionServiceTest {
     @Mock
     private TokenRepository tokenRepository;
 
-    @InjectMocks
     private SessionService sessionService;
 
     private SessionEntity mockSession;
 
     @BeforeEach
     void setUp() {
+        sessionService = new SessionService(sessionRepository, tokenRepository, 5);
         LocalDateTime now = LocalDateTime.now();
         mockSession = SessionEntity.builder()
                 .id(1L)

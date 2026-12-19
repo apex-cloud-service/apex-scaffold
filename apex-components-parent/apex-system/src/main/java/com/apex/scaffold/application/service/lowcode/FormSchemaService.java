@@ -200,14 +200,12 @@ public class FormSchemaService {
         validatePage(pageNum, pageSize);
         return tenantId()
                 .flatMap(tenant -> formSchemaRepository
-                        .search(keyword, status, pageNum, pageSize)
+                        .search(tenant, keyword, status, pageNum, pageSize)
                         .map(page -> {
                             List<FormSchemaDTO> records = page.getRecords().stream()
-                                    .filter(item -> tenant.equals(item.getTenantId()))
                                     .map(formSchemaAssembler::toDTO)
                                     .toList();
-                            long total = records.size() == page.getRecords().size() ? page.getTotal() : records.size();
-                            return PageResponse.of(records, total, pageNum, pageSize);
+                            return PageResponse.of(records, page.getTotal(), pageNum, pageSize);
                         }));
     }
 

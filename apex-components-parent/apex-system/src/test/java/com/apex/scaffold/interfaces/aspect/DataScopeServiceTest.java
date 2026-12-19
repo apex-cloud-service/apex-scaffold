@@ -102,9 +102,9 @@ class DataScopeServiceTest {
         globalConfig.setIdentifierGenerator(new DefaultIdentifierGenerator());
         GlobalConfigUtils.setGlobalConfig(configuration, globalConfig);
         configuration.setEnvironment(new Environment("test", new JdbcTransactionFactory(), dataSource));
-        configuration.addInterceptor(
-                new MybatisPlusConfig(new com.apex.scaffold.infrastructure.persistence.config.DatabaseProperties())
-                        .mybatisPlusInterceptor(dataScopeProvider));
+        configuration.addInterceptor(new MybatisPlusConfig(
+                        new com.apex.scaffold.infrastructure.persistence.config.DatabaseProperties(), false)
+                .mybatisPlusInterceptor(dataScopeProvider));
         configuration.addMapper(UserMapper.class);
         sqlSessionFactory = new SqlSessionFactoryBuilder().build(configuration);
     }

@@ -7,15 +7,14 @@ import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
-import java.lang.reflect.Field;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Value;
 
 class MybatisPlusConfigTest {
 
     @Test
-    void registersTenantInterceptorWhenTenantIsolationIsEnabled() throws Exception {
-        MybatisPlusConfig config = new MybatisPlusConfig(new DatabaseProperties());
-        setTenantEnabled(config, true);
+    void registersTenantInterceptorWhenTenantIsolationIsEnabled() {
+        MybatisPlusConfig config = new MybatisPlusConfig(new DatabaseProperties(), true);
 
         MybatisPlusInterceptor interceptor = config.mybatisPlusInterceptor(new MdcDataScopeProvider());
 
@@ -23,9 +22,8 @@ class MybatisPlusConfigTest {
     }
 
     @Test
-    void doesNotRegisterTenantInterceptorWhenTenantIsolationIsDisabled() throws Exception {
-        MybatisPlusConfig config = new MybatisPlusConfig(new DatabaseProperties());
-        setTenantEnabled(config, false);
+    void doesNotRegisterTenantInterceptorWhenTenantIsolationIsDisabled() {
+        MybatisPlusConfig config = new MybatisPlusConfig(new DatabaseProperties(), false);
 
         MybatisPlusInterceptor interceptor = config.mybatisPlusInterceptor(new MdcDataScopeProvider());
 
@@ -33,8 +31,18 @@ class MybatisPlusConfigTest {
     }
 
     @Test
+    void tenantIsolationDefaultValueIsEnabledWhenPropertyMissing() throws NoSuchMethodException {
+        var tenantParameter = MybatisPlusConfig.class.getDeclaredConstructor(DatabaseProperties.class, boolean.class)
+                .getParameters()[1];
+        Value value = tenantParameter.getAnnotation(Value.class);
+
+        assertThat(value).as("租户开关必须通过 @Value 声明缺省值").isNotNull();
+        assertThat(value.value()).isEqualTo("${apex.tenant.enabled:true}");
+    }
+
+    @Test
     void registersMysqlPaginationInterceptorLast() {
-        MybatisPlusConfig config = new MybatisPlusConfig(new DatabaseProperties());
+        MybatisPlusConfig config = new MybatisPlusConfig(new DatabaseProperties(), true);
 
         MybatisPlusInterceptor interceptor = config.mybatisPlusInterceptor(new MdcDataScopeProvider());
 
@@ -44,11 +52,5 @@ class MybatisPlusConfigTest {
                 .isInstanceOfSatisfying(
                         PaginationInnerInterceptor.class,
                         pagination -> assertThat(pagination.getDbType()).isEqualTo(DbType.MYSQL));
-    }
-
-    private void setTenantEnabled(MybatisPlusConfig config, boolean enabled) throws Exception {
-        Field field = MybatisPlusConfig.class.getDeclaredField("tenantEnabled");
-        field.setAccessible(true);
-        field.setBoolean(config, enabled);
     }
 }

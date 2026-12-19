@@ -23,6 +23,8 @@ apex:
     propagation-secret: ${APEX_SEATA_PROPAGATION_SECRET:}
     allowed-origins: []
   tenant:
+    # 该开关仅控制共享 MyBatis-Plus 租户拦截器；office 不注册共享拦截器，
+    # 遗留数字租户表由仓储显式 tenant_id/tenant_code 条件隔离（见 OfficeMybatisPlusConfig 与 BE-104）。
     enabled: true
   open-api:
     guard:

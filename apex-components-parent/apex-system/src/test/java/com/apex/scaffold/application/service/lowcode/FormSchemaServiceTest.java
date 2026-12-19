@@ -350,12 +350,11 @@ class FormSchemaServiceTest {
     }
 
     @Test
-    @DisplayName("list 应过滤掉非当前租户记录")
-    void list_filtersTenant() {
+    @DisplayName("list 应将当前租户条件下推到仓储并直接返回分页总数")
+    void list_pushesTenantToRepository() {
         FormSchemaEntity mine = entity(1L, TENANT, 0, 0);
-        FormSchemaEntity other = entity(2L, "tenant-b", 0, 0);
-        when(formSchemaRepository.search(eq("k"), eq(0), anyInt(), anyInt()))
-                .thenReturn(Mono.just(PageResponse.of(List.of(mine, other), 2L, 1, 10)));
+        when(formSchemaRepository.search(eq(TENANT), eq("k"), eq(0), anyInt(), anyInt()))
+                .thenReturn(Mono.just(PageResponse.of(List.of(mine), 1L, 1, 10)));
 
         runInTenant(service.list("k", 0, 1, 10))
                 .assertNext(page -> {
@@ -364,13 +363,14 @@ class FormSchemaServiceTest {
                     assertThat(page.getRecords().get(0).getId()).isEqualTo(1L);
                 })
                 .verifyComplete();
+        verify(formSchemaRepository).search(TENANT, "k", 0, 1, 10);
     }
 
     @Test
     @DisplayName("list 全部属于当前租户时应保留分页总数")
     void list_keepsTotalWhenAllOwn() {
         FormSchemaEntity mine = entity(1L, TENANT, 0, 0);
-        when(formSchemaRepository.search(eq(null), eq(null), anyInt(), anyInt()))
+        when(formSchemaRepository.search(eq(TENANT), eq(null), eq(null), anyInt(), anyInt()))
                 .thenReturn(Mono.just(PageResponse.of(List.of(mine), 30L, 1, 10)));
 
         runInTenant(service.list(null, null, 1, 10))
@@ -379,6 +379,7 @@ class FormSchemaServiceTest {
                     assertThat(page.getRecords()).hasSize(1);
                 })
                 .verifyComplete();
+        verify(formSchemaRepository).search(TENANT, null, null, 1, 10);
     }
 
     @Test

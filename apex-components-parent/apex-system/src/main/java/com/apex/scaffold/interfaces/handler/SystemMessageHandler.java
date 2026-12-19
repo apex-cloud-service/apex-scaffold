@@ -1,9 +1,9 @@
 package com.apex.scaffold.interfaces.handler;
 
+import com.apex.scaffold.application.service.SystemMessageApplicationService;
 import com.apex.scaffold.application.service.UserService;
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.dto.PageResponse;
-import com.apex.scaffold.domain.repository.SystemMessageRepository;
 import com.apex.scaffold.interfaces.util.MessageUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -24,7 +24,7 @@ import reactor.core.publisher.Mono;
  *
  * <p>提供站内信（系统通知）的读侧闭环接口：分页查询收件箱、统计未读数、单条标记已读与
  * 全部标记已读。所有接口均以认证上下文中的当前登录用户为过滤条件，避免越权
- * 访问他人消息。消息落库由 {@link SystemMessageRepository} 完成；写侧事件监听器在
+ * 访问他人消息。消息读写用例由 {@link SystemMessageApplicationService} 编排；写侧事件监听器在
  * 落库成功后经 {@link com.apex.scaffold.infrastructure.notification.NotificationPublisher}
  * （MQ 广播）触发各实例实时 SSE 扇出。</p>
  *
@@ -39,7 +39,7 @@ import reactor.core.publisher.Mono;
  * @author Apex Team
  * @version 1.0.0
  * @since 2.2.0
- * @see SystemMessageRepository
+ * @see SystemMessageApplicationService
  */
 @Component
 @Tag(name = "站内信", description = "站内信读写：收件箱查询、未读数统计与已读标记")
@@ -51,8 +51,8 @@ public class SystemMessageHandler extends BaseHandler {
     /** 默认每页大小 */
     private static final int DEFAULT_SIZE = 10;
 
-    /** 站内信仓储 */
-    private final SystemMessageRepository systemMessageRepository;
+    /** 站内信应用服务 */
+    private final SystemMessageApplicationService systemMessageApplicationService;
 
     /** 用户服务，用于将认证的 openId 解析为业务用户 ID */
     private final UserService userService;
@@ -60,14 +60,16 @@ public class SystemMessageHandler extends BaseHandler {
     /**
      * 创建站内信处理器。
      *
-     * @param systemMessageRepository 站内信仓储
-     * @param userService             用户服务
-     * @param messageUtils            国际化消息工具
+     * @param systemMessageApplicationService 站内信应用服务
+     * @param userService                     用户服务
+     * @param messageUtils                    国际化消息工具
      */
     public SystemMessageHandler(
-            SystemMessageRepository systemMessageRepository, UserService userService, MessageUtils messageUtils) {
+            SystemMessageApplicationService systemMessageApplicationService,
+            UserService userService,
+            MessageUtils messageUtils) {
         super(messageUtils);
-        this.systemMessageRepository = systemMessageRepository;
+        this.systemMessageApplicationService = systemMessageApplicationService;
         this.userService = userService;
     }
 
@@ -123,14 +125,14 @@ public class SystemMessageHandler extends BaseHandler {
         boolean unreadOnly =
                 Boolean.parseBoolean(request.queryParam("unreadOnly").orElse("false"));
         return currentUserId(request, userService)
-                .flatMap(userId -> systemMessageRepository.pageByUser(userId, page, size, unreadOnly))
+                .flatMap(userId -> systemMessageApplicationService.pageByUser(userId, page, size, unreadOnly))
                 .flatMap(this::buildSuccess);
     }
 
     /**
      * 查询当前登录用户的未读站内信数量
      *
-     * <p>从请求认证信息解析当前用户 ID，调用仓储 {@code countUnread} 统计未读数量，
+     * <p>从请求认证信息解析当前用户 ID，委派 {@code SystemMessageApplicationService} 统计未读数量，
      * 结果由 {@code buildSuccess} 包装为统一 JSON 响应。
      *
      * @param request HTTP 请求（携带认证 Principal）
@@ -152,7 +154,7 @@ public class SystemMessageHandler extends BaseHandler {
             saveResponse = false)
     public Mono<ServerResponse> unreadCount(ServerRequest request) {
         return currentUserId(request, userService)
-                .flatMap(systemMessageRepository::countUnread)
+                .flatMap(systemMessageApplicationService::countUnread)
                 .flatMap(this::buildSuccess);
     }
 
@@ -189,7 +191,7 @@ public class SystemMessageHandler extends BaseHandler {
         return Mono.defer(() -> {
             long messageId = requirePositiveId(request);
             return currentUserId(request, userService)
-                    .flatMap(userId -> systemMessageRepository.markRead(userId, messageId))
+                    .flatMap(userId -> systemMessageApplicationService.markRead(userId, messageId))
                     .flatMap(this::buildSuccess);
         });
     }
@@ -197,7 +199,7 @@ public class SystemMessageHandler extends BaseHandler {
     /**
      * 将当前登录用户的全部未读站内信标记为已读
      *
-     * <p>解析当前用户 ID 后调用仓储 {@code markAllRead} 一次性置读，返回本次实际标记的数量；
+     * <p>解析当前用户 ID 后委派 {@code SystemMessageApplicationService} 一次性置读，返回本次实际标记的数量；
      * 无未读消息时返回 0。
      *
      * @param request HTTP 请求（携带认证 Principal）
@@ -222,7 +224,7 @@ public class SystemMessageHandler extends BaseHandler {
             saveResponse = false)
     public Mono<ServerResponse> markAllRead(ServerRequest request) {
         return currentUserId(request, userService)
-                .flatMap(systemMessageRepository::markAllRead)
+                .flatMap(systemMessageApplicationService::markAllRead)
                 .flatMap(this::buildSuccess);
     }
 }

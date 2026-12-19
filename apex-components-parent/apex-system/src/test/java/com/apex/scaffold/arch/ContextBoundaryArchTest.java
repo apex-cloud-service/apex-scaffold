@@ -39,7 +39,8 @@ class ContextBoundaryArchTest {
         {"workflow", "apex-components-parent/apex-workflow/src/main/java/com/apex/scaffold/workflow"},
         {"file", "apex-components-parent/apex-file/src/main/java/com/apex/scaffold/file"},
         {"office", "apex-components-parent/apex-office/src/main/java/com/apex/scaffold/office"},
-        {"integration", "apex-components-parent/apex-integration/src/main/java/com/apex/scaffold/integration"}
+        {"integration", "apex-components-parent/apex-integration/src/main/java/com/apex/scaffold/integration"},
+        {"knowledge", "apex-business-parent/apex-knowledge/src/main/java/com/apex/scaffold/knowledge"}
     };
 
     /**

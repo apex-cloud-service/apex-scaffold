@@ -63,13 +63,15 @@ public interface PageSchemaRepository {
     /**
      * 分页搜索页面元数据。
      *
+     * @param tenantId 当前租户 ID
      * @param keyword 关键字，模糊匹配编码或名称，可为 {@code null}
      * @param status 状态精确匹配条件（0 草稿 / 1 已发布），可为 {@code null}
      * @param pageNum 页码，从 1 开始
      * @param pageSize 每页大小
      * @return 分页结果
      */
-    Mono<PageResponse<PageSchemaEntity>> search(String keyword, Integer status, int pageNum, int pageSize);
+    Mono<PageResponse<PageSchemaEntity>> search(
+            String tenantId, String keyword, Integer status, int pageNum, int pageSize);
 
     /**
      * 新增页面元数据。
