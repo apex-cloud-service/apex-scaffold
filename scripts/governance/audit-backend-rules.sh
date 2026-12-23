@@ -36,6 +36,33 @@ pending != "" {
 ' 2>/dev/null)
 if [ -n "$R" ]; then hit "@Value 字段注入：$(echo "$R" | tr '\n' ' ')"; else ok "无字段级 @Value"; fi
 
+echo "== 1c. 生产代码 .block()（红线：仅允许白名单登记的后台/启动/消费/同步边界） =="
+BLOCK_ALLOW="scripts/governance/block-allowlist.txt"
+if [ ! -f "$BLOCK_ALLOW" ]; then
+  hit "缺少白名单文件 $BLOCK_ALLOW"
+else
+  BLOCK_CUR=$(find . -name '*.java' -not -path '*/target/*' -not -path '*/src/test/*' -print0 \
+    | xargs -0 grep -nE '\.block\(' 2>/dev/null \
+    | grep -vE ':[0-9]+:[[:space:]]*(\*|//)' \
+    | sed -E 's|^\./||' | awk -F: '{print $1}' | sort | uniq -c \
+    | awk '{print $1 "|" $2}')
+  BLOCK_BAD=""
+  while IFS='|' read -r cnt file; do
+    [ -z "$file" ] && continue
+    allowed=$(awk -F'|' -v f="$file" '!/^[[:space:]]*#/ && NF>=2 && $1==f {print $2}' "$BLOCK_ALLOW" | head -1)
+    if [ -z "$allowed" ]; then
+      BLOCK_BAD="${BLOCK_BAD}${file}(${cnt}处未登记) "
+    elif [ "$cnt" -gt "$allowed" ]; then
+      BLOCK_BAD="${BLOCK_BAD}${file}(${cnt}处，白名单上限 ${allowed}) "
+    fi
+  done <<< "$BLOCK_CUR"
+  if [ -n "$BLOCK_BAD" ]; then
+    hit "未登记/超量的 .block()：${BLOCK_BAD}"
+  else
+    ok "生产代码 .block() 均已在 block-allowlist.txt 登记或为 0（未放宽请求链）"
+  fi
+fi
+
 echo "== 2. @Controller / @RestController（红线：只允许 Handler + RouterFunction） =="
 R=$(ANNO "^[[:space:]]*@RestController\(|^[[:space:]]*@Controller\(")
 if [ -n "$R" ]; then

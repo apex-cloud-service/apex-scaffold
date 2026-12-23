@@ -1,0 +1,24 @@
+# 生产代码 .block() 白名单（AGENTS.md 第 0.5 节 B1 例外登记）
+# 格式：文件路径|允许次数|类别|理由
+# 仅允许：后台/调度/消费线程、启动/销毁钩子、同步 API 边界、阻塞调度器内的编排；
+# 请求处理链（Router/Handler/WebFilter/事件循环）禁止新增。新增前先评估能否响应式化。
+apex-components-parent/apex-system/src/main/java/com/apex/scaffold/infrastructure/mq/listener/UserMessageListener.java|7|消费线程|MQ 消费者线程同步处理站内信/注册消息，非事件循环线程
+apex-shared-parent/apex-infrastructure-messaging/src/main/java/com/apex/scaffold/infrastructure/mq/handler/UserMessageDlqHandler.java|1|消费线程|死信队列消费线程补写 Outbox，非事件循环线程
+apex-components-parent/apex-system/src/main/java/com/apex/scaffold/infrastructure/search/MeilisearchAdapter.java|4|阻塞调度器编排|外层已在 BlockingIoSchedulers.general() 执行，内部按批次等待子流程以隔离 JDBC/远程池
+apex-components-parent/apex-system/src/main/java/com/apex/scaffold/infrastructure/log/LokiAdapter.java|2|后台日志推送|日志适配器后台推送，失败不阻断业务
+apex-shared-parent/apex-infrastructure-messaging/src/main/java/com/apex/scaffold/infrastructure/mq/service/MqProducerService.java|2|同步 API 边界|sendSyncWithOutbox 为同步发送 API，带 SYNC_SEND_TIMEOUT_MS 上限
+apex-shared-parent/apex-infrastructure-cache/src/main/java/com/apex/scaffold/infrastructure/security/service/TokenServiceImpl.java|2|阻塞调度器编排|rotateRefreshTokenSync 明确运行在 BlockingIoSchedulers.cache() 线程（同步 Redisson 锁内），带 2s 超时
+apex-components-parent/apex-system/src/main/java/com/apex/scaffold/application/service/login/LoginResponseHelper.java|1|有界超时降级|登录成功后的注册事件发布，带 EVENT_PUBLISH_TIMEOUT_SECONDS 有界超时且失败仅告警降级（遗留项，后续迭代响应式化）
+apex-starters-parent/apex-job-spring-boot-starter/src/main/java/com/apex/scaffold/job/JobCompletion.java|1|任务执行器|XXL 任务执行器同步等待任务结果，在 general 阻塞池执行
+apex-shared-parent/apex-infrastructure-remote/src/main/java/com/apex/scaffold/infrastructure/remote/config/ManagedWebClientFactory.java|1|容器销毁钩子|仅 close() 销毁边界等待连接池释放
+apex-shared-parent/apex-infrastructure-messaging/src/main/java/com/apex/scaffold/infrastructure/outbox/dispatcher/MessageOutboxDispatcher.java|1|调度线程|Outbox 过期锁释放调度任务
+apex-shared-parent/apex-infrastructure-cache/src/main/java/com/apex/scaffold/infrastructure/ratelimit/distributed/DistributedTokenBucketRateLimiter.java|1|限流预热|令牌桶预热后台任务
+apex-shared-parent/apex-infrastructure-cache/src/main/java/com/apex/scaffold/infrastructure/ratelimit/distributed/DistributedRateLimitWarmer.java|1|限流预热|限流规则预热后台任务
+apex-shared-parent/apex-infrastructure-cache/src/main/java/com/apex/scaffold/infrastructure/ratelimit/distributed/DistributedRateLimitService.java|1|限流预热|限流规则预热后台任务
+apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/infrastructure/event/WorkflowEventOutboxDispatcher.java|1|调度线程|工作流事件 Outbox 调度任务
+apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/config/JwtKeyBootstrapRunner.java|1|启动钩子|应用启动时初始化 JWT 密钥
+apex-components-parent/apex-system/src/main/java/com/apex/scaffold/application/job/SearchIndexReconciliationJob.java|1|后台任务|搜索索引对账定时任务
+apex-components-parent/apex-system/src/main/java/com/apex/scaffold/application/job/JobInvoker.java|1|任务执行器|任务调用桥接
+apex-business-parent/apex-knowledge/src/main/java/com/apex/scaffold/knowledge/application/job/KnowledgeIndexReconciliationJob.java|1|后台任务|知识库索引对账定时任务
+apex-business-parent/apex-knowledge/src/main/java/com/apex/scaffold/knowledge/application/job/KnowledgeDocumentCleanupJob.java|1|后台任务|知识库文档清理定时任务
+apex-applications-parent/apex-example/src/main/java/com/apex/example/cache/UserCachePrewarmStrategy.java|1|示例预热|示例应用缓存预热策略

@@ -2,8 +2,6 @@ package com.apex.scaffold.application.service;
 
 import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.ResultCode;
-import com.apex.scaffold.domain.event.SubscriptionActivatedEvent;
-import com.apex.scaffold.domain.event.SubscriptionExpiredEvent;
 import com.apex.scaffold.domain.model.entity.BaseEntity.LogicalDeletion;
 import com.apex.scaffold.domain.model.entity.CreditAccountEntity;
 import com.apex.scaffold.domain.model.entity.CreditTxEntity;
@@ -11,12 +9,10 @@ import com.apex.scaffold.domain.model.entity.SubscriptionEntity;
 import com.apex.scaffold.domain.repository.CreditAccountRepository;
 import com.apex.scaffold.domain.repository.CreditTxRepository;
 import com.apex.scaffold.domain.repository.SubscriptionRepository;
-import com.apex.scaffold.domain.service.DomainEventPublisher;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
@@ -46,7 +42,6 @@ import reactor.core.publisher.Mono;
  * @see SubscriptionRepository
  * @see CreditAccountRepository
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SubscriptionService {
@@ -76,11 +71,6 @@ public class SubscriptionService {
      * 支持分页查询用于前端账单展示。
      */
     private final CreditTxRepository creditTxRepository;
-
-    /**
-     * 领域事件发布器。
-     */
-    private final DomainEventPublisher domainEventPublisher;
 
     /**
      * 获取当前用户的会员状态与算力余额。
@@ -197,40 +187,5 @@ public class SubscriptionService {
         a.setUpdateTime(LocalDateTime.now());
         a.setDeleted(LogicalDeletion.NOT_DELETED.getCode());
         return a;
-    }
-
-    /**
-     * 发布订阅激活领域事件，通知下游服务会员等级变更。
-     *
-     * @param sub 已激活的订阅实体
-     * @throws IllegalStateException 当领域事件持久化失败时
-     */
-    private void publishSubscriptionActivatedEvent(SubscriptionEntity sub) {
-        try {
-            domainEventPublisher
-                    .publish(new SubscriptionActivatedEvent(
-                            sub.getId(), sub.getUserId(), sub.getLevel(), sub.getStartAt(), sub.getEndAt()))
-                    .block();
-        } catch (Exception e) {
-            log.error("发布SubscriptionActivatedEvent异常: {}", e.getMessage(), e);
-            throw new IllegalStateException("订阅激活事件持久化失败", e);
-        }
-    }
-
-    /**
-     * 发布订阅过期领域事件，通知下游服务会员等级变更。
-     *
-     * @param sub 已过期的订阅实体
-     * @throws IllegalStateException 当领域事件持久化失败时
-     */
-    private void publishSubscriptionExpiredEvent(SubscriptionEntity sub) {
-        try {
-            domainEventPublisher
-                    .publish(new SubscriptionExpiredEvent(sub.getId(), sub.getUserId(), sub.getLevel()))
-                    .block();
-        } catch (Exception e) {
-            log.error("发布SubscriptionExpiredEvent异常: {}", e.getMessage(), e);
-            throw new IllegalStateException("订阅过期事件持久化失败", e);
-        }
     }
 }
