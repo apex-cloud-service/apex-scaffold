@@ -93,6 +93,19 @@ else
   warn "缺少 scripts/governance/check-doc-layout.sh"
 fi
 
+echo "== 10. OpenAPI 归档快照与项目版本一致 =="
+POM_VER=$(awk '
+  /<artifactId>apex-scaffold<\/artifactId>/ { found = 1; next }
+  found && /<version>/ {
+    value = $0; sub(/.*<version>/, "", value); sub(/<\/version>.*/, "", value);
+    if (value !~ /\$\{/) { print value; exit }
+  }' pom.xml 2>/dev/null | tr -d '[:space:]')
+if [ -n "${POM_VER}" ] && [ -f docs/03-api/openapi/MANIFEST.md ] && grep -q "归档版本：${POM_VER}-" docs/03-api/openapi/MANIFEST.md; then
+  pass "OpenAPI 归档版本与项目版本 ${POM_VER} 一致（scripts/dev/openapi/archive-openapi.sh 生成）"
+else
+  warn "OpenAPI 归档快照未覆盖当前项目版本 ${POM_VER:-未知}，请运行 scripts/dev/openapi/archive-openapi.sh"
+fi
+
 echo
 if [ "$FAIL" -eq 0 ]; then
   echo "✅ 文档治理自检通过（0 项问题）"
