@@ -46,7 +46,7 @@
 
 - apex-infrastructure: [DeptPO](../../../apex-components-parent/apex-system/src/main/java/com/apex/scaffold/infrastructure/persistence/po/DeptPO.java)、SlowSqlProperties、MailConfigurationProperties 等。
 
-- apex-interfaces: [FileUploadRequestDoc](../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/dto/FileUploadRequestDoc.java)、[GenericFileUploadRequestDoc](../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/dto/GenericFileUploadRequestDoc.java)。
+- apex-interfaces: `FileUploadRequestDoc`（原路径 `../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/dto/FileUploadRequestDoc.java`）、`GenericFileUploadRequestDoc`（原路径 `../../../apex-services-bom/apex-file-service/src/main/java/com/apex/scaffold/fileservice/interfaces/dto/GenericFileUploadRequestDoc.java`）。
 
 - apex-license-spring-boot-starter / apex-example: 满足判定标准的类。
 

@@ -27,6 +27,7 @@
 | 2026-11-23 | BE-063 Wave A 静态基线（`90a2f783`） | R5 APPROVE_WITH_NITS | 仅静态基线通过，不放行部署 | [2026-11-23-be063-wave-a-baseline.md](./2026-11-23-be063-wave-a-baseline.md) |
 | 2026-11-23 | BE-063 Wave C1 网关断路器唯一性测试 | R5 APPROVE_WITH_NITS，无必改项 | 定向模块测试通过；建议 future-proof auth 候选路由数量 | [交接记录](../records/2026-11-23-be063-wave-c1-gateway-circuit-breaker-test.md) |
 | 2026-11-23 | BE-063 Wave D1 Kubernetes 网关灰度隔离规格 | 待独立 R5 复核 | 仅规格与迁移门禁，尚未改 manifests/脚本/集群 | [规格](../specs/2026-11-23-be063-kubernetes-release-isolation.md) |
+| 2026-12-23 | 前后端全量评审（后端 `apex-scaffold` @ `b5927de1` + 前端 `apex-admin-web` @ `78a995e`） | **有条件通过**：无 P0；P1 3 项（后端生产 `.block()` 34 处未登记例外、AI 知识快照租户缺省值与代码冲突、CI 文档链接检查 23 条归档断链实际失败）；P2 工程债与 P3 卫生项若干；配套整改方案待业主确认 | 只读静态评审 + 门禁实跑全绿；整改未执行 | [2026-12-23-full-repo-review.md](./2026-12-23-full-repo-review.md) |
 | 2026-12-19 | 多租户、DDD、低代码与交付规范评估及整改（BE-115 / FE-039） | 已完成：独立 R5 首轮 REQUEST_CHANGES（2 项必须修）→ 整改 → 新的独立实例复验 APPROVE_WITH_NITS（必须修 0，建议修已处置） | 多租户默认值/低代码租户分页/红线与 DDD 七库守卫（子域感知）/dataSource 白名单已落地；计划与证据见评审正文 | [2026-12-19-platform-tenant-ddd-lowcode-delivery-review.md](./2026-12-19-platform-tenant-ddd-lowcode-delivery-review.md) |
 
 ## 存量评审（2026-11-16 由根目录迁入）

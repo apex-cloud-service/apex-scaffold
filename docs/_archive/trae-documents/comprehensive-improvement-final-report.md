@@ -39,7 +39,7 @@
 - ✅ 所有接口包含: operationId、summary、description、tags、parameters、requestBody、responses
 - ✅ 所有描述使用中文,包含示例值
 
-**2. [OrgSyncRouter.java](../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/router/OrgSyncRouter.java)**
+**2. `OrgSyncRouter.java`（原路径 `../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/router/OrgSyncRouter.java`）**
 - ✅ 添加完整的类级别 JavaDoc
 - ✅ 添加方法级别 JavaDoc
 - ✅ 为 8 个接口补充完整的 @Operation 注解
@@ -49,7 +49,7 @@
 - ✅ 使用 SpringdocRouteBuilder 函数式 API
 - ✅ 所有参数包含类型、描述、示例值
 
-**3. [MessageRouter.java](../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/router/MessageRouter.java)**
+**3. `MessageRouter.java`（原路径 `../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/router/MessageRouter.java`）**
 - ✅ 添加完整的类级别 JavaDoc(包含两个 Bean 方法的说明)
 - ✅ 添加两个方法的方法级别 JavaDoc
 - ✅ 为 12 个接口补充完整的 @Operation 注解
@@ -60,13 +60,13 @@
 #### 补充的 DTO 类(7个)
 
 **workflow 包 DTO**:
-1. [StartProcessInstanceRequest.java](../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/StartProcessInstanceRequest.java)
-2. [CompleteTaskRequest.java](../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/CompleteTaskRequest.java)
-3. [RollbackTaskRequest.java](../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/RollbackTaskRequest.java)
-4. [TransferTaskRequest.java](../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/TransferTaskRequest.java)
-5. [DelegateTaskRequest.java](../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/DelegateTaskRequest.java)
-6. [SuspendInstanceRequest.java](../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/SuspendInstanceRequest.java)
-7. [ResumeInstanceRequest.java](../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/ResumeInstanceRequest.java)
+1. `StartProcessInstanceRequest.java`（原路径 `../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/StartProcessInstanceRequest.java`）
+2. `CompleteTaskRequest.java`（原路径 `../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/CompleteTaskRequest.java`）
+3. `RollbackTaskRequest.java`（原路径 `../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/RollbackTaskRequest.java`）
+4. `TransferTaskRequest.java`（原路径 `../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/TransferTaskRequest.java`）
+5. `DelegateTaskRequest.java`（原路径 `../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/DelegateTaskRequest.java`）
+6. `SuspendInstanceRequest.java`（原路径 `../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/SuspendInstanceRequest.java`）
+7. `ResumeInstanceRequest.java`（原路径 `../../../apex-services-bom/apex-workflow-service/src/main/java/com/apex/scaffold/workflowservice/interfaces/dto/workflow/ResumeInstanceRequest.java`）
 
 **每个 DTO 都添加了**:
 - ✅ 类级别 @Schema 注解(description)
@@ -529,8 +529,8 @@ mvnd clean compile -DskipTests
 
 **Router 类**:
 - OfficeIntegrationRouter.java（历史文件已移除）
-- [OrgSyncRouter.java](../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/router/OrgSyncRouter.java)
-- [MessageRouter.java](../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/router/MessageRouter.java)
+- `OrgSyncRouter.java`（原路径 `../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/router/OrgSyncRouter.java`）
+- `MessageRouter.java`（原路径 `../../../apex-services-bom/apex-office-service/src/main/java/com/apex/scaffold/officeservice/interfaces/off/router/MessageRouter.java`）
 
 **DTO 类**:
 - workflow 包下 7 个 Request 类(详见 §1.2)

@@ -57,12 +57,12 @@
 
 #### 2. Interfaces 层 ✅
 
-**AuthenticationHandler** ([查看代码](../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/handler/AuthenticationHandler.java))
+**AuthenticationHandler** (`查看代码`（原路径 `../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/handler/AuthenticationHandler.java`）)
 - ✅ `login`: POST /auth/v1/login
 - ✅ `logout`: POST /auth/v1/logout/{userId}
 - ✅ `refreshToken`: POST /auth/v1/refresh
 
-**AuthenticationRouter** ([查看代码](../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/router/AuthenticationRouter.java))
+**AuthenticationRouter** (`查看代码`（原路径 `../../../apex-services-bom/apex-auth-service/src/main/java/com/apex/scaffold/authservice/interfaces/router/AuthenticationRouter.java`）)
 - ✅ 函数式路由配置
 - ✅ Content-Type 验证
 - ✅ RESTful 设计

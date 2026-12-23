@@ -41,7 +41,7 @@ interfaces → application → domain ← infrastructure
 - 已有：ThreadLocal + Reactor Context 传递、fail-closed `TenantLineHandler`（缺上下文直接抛 `IllegalStateException`，**不回退默认租户**）、ArchUnit 禁绕过、平台租户生命周期 API、配额字段。
 - B 批后补齐：租户编码统一 `default`（V76）、主库 RBAC 租户化（V77）、套餐与功能裁剪（V78）、开通引导、配额真实执行、租户级配置（V79）、租户管理员自助、租户化缓存键（`TenantCacheKeys`）。
 - **仍存在的边界**：
-  - `apex.tenant.enabled` 缺省仍 **false**（仅 Enterprise 档开启），basic/standard 不注入租户拦截器；
+  - `apex.tenant.enabled` 缺省已为 **true**（`MybatisPlusConfig` `@Value("${apex.tenant.enabled:true}")`，BE-115 收口）；basic 档、`apex-example` 与 `apex-auth-service` 全 profile 显式 `false`（认证仓储显式租户条件），office 不注册共享拦截器、由仓储显式 `tenant_id/tenant_code` 条件隔离；
   - `IGNORE_TABLES` 保留 `sys_menu` / `sys_permission` / `sys_dict*` / `sys_config` / `sys_tenant*` / `flyway_schema_history` / `scheduler_job*` / outbox（**`sys_role`、角色授权已在 B2 移出豁免**）；
   - 配额守卫与 `apex.tenant.enabled` 解耦（B5 起显式拼租户条件）。
 
