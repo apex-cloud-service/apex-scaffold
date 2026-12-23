@@ -1,12 +1,13 @@
-# 02 · apex 后端现状（2026-12-19）
+# 02 · apex 后端现状（2026-12-23）
 
-> 采集：2026-12-19（git 跟踪口径，末次提交 `a59f8486`），来源为源码实测 + 方案 §1 评审结论 + 各批测试报告。数字会漂移，**结论比数字寿命长**。
+> 采集：2026-12-23（git 跟踪口径，末次提交 `82ac69d8`，含标签 `v1.3.1`），来源为源码实测 + 方案 §1 评审结论 + 各批测试报告。数字会漂移，**结论比数字寿命长**。
 
 ## 1. 形态
 
 - **API 网关 + 六业务服务 + 只读查询聚合 + 任务代理 + 可选脱敏 + 可选知识库**，另有组合部署档 `apex-boot-all`：**13 个启动入口（12 个部署单元 + 组合档）**；Maven 根直接聚合 7 组、递归 44 个模块、含根 45 个 reactor 项目（2026-11-14 两级布局：37 个叶子已物理移入分组父目录）。
 - 业务代码以**库**形式复用（`apex-system` / `apex-auth` / `apex-workflow` / `apex-file` / `apex-office` / `apex-integration` / `apex-knowledge`），运行模块只做启动与装配；C7 起业务库自带 `AutoConfiguration.imports` 组件入口。
 - 规模：主源码 **2294** 个 Java 文件，测试类 **798** 个（`src/test/**/*Test.java`；`src/test` 下全部 Java 为 832 个，含测试支撑类），迁移 **300** 个（MySQL 150 + PG 150；office 最高 V12、system V94、workflow V7、auth V66、knowledge V2、**integration V4**、**gateway V1**）。
+- 2026-12-23 全量评审整改（BE-117）：生产 `.block()` 建立白名单（`scripts/governance/block-allowlist.txt`，32 处例外）与审计第 1c 项阻断；默认凭据去硬编码；OpenAPI 归档刷新为 `1.3.1-2d7144ac`；`docs/` Markdown 911 篇；`v1.3.1` 标签已创建；千行大类拆分登记 BE-116（待规划）。
 - `apex-system` 仍是**四层合一巨库**（interfaces/application/domain/infrastructure 同包，902 个主源码文件），是当前最大结构债（C4/D07 已裁决维持现状）。
 
 ## 2. 分层约束（ArchUnit 有门禁）

@@ -512,3 +512,5 @@ memory: 07-change-memory.md#297
 memory: 07-change-memory.md#298
 | 299 | 2026-12-23 | 文档/治理 | **2026-12-23 全量评审整改收口（B1–B5 记录、任务与基线回填）**：新增 `docs/records/2026-12-23-full-review-remediation.md` 并登记记录索引；任务盘登记 BE-117（已完成，引用 B2/B1/B4/B3/B5 提交与验证）；交付文档基线回填为 `c20ad3c8`；整改方案与评审报告更新执行状态（前端 F1–F3 见 FE-040 记录）；创建 Git 标签 `v1.3.1` | 本条提交 | `verify-docs.sh --strict` 0 项；`check-doc-refs.sh --strict` 0 项；`audit-backend-rules.sh --strict` 无阻断；`git tag -n v1.3.1` 存在 | 仅文档、任务盘、台账与版本标签 |
 memory: 07-change-memory.md#299
+| 300 | 2026-12-23 | 文档/日报 | **纳入 12-20/12-22 日报、W51 周报与知识快照校准并按 12-23 实况修正**：提交 3 篇周期报告（12-20 日报、12-22 日报、W51 周报）及 daily/weekly README 索引；`MEMORY-CARD.md`、`docs/reference/ai-knowledge/{01-project-map,02-apex-scaffold-current-state,README}.md` 采集时点校准为 2026-12-23 / 末次提交 `82ac69d8`（含标签 `v1.3.1`），补 12-23 全量评审整改（BE-117）状态条目，docs 已跟踪 Markdown 更正为 911 篇（含 3 篇新文档）、布局口径 853，未改历史批次正文 | 本条提交 | `verify-docs.sh --strict` 0 项；`check-doc-refs.sh --strict` 0 项；`check-doc-links.sh` 断裂 0；`git diff --check` 通过 | 仅周期报告、记忆卡与知识快照校准；不含业务代码变更 |
+memory: 07-change-memory.md#300
