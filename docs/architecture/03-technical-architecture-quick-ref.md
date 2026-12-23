@@ -173,7 +173,7 @@ kubectl port-forward svc/apex-system 8080:80
 | 能力 | 技术实现 | 访问地址 |
 |------|----------|----------|
 | 指标采集 | Micrometer + Prometheus | `http://localhost:8081/actuator/prometheus` |
-| 可视化 | Grafana | `http://localhost:3000` (admin/admin) |
+| 可视化 | Grafana | `http://localhost:3000` (用户 admin，密码为 GRAFANA_ADMIN_PASSWORD) |
 | 日志聚合 | Loki + Alloy | Grafana Explore |
 | 链路追踪 | Zipkin + Brave | `http://localhost:9411` |
 | 健康检查 | Spring Actuator | `http://localhost:8081/actuator/health` |

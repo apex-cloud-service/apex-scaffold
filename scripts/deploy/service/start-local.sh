@@ -10,6 +10,21 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 cd "${PROJECT_ROOT}" || exit 1
 
+# 仅在 APEX_ENV_FILE 显式指定有效文件时加载环境（与 scripts/deploy/service/app.sh 口径一致；
+# 不自动加载项目根 .env，避免误加载环境格式不一致的文件）；凭据不写死在脚本内。
+ENV_FILE="${APEX_ENV_FILE:-}"
+if [ -n "${ENV_FILE}" ]; then
+  if [ -r "${ENV_FILE}" ]; then
+    set -a
+    # shellcheck disable=SC1090
+    . "${ENV_FILE}"
+    set +a
+  else
+    echo "❌ APEX_ENV_FILE 指定的环境文件不存在或不可读: ${ENV_FILE}" >&2
+    exit 1
+  fi
+fi
+
 # 微服务模块名（默认系统服务；可通过 APEX_SERVICE_MODULE 覆盖为其它微服务）
 SERVICE_MODULE="${APEX_SERVICE_MODULE:-apex-system-service}"
 LOG_DIR="${APEX_LOG_DIR:-${LOG_PATH:-${PROJECT_ROOT}/logs/${SERVICE_MODULE}}}"
@@ -18,6 +33,31 @@ export SW_LOGGING_DIR="${SW_LOGGING_DIR:-${LOG_DIR}/skywalking}"
 
 # 设置环境变量（与 Podman Compose 配置保持一致）
 export SPRING_PROFILES_ACTIVE="${SPRING_PROFILES_ACTIVE:-prod,enterprise}"
+
+# 凭据均来自环境变量 / APEX_ENV_FILE / .env，不在脚本内硬编码；
+# 本地临时演示可显式设置 ALLOW_DEV_DEFAULTS=1 使用开发默认值（仅限 localhost）。
+ALLOW_DEV_DEFAULTS="${ALLOW_DEV_DEFAULTS:-0}"
+NEEDS_DB=0
+case "${SERVICE_MODULE}" in
+  apex-auth-service|apex-system-service|apex-workflow-service|apex-office-service|apex-file-service|apex-integration-service)
+    NEEDS_DB=1
+    ;;
+esac
+
+if [ "${ALLOW_DEV_DEFAULTS}" != "1" ]; then
+  MISSING_VARS=""
+  if [ "${NEEDS_DB}" = "1" ] && [ -z "${DB_PASSWORD:-}" ]; then
+    MISSING_VARS="${MISSING_VARS} DB_PASSWORD"
+  fi
+  [ -z "${REDIS_PASSWORD:-}" ] && MISSING_VARS="${MISSING_VARS} REDIS_PASSWORD"
+  [ -z "${JWT_ACCESS_SECRET:-}" ] && MISSING_VARS="${MISSING_VARS} JWT_ACCESS_SECRET"
+  [ -z "${JWT_REFRESH_SECRET:-}" ] && MISSING_VARS="${MISSING_VARS} JWT_REFRESH_SECRET"
+  if [ -n "${MISSING_VARS}" ]; then
+    echo "❌ 缺少凭据环境变量:${MISSING_VARS}" >&2
+    echo "   请在环境变量或 APEX_ENV_FILE 指定的环境文件中提供（参考 .env.example）；仅本地临时演示可显式设置 ALLOW_DEV_DEFAULTS=1。" >&2
+    exit 1
+  fi
+fi
 
 # 数据库配置（指向 Podman Compose 中的 MySQL，按模块使用独立库）
 # 微服务独立库：apex-auth-service -> apex_auth、apex-system-service -> apex_system、……；
@@ -39,19 +79,22 @@ case "${SERVICE_MODULE}" in
 esac
 
 # Redis 配置
-export REDIS_HOST="localhost"
-export REDIS_PORT="6379"
-export REDIS_PASSWORD="apex-redis-password"
-export REDIS_DATABASE="0"
+export REDIS_HOST="${REDIS_HOST:-localhost}"
+export REDIS_PORT="${REDIS_PORT:-6379}"
+export REDIS_PASSWORD="${REDIS_PASSWORD:-apex-redis-password}"
+export REDIS_DATABASE="${REDIS_DATABASE:-0}"
 
 # RocketMQ 配置
-export ROCKETMQ_NAMESERVER="localhost:9876"
-export ROCKETMQ_NAMESRV_ADDR="localhost:9876"
-export ROCKETMQ_PRODUCER_GROUP="apex-producer-group"
+export ROCKETMQ_NAMESERVER="${ROCKETMQ_NAMESERVER:-localhost:9876}"
+export ROCKETMQ_NAMESRV_ADDR="${ROCKETMQ_NAMESRV_ADDR:-localhost:9876}"
+export ROCKETMQ_PRODUCER_GROUP="${ROCKETMQ_PRODUCER_GROUP:-apex-producer-group}"
 
-# JWT 密钥
-export JWT_ACCESS_SECRET="ThisIsAVeryLongAccessTokenSecretKeyForHS256MustBeAtLeast32BytesLong"
-export JWT_REFRESH_SECRET="ThisIsAVeryLongRefreshTokenSecretKeyForHS256MustBeAtLeast32BytesLong"
+# JWT 密钥（默认值仅在 ALLOW_DEV_DEFAULTS=1 时生效）
+export JWT_ACCESS_SECRET="${JWT_ACCESS_SECRET:-ThisIsAVeryLongAccessTokenSecretKeyForHS256MustBeAtLeast32BytesLong}"
+export JWT_REFRESH_SECRET="${JWT_REFRESH_SECRET:-ThisIsAVeryLongRefreshTokenSecretKeyForHS256MustBeAtLeast32BytesLong}"
+if [ "${ALLOW_DEV_DEFAULTS}" = "1" ]; then
+  echo "⚠️  ALLOW_DEV_DEFAULTS=1：使用本地开发默认凭据，严禁用于生产或共享环境" >&2
+fi
 
 # JVM 参数
 export JAVA_OPTS="-Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:MetaspaceSize=256m -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=${LOG_DIR}/heapdump.hprof -XX:+ExitOnOutOfMemoryError -Xlog:gc*:file=${LOG_DIR}/gc.log:time,uptime,level,tags:filecount=5,filesize=20m -Dfile.encoding=UTF-8 -Djava.security.egd=file:/dev/./urandom"

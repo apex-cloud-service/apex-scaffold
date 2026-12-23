@@ -338,7 +338,7 @@ curl http://localhost:8080/actuator/health
 curl http://localhost:8081/actuator/prometheus
 
 # Grafana 监控
-open http://localhost:3000  # admin/admin
+open http://localhost:3000  # admin / GRAFANA_ADMIN_PASSWORD
 ```
 
 ***

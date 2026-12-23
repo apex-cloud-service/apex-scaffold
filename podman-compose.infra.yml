@@ -307,6 +307,7 @@ services:
     container_name: apex-infra-kibana
     environment:
       TZ: Asia/Shanghai
+      ELASTICSEARCH_PASSWORD: ${ELASTICSEARCH_PASSWORD:?ELASTICSEARCH_PASSWORD 必须设置（见 .env.example）}
     volumes:
       - ./config/monitoring/kibana/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
     ports:
@@ -392,7 +393,7 @@ services:
     container_name: apex-infra-grafana
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD 必须设置（见 .env.example）}
       GF_USERS_ALLOW_SIGN_UP: "false"
       TZ: Asia/Shanghai
     volumes:

@@ -102,7 +102,7 @@ curl http://localhost:8080/actuator/health
 podman-compose -f podman-compose.yml logs -f apex-gateway
 
 # 6. 访问监控
-open http://localhost:3000  # Grafana (admin/admin)
+open http://localhost:3000  # Grafana (admin / GRAFANA_ADMIN_PASSWORD)
 open http://localhost:8083  # Prometheus
 ```
 

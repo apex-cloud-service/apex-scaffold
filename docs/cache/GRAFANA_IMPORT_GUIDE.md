@@ -262,7 +262,7 @@ services:
       # 数据持久化
       - grafana-data:/var/lib/grafana
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?}
       - GF_INSTALL_PLUGINS=
     depends_on:
       - prometheus
