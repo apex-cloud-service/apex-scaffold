@@ -510,3 +510,5 @@ memory: 07-change-memory.md#296
 memory: 07-change-memory.md#297
 | 298 | 2026-12-23 | 治理/代码注释 | **2026-12-23 全量评审整改批次 B5（低风险清理与后续拆分登记）**：`ConfigEncryptionCLI` Javadoc 明确为独立 CLI、非 Spring 运行期 Bean（`System.out` 属 CLI 交互输出）；`audit-backend-rules.sh` 第 6 项过滤含 Lombok 注解/record/enum/interface 的合法载体，仅保留真正疑似手写存取方法；任务盘登记 BE-116（后端千行大类拆分，待规划）。**未改业务逻辑与接口** | 本条提交 | `mvnd -B -pl :apex-auth spotless:check` 通过；`audit-backend-rules.sh --strict` 0 阻断；`verify-docs.sh --strict` 0 项 | 仅注释、治理脚本与任务盘/台账；大类拆分本体登记 BE-116 后续迭代 |
 memory: 07-change-memory.md#298
+| 299 | 2026-12-23 | 文档/治理 | **2026-12-23 全量评审整改收口（B1–B5 记录、任务与基线回填）**：新增 `docs/records/2026-12-23-full-review-remediation.md` 并登记记录索引；任务盘登记 BE-117（已完成，引用 B2/B1/B4/B3/B5 提交与验证）；交付文档基线回填为 `c20ad3c8`；整改方案与评审报告更新执行状态（前端 F1–F3 见 FE-040 记录）；创建 Git 标签 `v1.3.1` | 本条提交 | `verify-docs.sh --strict` 0 项；`check-doc-refs.sh --strict` 0 项；`audit-backend-rules.sh --strict` 无阻断；`git tag -n v1.3.1` 存在 | 仅文档、任务盘、台账与版本标签 |
+memory: 07-change-memory.md#299

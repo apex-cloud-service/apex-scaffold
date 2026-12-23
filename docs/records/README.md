@@ -1,5 +1,6 @@
 # 变更与改造记录（docs/records）
 
+- [2026-12-23 前后端全量评审整改记录（B1–B5）](./2026-12-23-full-review-remediation.md) — BE-117：`.block()` 红线白名单与守卫、AI 知识快照/归档断链/计划状态对齐、凭据去默认值、OpenAPI 1.3.1 快照与版本校验、低风险清理；BE-116 大类拆分待规划。
 - [2026-12-18 低代码平台运行期元数据与表单/页面设计器后端交付](./2026-12-18-lowcode-platform-delivery.md) — BE-114：system 四层低代码 Schema 元数据（17 端点）、V93/V94 与 workflow V7 配对迁移、workflow 可空 `form_code` 关联、独立 R5 首轮 REQUEST_CHANGES 整改（by-code 仅已发布、乐观锁全链、V94 授权主键）、新的独立上下文复验 APPROVE_WITH_NITS（必须修 0 项）与单测/全量门禁证据（BE-114 已关闭）。
 - [2026-12-16 Podman Compose 全栈编排实跑验证与启动缺陷修复](./2026-12-16-fullstack-compose-verification.md) — 真实 17 容器全栈（网关+6 服务+聚合/任务+Nacos+MySQL+Redis+admin-web 等，16 个带 healthcheck 容器 healthy + alloy Up）健康与端到端 HTTP 取证；修复 13 项启动/配置缺陷（含授权配置接入）（system `apex:` 缩进错位、integration 动态数据源、job 探针、compose 依赖、网关 TimeLimiter 1s、JWKS 初始重试、aggregation jwks、回填脚本 COLLATE、License 默认路径）。
 - [W2：apex-generator 模板重写（2026-12-16）](./2026-12-16-w2-generator-rewrite.md) — 正式 Router/双库迁移文件直出、前端 schema 模板、默认 dry-run，生成物过 javac + ArchUnit + vue-tsc。

@@ -5,6 +5,7 @@
 > - 后端 `apex-scaffold`：`dev` 分支，HEAD `b5927de1`，根 `pom.xml` 版本 `1.3.1`（工作区 9 项未提交改动）
 > - 前端 `apex-admin-web`：`dev` 分支，HEAD `78a995e`，`package.json` 版本 `1.3.0`（工作区 2 项未提交改动）
 > **评审方式**：只读静态评审（脚本门禁实跑 + 全仓 grep 取证 + 关键文件人工核读），未运行 Java 构建与前端单测/E2E
+> **整改状态**：2026-12-23 已按方案完成 B1–B5（后端）与 F1–F3（前端），证据见 [整改记录](../records/2026-12-23-full-review-remediation.md)；B5/F4 千行大类与巨型 SFC 拆分登记 BE-116 / FE-041 后续迭代
 > **配套整改方案**：[2026-12-23-full-repo-review-optimization-plan.md](../plans/2026-12-23-full-repo-review-optimization-plan.md)（待业主确认后再执行）
 
 ---
