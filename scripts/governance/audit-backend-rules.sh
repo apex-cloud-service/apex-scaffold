@@ -88,7 +88,9 @@ if [ -n "$R" ]; then hit "生产代码手动 Logger：$(echo "$R" | tr '\n' ' ')
 echo "  测试代码手动 Logger：$(echo "${R_TEST:-无}" | tr '\n' ' ')（测试可保留，不计入阻断）"
 
 echo "== 6. Lombok 覆盖抽查（POJO 手写 getter/setter） =="
-HAND=$(grep -rl --include="*.java" -E "public (void set|String get|Integer get|Long get)" . 2>/dev/null | grep -v "/target/" | grep -v "/test/" | head -10)
+HAND=$(grep -rl --include="*.java" -E "public (void set|String get|Integer get|Long get)" . 2>/dev/null \
+  | grep -v "/target/" | grep -v "/test/" \
+  | xargs grep -LE "@(Data|Getter|Setter|Builder|Value|ConfigurationProperties)|record |enum |interface " 2>/dev/null | head -10)
 if [ -n "$HAND" ]; then
   echo "  疑似手写存取方法（抽样前 10）："
   echo "$HAND" | sed 's/^/    /'

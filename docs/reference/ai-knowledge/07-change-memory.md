@@ -508,3 +508,5 @@ memory: 07-change-memory.md#295
 memory: 07-change-memory.md#296
 | 297 | 2026-12-23 | 文档/脚本 | **2026-12-23 全量评审整改批次 B3（OpenAPI 归档刷新与快照校验）**：运行 `scripts/dev/openapi/archive-openapi.sh` 生成并归档 `openapi-1.3.1-2d7144ac.{json,yaml}` 与 `openapi-latest.*`，更新 `docs/03-api/openapi/MANIFEST.md`（覆盖聚合/知识库/低代码端点，替代 2026-10-01 的 1.2.0 快照）；`verify-docs.sh` 新增第 10 项校验 OpenAPI 归档版本与根 POM 版本一致；清理未入库构建产物目录 `dist/`。**未改业务代码** | 本条提交 | `archive-openapi.sh` 退出 0（OpenApiExportTest BUILD SUCCESS）；`verify-docs.sh --strict` 第 10 项 OK；`check-doc-refs.sh --strict` 0 项 | 仅 `docs/03-api/openapi/`、`verify-docs.sh` 与本台账；`dist/` 为本地可再生产物 |
 memory: 07-change-memory.md#297
+| 298 | 2026-12-23 | 治理/代码注释 | **2026-12-23 全量评审整改批次 B5（低风险清理与后续拆分登记）**：`ConfigEncryptionCLI` Javadoc 明确为独立 CLI、非 Spring 运行期 Bean（`System.out` 属 CLI 交互输出）；`audit-backend-rules.sh` 第 6 项过滤含 Lombok 注解/record/enum/interface 的合法载体，仅保留真正疑似手写存取方法；任务盘登记 BE-116（后端千行大类拆分，待规划）。**未改业务逻辑与接口** | 本条提交 | `mvnd -B -pl :apex-auth spotless:check` 通过；`audit-backend-rules.sh --strict` 0 阻断；`verify-docs.sh --strict` 0 项 | 仅注释、治理脚本与任务盘/台账；大类拆分本体登记 BE-116 后续迭代 |
+memory: 07-change-memory.md#298
