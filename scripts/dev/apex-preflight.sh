@@ -161,6 +161,22 @@ if [ "$REPO" = "backend" ]; then
   if [ -f scripts/utils/render-mermaid-svg.sh ]; then pass "存在图表渲染脚本（默认 mmdc 10）"; else warn "缺少 render-mermaid-svg.sh"; fi
 fi
 
+# 8b. 部署/监控模板默认凭据守卫（非 dev 环境禁止弱默认口令）
+if [ "$REPO" = "backend" ]; then
+  WEAK_HITS="$(grep -rnE 'GF_SECURITY_ADMIN_PASSWORD:[[:space:]]*admin([[:space:]]|$)|elasticsearch\.password:[[:space:]]*"?kibana"?([[:space:]]|$)' \
+    config/monitoring podman-compose.infra.yml podman-compose.yml 2>/dev/null | head -5)"
+  if [ -n "${WEAK_HITS}" ]; then
+    fail "监控/部署模板检测到弱默认口令（Grafana/Kibana）：$(echo "${WEAK_HITS}" | tr '\n' ';')"
+  else
+    pass "监控/部署模板无 Grafana/Kibana 弱默认口令（改为强制环境变量）"
+  fi
+  if [ -f .env.example ] && grep -q '^GRAFANA_ADMIN_PASSWORD=' .env.example && grep -q '^ELASTICSEARCH_PASSWORD=' .env.example; then
+    pass ".env.example 已声明 GRAFANA_ADMIN_PASSWORD / ELASTICSEARCH_PASSWORD"
+  else
+    warn ".env.example 缺少 Grafana/Kibana 强制密码变量声明"
+  fi
+fi
+
 # 9. 工具链
 if [ "$REPO" = "backend" ]; then
   if command -v mvnd >/dev/null 2>&1; then pass "mvnd 可用：$(mvnd --version 2>/dev/null | head -1)"; else fail "mvnd 不可用（先 source scripts/build/init-build-env.sh）"; fi

@@ -52,6 +52,17 @@ jobs:
             exit 1
           fi
 
+      # OpenAPI 归档快照必须覆盖本次发布版本（缺失时先运行 scripts/dev/openapi/archive-openapi.sh 并提交）
+      - name: Verify OpenAPI snapshot matches release version
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.VERSION }}"
+          if ! grep -q "归档版本：${VERSION}-" docs/03-api/openapi/MANIFEST.md; then
+            echo "::error::docs/03-api/openapi/MANIFEST.md 未归档版本 ${VERSION} 的 OpenAPI 快照；请运行 scripts/dev/openapi/archive-openapi.sh 并提交后再发布"
+            exit 1
+          fi
+          echo "OpenAPI 归档版本匹配 ${VERSION}"
+
       - name: Verify (unit and architecture tests)
         run: |
           source scripts/build/init-build-env.sh
