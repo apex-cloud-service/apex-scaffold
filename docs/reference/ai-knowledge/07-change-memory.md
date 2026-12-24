@@ -520,3 +520,5 @@ memory: 07-change-memory.md#301
 memory: 07-change-memory.md#302
 | 303 | 2026-12-24 | 技术债 | **BE-116-2 GeneratorWizardService 拆分**：`GeneratorWizardService`（1423→990 行）保留用例编排与公开签名（构造器、`ArtifactDownload`/`TaskOutcome`/`TaskProgressListener`/`LeaseGuard`、包级常量），产物写盘/历史落库/任务目录抽到 `GeneratorArtifactStore`，渲染模型/映射/路径/摘要/目录抽到 `GeneratorRenderingSupport`，纯函数解析与预检响应抽到 `GeneratorSupport` | 本条提交 | `GeneratorWizardServiceTest` 18 例、`GeneratorTaskServiceTest` 13 例全绿；`apex-system` 全量 test 1872 例 0 失败；`spotless:check` 通过 | 仅 `apex-system` 应用服务内部协作类拆分；向导行为、异常消息、异步任务租约语义不变 |
 memory: 07-change-memory.md#303
+| 304 | 2026-12-24 | 技术债 | **BE-116-3 AuthService 拆分**：`AuthService`（1070→830 行）抽出登录暴力破解防护协作者 `LoginBruteForceGuard` 与客户端信息解析 `LoginClientInfo`；public 构造器签名、公开方法与登录/令牌/绑定/短信流程语义不变 | 本条提交 | `AuthServiceTest` 21 例全绿；`apex-system` 全量 test 1872 例 0 失败；`spotless:check` 通过 | 仅 `apex-system` 应用服务内部拆分；认证接口与错误语义不变 |
+memory: 07-change-memory.md#304
