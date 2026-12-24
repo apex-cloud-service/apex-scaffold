@@ -276,13 +276,72 @@ jobs:
           path: '**/target/failsafe-reports/'
 
   # ============================================
+  # 构建发布产物(仅 master 生产分支，供 prebuilt 镜像复用)
+  # 与 build-image 分离：先在固定 JDK/mvnd 环境完成 enterprise 档打包并上传产物，
+  # 镜像阶段只做 prebuilt 组装，避免在容器内重复编译与使用基础镜像自带 Maven。
+  # ============================================
+  package-artifacts:
+    name: Package Service Artifacts
+    runs-on: ubuntu-latest
+    needs: [code-quality, unit-test, integration-test]
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Cache Maven packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Clear cached dependency-failure markers
+        run: find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
+
+      - name: Set up SDKMAN (fixed JDK + mvnd)
+        run: |
+          curl -s "https://get.sdkman.io" | bash
+          source "$HOME/.sdkman/bin/sdkman-init.sh"
+          sdk install java "${JAVA_VERSION}"
+          sdk install mvnd "${MVND_VERSION}"
+          JAVA_HOME="$HOME/.sdkman/candidates/java/${JAVA_VERSION}"
+          export JAVA_HOME
+          echo "JAVA_HOME=${JAVA_HOME}" >> "$GITHUB_ENV"
+          echo "${JAVA_HOME}/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.sdkman/candidates/mvnd/current/bin" >> "$GITHUB_PATH"
+
+      # 测试门禁已由 code-quality / unit-test / integration-test 承担，这里只产出
+      # enterprise 档运行 jar 供 prebuilt 镜像使用。
+      - name: Package service jars
+        run: bash scripts/ci/run-mvnd.sh -T4 -B -DskipTests -P enterprise package
+
+      - name: Upload service jars
+        uses: actions/upload-artifact@v7
+        with:
+          name: service-jars
+          retention-days: 1
+          path: |
+            apex-services-bom/apex-gateway/target/apex-gateway-*.jar
+            apex-services-bom/apex-auth-service/target/apex-auth-service-*.jar
+            apex-services-bom/apex-system-service/target/apex-system-service-*.jar
+            apex-services-bom/apex-workflow-service/target/apex-workflow-service-*.jar
+            apex-services-bom/apex-office-service/target/apex-office-service-*.jar
+            apex-services-bom/apex-file-service/target/apex-file-service-*.jar
+            apex-services-bom/apex-integration-service/target/apex-integration-service-*.jar
+            apex-services-bom/apex-aggregation-service/target/apex-aggregation-service-*.jar
+
+  # ============================================
   # 构建镜像(仅 master 生产分支)
   # 微服务拓扑：为网关 + 六个业务服务 + 只读查询聚合服务共 8 个标准服务分别构建独立镜像（一个镜像只打包一个服务）
+  # 镜像复用 package-artifacts 上传的已验证产物的 prebuilt 模式，不再于容器内编译。
   # ============================================
   build-image:
     name: Build Podman Image (${{ matrix.service }})
     runs-on: ubuntu-latest
-    needs: [code-quality, unit-test, integration-test]
+    needs: [package-artifacts]
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     # secrets 不可用于 step.if，此处在 job 级 env 完成布尔判定（job env 支持 secrets 上下文）
     env:
@@ -303,6 +362,13 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+
+      # prebuilt 模式复用 package-artifacts 产出的运行 jar（按原相对路径解压到各模块 target/）
+      - name: Download service jars
+        uses: actions/download-artifact@v7
+        with:
+          name: service-jars
+          path: .
 
       - name: Set up Podman
         run: |
@@ -327,6 +393,7 @@ jobs:
           REGISTRY_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           podman build -f Containerfile \
+            --build-arg BUILD_MODE=prebuilt \
             --build-arg SERVICE_MODULE="$SERVICE_MODULE" \
             --build-arg BUILD_PROFILE=enterprise \
             -t "docker.io/apexscaffold/$SERVICE_MODULE:latest" \

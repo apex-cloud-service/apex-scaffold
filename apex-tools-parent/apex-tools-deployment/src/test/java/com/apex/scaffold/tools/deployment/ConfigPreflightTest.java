@@ -282,18 +282,19 @@ class ConfigPreflightTest {
         Path envFile = temp.resolve("sentinel.env");
         List<Map<String, String>> hosts = List.of(
                 Map.of(), Map.of(), Map.of("REDIS_PASSWORD", "SENTINEL_HOST_REDIS"), Map.of("REDIS_PASSWORD", " \t"));
+        String dbEnv = "DB_USERNAME=SENTINEL_FILE_USER\nDB_PASSWORD=SENTINEL_FILE_PASSWORD\n";
         List<String> files = List.of(
-                "",
-                "REDIS_PASSWORD=SENTINEL_FILE_REDIS\n",
-                "REDIS_PASSWORD=\n",
-                "REDIS_PASSWORD=SENTINEL_FILE_REDIS\n");
+                dbEnv,
+                dbEnv + "REDIS_PASSWORD=SENTINEL_FILE_REDIS\n",
+                dbEnv + "REDIS_PASSWORD=\n",
+                dbEnv + "REDIS_PASSWORD=SENTINEL_FILE_REDIS\n");
         int[] expected = {1, 0, 0, 1};
         for (int i = 0; i < hosts.size(); i++) {
             Files.writeString(envFile, files.get(i));
             Map<String, String> env = LocalDeploymentTest.keys();
             env.putAll(hosts.get(i));
             Result result = child(temp, env, "compose", "--env-file", envFile.toString());
-            assertEquals(expected[i], result.status(), "isolated Compose validation status");
+            assertEquals(expected[i], result.status(), "isolated Compose validation status i=" + i);
             for (String sentinel :
                     List.of("SENTINEL_FILE_REDIS", "SENTINEL_HOST_REDIS", PLACEHOLDER_REDIS_PASSWORD, "j".repeat(48))) {
                 assertFalse(result.output().contains(sentinel));

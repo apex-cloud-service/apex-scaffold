@@ -59,6 +59,8 @@ spec:
             - secretRef:
                 name: {{ $.Values.secret.name }}
           env:
+            - name: APEX_SYSTEM_BASE_URL
+              value: {{ $.Values.global.systemBaseUrl | quote }}
             {{- with $svc.env }}
             {{- toYaml . | nindent 12 }}
             {{- end }}

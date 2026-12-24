@@ -71,6 +71,32 @@ final class ContainerBuildContract {
         }
     }
 
+    /**
+     * 校验 Containerfile 中每个 FROM 基础镜像都固定到 tag + sha256 digest。
+     *
+     * @param containerfile Containerfile 内容
+     */
+    static void assertPinnedBaseImages(String containerfile) {
+        Pattern from = Pattern.compile("^FROM\\s+(\\S+)(?:\\s+AS\\s+\\S+)?$", Pattern.CASE_INSENSITIVE);
+        Pattern pinned = Pattern.compile("^[^@\\s]+@sha256:[0-9a-f]{64}$");
+        int count = 0;
+        for (String line : instructions(containerfile)) {
+            if (!line.toUpperCase().startsWith("FROM ")) {
+                continue;
+            }
+            Matcher matcher = from.matcher(line);
+            assertTrue(matcher.matches(), "Containerfile FROM 行格式无法识别: " + line);
+            String image = matcher.group(1);
+            assertTrue(pinned.matcher(image).matches(), "Containerfile 基础镜像未固定 tag + sha256 digest: " + image);
+            String name = image.substring(0, image.indexOf('@'));
+            assertTrue(
+                    name.lastIndexOf(':') > name.lastIndexOf('/'),
+                    "Containerfile 基础镜像缺少显式 tag（仅 digest 不足以定位仓库标签基线）: " + image);
+            count++;
+        }
+        assertTrue(count > 0, "Containerfile 未找到 FROM 基础镜像");
+    }
+
     private static List<String> instructions(String text) {
         return text.replace("\\\r\n", " ")
                 .replace("\\\n", " ")

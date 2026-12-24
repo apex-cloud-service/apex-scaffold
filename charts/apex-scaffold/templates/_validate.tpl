@@ -15,4 +15,11 @@
 {{- if eq $registry "" -}}
 {{- fail "image.registry 不能为空" -}}
 {{- end -}}
+{{- if .Values.networkPolicy.enabled -}}
+{{- $infraNamespace := .Values.networkPolicy.infraNamespace | default "" -}}
+{{- $infraCidrs := .Values.networkPolicy.infraCidrs | default list -}}
+{{- if and (eq $infraNamespace "") (eq (len $infraCidrs) 0) -}}
+{{- fail "networkPolicy 启用时必须配置 infraNamespace 或 infraCidrs（禁止仅按端口放行任意地址）" -}}
+{{- end -}}
+{{- end -}}
 {{- end -}}

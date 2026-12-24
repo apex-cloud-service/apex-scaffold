@@ -190,7 +190,8 @@ spring:
 
             # ---- 系统域兜底（Phase 6 收敛为 apex-system-service） ----
             # 💡 /api/v2/** 逐前缀显式列出：operations / platform / tenant-packages /
-            #    capabilities / capability-usage / overview（不放开整个 v2 通配）。
+            #    capabilities / capability-usage（不放开整个 v2 通配）；/api/v2/overview
+            #    已由 system 迁入 apex-aggregation-service。
             # 通知 SSE 长连接：长驻响应不得挂 HTTP 熔断（与 office-message-websocket 同理）。
             - id: notification-stream
               uri: ${ROUTE_SYSTEM_URI:http://127.0.0.1:8082}
@@ -199,10 +200,20 @@ spring:
               metadata:
                 # SSE 长连接绕过全局 30s 响应超时；上限与站内信 WS 寿命对齐（1h，到期由服务端关闭）
                 response-timeout: 3600000
+            # ---- 只读查询聚合（统一待办 + 跨域概览，无本地存储） ----
+            - id: aggregation-domain
+              uri: ${ROUTE_AGGREGATION_URI:lb://apex-aggregation-service}
+              predicates:
+                - Path=/api/v2/todo,/api/v2/overview
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: aggregationService
+                    fallbackUri: forward:/__gateway/fallback
             - id: system-domain
               uri: ${ROUTE_SYSTEM_URI:http://127.0.0.1:8082}
               predicates:
-                - Path=/api/v1/**,/api/v2/operations/**,/api/v2/platform/**,/api/v2/tenant-packages/**,/api/v2/capabilities/**,/api/v2/capability-usage/**,/api/v2/overview/**,/admin-api/v1/**,/health,/actuator/**
+                - Path=/api/v1/**,/api/v2/operations/**,/api/v2/platform/**,/api/v2/tenant-packages/**,/api/v2/capabilities/**,/api/v2/capability-usage/**,/admin-api/v1/**,/health,/actuator/**
               filters:
                 - name: CircuitBreaker
                   args:

@@ -61,19 +61,19 @@ x-app-common-environment: &app-common-environment
   # ---------- 数据库主机（各服务在自身块内提供 DB_NAME / SPRING_DATASOURCE_URL） ----------
   DB_HOST: mysql
   DB_PORT: "3306"
-  DB_USERNAME: ${DB_USERNAME:-root}
-  DB_PASSWORD: ${DB_PASSWORD:-apex-root}
+  DB_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+  DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
   # ---------- Redis（网关限流 / 各服务缓存与分布式锁共用） ----------
   REDIS_HOST: redis
   REDIS_PORT: "6379"
   # prod 配置强制要求（spring.data.redis.password=${REDIS_PASSWORD}），
   # 与下方 redis 服务的 --requirepass 保持一致；生产务必修改
-  REDIS_PASSWORD: ${REDIS_PASSWORD:-apex-redis-password}
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
   # Spring 标准属性键：auth/workflow/file/office/integration/job/masking 未在自身
   # application.yml 声明 spring.data.redis，Redisson 会回退 localhost:6379 导致启动失败
   SPRING_DATA_REDIS_HOST: ${REDIS_HOST:-redis}
   SPRING_DATA_REDIS_PORT: ${SPRING_DATA_REDIS_PORT:-6379}
-  SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-apex-redis-password}
+  SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
   # ---------- Nacos（服务发现 + 配置中心；微服务拓扑默认启用） ----------
   NACOS_CONFIG_ENABLED: ${NACOS_CONFIG_ENABLED:-true}
   NACOS_DISCOVERY_ENABLED: ${NACOS_DISCOVERY_ENABLED:-true}
@@ -179,16 +179,19 @@ services:
         BUILD_PROFILE: ${BUILD_PROFILE:-enterprise}
         SERVICE_MODULE: apex-gateway
         SERVICE_PORT: "8080"
-        MANAGEMENT_PORT: "8080"
-        HEALTHCHECK_PORT: "8080"
+        MANAGEMENT_PORT: "18080"
+        HEALTHCHECK_PORT: "18080"
     image: apex-gateway:${TAG:-latest}
     volumes:
       - ./logs/apex-gateway:/app/logs
     ports:
       - "${APP_PORT:-8080}:8080"
+      # 管理端口仅绑定本机回环，供 Prometheus 抓取；不随业务入口对外发布
+      - "127.0.0.1:${GATEWAY_MANAGEMENT_PORT:-18080}:18080"
     environment:
       <<: *app-common-environment
       GATEWAY_PORT: "8080"
+      MANAGEMENT_SERVER_PORT: "18080"
       # BE-088：网关自有 apex_gateway 库（访问日志单表），Flyway 启动期建表。
       # 必须显式指向 mysql 服务；默认值 127.0.0.1 在容器内指向网关自身，会导致启动失败。
       GATEWAY_JDBC_URL: ${GATEWAY_JDBC_URL:-jdbc:mysql://mysql:3306/apex_gateway?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
@@ -198,8 +201,8 @@ services:
       # 用户名与密码都必须跟随共享锚点的 DB_USERNAME / DB_PASSWORD：
       # 若只联动密码而不联动用户名，运维改用专用账号（DB_USERNAME=apex_app）时会得到
       # root + 专用密码的错配，Flyway 认证失败导致网关起不来（R5 两轮连续发现）。
-      GATEWAY_DB_USERNAME: ${GATEWAY_DB_USERNAME:-${DB_USERNAME:-root}}
-      GATEWAY_DB_PASSWORD: ${GATEWAY_DB_PASSWORD:-${DB_PASSWORD:-apex-root}}
+      GATEWAY_DB_USERNAME: ${GATEWAY_DB_USERNAME:-${DB_USERNAME:?DB_USERNAME is required}}
+      GATEWAY_DB_PASSWORD: ${GATEWAY_DB_PASSWORD:-${DB_PASSWORD:?DB_PASSWORD is required}}
       JWKS_REMOTE_URL: ${JWKS_REMOTE_URL:-http://apex-auth-service:8081/.well-known/jwks.json}
       JWKS_REFRESH_INTERVAL_SECONDS: ${JWKS_REFRESH_INTERVAL_SECONDS:-300}
       # prod profile 下 cors.allow-all-origins=false，必须给出明确来源，否则网关启动即失败
@@ -221,7 +224,7 @@ services:
       mysql:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/actuator/health/readiness"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:18080/actuator/health/readiness"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -257,8 +260,8 @@ services:
       AUTH_CENTER_OAUTH2_KEY_ID: ${AUTH_CENTER_OAUTH2_KEY_ID:-oauth2-signing}
       AUTH_CENTER_AUTHORIZATION_READER_USER_ID: ${AUTH_CENTER_AUTHORIZATION_READER_USER_ID:-}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/apex_auth?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-root}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-apex-root}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
     depends_on:
       security-key-check:
         condition: service_completed_successfully
@@ -313,14 +316,14 @@ services:
       # prod 配置使用动态数据源节点，不继承下方 spring.datasource 顶层属性。
       # 单库 Compose 默认同指系统库；生产可分别配置主、从库地址和凭据。
       DB_MASTER_URL: ${DB_MASTER_URL:-jdbc:mysql://mysql:3306/apex_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
-      DB_MASTER_USERNAME: ${DB_MASTER_USERNAME:-${DB_USERNAME:-root}}
-      DB_MASTER_PASSWORD: ${DB_MASTER_PASSWORD:-${DB_PASSWORD:-apex-root}}
+      DB_MASTER_USERNAME: ${DB_MASTER_USERNAME:-${DB_USERNAME:?DB_USERNAME is required}}
+      DB_MASTER_PASSWORD: ${DB_MASTER_PASSWORD:-${DB_PASSWORD:?DB_PASSWORD is required}}
       DB_SLAVE_URL: ${DB_SLAVE_URL:-jdbc:mysql://mysql:3306/apex_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
-      DB_SLAVE_USERNAME: ${DB_SLAVE_USERNAME:-${DB_USERNAME:-root}}
-      DB_SLAVE_PASSWORD: ${DB_SLAVE_PASSWORD:-${DB_PASSWORD:-apex-root}}
+      DB_SLAVE_USERNAME: ${DB_SLAVE_USERNAME:-${DB_USERNAME:?DB_USERNAME is required}}
+      DB_SLAVE_PASSWORD: ${DB_SLAVE_PASSWORD:-${DB_PASSWORD:?DB_PASSWORD is required}}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/apex_system?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-root}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-apex-root}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
     depends_on:
       security-key-check:
         condition: service_completed_successfully
@@ -371,8 +374,8 @@ services:
       WORKFLOW_AUTHORIZATION_BASE_URL: ${WORKFLOW_AUTHORIZATION_BASE_URL:-}
       WORKFLOW_AUTHORIZATION_TIMEOUT: ${WORKFLOW_AUTHORIZATION_TIMEOUT:-3s}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/apex_workflow?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-root}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-apex-root}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
     depends_on:
       security-key-check:
         condition: service_completed_successfully
@@ -419,8 +422,8 @@ services:
       OFFICE_AUTHORIZATION_BASE_URL: ${OFFICE_AUTHORIZATION_BASE_URL:-}
       OFFICE_AUTHORIZATION_TIMEOUT: ${OFFICE_AUTHORIZATION_TIMEOUT:-3s}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/apex_office?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-root}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-apex-root}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
     depends_on:
       security-key-check:
         condition: service_completed_successfully
@@ -493,8 +496,8 @@ services:
       STORAGE_QINIU_BUCKET: ${STORAGE_QINIU_BUCKET:-}
       STORAGE_QINIU_DOWNLOAD_DOMAIN: ${STORAGE_QINIU_DOWNLOAD_DOMAIN:-}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/apex_file?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-root}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-apex-root}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
     depends_on:
       security-key-check:
         condition: service_completed_successfully
@@ -542,8 +545,8 @@ services:
       JWKS_REMOTE_URL: ${JWKS_REMOTE_URL:-http://apex-auth-service:8081/.well-known/jwks.json}
       JWKS_REFRESH_INTERVAL_SECONDS: ${JWKS_REFRESH_INTERVAL_SECONDS:-300}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/apex_integration?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-root}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-apex-root}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
       APEX_CREDENTIAL_ENCRYPTION_KEY: ${APEX_CREDENTIAL_ENCRYPTION_KEY:-}
       APEX_IOT_MQTT_ENABLED: ${APEX_IOT_MQTT_ENABLED:-false}
       # 注解式 @RequirePermission 授权快照读取；默认 false/空 = fail-closed（403），reader-tokens 经 SPRING_APPLICATION_JSON 注入
@@ -602,6 +605,11 @@ services:
       APEX_TODO_MESSAGE_LIMIT: ${APEX_TODO_MESSAGE_LIMIT:-10}
       APEX_TODO_TIMEOUT_MILLIS: ${APEX_TODO_TIMEOUT_MILLIS:-3000}
       APEX_TODO_DEFAULT_BULKHEAD: ${APEX_TODO_DEFAULT_BULKHEAD:-8}
+      APEX_OVERVIEW_SOURCES_FILE: ${APEX_OVERVIEW_SOURCES_FILE:-http://apex-file-service:8085}
+      APEX_OVERVIEW_SOURCES_WORKFLOW: ${APEX_OVERVIEW_SOURCES_WORKFLOW:-http://apex-workflow-service:8093}
+      APEX_OVERVIEW_SOURCES_OFFICE: ${APEX_OVERVIEW_SOURCES_OFFICE:-http://apex-office-service:8084}
+      APEX_OVERVIEW_SOURCES_INTEGRATION: ${APEX_OVERVIEW_SOURCES_INTEGRATION:-http://apex-integration-service:8094}
+      APEX_OVERVIEW_PERMISSION_BASE_URL: ${APEX_OVERVIEW_PERMISSION_BASE_URL:-http://apex-system-service:8082}
     depends_on:
       security-key-check:
         condition: service_completed_successfully
@@ -766,7 +774,7 @@ services:
       STORE_MODE: db
       SEATA_DB_URL: ${SEATA_DB_URL:-jdbc:mysql://mysql:3306/seata?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
       SEATA_DB_USERNAME: ${SEATA_DB_USERNAME:-root}
-      SEATA_DB_PASSWORD: ${SEATA_DB_PASSWORD:-${MYSQL_ROOT_PASSWORD:-apex-root}}
+      SEATA_DB_PASSWORD: ${SEATA_DB_PASSWORD:-${MYSQL_ROOT_PASSWORD:-${DB_PASSWORD:?DB_PASSWORD is required}}}
     volumes:
       - type: bind
         source: ${SEATA_SERVER_CONFIG_FILE:-./config/seata/server.yml}
@@ -803,7 +811,7 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      MYSQL_PWD: ${MYSQL_ROOT_PASSWORD:-apex-root}
+      MYSQL_PWD: ${MYSQL_ROOT_PASSWORD:-${DB_PASSWORD:?DB_PASSWORD is required}}
     volumes:
       - ./config/seata/mysql-schema.sql:/schema.sql:ro
     entrypoint:
@@ -847,7 +855,7 @@ services:
   mysql:
     image: docker.io/library/mysql:9.0
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-apex-root}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-${DB_PASSWORD:?DB_PASSWORD is required}}
       # 引导库（旧单体 apex_data 已随单体退役收敛为 apex_system，见 §Phase 6）；
       # 各微服务另经 createDatabaseIfNotExist 自建独立库（apex_auth/apex_system/apex_workflow/...）
       MYSQL_DATABASE: ${MYSQL_DATABASE:-apex_system}
@@ -861,7 +869,7 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-apex-root}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-${DB_PASSWORD:?DB_PASSWORD is required}}"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -874,7 +882,7 @@ services:
   redis:
     image: docker.io/library/redis:7-alpine
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-apex-redis-password}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
     command: ["sh", "-c", "redis-server --appendonly yes --requirepass \"$${REDIS_PASSWORD}\""]
     ports:
       - "${REDIS_PORT:-6379}:6379"

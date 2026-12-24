@@ -15,6 +15,9 @@
 
 nameOverride: ""
 namespace: apex-scaffold
+# 全局服务基址（无 Nacos 直连部署）；所有服务共享，避免默认 127.0.0.1
+global:
+  systemBaseUrl: http://apex-system-service:8082
 # 是否由 chart 创建 Namespace（已存在时由 helm install --create-namespace 或运维预建，
 # 此处设 false 可避免与既有 Namespace 冲突）；默认 true 以便单命令部署。
 namespaceCreate: true
@@ -62,8 +65,18 @@ services:
     enabled: true
     port: 8098
     replicas: 2
-    # 额外环境变量（与 Deployment 内的显式 list 合并）
-    env: {}
+    # 跨域概览（/api/v2/overview 与 /internal/v1/overview，由 system 迁入）+ 平台权限校验基址
+    env:
+      - name: APEX_OVERVIEW_SOURCES_FILE
+        value: http://apex-file-service:8085
+      - name: APEX_OVERVIEW_SOURCES_WORKFLOW
+        value: http://apex-workflow-service:8093
+      - name: APEX_OVERVIEW_SOURCES_OFFICE
+        value: http://apex-office-service:8084
+      - name: APEX_OVERVIEW_SOURCES_INTEGRATION
+        value: http://apex-integration-service:8094
+      - name: APEX_OVERVIEW_PERMISSION_BASE_URL
+        value: http://apex-system-service:8082
     resources:
       requests:
         memory: "256Mi"
@@ -103,9 +116,36 @@ services:
   apex-gateway:
     enabled: true
     port: 8080
+    managementPort: 18080
     replicas: 2
-    # 额外环境变量（与 Deployment 内的显式 list 合并）
-    env: {}
+    # 关闭 Nacos 时的直连路由；必须覆盖全部 lb:// 路由，避免回落 localhost
+    env:
+      - name: MANAGEMENT_SERVER_PORT
+        value: "18080"
+      - name: ROUTE_SYSTEM_URI
+        value: http://apex-system-service:8082
+      - name: ROUTE_AUTH_URI
+        value: http://apex-auth-service:8081
+      - name: ROUTE_WORKFLOW_URI
+        value: http://apex-workflow-service:8093
+      - name: ROUTE_OFFICE_URI
+        value: http://apex-office-service:8084
+      - name: ROUTE_OFFICE_WS_URI
+        value: http://apex-office-service:8084
+      - name: ROUTE_OFFICE_MESSAGE_URI
+        value: http://apex-office-service:8084
+      - name: ROUTE_FILE_URI
+        value: http://apex-file-service:8085
+      - name: ROUTE_KNOWLEDGE_URI
+        value: http://apex-knowledge-service:8100
+      - name: ROUTE_JOB_URI
+        value: http://apex-job-service:8095
+      - name: ROUTE_MASKING_URI
+        value: http://apex-masking-service:8096
+      - name: ROUTE_INTEGRATION_URI
+        value: http://apex-integration-service:8094
+      - name: ROUTE_AGGREGATION_URI
+        value: http://apex-aggregation-service:8098
     resources:
       requests:
         memory: "512Mi"
@@ -190,8 +230,17 @@ services:
     port: 8082
     managementPort: 8083
     replicas: 2
-    # 额外环境变量（与 Deployment 内的显式 list 合并）
-    env: {}
+    # 能力计量复用 apex.overview.sources 四源地址（概览聚合已迁入 aggregation-service）；
+    # 避免默认 127.0.0.1 在 Pod 内指向自身
+    env:
+      - name: APEX_OVERVIEW_SOURCES_FILE
+        value: http://apex-file-service:8085
+      - name: APEX_OVERVIEW_SOURCES_WORKFLOW
+        value: http://apex-workflow-service:8093
+      - name: APEX_OVERVIEW_SOURCES_OFFICE
+        value: http://apex-office-service:8084
+      - name: APEX_OVERVIEW_SOURCES_INTEGRATION
+        value: http://apex-integration-service:8094
     resources:
       requests:
         memory: "768Mi"
@@ -257,6 +306,23 @@ podDisruptionBudget:
 # NetworkPolicy（S4 基线）
 networkPolicy:
   enabled: true
+  # DNS 所在命名空间（仅放行该命名空间 53 端口，不再对任意地址开放 53）
+  dnsNamespace: kube-system
+  # 基础设施（MySQL/Redis/Nacos/RocketMQ/Meilisearch/MQTT）所在命名空间；
+  # 集群外部基础设施改为在 infraCidrs 填网段（二者至少配置一个，否则渲染失败）。
+  infraNamespace: apex-infra
+  # 基础设施网段（集群外部署时使用，例如 ["10.0.20.0/24"]）；与 infraNamespace 同时配置则两条规则都放行
+  infraCidrs: []
+  # 允许访问基础设施的端口清单（与 compose 基础设施端口一致）
+  infraPorts:
+    - 3306
+    - 6379
+    - 8848
+    - 9848
+    - 9876
+    - 10911
+    - 7700
+    - 1883
 
 # metrics-server（HPA 硬前置，2026-11-30 补）
 #   K8s 本身不实现 metrics.k8s.io；缺 metrics-server 时 autoscaling/v2 的

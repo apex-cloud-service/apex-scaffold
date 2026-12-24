@@ -25,7 +25,11 @@
 #                   用法：podman build --build-arg BUILD_MODE=prebuilt ...
 ARG BUILD_MODE=source
 
-FROM docker.io/library/maven:3.9-eclipse-temurin-21 AS builder
+# 基础镜像固定 tag + digest，避免上游标签漂移破坏可复现性（P2-8）。
+# JDK 必须为项目固定的 21.0.13+9（与 .sdkmanrc 的 21.0.13.0+9-tem 对应），
+# 不再使用 maven:3.9-eclipse-temurin-21 浮动标签自带 Maven（构建工具改为固定版本 mvnd，
+# 见下方 MVND_VERSION/MVND_SHA512；镜像 tag 精确到 21.0.13_9-jdk-jammy）。
+FROM public.ecr.aws/docker/library/eclipse-temurin:21.0.13_9-jdk-jammy@sha256:a8b6e4da662e2ff710459e76be515a14746045c7a7493531d0901ca10a231501 AS builder
 
 # 构建档位：basic / standard / enterprise
 ARG BUILD_PROFILE=enterprise
@@ -40,17 +44,29 @@ ARG BUILD_MODE=source
 # 项目版本（prebuilt 模式用于校验目标 JAR 是否存在）
 ARG BUILD_VERSION=1.3.1
 
-WORKDIR /app
-
-# 构建工具：基础镜像已自带 Temurin 21 + Maven 3.9.x，直接使用，不再经 SDKMAN 二次下载。
-# 原实现 `curl get.sdkman.io | bash && sdk install java ...` 依赖 api.sdkman.io 返回版本清单，
-# 在受限网络/CI 代理下该接口返回 400（实测），会导致镜像构建在第一步即失败。
-# 这里只安装构建所需的附加工具，并打印实际版本便于核对。
+# 构建工具链固定（P2-8）：JDK 由基础镜像 tag+digest 固定为 21.0.13_9，
+# 构建工具固定为 mvnd 2.0.0-rc-3（与 .sdkmanrc / AGENTS.md 第 0.5 节第 9 条一致），
+# 归档下载后按 sha512 校验，校验失败或版本不符直接中止构建。
+# 不走 SDKMAN（api.sdkman.io 在受限网络/CI 代理下返回 400，实测导致构建首步失败）。
+ARG MVND_VERSION=2.0.0-rc-3
+ARG MVND_SHA512=0ce79f554c45c8a978b48dc11d0df781395448b57294fceda97cc74d376127c3a63a1c355e8c49f0979aa8304625240def526f865ca574cf58f5e5f1052f58ae
+ENV JAVA_HOME=/opt/java/openjdk
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends curl zip unzip zsh \
+  && apt-get install -y --no-install-recommends curl ca-certificates zip unzip zsh \
   && rm -rf /var/lib/apt/lists/* \
+  && curl -fsSL "https://github.com/mvndaemon/mvnd/releases/download/${MVND_VERSION}/maven-mvnd-${MVND_VERSION}-linux-amd64.tar.gz" \
+       -o /tmp/mvnd.tar.gz \
+  && printf '%s  /tmp/mvnd.tar.gz\n' "${MVND_SHA512}" | sha512sum -c - \
+  && tar -xzf /tmp/mvnd.tar.gz -C /opt \
+  && rm -f /tmp/mvnd.tar.gz \
+  && ln -s "/opt/maven-mvnd-${MVND_VERSION}-linux-amd64" /opt/mvnd \
   && java -version 2>&1 | head -1 \
-  && mvn -v | head -1
+  && java -version 2>&1 | grep -F '21.0.13' >/dev/null \
+  && /opt/mvnd/bin/mvnd --version | head -1 \
+  && /opt/mvnd/bin/mvnd --version | grep -F "${MVND_VERSION}" >/dev/null
+ENV PATH="/opt/mvnd/bin:${PATH}"
+
+WORKDIR /app
 
 # Maven 镜像加速。必须写到 $HOME/.m2/settings.xml：
 # maven:3.9-eclipse-temurin-21 基础镜像里 MAVEN_CONFIG 为空，写在
@@ -125,8 +141,8 @@ COPY .sdkmanrc .
 COPY scripts/build/init-build-env.sh scripts/build/init-build-env.sh
 
 # 预下载依赖（仅 source 模式；prebuilt 模式直接使用宿主产物，不联网、不编译）。
-# 容器内使用基础镜像自带的 mvn（3.9.x），不依赖 mvnd/SDKMAN：
-# 项目脚本 init-build-env.sh 会强制校验 mvnd 与固定 JDK，仅适用于开发机/CI 宿主机。
+# 容器内使用固定版本的 mvnd（2.0.0-rc-3，见上方安装与校验）与固定 JDK 21.0.13+9，
+# 不使用 init-build-env.sh（该脚本面向开发机/CI 宿主机，依赖 SDKMAN 环境）。
 # 带一次重试：公共镜像偶发 5xx/超时会让首次解析 parent POM 失败（实测 2026-12-05
 # 连续多次 master 构建中各有一个服务失败在 "Non-resolvable parent POM …
 # spring-boot-starter-parent"，失败与具体服务无关）。
@@ -135,10 +151,10 @@ COPY scripts/build/init-build-env.sh scripts/build/init-build-env.sh
 # （曾误用 rm -rf ~/.m2/repository/.cache，该目录与失败标记无关，重试实际无效）。
 # 同时加 -U 强制更新，双保险。
 RUN if [ "${BUILD_MODE}" = "source" ]; then \
-      mvn -B -q dependency:go-offline \
+      mvnd -B -q dependency:go-offline \
       || ( echo "首次依赖预下载失败，清除 *.lastUpdated 后强制更新重试一次"; \
            find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null; \
-           mvn -B -q -U dependency:go-offline ); \
+           mvnd -B -q -U dependency:go-offline ); \
     else echo "prebuilt 模式：跳过依赖预下载"; fi
 
 # 下载 SkyWalking Java Agent（供运行时 -javaagent 接入，替代原 Zipkin/Brave）。
@@ -162,11 +178,11 @@ RUN if [ "${BUNDLE_SKYWALKING_AGENT}" = "true" ]; then \
     fi
 
 # 拷贝全部源码并构建（跳过测试；单元/集成测试由 CI 阶段执行）。
-# 使用基础镜像自带 mvn；BUILD_PROFILE 通过 -P 传入，与根 POM 的 basic/standard/enterprise 对应。
+# 使用固定版本 mvnd；BUILD_PROFILE 通过 -P 传入，与根 POM 的 basic/standard/enterprise 对应。
 # prebuilt 模式不重新编译：目标 JAR 已由 CI/宿主机构建，COPY 后直接进入运行阶段。
 COPY . .
 RUN if [ "${BUILD_MODE}" = "source" ]; then \
-      mvn -B -DskipTests -P "${BUILD_PROFILE}" clean package; \
+      mvnd -B -DskipTests -P "${BUILD_PROFILE}" clean package; \
     else \
       test -f "${MODULE_PATH}/target/${SERVICE_MODULE}-${BUILD_VERSION}.jar" \
         || { echo "prebuilt 模式缺少 ${MODULE_PATH}/target/${SERVICE_MODULE}-${BUILD_VERSION}.jar，请先在宿主机执行 mvnd package" >&2; exit 1; }; \
@@ -175,7 +191,7 @@ RUN if [ "${BUILD_MODE}" = "source" ]; then \
 # ============================================================
 # 2. Runtime Stage（仅含 JRE + 选中微服务的可执行 jar）
 # ============================================================
-FROM docker.io/library/eclipse-temurin:21-jre-alpine
+FROM docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
 
 # 时区数据（alpine 精简镜像默认不含）
 RUN apk add --no-cache tzdata
@@ -236,7 +252,7 @@ RUN set -eu; \
 # 端口清单：网关 8080、auth 8081、system 8082/8083、office 8084、file 8085、
 # workflow 8093、integration 8094/8097、job 8095、masking 8096、
 # aggregation 8098、knowledge 8100。
-EXPOSE 8080 8081 8082 8083 8084 8085 8093 8094 8095 8096 8097 8098 8100
+EXPOSE 8080 18080 8081 8082 8083 8084 8085 8093 8094 8095 8096 8097 8098 8100
 
 # 创建非 root 用户
 # ------------------------------------------------------------------

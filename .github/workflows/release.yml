@@ -63,10 +63,10 @@ jobs:
           fi
           echo "OpenAPI 归档版本匹配 ${VERSION}"
 
-      - name: Verify (unit and architecture tests)
+      - name: Verify (full gate: unit, IT, coverage, PMD, spotless, arch)
         run: |
           source scripts/build/init-build-env.sh
-          bash scripts/ci/run-mvnd.sh -T4 -B test
+          bash scripts/ci/run-mvnd.sh -T4 -B clean verify
 
       - name: Build and package three tiers
         run: |

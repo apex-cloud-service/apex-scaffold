@@ -96,20 +96,43 @@ spec:
   policyTypes:
     - Egress
   egress:
-    - ports:
+    # DNS：仅放行 kube-system 中 kube-dns 的 53 端口
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.dnsNamespace }}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
         - protocol: UDP
           port: 53
         - protocol: TCP
           port: 53
+    # 同 namespace 内服务互调
     - to:
         - podSelector: {}
-    - ports:
+{{- if .Values.networkPolicy.infraNamespace }}
+    # 集群内基础设施命名空间（按 namespace 标签限定目标，不再按端口放行任意 IP）
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.infraNamespace }}
+      ports:
+{{- range .Values.networkPolicy.infraPorts }}
         - protocol: TCP
-          port: 3306
+          port: {{ . }}
+{{- end }}
+{{- end }}
+{{- range .Values.networkPolicy.infraCidrs }}
+    # 集群外基础设施网段
+    - to:
+        - ipBlock:
+            cidr: {{ . }}
+      ports:
+{{- range $.Values.networkPolicy.infraPorts }}
         - protocol: TCP
-          port: 6379
-        - protocol: TCP
-          port: 8848
-        - protocol: TCP
-          port: 9876
+          port: {{ . }}
+{{- end }}
+{{- end }}
 {{- end }}

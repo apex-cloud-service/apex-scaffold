@@ -49,6 +49,27 @@ class ContainerBuildContractTest {
     }
 
     @Test
+    void containerfileBaseImagesArePinnedByDigest() throws Exception {
+        Path projectRoot = projectRoot();
+        ContainerBuildContract.assertPinnedBaseImages(Files.readString(projectRoot.resolve("Containerfile")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"unpinned", "short-digest", "tagless-digest"})
+    void unpinnedBaseImagesFail(String scenario) throws Exception {
+        String digest = "sha256:" + "a".repeat(64);
+        String content = switch (scenario) {
+            case "unpinned" -> "FROM docker.io/library/maven:3.9-eclipse-temurin-21 AS builder\n";
+            case "short-digest" -> "FROM docker.io/library/maven:3.9-eclipse-temurin-21@sha256:abc AS builder\n";
+            case "tagless-digest" -> "FROM docker.io/library/maven@" + digest + " AS builder\n";
+            default -> throw new IllegalArgumentException(scenario);
+        };
+        AssertionError error =
+                assertThrows(AssertionError.class, () -> ContainerBuildContract.assertPinnedBaseImages(content));
+        assertTrue(error.getMessage().contains("基础镜像"));
+    }
+
+    @Test
     void standardServiceDirectoryAndJarAllowlistIsOrderedAfterTargetExclusion() throws Exception {
         Path file = ignore("**/target\n**/classes\n!gateway/target/\n!gateway/target/gateway-*.jar\n"
                 + "!aggregate/target/\n!aggregate/target/aggregate-*.jar\n");
@@ -72,6 +93,15 @@ class ContainerBuildContractTest {
                 AssertionError.class,
                 () -> ContainerBuildContract.assertPrebuiltAllowlist(Set.of("aggregate"), Files.readString(file)));
         assertTrue(error.getMessage().contains("aggregate"));
+    }
+
+    private static Path projectRoot() {
+        Path current = Path.of("").toAbsolutePath();
+        while (current != null && !Files.exists(current.resolve("AGENTS.md"))) {
+            current = current.getParent();
+        }
+        assertTrue(current != null, "未找到仓库根（AGENTS.md）");
+        return current;
     }
 
     private MavenModuleInventory.Inventory inventory() throws Exception {

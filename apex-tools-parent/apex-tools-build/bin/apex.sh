@@ -1055,6 +1055,24 @@ k8s_precheck() {
   fi
   log_success "集群可达"
   require_file "${K8S_DIR}/deployment.yaml" "K8s 部署清单"
+  # 生产参数完整性 fail-closed：缺数据库凭据、系统基址或直连路由时不得部署
+  local key missing=0
+  for key in DB_USERNAME DB_PASSWORD DB_MASTER_URL DB_SLAVE_URL APEX_SYSTEM_BASE_URL \
+    ROUTE_SYSTEM_URI ROUTE_AUTH_URI ROUTE_WORKFLOW_URI ROUTE_OFFICE_URI ROUTE_OFFICE_WS_URI \
+    ROUTE_OFFICE_MESSAGE_URI ROUTE_FILE_URI ROUTE_KNOWLEDGE_URI ROUTE_JOB_URI \
+    ROUTE_MASKING_URI ROUTE_INTEGRATION_URI ROUTE_AGGREGATION_URI \
+    APEX_OVERVIEW_SOURCES_FILE APEX_OVERVIEW_SOURCES_WORKFLOW \
+    APEX_OVERVIEW_SOURCES_OFFICE APEX_OVERVIEW_SOURCES_INTEGRATION \
+    APEX_OVERVIEW_PERMISSION_BASE_URL; do
+    if ! grep -qE "^[[:space:]]*(- name: )?${key}(:|$)" "${K8S_DIR}/deployment.yaml"; then
+      log_error "deployment.yaml 缺少必需环境变量: ${key}"
+      missing=1
+    fi
+  done
+  if [[ ${missing} -eq 1 ]]; then
+    exit 1
+  fi
+  log_success "K8s 必需环境变量完整"
   # Secret 占位值 fail-closed：防止把模板密钥打进集群
   if grep -qE "changeme|change-this-to-a-secure" "${K8S_DIR}/deployment.yaml"; then
     if [[ "${allow_placeholder}" != "1" ]]; then

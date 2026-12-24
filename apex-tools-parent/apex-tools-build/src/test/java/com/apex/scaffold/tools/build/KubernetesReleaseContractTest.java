@@ -28,6 +28,63 @@ class KubernetesReleaseContractTest {
     }
 
     @Test
+    void deploymentManifestProvidesRequiredDatabaseAndInternalRoutingEnv() throws Exception {
+        String deployment = Files.readString(root.resolve("k8s/deployment.yaml"));
+        String helmValues = Files.readString(root.resolve("charts/apex-scaffold/values.yaml"));
+
+        for (String key : new String[] {
+            "DB_USERNAME",
+            "DB_PASSWORD",
+            "DB_MASTER_URL",
+            "DB_SLAVE_URL",
+            "APEX_SYSTEM_BASE_URL",
+            "ROUTE_SYSTEM_URI",
+            "ROUTE_AUTH_URI",
+            "ROUTE_WORKFLOW_URI",
+            "ROUTE_OFFICE_URI",
+            "ROUTE_OFFICE_WS_URI",
+            "ROUTE_OFFICE_MESSAGE_URI",
+            "ROUTE_FILE_URI",
+            "ROUTE_KNOWLEDGE_URI",
+            "ROUTE_JOB_URI",
+            "ROUTE_MASKING_URI",
+            "ROUTE_INTEGRATION_URI",
+            "ROUTE_AGGREGATION_URI",
+            "APEX_OVERVIEW_SOURCES_FILE",
+            "APEX_OVERVIEW_SOURCES_WORKFLOW",
+            "APEX_OVERVIEW_SOURCES_OFFICE",
+            "APEX_OVERVIEW_SOURCES_INTEGRATION",
+            "APEX_OVERVIEW_PERMISSION_BASE_URL"
+        }) {
+            assertTrue(deployment.contains(key), "k8s/deployment.yaml 缺少 " + key);
+        }
+        for (String key : new String[] {
+            "ROUTE_SYSTEM_URI",
+            "ROUTE_AUTH_URI",
+            "ROUTE_WORKFLOW_URI",
+            "ROUTE_OFFICE_URI",
+            "ROUTE_OFFICE_WS_URI",
+            "ROUTE_OFFICE_MESSAGE_URI",
+            "ROUTE_FILE_URI",
+            "ROUTE_KNOWLEDGE_URI",
+            "ROUTE_JOB_URI",
+            "ROUTE_MASKING_URI",
+            "ROUTE_INTEGRATION_URI",
+            "ROUTE_AGGREGATION_URI",
+            "APEX_OVERVIEW_SOURCES_FILE",
+            "APEX_OVERVIEW_SOURCES_WORKFLOW",
+            "APEX_OVERVIEW_SOURCES_OFFICE",
+            "APEX_OVERVIEW_SOURCES_INTEGRATION",
+            "APEX_OVERVIEW_PERMISSION_BASE_URL"
+        }) {
+            assertTrue(helmValues.contains(key), "Helm values 缺少 " + key);
+        }
+        assertTrue(deployment.contains("containerPort: 18080"), "网关管理端口必须独立为 18080");
+        assertTrue(deployment.contains(
+                "GATEWAY_JDBC_URL\n              value: jdbc:mysql://mysql-service:3306/apex_gateway"));
+    }
+
+    @Test
     void deploymentOrchestrationFailsClosedAndChecksActualGatewayEndpoints() throws Exception {
         String script = Files.readString(root.resolve("apex-tools-parent/apex-tools-build/bin/apex.sh"));
         String jq = Files.readString(root.resolve("apex-tools-parent/apex-tools-build/bin/gateway-endpoints.jq"));

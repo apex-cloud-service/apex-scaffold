@@ -80,6 +80,8 @@ spec:
         - protocol: TCP
           port: 8080
         - protocol: TCP
+          port: 18080
+        - protocol: TCP
           port: 8081
         - protocol: TCP
           port: 8082
@@ -118,8 +120,15 @@ spec:
   policyTypes:
     - Egress
   egress:
-    # DNS
-    - ports:
+    # DNS：仅放行 kube-system 中 kube-dns 的 53 端口
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
         - protocol: UDP
           port: 53
         - protocol: TCP
@@ -127,15 +136,16 @@ spec:
     # 同 namespace 服务互调
     - to:
         - podSelector: {}
-    # 基础设施（mysql / redis / nacos / rocketmq 等，按端口放行）
-    #
-    # ⚠️ 已知限制：本规则只限端口、不限目标地址，等价于允许访问任意 IP 的这些端口。
-    #    当前基础设施（podman/k8s 外部或独立 namespace）地址在部署期才确定，无法在此静态
-    #    写死；生产应按实际拓扑二选一收紧：
-    #      a) 基础设施在集群内独立 namespace 时，补 `to: [{namespaceSelector: {matchLabels: {...}}}]`
-    #      b) 基础设施在集群外时，补 `to: [{ipBlock: {cidr: <DB/Redis 网段>}}]`
-    #    收紧后须回归：服务能连通 DB/Redis/Nacos，且不能访问未授权网段。
-    - ports:
+    # 基础设施（mysql / redis / nacos / rocketmq / meilisearch / mqtt）：
+    # 目标限定到集群内独立命名空间 apex-infra（需为其打上
+    # kubernetes.io/metadata.name=apex-infra 标签，K8s 1.21+ 自动维护该标签）。
+    # 若基础设施部署在集群外，请将本规则替换为 ipBlock cidr，禁止仅按端口放行任意 IP；
+    # Helm 部署可通过 networkPolicy.infraNamespace / networkPolicy.infraCidrs 配置。
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: apex-infra
+      ports:
         - protocol: TCP
           port: 3306    # mysql
         - protocol: TCP
