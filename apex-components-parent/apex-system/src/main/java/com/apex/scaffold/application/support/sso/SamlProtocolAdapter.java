@@ -2,14 +2,9 @@ package com.apex.scaffold.application.support.sso;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.ByteArrayInputStream;
-import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
-import java.security.KeyFactory;
 import java.security.PublicKey;
-import java.security.Signature;
-import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
-import java.security.spec.X509EncodedKeySpec;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -19,14 +14,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.OutputKeys;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
@@ -91,15 +80,9 @@ import reactor.core.publisher.Mono;
 @RequiredArgsConstructor
 public class SamlProtocolAdapter implements SsoProtocolAdapter {
 
-    private static final String SIGNATURE_ALGORITHM = "SHA1withRSA";
-
     private static final String SAML_RESPONSE_ELEMENT = "Response";
 
-    private static final String SAML_PROTOCOL_NS = "urn:oasis:names:tc:SAML:2.0:protocol";
     private static final String SAML_ASSERTION_NS = "urn:oasis:names:tc:SAML:2.0:assertion";
-    private static final String SAML_METADATA_NS = "urn:oasis:names:tc:SAML:2.0:metadata";
-    private static final String XMLDSIG_NS = "http://www.w3.org/2000/09/xmldsig#";
-    private static final String SAML_VERSION = "2.0";
     private static final DateTimeFormatter SAML_DATE_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'").withZone(ZoneId.of("UTC"));
 
@@ -109,25 +92,6 @@ public class SamlProtocolAdapter implements SsoProtocolAdapter {
     private static final String SAML_ASSERTION_USED_PREFIX = "saml:assertion:used:";
 
     private static final Duration ASSERTION_ID_TTL = Duration.ofMinutes(10);
-
-    /**
-     * 默认签名算法（向后兼容）
-     */
-    private static final String DEFAULT_SIGNATURE_ALGORITHM = "SHA256withRSA";
-    /**
-     * 支持的SAML签名算法映射表
-     * Key: 算法名称（配置中使用）
-     * Value: Java Signature算法名称
-     */
-    private static final Map<String, String> SUPPORTED_SIGNATURE_ALGORITHMS = Map.of(
-            "SHA256withRSA",
-            "SHA256withRSA",
-            "SHA384withRSA",
-            "SHA384withRSA",
-            "SHA512withRSA",
-            "SHA512withRSA",
-            SIGNATURE_ALGORITHM,
-            SIGNATURE_ALGORITHM);
 
     private final ObjectMapper objectMapper;
     private final ReactiveRedisTemplate<String, String> redisTemplate;
@@ -248,7 +212,7 @@ public class SamlProtocolAdapter implements SsoProtocolAdapter {
             byte[] decodedResponse = Base64.getDecoder().decode(samlResponse);
             log.debug("收到 SAMLResponse: length={}", decodedResponse.length);
 
-            DocumentBuilderFactory factory = createSecureDocumentBuilderFactory();
+            DocumentBuilderFactory factory = SamlXmlBuilder.createSecureDocumentBuilderFactory();
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(new ByteArrayInputStream(decodedResponse));
 
@@ -307,7 +271,7 @@ public class SamlProtocolAdapter implements SsoProtocolAdapter {
             String entityId = (String) config.get("entityId");
 
             byte[] decodedResponse = Base64.getDecoder().decode(samlResponse);
-            DocumentBuilderFactory factory = createSecureDocumentBuilderFactory();
+            DocumentBuilderFactory factory = SamlXmlBuilder.createSecureDocumentBuilderFactory();
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(new ByteArrayInputStream(decodedResponse));
 
@@ -317,8 +281,8 @@ public class SamlProtocolAdapter implements SsoProtocolAdapter {
 
             PublicKey publicKey = parsePublicKey(certificate);
 
-            String signatureAlgorithm = getSignatureAlgorithm(config);
-            verifySignature(assertion, publicKey, signatureAlgorithm);
+            String signatureAlgorithm = SamlSignatureSupport.getSignatureAlgorithm(config);
+            SamlSignatureSupport.verifySignature(assertion, publicKey, signatureAlgorithm);
 
             validateAssertion(assertion, entityId);
 
@@ -505,30 +469,7 @@ public class SamlProtocolAdapter implements SsoProtocolAdapter {
      */
     private String buildAuthnRequest(String requestId, String issueInstant, String issuer, String acsUrl) {
         try {
-            DocumentBuilderFactory factory = createSecureDocumentBuilderFactory();
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document doc = builder.newDocument();
-
-            Element authnRequest = doc.createElementNS(SAML_PROTOCOL_NS, "samlp:AuthnRequest");
-            authnRequest.setAttribute("xmlns:samlp", SAML_PROTOCOL_NS);
-            authnRequest.setAttribute("xmlns:saml", SAML_ASSERTION_NS);
-            authnRequest.setAttribute("ID", requestId);
-            authnRequest.setAttribute("Version", SAML_VERSION);
-            authnRequest.setAttribute("IssueInstant", issueInstant);
-            authnRequest.setAttribute("AssertionConsumerServiceURL", acsUrl);
-            authnRequest.setAttribute("ProtocolBinding", "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST");
-            doc.appendChild(authnRequest);
-
-            Element issuerElement = doc.createElementNS(SAML_ASSERTION_NS, "saml:Issuer");
-            issuerElement.setTextContent(issuer);
-            authnRequest.appendChild(issuerElement);
-
-            Element nameIdPolicy = doc.createElementNS(SAML_PROTOCOL_NS, "samlp:NameIDPolicy");
-            nameIdPolicy.setAttribute("Format", "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified");
-            nameIdPolicy.setAttribute("AllowCreate", "true");
-            authnRequest.appendChild(nameIdPolicy);
-
-            return documentToString(doc);
+            return SamlXmlBuilder.buildAuthnRequest(requestId, issueInstant, issuer, acsUrl);
         } catch (Exception e) {
             log.error("构建 AuthnRequest 失败: type={}", e.getClass().getSimpleName());
             throw new RuntimeException("构建 AuthnRequest 失败");
@@ -546,29 +487,7 @@ public class SamlProtocolAdapter implements SsoProtocolAdapter {
      */
     private String buildLogoutRequest(String requestId, String issueInstant, String issuer, String sessionIndex) {
         try {
-            DocumentBuilderFactory factory = createSecureDocumentBuilderFactory();
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document doc = builder.newDocument();
-
-            Element logoutRequest = doc.createElementNS(SAML_PROTOCOL_NS, "samlp:LogoutRequest");
-            logoutRequest.setAttribute("xmlns:samlp", SAML_PROTOCOL_NS);
-            logoutRequest.setAttribute("xmlns:saml", SAML_ASSERTION_NS);
-            logoutRequest.setAttribute("ID", requestId);
-            logoutRequest.setAttribute("Version", SAML_VERSION);
-            logoutRequest.setAttribute("IssueInstant", issueInstant);
-            doc.appendChild(logoutRequest);
-
-            Element issuerElement = doc.createElementNS(SAML_ASSERTION_NS, "saml:Issuer");
-            issuerElement.setTextContent(issuer);
-            logoutRequest.appendChild(issuerElement);
-
-            if (sessionIndex != null && !sessionIndex.isEmpty()) {
-                Element sessionIndexElement = doc.createElementNS(SAML_PROTOCOL_NS, "samlp:SessionIndex");
-                sessionIndexElement.setTextContent(sessionIndex);
-                logoutRequest.appendChild(sessionIndexElement);
-            }
-
-            return documentToString(doc);
+            return SamlXmlBuilder.buildLogoutRequest(requestId, issueInstant, issuer, sessionIndex);
         } catch (Exception e) {
             log.error("构建 LogoutRequest 失败: type={}", e.getClass().getSimpleName());
             throw new RuntimeException("构建 LogoutRequest 失败");
@@ -585,119 +504,11 @@ public class SamlProtocolAdapter implements SsoProtocolAdapter {
      */
     private String buildSpMetadata(String entityId, String acsUrl, String spCertificate) {
         try {
-            DocumentBuilderFactory factory = createSecureDocumentBuilderFactory();
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document doc = builder.newDocument();
-
-            Element entityDescriptor = doc.createElementNS(SAML_METADATA_NS, "md:EntityDescriptor");
-            entityDescriptor.setAttribute("xmlns:md", SAML_METADATA_NS);
-            entityDescriptor.setAttribute("xmlns:ds", XMLDSIG_NS);
-            entityDescriptor.setAttribute("entityID", entityId);
-            doc.appendChild(entityDescriptor);
-
-            Element spSsoDescriptor = doc.createElementNS(SAML_METADATA_NS, "md:SPSSODescriptor");
-            spSsoDescriptor.setAttribute("protocolSupportEnumeration", SAML_PROTOCOL_NS);
-            spSsoDescriptor.setAttribute("AuthnRequestsSigned", "false");
-            spSsoDescriptor.setAttribute("WantAssertionsSigned", "true");
-            entityDescriptor.appendChild(spSsoDescriptor);
-
-            if (spCertificate != null && !spCertificate.isEmpty()) {
-                Element keyDescriptor = doc.createElementNS(SAML_METADATA_NS, "md:KeyDescriptor");
-                keyDescriptor.setAttribute("use", "signing");
-                spSsoDescriptor.appendChild(keyDescriptor);
-
-                Element keyInfo = doc.createElementNS(XMLDSIG_NS, "ds:KeyInfo");
-                keyDescriptor.appendChild(keyInfo);
-
-                Element x509Data = doc.createElementNS(XMLDSIG_NS, "ds:X509Data");
-                keyInfo.appendChild(x509Data);
-
-                Element x509Certificate = doc.createElementNS(XMLDSIG_NS, "ds:X509Certificate");
-                x509Certificate.setTextContent(cleanCertificate(spCertificate));
-                x509Data.appendChild(x509Certificate);
-            }
-
-            Element nameIdFormat = doc.createElementNS(SAML_METADATA_NS, "md:NameIDFormat");
-            nameIdFormat.setTextContent("urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified");
-            spSsoDescriptor.appendChild(nameIdFormat);
-
-            Element assertionConsumerService = doc.createElementNS(SAML_METADATA_NS, "md:AssertionConsumerService");
-            assertionConsumerService.setAttribute("Binding", "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST");
-            assertionConsumerService.setAttribute("Location", acsUrl);
-            assertionConsumerService.setAttribute("index", "0");
-            spSsoDescriptor.appendChild(assertionConsumerService);
-
-            return documentToString(doc);
+            return SamlXmlBuilder.buildSpMetadata(entityId, acsUrl, spCertificate);
         } catch (Exception e) {
             log.error("构建 SP 元数据失败: type={}", e.getClass().getSimpleName());
             throw new RuntimeException("构建 SP 元数据失败");
         }
-    }
-
-    /**
-     * 验证 SAML 签名
-     *
-     * <p>使用 IdP 公钥验证 XML 元素的数字签名,确保数据完整性和来源可信性。
-     * 签名验证步骤:
-     * <ol>
-     *   <li>提取 Signature 元素</li>
-     *   <li>获取 SignedInfo（待签名内容）</li>
-     *   <li>获取 SignatureValue（签名值）</li>
-     *   <li>使用公钥和指定的签名算法验证签名</li>
-     * </ol>
-     *
-     * <p>支持的签名算法：</p>
-     * <ul>
-     *   <li>SHA256withRSA（默认，推荐）</li>
-     *   <li>SHA384withRSA（更高安全性）</li>
-     *   <li>SHA512withRSA（最高安全性）</li>
-     *   <li>SHA1withRSA（不推荐，仅用于兼容旧系统）</li>
-     * </ul>
-     *
-     * @param element 待验证的 XML 元素（通常是 Assertion）
-     * @param publicKey IdP 公钥
-     * @param signatureAlgorithm 签名算法名称（如 "SHA256withRSA"）
-     * @throws Exception 签名验证失败时抛出异常
-     */
-    private void verifySignature(Element element, PublicKey publicKey, String signatureAlgorithm) throws Exception {
-        NodeList signatureNodes = element.getElementsByTagNameNS(XMLDSIG_NS, "Signature");
-        if (signatureNodes.getLength() == 0) {
-            throw new IllegalArgumentException("Assertion 未签名");
-        }
-
-        Element signature = (Element) signatureNodes.item(0);
-        Element signedInfo = (Element)
-                signature.getElementsByTagNameNS(XMLDSIG_NS, "SignedInfo").item(0);
-        Element signatureValue = (Element)
-                signature.getElementsByTagNameNS(XMLDSIG_NS, "SignatureValue").item(0);
-
-        String signedInfoStr = documentToString(signedInfo.getOwnerDocument())
-                .replaceAll("<\\?xml.*?\\?>", "")
-                .trim();
-
-        byte[] signatureBytes =
-                Base64.getDecoder().decode(signatureValue.getTextContent().replaceAll("\\s", ""));
-
-        // 验证算法是否支持
-        if (!SUPPORTED_SIGNATURE_ALGORITHMS.containsKey(signatureAlgorithm)) {
-            throw new IllegalArgumentException("不支持的签名算法: " + signatureAlgorithm + ", 支持的算法: "
-                    + String.join(", ", SUPPORTED_SIGNATURE_ALGORITHMS.keySet()));
-        }
-
-        // 如果使用SHA1，记录安全警告
-        if (SIGNATURE_ALGORITHM.equals(signatureAlgorithm)) {
-            log.warn("使用不安全的签名算法SHA1withRSA，建议升级到SHA256withRSA或更高版本");
-        }
-
-        Signature sig = Signature.getInstance(signatureAlgorithm);
-        sig.initVerify(publicKey);
-        sig.update(signedInfoStr.getBytes(StandardCharsets.UTF_8));
-
-        if (!sig.verify(signatureBytes)) {
-            throw new SecurityException("SAML 签名验证失败: 签名算法=" + signatureAlgorithm);
-        }
-
-        log.debug("SAML 签名验证成功: 算法={}", signatureAlgorithm);
     }
 
     /**
@@ -843,20 +654,7 @@ public class SamlProtocolAdapter implements SsoProtocolAdapter {
             return cached;
         }
 
-        String cleanCert = cleanCertificate(certificateStr);
-        byte[] certBytes = Base64.getDecoder().decode(cleanCert);
-
-        PublicKey publicKey;
-        try {
-            CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
-            X509Certificate cert =
-                    (X509Certificate) certFactory.generateCertificate(new ByteArrayInputStream(certBytes));
-            publicKey = cert.getPublicKey();
-        } catch (Exception e) {
-            X509EncodedKeySpec keySpec = new X509EncodedKeySpec(certBytes);
-            KeyFactory keyFactory = KeyFactory.getInstance("RSA");
-            publicKey = keyFactory.generatePublic(keySpec);
-        }
+        PublicKey publicKey = SamlSignatureSupport.parsePublicKey(certificateStr);
 
         publicKeyCache.put(cacheKey, publicKey);
         log.debug("解析并缓存PublicKey: key={}", cacheKey);
@@ -880,72 +678,11 @@ public class SamlProtocolAdapter implements SsoProtocolAdapter {
             return cached;
         }
 
-        String cleanCert = cleanCertificate(certificateStr);
-        byte[] certBytes = Base64.getDecoder().decode(cleanCert);
-        CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
-        X509Certificate certificate =
-                (X509Certificate) certFactory.generateCertificate(new ByteArrayInputStream(certBytes));
+        X509Certificate certificate = SamlSignatureSupport.parseCertificate(certificateStr);
 
         certificateCache.put(cacheKey, certificate);
         log.debug("解析并缓存X509Certificate: key={}", cacheKey);
         return certificate;
-    }
-
-    /**
-     * 清理证书字符串,移除 PEM 头尾和空白字符
-     *
-     * @param certificate 原始证书字符串
-     * @return 纯 Base64 字符串
-     */
-    private String cleanCertificate(String certificate) {
-        return certificate
-                .replace("-----BEGIN CERTIFICATE-----", "")
-                .replace("-----END CERTIFICATE-----", "")
-                .replace("-----BEGIN PUBLIC KEY-----", "")
-                .replace("-----END PUBLIC KEY-----", "")
-                .replaceAll("\\s", "");
-    }
-
-    /**
-     * 创建安全的 DocumentBuilderFactory
-     *
-     * <p>禁用 XXE（XML 外部实体）攻击防护,防止 XML 注入漏洞。
-     *
-     * @return 安全配置的 DocumentBuilderFactory
-     * @throws Exception 配置失败时抛出异常
-     */
-    private DocumentBuilderFactory createSecureDocumentBuilderFactory() throws Exception {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        factory.setNamespaceAware(true);
-        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
-        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
-        factory.setXIncludeAware(false);
-        factory.setExpandEntityReferences(false);
-        return factory;
-    }
-
-    /**
-     * 将 XML Document 或 Element 转换为字符串
-     *
-     * @param doc XML 文档或包含元素的文档
-     * @return XML 字符串
-     * @throws Exception 转换失败时抛出异常
-     */
-    private String documentToString(Document doc) throws Exception {
-        TransformerFactory tf = TransformerFactory.newInstance();
-        tf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-        tf.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-        tf.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
-
-        Transformer transformer = tf.newTransformer();
-        transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
-        transformer.setOutputProperty(OutputKeys.INDENT, "no");
-
-        StringWriter writer = new StringWriter();
-        transformer.transform(new DOMSource(doc), new StreamResult(writer));
-        return writer.toString();
     }
 
     /**
@@ -996,51 +733,5 @@ public class SamlProtocolAdapter implements SsoProtocolAdapter {
                 .set(key, "used", ASSERTION_ID_TTL)
                 .then()
                 .doOnSuccess(v -> log.debug("已标记SAML Assertion为已使用: id={}", assertionId));
-    }
-
-    /**
-     * 从配置中获取SAML签名算法
-     *
-     * <p>配置项说明：</p>
-     * <ul>
-     *   <li>signatureAlgorithm - 签名算法名称（可选）</li>
-     *   <li>默认值：SHA256withRSA（推荐用于生产环境）</li>
-     *   <li>支持的算法：SHA256withRSA, SHA384withRSA, SHA512withRSA, SHA1withRSA</li>
-     * </ul>
-     *
-     * <p>配置示例：</p>
-     * <pre>{@code
-     * {
-     *   "entityId": "https://sp.example.com",
-     *   "authEndpoint": "https://idp.example.com/sso",
-     *   "certificate": "MIIDXTCCAkWgAwIBAgI...",
-     *   "signatureAlgorithm": "SHA384withRSA"  // 可选，默认SHA256withRSA
-     * }
-     * }</pre>
-     *
-     * @param config SAML提供商配置
-     * @return 签名算法名称，未配置时返回默认值SHA256withRSA
-     */
-    private String getSignatureAlgorithm(Map<String, Object> config) {
-        String algorithm = (String) config.get("signatureAlgorithm");
-
-        // 未配置时使用默认算法
-        if (algorithm == null || algorithm.trim().isEmpty()) {
-            log.debug("未配置签名算法，使用默认值: {}", DEFAULT_SIGNATURE_ALGORITHM);
-            return DEFAULT_SIGNATURE_ALGORITHM;
-        }
-
-        // 验证算法是否受支持
-        if (!SUPPORTED_SIGNATURE_ALGORITHMS.containsKey(algorithm)) {
-            log.warn(
-                    "配置的签名算法 {} 不受支持，回退到默认算法 {}。支持的算法: {}",
-                    algorithm,
-                    DEFAULT_SIGNATURE_ALGORITHM,
-                    String.join(", ", SUPPORTED_SIGNATURE_ALGORITHMS.keySet()));
-            return DEFAULT_SIGNATURE_ALGORITHM;
-        }
-
-        log.debug("使用配置的签名算法: {}", algorithm);
-        return algorithm;
     }
 }

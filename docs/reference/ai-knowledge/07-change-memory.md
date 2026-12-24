@@ -522,3 +522,5 @@ memory: 07-change-memory.md#302
 memory: 07-change-memory.md#303
 | 304 | 2026-12-24 | 技术债 | **BE-116-3 AuthService 拆分**：`AuthService`（1070→830 行）抽出登录暴力破解防护协作者 `LoginBruteForceGuard` 与客户端信息解析 `LoginClientInfo`；public 构造器签名、公开方法与登录/令牌/绑定/短信流程语义不变 | 本条提交 | `AuthServiceTest` 21 例全绿；`apex-system` 全量 test 1872 例 0 失败；`spotless:check` 通过 | 仅 `apex-system` 应用服务内部拆分；认证接口与错误语义不变 |
 memory: 07-change-memory.md#304
+| 305 | 2026-12-24 | 技术债 | **BE-116-4 SamlProtocolAdapter 拆分**：`SamlProtocolAdapter`（1046→737 行）抽出 XML 构建 `SamlXmlBuilder` 与签名/证书校验 `SamlSignatureSupport`；适配器保留协议接口实现、证书缓存、重放保护与 `SsoCredentialSafetyTest` 依赖构造器 | 本条提交 | `SsoCredentialSafetyTest` 14 例全绿；`apex-system` 全量 test 1872 例 0 失败；`spotless:check` 通过 | 仅 `apex-system` SAML 适配器内部拆分；SAML 报文与校验行为不变 |
+memory: 07-change-memory.md#305
