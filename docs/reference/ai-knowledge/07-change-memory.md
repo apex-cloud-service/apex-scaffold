@@ -528,3 +528,5 @@ memory: 07-change-memory.md#305
 memory: 07-change-memory.md#306
 | 307 | 2026-12-24 | 技术债 | **BE-116-6 RemoteApiClient 拆分**：`RemoteApiClient`（1188→919 行）抽出 WebClient 构建与请求头合并 `RemoteApiWebClientFactory`、multipart 组装白名单 `RemoteApiMultipartSupport`、请求体日志序列化 `RemoteApiBodySupport`；保留测试构造器与 `MultipartFilePart` 嵌套 record，重试/熔断/日志行为不变 | 本条提交 | `RemoteApiClientTest` 42 例与 `apex-infrastructure-remote` 全量 84 例全绿；`spotless:check` 通过 | 仅 `apex-infrastructure-remote` 客户端内部拆分；公开 API 与调用策略不变 |
 memory: 07-change-memory.md#307
+| 308 | 2026-12-24 | 技术债 | **BE-116-7 TokenV42Recover 拆分**：`TokenV42Recover`（1031→731 行）抽出常量/查询/下标/正则 `TokenV42Constants` 与契约表解析 `TokenV42SourceParser`；`sourceContract`、`normalizeView`、`run`、`RejectedException` 及 CLI 输出/退出码语义不变 | 本条提交 | `apex-tools-deployment` 全量 90 例全绿（含 `TokenV42RecoverTest`）；`spotless:check` 通过 | 仅 `apex-tools-deployment` 恢复工具内部拆分；CLI 契约与输出不变 |
+memory: 07-change-memory.md#308
