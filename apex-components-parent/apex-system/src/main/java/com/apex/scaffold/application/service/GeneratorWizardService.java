@@ -1,6 +1,5 @@
 package com.apex.scaffold.application.service;
 
-import com.apex.scaffold.application.dto.admin.ColumnInfoDTO;
 import com.apex.scaffold.application.dto.admin.GenArtifactDTO;
 import com.apex.scaffold.application.dto.admin.GenExecutionResponse;
 import com.apex.scaffold.application.dto.admin.GenFieldMappingDTO;
@@ -11,7 +10,6 @@ import com.apex.scaffold.application.dto.admin.GenPreflightResponse;
 import com.apex.scaffold.application.dto.admin.GenPreviewRequest;
 import com.apex.scaffold.application.dto.admin.GenPreviewResponse;
 import com.apex.scaffold.application.dto.admin.GenTemplateCatalogDTO;
-import com.apex.scaffold.application.dto.admin.TableInfoDTO;
 import com.apex.scaffold.application.support.CodeTemplateEngine;
 import com.apex.scaffold.application.support.DataSourcePoolManager;
 import com.apex.scaffold.application.support.MetadataReader;
@@ -24,7 +22,6 @@ import com.apex.scaffold.domain.model.generator.DbType;
 import com.apex.scaffold.domain.model.generator.GenArtifactEntity;
 import com.apex.scaffold.domain.model.generator.GenConfigEntity;
 import com.apex.scaffold.domain.model.generator.GenDatasourceEntity;
-import com.apex.scaffold.domain.model.generator.GenHistoryEntity;
 import com.apex.scaffold.domain.model.generator.GenTaskEntity;
 import com.apex.scaffold.domain.model.generator.GenTaskStatus;
 import com.apex.scaffold.domain.model.generator.GenTemplateEntity;
@@ -35,25 +32,13 @@ import com.apex.scaffold.domain.repository.GenHistoryRepository;
 import com.apex.scaffold.domain.repository.GenTemplateRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 import javax.sql.DataSource;
@@ -67,7 +52,7 @@ import reactor.core.publisher.Mono;
  * 代码生成向导应用服务
  *
  * <p>在既有「数据源 → 表/字段 → 配置 → 执行 → 历史」链路上补齐向导所需的模板目录、
- * 结构化预检、纯渲染预览、受控执行与按产物 ID 下载五段能力。
+ * 结构化预检、纯渲染预览、受控执行与按产物 ID 下载五段能力。</p>
  *
  * <h2>设计说明</h2>
  * <ul>
@@ -132,15 +117,14 @@ public class GeneratorWizardService {
     private final GenConfigRepository configRepository;
     private final GenDatasourceRepository datasourceRepository;
     private final GenTemplateRepository templateRepository;
-    private final GenHistoryRepository historyRepository;
     private final GenArtifactRepository artifactRepository;
     private final DataSourcePoolManager dataSourcePoolManager;
     private final MetadataReader metadataReader;
     private final CodeTemplateEngine templateEngine;
     private final ConfigEncryptionService encryptionService;
     private final ObjectMapper objectMapper;
-    private final String outputRoot;
-    private final AtomicLong taskSequence = new AtomicLong();
+    private final GeneratorRenderingSupport renderingSupport;
+    private final GeneratorArtifactStore artifactStore;
 
     /**
      * 构造代码生成向导服务。
@@ -172,14 +156,14 @@ public class GeneratorWizardService {
         this.configRepository = configRepository;
         this.datasourceRepository = datasourceRepository;
         this.templateRepository = templateRepository;
-        this.historyRepository = historyRepository;
         this.artifactRepository = artifactRepository;
         this.dataSourcePoolManager = dataSourcePoolManager;
         this.metadataReader = metadataReader;
         this.templateEngine = templateEngine;
         this.encryptionService = encryptionService;
         this.objectMapper = objectMapper;
-        this.outputRoot = outputRoot;
+        this.renderingSupport = new GeneratorRenderingSupport(objectMapper);
+        this.artifactStore = new GeneratorArtifactStore(outputRoot, historyRepository, objectMapper);
     }
 
     /**
@@ -195,8 +179,8 @@ public class GeneratorWizardService {
                 .flatMap(tenant -> templateRepository
                         .findAll()
                         .map(items -> items.stream()
-                                .filter(item -> isVisible(item, tenant))
-                                .map(this::toCatalog)
+                                .filter(item -> GeneratorSupport.isVisible(item, tenant))
+                                .map(renderingSupport::toCatalog)
                                 .toList()));
     }
 
@@ -215,20 +199,20 @@ public class GeneratorWizardService {
                     List<GenIssueDTO> issues = new ArrayList<>();
                     validateTemplates(context, issues);
                     if (context.datasource() == null) {
-                        return Mono.just(preflightResponse(0, 0, context.templateCount(), issues));
+                        return Mono.just(GeneratorSupport.preflightResponse(0, 0, context.templateCount(), issues));
                     }
                     DbType dbType = context.datasource().getDbType();
                     if (dbType == null || !SUPPORTED_DB_TYPES.contains(dbType)) {
-                        issues.add(issue(
+                        issues.add(GeneratorSupport.issue(
                                 ISSUE_ERROR,
                                 "DATASOURCE_TYPE_UNSUPPORTED",
                                 "datasourceId",
                                 "当前仅支持 MySQL 与 PostgreSQL 数据源"));
-                        return Mono.just(preflightResponse(0, 0, context.templateCount(), issues));
+                        return Mono.just(GeneratorSupport.preflightResponse(0, 0, context.templateCount(), issues));
                     }
                     return readTables(context, request.getFieldMappings())
-                            .map(tables ->
-                                    preflightResponse(tables.size(), tables.size(), context.templateCount(), issues));
+                            .map(tables -> GeneratorSupport.preflightResponse(
+                                    tables.size(), tables.size(), context.templateCount(), issues));
                 }));
     }
 
@@ -247,10 +231,11 @@ public class GeneratorWizardService {
                         .flatMap(context -> validateExecutable(context)
                                 .flatMap(datasource -> renderAll(context, request.getFieldMappings())
                                         .map(rendered -> {
-                                            String inputDigest =
-                                                    inputDigest(context, normalizeMappings(request.getFieldMappings()));
+                                            List<GenFieldMappingDTO> fieldMappings =
+                                                    GeneratorSupport.normalizeMappings(request.getFieldMappings());
+                                            String inputDigest = inputDigest(context, fieldMappings);
                                             List<GenPreviewResponse.GenPreviewFileDTO> files = rendered.stream()
-                                                    .map(this::toPreviewFile)
+                                                    .map(renderingSupport::toPreviewFile)
                                                     .toList();
                                             return GenPreviewResponse.builder()
                                                     .previewToken(inputDigest)
@@ -276,7 +261,9 @@ public class GeneratorWizardService {
         return tenantId()
                 .flatMap(tenant -> loadContext(request.getConfigId(), tenant)
                         .flatMap(context -> validateExecutable(context).flatMap(datasource -> {
-                            String digest = inputDigest(context, normalizeMappings(request.getFieldMappings()));
+                            List<GenFieldMappingDTO> fieldMappings =
+                                    GeneratorSupport.normalizeMappings(request.getFieldMappings());
+                            String digest = inputDigest(context, fieldMappings);
                             if (!digest.equals(request.getPreviewToken())) {
                                 return Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "预览结果已失效，请重新预览后再执行"));
                             }
@@ -288,19 +275,6 @@ public class GeneratorWizardService {
                                             Boolean.TRUE.equals(request.getOverwrite()),
                                             operatorId));
                         })));
-    }
-
-    /**
-     * 规范化字段映射集合，保证摘要计算对 {@code null} 与空列表产出一致。
-     *
-     * <p>预览、执行与异步任务提交共享同一摘要算法；{@code null} 与 {@code []} 必须折叠为
-     * 同一表示，否则前端省略字段映射的预览令牌会在提交/执行时被误判为失效。
-     *
-     * @param fieldMappings 原始字段映射，可为 {@code null}
-     * @return 非空字段映射列表
-     */
-    private List<GenFieldMappingDTO> normalizeMappings(List<GenFieldMappingDTO> fieldMappings) {
-        return fieldMappings == null ? List.of() : fieldMappings;
     }
 
     /**
@@ -324,7 +298,7 @@ public class GeneratorWizardService {
                             if (!STATUS_PUBLISHED.equals(artifact.getStatus())) {
                                 return Mono.error(new BusinessException(ResultCode.NOT_FOUND, "产物未成功发布"));
                             }
-                            return Mono.fromCallable(() -> readArtifact(tenant, artifact))
+                            return Mono.fromCallable(() -> artifactStore.readArtifact(tenant, artifact))
                                     .subscribeOn(BlockingIoSchedulers.storage());
                         }));
     }
@@ -345,7 +319,7 @@ public class GeneratorWizardService {
                 .findByTaskId(taskId)
                 .map(artifacts -> artifacts.stream()
                         .filter(artifact -> tenant.equals(artifact.getTenantId()))
-                        .map(this::toArtifactDTO)
+                        .map(artifactStore::toArtifactDTO)
                         .toList());
     }
 
@@ -392,10 +366,14 @@ public class GeneratorWizardService {
                                         config,
                                         datasource,
                                         templates,
-                                        parseTableNames(config.getTableNames()),
+                                        GeneratorSupport.parseTableNames(objectMapper, config.getTableNames()),
                                         templates.size())))
                         .switchIfEmpty(Mono.fromSupplier(() -> new WizardContext(
-                                config, null, List.of(), parseTableNames(config.getTableNames()), 0))));
+                                config,
+                                null,
+                                List.of(),
+                                GeneratorSupport.parseTableNames(objectMapper, config.getTableNames()),
+                                0))));
     }
 
     private Mono<GenDatasourceEntity> resolveDatasource(GenConfigEntity config, String tenant) {
@@ -414,13 +392,13 @@ public class GeneratorWizardService {
      * 单条模板不属于当前租户且非内置时同样剔除，不允许跨租户使用。
      */
     private Mono<List<GenTemplateEntity>> resolveTemplates(GenConfigEntity config, String tenant) {
-        List<Long> ids = parseTemplateIds(config.getTemplateIds());
+        List<Long> ids = GeneratorSupport.parseTemplateIds(objectMapper, config.getTemplateIds());
         if (ids.isEmpty()) {
             return Mono.just(List.of());
         }
         return Flux.fromIterable(ids)
                 .concatMap(id -> templateRepository.findById(id))
-                .filter(template -> isVisible(template, tenant))
+                .filter(template -> GeneratorSupport.isVisible(template, tenant))
                 .collectList();
     }
 
@@ -444,12 +422,6 @@ public class GeneratorWizardService {
         return Mono.just(context.datasource());
     }
 
-    private boolean isVisible(GenTemplateEntity template, String tenant) {
-        return tenant.equals(template.getTenantId())
-                || (Integer.valueOf(1).equals(template.getIsBuiltin())
-                        && BUILTIN_TENANT.equals(template.getTenantId()));
-    }
-
     // ------------------------------------------------------------------ 预检
 
     /**
@@ -460,21 +432,8 @@ public class GeneratorWizardService {
      */
     private void validateTemplates(WizardContext context, List<GenIssueDTO> issues) {
         if (context.templates().isEmpty()) {
-            issues.add(issue(ISSUE_ERROR, "TEMPLATE_NOT_CONFIGURED", "templateIds", "未配置可用的代码模板"));
+            issues.add(GeneratorSupport.issue(ISSUE_ERROR, "TEMPLATE_NOT_CONFIGURED", "templateIds", "未配置可用的代码模板"));
         }
-    }
-
-    private GenPreflightResponse preflightResponse(
-            int tableCount, int targetTableCount, int templateCount, List<GenIssueDTO> issues) {
-        boolean ready = issues.stream().noneMatch(item -> ISSUE_ERROR.equals(item.getLevel()));
-        return GenPreflightResponse.builder()
-                .ready(ready)
-                .issues(List.copyOf(issues))
-                .tableCount(tableCount)
-                .templateCount(templateCount)
-                .artifactCount(ready ? targetTableCount * templateCount : 0)
-                .outputRootAlias(OUTPUT_ROOT_ALIAS)
-                .build();
     }
 
     /**
@@ -483,7 +442,8 @@ public class GeneratorWizardService {
      * <p>表不存在时追加 {@code TABLE_NOT_FOUND} 告警并跳过；连接失败以 {@code DATASOURCE_UNREACHABLE}
      * 阻塞项返回，不掩盖为成功。
      */
-    private Mono<List<TableInfo>> readTables(WizardContext context, List<GenFieldMappingDTO> fieldMappings) {
+    private Mono<List<GeneratorRenderingSupport.TableInfo>> readTables(
+            WizardContext context, List<GenFieldMappingDTO> fieldMappings) {
         return dataSource(context)
                 .flatMapMany(dataSource -> Flux.fromIterable(context.tableNames())
                         .concatMap(name -> metadataReader
@@ -491,7 +451,8 @@ public class GeneratorWizardService {
                                         dataSource,
                                         context.datasource().getDbType().name().toLowerCase(),
                                         name)
-                                .map(info -> new TableInfo(info, applyMapping(info, fieldMappings)))
+                                .map(info -> new GeneratorRenderingSupport.TableInfo(
+                                        info, renderingSupport.applyMapping(info, fieldMappings)))
                                 .onErrorResume(BusinessException.class, error -> {
                                     log.warn("读取表元数据失败: table={}, message={}", name, error.getMessage());
                                     return Mono.empty();
@@ -512,144 +473,27 @@ public class GeneratorWizardService {
     // ------------------------------------------------------------------ 渲染
 
     /**
-     * 单个模板的渲染产物。
-     *
-     * @param table 表渲染上下文
-     * @param template 使用的模板
-     * @param content 渲染后的文件内容
-     * @param relativePath 相对输出根目录的路径
-     */
-    private record RenderedFile(TableInfo table, GenTemplateEntity template, String content, String relativePath) {}
-
-    /**
-     * 单表渲染上下文：表元数据与列定义。
-     *
-     * @param source 表元数据（表名、注释等）
-     * @param columns 列定义列表，顺序与数据库一致
-     */
-    private record TableInfo(TableInfoDTO source, List<ColumnInfoDTO> columns) {}
-
-    /**
      * 纯渲染全部「表 × 模板」组合，不触碰文件系统。
      */
-    private Mono<List<RenderedFile>> renderAll(WizardContext context, List<GenFieldMappingDTO> fieldMappings) {
+    private Mono<List<GeneratorRenderingSupport.RenderedFile>> renderAll(
+            WizardContext context, List<GenFieldMappingDTO> fieldMappings) {
         return readTables(context, fieldMappings).flatMap(tables -> {
             if (tables.isEmpty()) {
                 return Mono.error(new BusinessException(ResultCode.NOT_FOUND, "目标表不存在或不可读取"));
             }
             return Flux.fromIterable(tables)
-                    .concatMap(table -> dataModel(context, table)
+                    .concatMap(table -> renderingSupport
+                            .dataModel(context.config(), table)
                             .flatMapMany(model -> Flux.fromIterable(context.templates())
                                     .concatMap(template -> templateEngine
                                             .render(template.getTemplateContent(), model)
-                                            .map(content -> new RenderedFile(
-                                                    table, template, content, resolveRelativePath(template, model))))))
+                                            .map(content -> new GeneratorRenderingSupport.RenderedFile(
+                                                    table,
+                                                    template,
+                                                    content,
+                                                    renderingSupport.resolveRelativePath(template, model))))))
                     .collectList();
         });
-    }
-
-    private Mono<Map<String, Object>> dataModel(WizardContext context, TableInfo table) {
-        Map<String, Object> model = new HashMap<>(8);
-        LocalDateTime now = LocalDateTime.now();
-        model.put("tableName", table.source().getTableName());
-        model.put("tableComment", table.source().getTableComment());
-        model.put("columns", table.columns());
-        model.put("packageName", context.config().getPackageName());
-        model.put("moduleName", context.config().getModuleName());
-        model.put("author", context.config().getAuthor());
-        model.put("datetime", now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
-        model.put("date", now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-        return Mono.just(model);
-    }
-
-    /**
-     * 合并字段映射覆盖。
-     *
-     * <p>未列出的列沿用元数据；{@code ignored=true} 的列从渲染数据模型中剔除；
-     * 其余覆盖项只影响渲染，不改写源库结构。
-     */
-    private List<ColumnInfoDTO> applyMapping(TableInfoDTO table, List<GenFieldMappingDTO> fieldMappings) {
-        Map<String, GenFieldMappingDTO.ColumnMapping> overrides = new LinkedHashMap<>();
-        if (fieldMappings != null) {
-            for (GenFieldMappingDTO mapping : fieldMappings) {
-                if (mapping == null
-                        || !Objects.equals(mapping.getTableName(), table.getTableName())
-                        || mapping.getColumns() == null) {
-                    continue;
-                }
-                for (GenFieldMappingDTO.ColumnMapping column : mapping.getColumns()) {
-                    if (column != null && column.getColumnName() != null) {
-                        overrides.put(column.getColumnName(), column);
-                    }
-                }
-            }
-        }
-        List<ColumnInfoDTO> columns = new ArrayList<>();
-        for (ColumnInfoDTO column : table.getColumns() == null ? List.<ColumnInfoDTO>of() : table.getColumns()) {
-            GenFieldMappingDTO.ColumnMapping override = overrides.get(column.getColumnName());
-            if (override != null && Boolean.TRUE.equals(override.getIgnored())) {
-                continue;
-            }
-            if (override == null) {
-                columns.add(column);
-                continue;
-            }
-            columns.add(ColumnInfoDTO.builder()
-                    .columnName(column.getColumnName())
-                    .dataType(column.getDataType())
-                    .javaType(override.getJavaType() == null ? column.getJavaType() : override.getJavaType())
-                    .javaFieldName(
-                            override.getJavaFieldName() == null
-                                    ? column.getJavaFieldName()
-                                    : override.getJavaFieldName())
-                    .columnComment(
-                            override.getColumnComment() == null
-                                    ? column.getColumnComment()
-                                    : override.getColumnComment())
-                    .isPrimaryKey(column.getIsPrimaryKey())
-                    .isNullable(column.getIsNullable())
-                    .columnLength(column.getColumnLength())
-                    .defaultValue(column.getDefaultValue())
-                    .build());
-        }
-        return columns;
-    }
-
-    /**
-     * 解析模板输出相对路径。
-     *
-     * <p>模板路径中的 {@code ${tableName}} 会被替换为真实表名；结果必须是任务目录内的相对路径，
-     * 含绝对路径、盘符、反斜杠或 {@code ..} 的路径直接拒绝。
-     */
-    private String resolveRelativePath(GenTemplateEntity template, Map<String, Object> model) {
-        String tableName = String.valueOf(model.get("tableName"));
-        String relative = template.getTemplatePath();
-        if (relative == null || relative.isBlank()) {
-            relative = template.getTemplateType() + "/" + tableName
-                    + (template.getFileSuffix() == null ? "" : template.getFileSuffix());
-        } else {
-            relative = relative.replace(TEMPLATE_VARIABLE, tableName);
-        }
-        if (UNSAFE_PATH.matcher(relative).find()) {
-            throw new BusinessException(ResultCode.PARAM_ERROR, "模板输出路径超出任务目录");
-        }
-        return relative;
-    }
-
-    private GenPreviewResponse.GenPreviewFileDTO toPreviewFile(RenderedFile file) {
-        String content = file.content();
-        boolean truncated = content.length() > PREVIEW_SNIPPET_LIMIT;
-        return GenPreviewResponse.GenPreviewFileDTO.builder()
-                .tableName(file.table().source().getTableName())
-                .templateId(file.template().getId())
-                .templateType(file.template().getTemplateType())
-                .relativePath(file.relativePath())
-                .contentSize(content.getBytes(StandardCharsets.UTF_8).length)
-                .lineCount((int) content.lines().count())
-                .contentDigest(digest(content))
-                .contentPreview(truncated ? content.substring(0, PREVIEW_SNIPPET_LIMIT) : content)
-                .truncated(truncated)
-                .build();
     }
 
     // ------------------------------------------------------------------ 执行
@@ -671,220 +515,36 @@ public class GeneratorWizardService {
     private Mono<GenExecutionResponse> publish(
             WizardContext context,
             String tenant,
-            List<RenderedFile> rendered,
+            List<GeneratorRenderingSupport.RenderedFile> rendered,
             boolean overwrite,
             Long operatorId,
             long taskId) {
-        Path taskDirectory = taskDirectory(tenant, taskId);
+        Path taskDirectory = artifactStore.taskDirectory(tenant, taskId);
         List<GenIssueDTO> issues = new ArrayList<>();
         return Mono.fromCallable(() -> {
                     List<GenArtifactEntity> artifacts = new ArrayList<>(rendered.size());
-                    for (RenderedFile file : rendered) {
-                        artifacts.add(writeArtifact(
+                    for (GeneratorRenderingSupport.RenderedFile file : rendered) {
+                        artifacts.add(artifactStore.writeArtifact(
                                 file, context.config().getId(), tenant, taskId, taskDirectory, overwrite, issues));
                     }
                     return artifacts;
                 })
                 .subscribeOn(BlockingIoSchedulers.storage())
-                .flatMap(written -> saveHistory(context, tenant, taskId, operatorId, written)
+                .flatMap(written -> artifactStore
+                        .saveHistory(context.config().getId(), tenant, taskId, operatorId, written)
                         .flatMap(history -> artifactRepository
                                 .insertBatch(written)
-                                .map(persisted ->
-                                        executionResponse(taskId, history.getId(), tenant, persisted, issues))));
+                                .map(persisted -> artifactStore.executionResponse(
+                                        taskId, history.getId(), tenant, persisted, issues))));
     }
 
     private Mono<GenExecutionResponse> publish(
-            WizardContext context, String tenant, List<RenderedFile> rendered, boolean overwrite, Long operatorId) {
-        return publish(context, tenant, rendered, overwrite, operatorId, nextTaskId());
-    }
-
-    private GenArtifactEntity writeArtifact(
-            RenderedFile file,
-            Long configId,
+            WizardContext context,
             String tenant,
-            long taskId,
-            Path taskDirectory,
+            List<GeneratorRenderingSupport.RenderedFile> rendered,
             boolean overwrite,
-            List<GenIssueDTO> issues) {
-        GenArtifactEntity artifact = baseArtifact(file, configId, tenant, taskId);
-        Path target = taskDirectory.resolve(file.relativePath()).normalize();
-        try {
-            if (!target.startsWith(taskDirectory)) {
-                throw new BusinessException(ResultCode.PARAM_ERROR, "模板输出路径超出任务目录");
-            }
-            Path parent = target.getParent();
-            if (parent != null) {
-                Files.createDirectories(parent);
-                if (!parent.toRealPath().startsWith(realTaskDirectory(taskDirectory))) {
-                    throw new BusinessException(ResultCode.PARAM_ERROR, "模板输出路径包含非法符号链接");
-                }
-            }
-            if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
-                if (Files.isSymbolicLink(target)) {
-                    throw new BusinessException(ResultCode.PARAM_ERROR, "禁止覆盖符号链接文件");
-                }
-                if (!overwrite) {
-                    throw new BusinessException(ResultCode.BUSINESS_ERROR, "目标文件已存在，未允许覆盖");
-                }
-            }
-            byte[] bytes = file.content().getBytes(StandardCharsets.UTF_8);
-            Files.write(target, bytes);
-            artifact.setStatus(STATUS_PUBLISHED);
-            artifact.setFileSize((long) bytes.length);
-        } catch (IOException | BusinessException error) {
-            log.warn("产物写入失败: table={}, path={}", file.table().source().getTableName(), file.relativePath());
-            artifact.setStatus(STATUS_FAILED);
-            artifact.setErrorMessage(error.getMessage());
-            issues.add(issue(
-                    ISSUE_ERROR,
-                    error instanceof BusinessException ? "ARTIFACT_WRITE_REJECTED" : "ARTIFACT_WRITE_FAILED",
-                    file.relativePath(),
-                    error.getMessage()));
-        }
-        return artifact;
-    }
-
-    private GenArtifactEntity baseArtifact(RenderedFile file, Long configId, String tenant, long taskId) {
-        GenArtifactEntity artifact = new GenArtifactEntity();
-        artifact.setTaskId(taskId);
-        artifact.setConfigId(configId);
-        artifact.setTableName(file.table().source().getTableName());
-        artifact.setTemplateId(file.template().getId());
-        artifact.setTemplateType(file.template().getTemplateType());
-        artifact.setRelativePath(file.relativePath());
-        artifact.setFileName(Paths.get(file.relativePath()).getFileName().toString());
-        artifact.setFileSize(0L);
-        artifact.setContentDigest(digest(file.content()));
-        artifact.setTenantId(tenant);
-        return artifact;
-    }
-
-    /**
-     * 落库生成历史，并把主键回填到同批产物。
-     *
-     * <p>历史状态与产物发布状态保持一致：全部成功为 {@code SUCCESS}，
-     * 部分成功为 {@code PARTIAL}，全部失败为 {@code FAILED}。
-     */
-    private Mono<GenHistoryEntity> saveHistory(
-            WizardContext context, String tenant, long taskId, Long operatorId, List<GenArtifactEntity> artifacts) {
-        long published = artifacts.stream()
-                .filter(artifact -> STATUS_PUBLISHED.equals(artifact.getStatus()))
-                .count();
-        GenHistoryEntity history = new GenHistoryEntity();
-        history.setConfigId(context.config().getId());
-        history.setOutputPath(relativeTaskDirectory(tenant, taskId));
-        history.setTenantId(tenant);
-        history.setOperatorId(operatorId);
-        history.setStatus(
-                published == 0 ? HISTORY_FAILED : published == artifacts.size() ? HISTORY_SUCCESS : HISTORY_PARTIAL);
-        history.setGeneratedFiles(toJson(artifacts));
-        if (published < artifacts.size()) {
-            history.setErrorMessage(artifacts.stream()
-                    .filter(artifact -> STATUS_FAILED.equals(artifact.getStatus()))
-                    .map(GenArtifactEntity::getErrorMessage)
-                    .filter(Objects::nonNull)
-                    .findFirst()
-                    .orElse("部分产物写入失败"));
-        }
-        return historyRepository
-                .insert(history)
-                .doOnNext(persisted -> artifacts.forEach(artifact -> artifact.setHistoryId(persisted.getId())));
-    }
-
-    private GenExecutionResponse executionResponse(
-            long taskId, Long historyId, String tenant, List<GenArtifactEntity> artifacts, List<GenIssueDTO> issues) {
-        long published = artifacts.stream()
-                .filter(artifact -> STATUS_PUBLISHED.equals(artifact.getStatus()))
-                .count();
-        String status =
-                published == 0 ? STATUS_FAILED : published == artifacts.size() ? STATUS_PUBLISHED : STATUS_PARTIAL;
-        List<GenArtifactDTO> publishedArtifacts = artifacts.stream()
-                .filter(artifact -> STATUS_PUBLISHED.equals(artifact.getStatus()))
-                .map(this::toArtifactDTO)
-                .toList();
-        return GenExecutionResponse.builder()
-                .taskId(taskId)
-                .historyId(historyId)
-                .status(status)
-                .taskDirectory(relativeTaskDirectory(tenant, taskId))
-                .artifacts(publishedArtifacts)
-                .issues(List.copyOf(issues))
-                .build();
-    }
-
-    private GenArtifactDTO toArtifactDTO(GenArtifactEntity artifact) {
-        return GenArtifactDTO.builder()
-                .id(artifact.getId())
-                .taskId(artifact.getTaskId())
-                .configId(artifact.getConfigId())
-                .historyId(artifact.getHistoryId())
-                .tableName(artifact.getTableName())
-                .templateId(artifact.getTemplateId())
-                .templateType(artifact.getTemplateType())
-                .relativePath(artifact.getRelativePath())
-                .fileName(artifact.getFileName())
-                .fileSize(artifact.getFileSize())
-                .contentDigest(artifact.getContentDigest())
-                .status(artifact.getStatus())
-                .errorMessage(artifact.getErrorMessage())
-                .createTime(artifact.getCreateTime())
-                .build();
-    }
-
-    /**
-     * 读取产物内容并复核磁盘路径。
-     *
-     * <p>任务目录必须真实存在，目标文件解析真实路径后仍须落在任务目录内，防止符号链接逃逸。
-     */
-    private ArtifactDownload readArtifact(String tenant, GenArtifactEntity artifact) throws IOException {
-        Path taskDirectory =
-                taskDirectory(tenant, artifact.getTaskId()).toAbsolutePath().normalize();
-        if (!Files.isDirectory(taskDirectory, LinkOption.NOFOLLOW_LINKS)) {
-            throw new BusinessException(ResultCode.NOT_FOUND, "产物文件已不可用");
-        }
-        Path target = taskDirectory.resolve(artifact.getRelativePath()).normalize();
-        if (!target.startsWith(taskDirectory) || !Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
-            throw new BusinessException(ResultCode.NOT_FOUND, "产物文件已不可用");
-        }
-        Path realTarget = target.toRealPath();
-        if (!realTarget.startsWith(taskDirectory.toRealPath())) {
-            throw new BusinessException(ResultCode.FORBIDDEN, "产物路径超出任务目录");
-        }
-        return new ArtifactDownload(
-                artifact.getFileName(), contentType(artifact.getFileName()), Files.readAllBytes(realTarget));
-    }
-
-    private String contentType(String fileName) {
-        return fileName != null && fileName.endsWith(".xml") ? "application/xml" : "text/plain;charset=UTF-8";
-    }
-
-    // ------------------------------------------------------------------ 路径与摘要
-
-    private Path taskDirectory(String tenant, long taskId) {
-        Path root = Paths.get(outputRoot).toAbsolutePath().normalize();
-        Path directory = root.resolve(tenant).resolve(String.valueOf(taskId)).normalize();
-        if (!directory.startsWith(root)) {
-            throw new BusinessException(ResultCode.PARAM_ERROR, "任务目录超出输出根目录");
-        }
-        return directory;
-    }
-
-    private Path realTaskDirectory(Path taskDirectory) throws IOException {
-        Path real = taskDirectory.toRealPath();
-        Path root = Paths.get(outputRoot).toAbsolutePath().normalize().toRealPath();
-        if (!real.startsWith(root)) {
-            throw new BusinessException(ResultCode.PARAM_ERROR, "任务目录超出输出根目录");
-        }
-        return real;
-    }
-
-    private String relativeTaskDirectory(String tenant, long taskId) {
-        return tenant + "/" + taskId;
-    }
-
-    private long nextTaskId() {
-        long sequence = taskSequence.updateAndGet(current -> current >= Long.MAX_VALUE - 1 ? 1 : current + 1);
-        return System.currentTimeMillis() * 1000 + sequence % 1000;
+            Long operatorId) {
+        return publish(context, tenant, rendered, overwrite, operatorId, artifactStore.nextTaskId());
     }
 
     /**
@@ -894,107 +554,10 @@ public class GeneratorWizardService {
      * 任一变化都会使预览令牌失效。
      */
     private String inputDigest(WizardContext context, List<GenFieldMappingDTO> fieldMappings) {
-        StringBuilder builder = new StringBuilder(256);
-        GenConfigEntity config = context.config();
-        builder.append(config.getId())
-                .append('|')
-                .append(config.getUpdateTime())
-                .append('|')
-                .append(config.getLockVersion())
-                .append('|');
-        context.templates()
-                .forEach(template -> builder.append(template.getId())
-                        .append(':')
-                        .append(digest(template.getTemplateContent()))
-                        .append(';'));
-        builder.append('|');
-        context.tableNames().forEach(name -> builder.append(name).append(','));
-        builder.append('|').append(toJson(fieldMappings));
-        return digest(builder.toString());
-    }
-
-    private String digest(String value) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance(DIGEST_ALGORITHM);
-            byte[] hashed = digest.digest((value == null ? "" : value).getBytes(StandardCharsets.UTF_8));
-            StringBuilder hex = new StringBuilder(hashed.length * 2);
-            for (byte item : hashed) {
-                hex.append(String.format("%02x", item));
-            }
-            return hex.substring(0, DIGEST_LENGTH);
-        } catch (NoSuchAlgorithmException error) {
-            throw new BusinessException(ResultCode.ERROR, "摘要算法不可用");
-        }
-    }
-
-    private String toJson(Object value) {
-        if (value == null) {
-            return "";
-        }
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (Exception error) {
-            return String.valueOf(value);
-        }
+        return renderingSupport.inputDigest(context.config(), context.templates(), context.tableNames(), fieldMappings);
     }
 
     // ------------------------------------------------------------------ 解析辅助
-
-    private List<String> parseTableNames(String value) {
-        if (value == null || value.isBlank()) {
-            return List.of();
-        }
-        try {
-            List<String> names = objectMapper.readValue(
-                    value, objectMapper.getTypeFactory().constructCollectionType(List.class, String.class));
-            return names.stream()
-                    .filter(name -> name != null && !name.isBlank())
-                    .toList();
-        } catch (Exception error) {
-            return List.of();
-        }
-    }
-
-    private List<Long> parseTemplateIds(String value) {
-        if (value == null || value.isBlank()) {
-            return List.of();
-        }
-        try {
-            return objectMapper.readValue(
-                    value, objectMapper.getTypeFactory().constructCollectionType(List.class, Long.class));
-        } catch (Exception error) {
-            return List.of();
-        }
-    }
-
-    private GenTemplateCatalogDTO toCatalog(GenTemplateEntity template) {
-        boolean builtin = Integer.valueOf(1).equals(template.getIsBuiltin());
-        return GenTemplateCatalogDTO.builder()
-                .templateId(template.getId())
-                .templateName(template.getTemplateName())
-                .templateType(template.getTemplateType())
-                .fileSuffix(template.getFileSuffix())
-                .templatePath(template.getTemplatePath())
-                .engine(ENGINE)
-                .engineCapabilities(ENGINE_CAPABILITIES)
-                .contentVersion(
-                        template.getUpdateTime() == null
-                                ? null
-                                : template.getUpdateTime().toString())
-                .contentSha256(digest(template.getTemplateContent()))
-                .builtin(builtin)
-                .readOnly(builtin)
-                .build();
-    }
-
-    private GenIssueDTO issue(String level, String code, String field, String message) {
-        return GenIssueDTO.builder()
-                .level(level)
-                .code(code)
-                .field(field)
-                .message(message)
-                .build();
-    }
 
     Mono<String> tenantId() {
         return Mono.deferContextual(context -> {
@@ -1093,7 +656,9 @@ public class GeneratorWizardService {
                             if (!expected.equals(request.getPreviewToken())) {
                                 throw new BusinessException(ResultCode.PARAM_ERROR, "预览结果已失效，请重新预览后再执行");
                             }
-                            int totalCount = parseTableNames(context.config().getTableNames())
+                            int totalCount = GeneratorSupport.parseTableNames(
+                                                    objectMapper,
+                                                    context.config().getTableNames())
                                             .size()
                                     * context.templates().size();
                             GenTaskEntity task = new GenTaskEntity();
@@ -1103,7 +668,7 @@ public class GeneratorWizardService {
                             task.setProcessedCount(0);
                             task.setFailedCount(0);
                             task.setPreviewToken(request.getPreviewToken());
-                            task.setFieldMappingsJson(toJson(fieldMappings));
+                            task.setFieldMappingsJson(GeneratorSupport.toJson(objectMapper, fieldMappings));
                             task.setOverwriteFlag(Boolean.TRUE.equals(request.getOverwrite()) ? 1 : 0);
                             task.setOperatorId(operatorId);
                             task.setAttempts(0);
@@ -1244,8 +809,8 @@ public class GeneratorWizardService {
             AtomicReference<String> lastError,
             List<GenArtifactEntity> artifacts,
             AtomicBoolean stopped) {
-        long taskId = task.getId() == null ? nextTaskId() : task.getId();
-        Path taskDirectory = taskDirectory(tenant, taskId);
+        long taskId = task.getId() == null ? artifactStore.nextTaskId() : task.getId();
+        Path taskDirectory = artifactStore.taskDirectory(tenant, taskId);
         boolean overwrite = Integer.valueOf(1).equals(task.getOverwriteFlag());
         return readTables(context, fieldMappings)
                 .flatMapMany(tables -> {
@@ -1254,14 +819,15 @@ public class GeneratorWizardService {
                     }
                     task.setTotalCount(tables.size() * context.templates().size());
                     return Flux.fromIterable(tables)
-                            .concatMap(table -> dataModel(context, table)
+                            .concatMap(table -> renderingSupport
+                                    .dataModel(context.config(), table)
                                     .flatMapMany(model -> Flux.fromIterable(context.templates())
                                             .concatMap(template -> runUnit(
-                                                    new RenderedFile(
+                                                    new GeneratorRenderingSupport.RenderedFile(
                                                             table,
                                                             template,
                                                             null,
-                                                            resolveRelativePath(template, model)),
+                                                            renderingSupport.resolveRelativePath(template, model)),
                                                     context,
                                                     tenant,
                                                     taskId,
@@ -1291,7 +857,7 @@ public class GeneratorWizardService {
      * 该异常终止，调用方据此判停。
      */
     private Mono<Void> runUnit(
-            RenderedFile skeleton,
+            GeneratorRenderingSupport.RenderedFile skeleton,
             WizardContext context,
             String tenant,
             long taskId,
@@ -1329,7 +895,7 @@ public class GeneratorWizardService {
      * <p>进度回调返回 {@code false} 时抛 {@link TaskStoppedException}，停止后续写盘。
      */
     private Mono<Void> renderAndWriteUnit(
-            RenderedFile skeleton,
+            GeneratorRenderingSupport.RenderedFile skeleton,
             WizardContext context,
             String tenant,
             long taskId,
@@ -1343,8 +909,8 @@ public class GeneratorWizardService {
             TaskProgressListener listener) {
         return templateEngine
                 .render(skeleton.template().getTemplateContent(), model)
-                .flatMap(content -> Mono.fromCallable(() -> writeArtifact(
-                                new RenderedFile(
+                .flatMap(content -> Mono.fromCallable(() -> artifactStore.writeArtifact(
+                                new GeneratorRenderingSupport.RenderedFile(
                                         skeleton.table(), skeleton.template(), content, skeleton.relativePath()),
                                 context.config().getId(),
                                 tenant,
@@ -1390,7 +956,8 @@ public class GeneratorWizardService {
                 log.warn("生成任务租约已被接管，跳过历史与产物落库: taskId={}", taskId);
                 return Mono.just(new TaskOutcome(null, processed.get(), failed.get(), true));
             }
-            return saveHistory(context, tenant, taskId, operatorId, artifacts)
+            return artifactStore
+                    .saveHistory(context.config().getId(), tenant, taskId, operatorId, artifacts)
                     .flatMap(history -> artifactRepository
                             .insertBatch(artifacts)
                             .thenReturn(
