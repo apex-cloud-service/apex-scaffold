@@ -1,35 +1,30 @@
 package com.apex.scaffold.workflow.application.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.apex.scaffold.common.context.TenantContext;
+import com.apex.scaffold.workflow.application.dto.WorkflowDefinitionDTO;
 import com.apex.scaffold.workflow.application.query.WorkflowQueryService;
-import com.apex.scaffold.workflow.infrastructure.persistence.mapper.ProcessInstanceMapper;
-import com.apex.scaffold.workflow.infrastructure.persistence.mapper.TaskMapper;
-import com.apex.scaffold.workflow.infrastructure.persistence.mapper.WorkflowDefinitionMapper;
-import com.apex.scaffold.workflow.infrastructure.persistence.po.ProcessInstancePO;
-import com.apex.scaffold.workflow.infrastructure.persistence.po.TaskPO;
-import com.apex.scaffold.workflow.infrastructure.persistence.po.WorkflowDefinitionPO;
-import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.apex.scaffold.workflow.domain.query.PageSlice;
+import com.apex.scaffold.workflow.domain.query.WorkflowDefinitionView;
+import com.apex.scaffold.workflow.domain.query.WorkflowInstanceView;
+import com.apex.scaffold.workflow.domain.query.WorkflowQueryPort;
+import com.apex.scaffold.workflow.domain.query.WorkflowTaskView;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Stream;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import reactor.core.publisher.Mono;
@@ -39,60 +34,52 @@ import reactor.test.StepVerifier;
  * 工作流查询服务的租户与 DTO 契约测试。
  *
  * @author Apex Team
- * @version 1.0.0
+ * @version 1.1.0
  * @since 1.3.0
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("WorkflowQueryService 单元测试")
 class WorkflowQueryServiceTest {
-    @Mock
-    private ProcessInstanceMapper processInstanceMapper;
+
+    /** 测试租户。 */
+    private static final String TENANT = "tenant-a";
 
     @Mock
-    private TaskMapper taskMapper;
+    private WorkflowQueryPort queryPort;
 
-    @Mock
-    private WorkflowDefinitionMapper workflowDefinitionMapper;
-
-    @Mock
-    private ObjectMapper objectMapper;
-
-    @InjectMocks
     private WorkflowQueryService queryService;
 
-    private ProcessInstancePO testInstance;
-    private TaskPO testTask;
-    private WorkflowDefinitionPO testDefinition;
+    private WorkflowInstanceView testInstance;
+    private WorkflowTaskView testTask;
+    private WorkflowDefinitionView testDefinition;
 
     @BeforeEach
     void setUp() {
-        for (Class<?> type : List.of(ProcessInstancePO.class, TaskPO.class, WorkflowDefinitionPO.class)) {
-            TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), type);
-        }
-        testInstance = new ProcessInstancePO();
-        testInstance.setId(1L);
-        testInstance.setWorkflowDefinitionId(100L);
-        testInstance.setTitle("张三的请假申请");
-        testInstance.setStatus("RUNNING");
-        testInstance.setInitiatorId(10L);
-        testInstance.setBusinessKey("LEAVE-2026-001");
-        testInstance.setCurrentNodeCode("node_2");
-        testInstance.setStartTime(LocalDateTime.now().minusHours(2));
-        testInstance.setCreateTime(LocalDateTime.now().minusHours(2));
-        testTask = new TaskPO();
-        testTask.setId(1L);
-        testTask.setProcessInstanceId(1L);
-        testTask.setNodeId("node_2");
-        testTask.setTaskName("部门主管审批");
-        testTask.setStatus("PENDING");
-        testTask.setAssigneeId(20L);
-        testDefinition = new WorkflowDefinitionPO();
-        testDefinition.setId(100L);
-        testDefinition.setCode("leave_approval");
-        testDefinition.setName("请假审批流程");
-        testDefinition.setNodeDefinition("{\"nodes\":[],\"edges\":[]}");
-        testDefinition.setVersion(1);
-        testDefinition.setEnabled(1);
+        queryService = new WorkflowQueryService(queryPort, new ObjectMapper());
+        testInstance = new WorkflowInstanceView(
+                1L,
+                100L,
+                "张三的请假申请",
+                "RUNNING",
+                false,
+                10L,
+                "LEAVE-2026-001",
+                "node_2",
+                LocalDateTime.now().minusHours(2),
+                null,
+                LocalDateTime.now().minusHours(2));
+        testTask = new WorkflowTaskView(
+                1L,
+                1L,
+                "node_2",
+                "部门主管审批",
+                "PENDING",
+                20L,
+                null,
+                LocalDateTime.now().minusHours(1),
+                null);
+        testDefinition = new WorkflowDefinitionView(
+                100L, "leave_approval", "请假审批流程", null, null, 1, 1, "DRAFT", null, null, "{\"nodes\":[],\"edges\":[]}");
     }
 
     static Stream<String> queries() {
@@ -115,11 +102,11 @@ class WorkflowQueryServiceTest {
 
     @ParameterizedTest
     @MethodSource("queries")
-    void rejectsMissingTenantWithoutMapperAccess(String name) {
+    void rejectsMissingTenantWithoutPortAccess(String name) {
         String previous = TenantContext.setTenantId("thread-local-must-not-authorize");
         try {
             StepVerifier.create(query(name)).expectErrorMessage("当前请求未包含有效租户").verify();
-            verifyNoInteractions(processInstanceMapper, taskMapper, workflowDefinitionMapper);
+            verifyNoInteractions(queryPort);
         } finally {
             TenantContext.restoreTenantId(previous);
         }
@@ -127,37 +114,21 @@ class WorkflowQueryServiceTest {
 
     @ParameterizedTest
     @MethodSource("queries")
-    void rejectsBlankTenantWithoutMapperAccess(String name) {
+    void rejectsBlankTenantWithoutPortAccess(String name) {
         StepVerifier.create(query(name).contextWrite(context -> context.put(TenantContext.REACTOR_CONTEXT_KEY, " ")))
                 .expectErrorMessage("当前请求未包含有效租户")
                 .verify();
-        verifyNoInteractions(processInstanceMapper, taskMapper, workflowDefinitionMapper);
-    }
-
-    private void assertTenant(LambdaQueryWrapper<?> wrapper) {
-        assertThat(wrapper.getSqlSegment()).contains("tenant_id");
-        assertThat(wrapper.getParamNameValuePairs()).containsValue("tenant-a");
+        verifyNoInteractions(queryPort);
     }
 
     @Test
     void testListInstances_Success() {
-        Page<ProcessInstancePO> page = new Page<>(1, 10);
-        page.setRecords(List.of(testInstance));
-        page.setTotal(1);
-        when(processInstanceMapper.selectPage(any(IPage.class), any(LambdaQueryWrapper.class)))
-                .thenAnswer(call -> {
-                    LambdaQueryWrapper<?> wrapper = call.getArgument(1);
-                    assertTenant(wrapper);
-                    assertThat(wrapper.getSqlSegment()).contains("status", "initiator_id");
-                    return page;
-                });
-        when(workflowDefinitionMapper.selectOne(any(LambdaQueryWrapper.class))).thenAnswer(call -> {
-            assertTenant(call.getArgument(0));
-            return testDefinition;
-        });
+        when(queryPort.pageInstances(TENANT, "RUNNING", 10L, 1, 10))
+                .thenReturn(new PageSlice<>(List.of(testInstance), 1));
+        when(queryPort.findDefinitionById(TENANT, 100L)).thenReturn(testDefinition);
         StepVerifier.create(queryService
                         .listInstances(1, 10, "RUNNING", 10L)
-                        .contextWrite(TenantContext.withTenant("tenant-a")))
+                        .contextWrite(TenantContext.withTenant(TENANT)))
                 .assertNext(result -> {
                     assertThat(result.getTotal()).isEqualTo(1);
                     assertThat(result.getRecords()).hasSize(1);
@@ -172,13 +143,21 @@ class WorkflowQueryServiceTest {
     @ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(booleans = {true, false})
     void testListInstances_Suspended(boolean persisted) {
-        testInstance.setSuspended(persisted);
-        testInstance.setStatus(persisted ? "RUNNING" : "SUSPENDED");
-        Page<ProcessInstancePO> page = new Page<>(1, 10);
-        page.setRecords(List.of(testInstance));
-        when(processInstanceMapper.selectPage(any(IPage.class), any(LambdaQueryWrapper.class)))
-                .thenReturn(page);
-        StepVerifier.create(queryService.listInstances(null, 1, 10).contextWrite(TenantContext.withTenant("tenant-a")))
+        WorkflowInstanceView instance = new WorkflowInstanceView(
+                1L,
+                100L,
+                null,
+                persisted ? "RUNNING" : "SUSPENDED",
+                persisted,
+                10L,
+                "LEAVE-2026-001",
+                "node_2",
+                LocalDateTime.now().minusHours(2),
+                null,
+                LocalDateTime.now().minusHours(2));
+        when(queryPort.pageInstances(TENANT, null, null, 1, 10)).thenReturn(new PageSlice<>(List.of(instance), 1));
+        when(queryPort.findDefinitionById(TENANT, 100L)).thenReturn(null);
+        StepVerifier.create(queryService.listInstances(null, 1, 10).contextWrite(TenantContext.withTenant(TENANT)))
                 .assertNext(result -> {
                     assertThat(result.getRecords().get(0).getSuspended()).isTrue();
                     assertThat(result.getRecords().get(0).getProcessCode()).isNull();
@@ -188,19 +167,10 @@ class WorkflowQueryServiceTest {
 
     @Test
     void testGetInstanceDetail_Success() {
-        when(processInstanceMapper.selectOne(any(LambdaQueryWrapper.class))).thenAnswer(call -> {
-            assertTenant(call.getArgument(0));
-            return testInstance;
-        });
-        when(workflowDefinitionMapper.selectOne(any(LambdaQueryWrapper.class))).thenAnswer(call -> {
-            assertTenant(call.getArgument(0));
-            return testDefinition;
-        });
-        when(taskMapper.selectList(any(LambdaQueryWrapper.class))).thenAnswer(call -> {
-            assertTenant(call.getArgument(0));
-            return List.of(testTask);
-        });
-        StepVerifier.create(queryService.getInstanceDetail(1L).contextWrite(TenantContext.withTenant("tenant-a")))
+        when(queryPort.findInstance(TENANT, 1L)).thenReturn(testInstance);
+        when(queryPort.findDefinitionById(TENANT, 100L)).thenReturn(testDefinition);
+        when(queryPort.listInstanceTasks(TENANT, 1L)).thenReturn(List.of(testTask));
+        StepVerifier.create(queryService.getInstanceDetail(1L).contextWrite(TenantContext.withTenant(TENANT)))
                 .assertNext(dto -> {
                     assertThat(dto.getInstance().getId()).isEqualTo(1L);
                     assertThat(dto.getDefinition().getCode()).isEqualTo("leave_approval");
@@ -213,15 +183,8 @@ class WorkflowQueryServiceTest {
 
     @Test
     void testListMyTasks_Success() {
-        Page<TaskPO> page = new Page<>(1, 10);
-        page.setRecords(List.of(testTask));
-        page.setTotal(1);
-        when(taskMapper.selectPage(any(IPage.class), any(LambdaQueryWrapper.class)))
-                .thenAnswer(call -> {
-                    assertTenant(call.getArgument(1));
-                    return page;
-                });
-        StepVerifier.create(queryService.listMyTasks(20L, 1, 10).contextWrite(TenantContext.withTenant("tenant-a")))
+        when(queryPort.pagePendingTasks(TENANT, 20L, 1, 10)).thenReturn(new PageSlice<>(List.of(testTask), 1));
+        StepVerifier.create(queryService.listMyTasks(20L, 1, 10).contextWrite(TenantContext.withTenant(TENANT)))
                 .assertNext(result -> {
                     assertThat(result.getTotal()).isEqualTo(1);
                     assertThat(result.getRecords().get(0).getAssigneeId()).isEqualTo(20L);
@@ -231,11 +194,8 @@ class WorkflowQueryServiceTest {
 
     @Test
     void testGetTaskById_Success() {
-        when(taskMapper.selectOne(any(LambdaQueryWrapper.class))).thenAnswer(call -> {
-            assertTenant(call.getArgument(0));
-            return testTask;
-        });
-        StepVerifier.create(queryService.getTaskById(1L).contextWrite(TenantContext.withTenant("tenant-a")))
+        when(queryPort.findTask(TENANT, 1L)).thenReturn(testTask);
+        StepVerifier.create(queryService.getTaskById(1L).contextWrite(TenantContext.withTenant(TENANT)))
                 .assertNext(dto -> {
                     assertThat(dto.getId()).isEqualTo(1L);
                     assertThat(dto.getInstanceId()).isEqualTo(1L);
@@ -248,13 +208,13 @@ class WorkflowQueryServiceTest {
     @ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(strings = {"definitionId", "definitionCode"})
     void testGetDefinitionDetail_Success(String name) {
-        when(workflowDefinitionMapper.selectOne(any(LambdaQueryWrapper.class))).thenAnswer(call -> {
-            assertTenant(call.getArgument(0));
-            return testDefinition;
-        });
-        StepVerifier.create(query(name)
-                        .cast(com.apex.scaffold.workflow.application.dto.WorkflowDefinitionDTO.class)
-                        .contextWrite(TenantContext.withTenant("tenant-a")))
+        if ("definitionId".equals(name)) {
+            when(queryPort.findDefinitionById(TENANT, 100L)).thenReturn(testDefinition);
+        } else {
+            when(queryPort.findLatestDefinitionByCode(TENANT, "leave_approval")).thenReturn(testDefinition);
+        }
+        StepVerifier.create(
+                        query(name).cast(WorkflowDefinitionDTO.class).contextWrite(TenantContext.withTenant(TENANT)))
                 .assertNext(dto -> {
                     assertThat(dto.getId()).isEqualTo(100L);
                     assertThat(dto.getName()).isEqualTo("请假审批流程");
@@ -269,7 +229,55 @@ class WorkflowQueryServiceTest {
     @ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(strings = {"instance", "task", "definitionId", "definitionCode"})
     void returnsEmptyWhenNotFound(String name) {
-        StepVerifier.create(query(name).contextWrite(TenantContext.withTenant("tenant-a")))
+        StepVerifier.create(query(name).contextWrite(TenantContext.withTenant(TENANT)))
                 .verifyComplete();
+    }
+
+    @Test
+    void testListDefinitions_PassesStatusAndUsesPort() {
+        WorkflowDefinitionView published = new WorkflowDefinitionView(
+                100L,
+                "leave_approval",
+                "请假审批流程",
+                null,
+                null,
+                1,
+                1,
+                "PUBLISHED",
+                null,
+                null,
+                "{\"nodes\":[],\"edges\":[]}");
+        when(queryPort.pageDefinitions(eq(TENANT), eq("leave"), eq("PUBLISHED"), eq(1), eq(10)))
+                .thenReturn(new PageSlice<>(List.of(published), 1));
+        StepVerifier.create(queryService
+                        .listDefinitions("leave", "published", 1, 10)
+                        .contextWrite(TenantContext.withTenant(TENANT)))
+                .assertNext(result -> {
+                    assertThat(result.getTotal()).isEqualTo(1);
+                    assertThat(result.getRecords().get(0).getStatus()).isEqualTo("PUBLISHED");
+                })
+                .verifyComplete();
+        verify(queryPort).pageDefinitions(TENANT, "leave", "PUBLISHED", 1, 10);
+    }
+
+    @Test
+    void testListDefinitionVersions_UsesPortAndTenant() {
+        when(queryPort.findDefinitionById(TENANT, 100L)).thenReturn(testDefinition);
+        when(queryPort.listDefinitionVersions(TENANT, "leave_approval")).thenReturn(List.of(testDefinition));
+        StepVerifier.create(queryService.listDefinitionVersions(100L).contextWrite(TenantContext.withTenant(TENANT)))
+                .assertNext(list -> {
+                    assertThat(list).hasSize(1);
+                    assertThat(list.get(0).getId()).isEqualTo(100L);
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void testInvalidStatusRejectedBeforePortAccess() {
+        assertThatThrownBy(() -> queryService
+                        .listDefinitions(null, "unknown", 1, 10)
+                        .contextWrite(TenantContext.withTenant(TENANT)))
+                .hasMessageContaining("不支持的生命周期状态");
+        verifyNoInteractions(queryPort);
     }
 }

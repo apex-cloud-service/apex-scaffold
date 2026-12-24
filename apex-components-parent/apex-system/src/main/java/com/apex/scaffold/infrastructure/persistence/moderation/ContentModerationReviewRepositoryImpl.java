@@ -47,8 +47,11 @@ public class ContentModerationReviewRepositoryImpl implements ContentModerationR
                     if (po.getId() == null) {
                         po.setId(IdWorker.getId());
                     }
-                    mapper.insertIgnore(po);
-                    // INSERT IGNORE 命中唯一键时返回最近已存在的任务，避免重试产生多条。
+                    try {
+                        mapper.insertRow(po);
+                    } catch (org.springframework.dao.DuplicateKeyException ignored) {
+                        // 重复内容命中唯一键时忽略插入，后续按主键/内容哈希回查已存在任务。
+                    }
                     ContentModerationReviewPO stored = mapper.selectActive(po.getId());
                     if (stored == null) {
                         stored = selectByHash(po);

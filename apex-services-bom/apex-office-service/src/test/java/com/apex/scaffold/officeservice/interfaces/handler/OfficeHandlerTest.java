@@ -15,6 +15,7 @@ import com.apex.scaffold.office.domain.OfficePlatform;
 import com.apex.scaffold.office.infrastructure.config.OfficePlatformProperties;
 import com.apex.scaffold.office.infrastructure.spi.OfficeOAuthClient;
 import com.apex.scaffold.office.interfaces.handler.OfficeHandler;
+import com.apex.scaffold.office.interfaces.support.RefreshTokenCookieSupport;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,7 +39,8 @@ class OfficeHandlerTest {
         service = mock(OfficeApplicationService.class);
         clients = mock(List.class);
         properties = mock(OfficePlatformProperties.class);
-        handler = new OfficeHandler(service, clients, properties);
+        handler = new OfficeHandler(
+                service, clients, properties, new RefreshTokenCookieSupport(true, "Strict", "/auth/v1", 604800));
     }
 
     @Nested
@@ -180,6 +182,48 @@ class OfficeHandlerTest {
                             .build()))
                     .assertNext(r -> assertThat(r.statusCode().value()).isEqualTo(200))
                     .verifyComplete();
+        }
+
+        @Test
+        @DisplayName("携带刷新令牌时下发 HttpOnly Cookie 且响应体不返回刷新令牌")
+        void setsRefreshCookie() {
+            when(service.login(eq(OfficePlatform.FEISHU), eq("code1"), eq("state1"), any(), any()))
+                    .thenReturn(Mono.just(LoginResponse.builder()
+                            .accessToken("token")
+                            .refreshToken("refresh-1")
+                            .build()));
+            var client = org.springframework.test.web.reactive.server.WebTestClient.bindToRouterFunction(
+                            org.springframework.web.reactive.function.server.RouterFunctions.route()
+                                    .GET("/callback", handler::callback)
+                                    .build())
+                    .build();
+
+            client.get()
+                    .uri(builder -> builder.path("/callback")
+                            .queryParam("platform", "feishu")
+                            .queryParam("code", "code1")
+                            .queryParam("state", "state1")
+                            .build())
+                    .header("X-Device-Id", "device-1")
+                    .exchange()
+                    .expectStatus()
+                    .isOk()
+                    .expectHeader()
+                    .value(
+                            "Set-Cookie",
+                            value -> assertThat(value)
+                                    .contains(
+                                            "apex_refresh_token=refresh-1",
+                                            "HttpOnly",
+                                            "Path=/auth/v1",
+                                            "SameSite=Strict",
+                                            "Max-Age=604800",
+                                            "Secure"))
+                    .expectBody()
+                    .jsonPath("$.data.accessToken")
+                    .isEqualTo("token")
+                    .jsonPath("$.data.refreshToken")
+                    .doesNotExist();
         }
 
         @Test

@@ -1,5 +1,6 @@
 package com.apex.scaffold.office.application.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -35,9 +36,10 @@ public class LoginResponse {
     /**
      * 刷新令牌（Refresh Token）。
      *
-     * <p>用于在 Access Token 过期后换取新的 Access Token，有效期较长（默认 7 天）。</p>
+     * <p>仅用于服务端写入 HttpOnly Cookie，不参与 JSON 序列化，避免脚本读取。</p>
      */
-    @Schema(description = "刷新令牌（refreshToken），用于换取新的accessToken，有效期较长（默认7天）")
+    @JsonIgnore
+    @Schema(description = "刷新令牌（仅 HttpOnly Cookie 下发，响应体不返回）", hidden = true)
     private String refreshToken;
 
     /**

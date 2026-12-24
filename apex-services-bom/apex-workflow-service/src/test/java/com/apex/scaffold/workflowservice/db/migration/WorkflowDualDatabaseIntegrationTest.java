@@ -8,6 +8,7 @@ import com.apex.scaffold.workflow.application.dto.WorkflowStatisticsDTO;
 import com.apex.scaffold.workflow.application.query.WorkflowStatisticsService;
 import com.apex.scaffold.workflow.infrastructure.persistence.mapper.ProcessInstanceMapper;
 import com.apex.scaffold.workflow.infrastructure.persistence.mapper.TaskMapper;
+import com.apex.scaffold.workflow.infrastructure.query.WorkflowStatisticsAdapter;
 import com.apex.scaffold.workflowservice.config.WorkflowPersistenceConfig;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
@@ -368,8 +369,8 @@ class WorkflowDualDatabaseIntegrationTest {
             configuration.addMapper(ProcessInstanceMapper.class);
             configuration.addMapper(TaskMapper.class);
             var session = new SqlSessionTemplate(new MybatisSqlSessionFactoryBuilder().build(configuration));
-            return new WorkflowStatisticsService(
-                    session.getMapper(ProcessInstanceMapper.class), session.getMapper(TaskMapper.class));
+            return new WorkflowStatisticsService(new WorkflowStatisticsAdapter(
+                    session.getMapper(ProcessInstanceMapper.class), session.getMapper(TaskMapper.class)));
         }
 
         @Override

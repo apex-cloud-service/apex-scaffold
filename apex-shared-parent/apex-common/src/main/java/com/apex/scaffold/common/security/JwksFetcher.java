@@ -2,6 +2,7 @@ package com.apex.scaffold.common.security;
 
 import com.apex.scaffold.common.config.JwksFetchProperties;
 import com.apex.scaffold.common.util.JsonUtil;
+import io.netty.channel.ChannelOption;
 import java.math.BigInteger;
 import java.security.KeyFactory;
 import java.security.PublicKey;
@@ -15,10 +16,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.Disposable;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.netty.http.client.HttpClient;
 
 /**
  * 共享 JWKS 拉取客户端：周期性从认证中心 {@code /.well-known/jwks.json} 拉取公钥集合并维护本地快照。
@@ -55,7 +58,10 @@ public class JwksFetcher implements InitializingBean, DisposableBean {
      */
     public JwksFetcher(JwksFetchProperties properties) {
         this.properties = properties;
-        this.webClient = WebClient.builder().build();
+        this.webClient = WebClient.builder()
+                .clientConnector(new ReactorClientHttpConnector(
+                        HttpClient.create().option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 5000)))
+                .build();
     }
 
     @Override

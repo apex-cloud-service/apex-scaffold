@@ -9,6 +9,7 @@ import com.apex.scaffold.infrastructure.config.MeilisearchConfig.MeilisearchProp
 import com.apex.scaffold.infrastructure.log.LokiAdapter;
 import com.apex.scaffold.infrastructure.persistence.mapper.*;
 import com.apex.scaffold.infrastructure.persistence.po.ConfigPO;
+import com.apex.scaffold.infrastructure.persistence.repository.UnifiedBusinessLogQueryPortImpl;
 import com.apex.scaffold.infrastructure.search.MeilisearchAdapter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.meilisearch.sdk.Client;
@@ -59,7 +60,8 @@ class BlockingIoIsolationTest {
             assertPool("jdbc");
             return 3L;
         });
-        UnifiedBusinessLogService service = new UnifiedBusinessLogService(login, operation, api);
+        UnifiedBusinessLogService service =
+                new UnifiedBusinessLogService(new UnifiedBusinessLogQueryPortImpl(login, operation, api));
         LocalDateTime now = LocalDateTime.now();
         var query = service.queryLogs(null, now.minusHours(1), now, null, null, 1, 10);
         var count = service.countLogs(null, now.minusHours(1), now);

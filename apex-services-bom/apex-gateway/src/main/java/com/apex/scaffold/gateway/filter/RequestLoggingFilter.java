@@ -174,7 +174,7 @@ public class RequestLoggingFilter implements GlobalFilter, Ordered {
                 tenantId,
                 clientId,
                 LocalDateTime.now());
-        accessLogService.save(record).subscribe();
+        accessLogService.save(record).subscribe(null, ex -> log.debug("访问日志异步落库异常已忽略: {}", ex.getMessage()));
     }
 
     /**

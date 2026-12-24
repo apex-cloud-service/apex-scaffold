@@ -86,9 +86,9 @@ public interface ProcessInstanceMapper extends BaseMapper<ProcessInstancePO> {
      * @param end 区间终点（不含）
      * @return 由日期与数量组成的记录列表，每项包含 {@code date} 与 {@code count}
      */
-    @Select("SELECT DATE(start_time) as date, COUNT(*) as count FROM wf_process_instance"
+    @Select("SELECT CAST(start_time AS DATE) as date, COUNT(*) as count FROM wf_process_instance"
             + " WHERE tenant_id = #{tenant} AND start_time >= #{start} AND start_time < #{end} AND deleted = 0"
-            + " GROUP BY DATE(start_time)")
+            + " GROUP BY CAST(start_time AS DATE)")
     List<Map<String, Object>> countStartedByDateRange(
             @Param("tenant") String tenant, @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
@@ -100,9 +100,9 @@ public interface ProcessInstanceMapper extends BaseMapper<ProcessInstancePO> {
      * @param end 区间终点（不含）
      * @return 由日期与数量组成的记录列表，每项包含 {@code date} 与 {@code count}
      */
-    @Select("SELECT DATE(end_time) as date, COUNT(*) as count FROM wf_process_instance"
+    @Select("SELECT CAST(end_time AS DATE) as date, COUNT(*) as count FROM wf_process_instance"
             + " WHERE tenant_id = #{tenant} AND end_time >= #{start} AND end_time < #{end} AND deleted = 0"
-            + " GROUP BY DATE(end_time)")
+            + " GROUP BY CAST(end_time AS DATE)")
     List<Map<String, Object>> countCompletedByDateRange(
             @Param("tenant") String tenant, @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 }

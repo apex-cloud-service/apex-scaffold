@@ -1,5 +1,6 @@
 package com.apex.scaffold.authservice.interfaces.handler;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -12,10 +13,12 @@ import com.apex.scaffold.auth.application.service.AuthenticationApplicationServi
 import com.apex.scaffold.auth.domain.model.vo.TokenPair;
 import com.apex.scaffold.auth.interfaces.handler.AuthenticationHandler;
 import com.apex.scaffold.auth.interfaces.router.AuthenticationRouter;
+import com.apex.scaffold.auth.interfaces.support.RefreshTokenCookieSupport;
 import com.apex.scaffold.authservice.AuthCenterSliceTestConfiguration;
 import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.ResultCode;
 import jakarta.annotation.Resource;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -23,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.reactive.server.SecurityMockServerConfigurers;
@@ -45,7 +49,12 @@ import reactor.core.publisher.Mono;
  * @since 2026-09-21
  */
 @WebFluxTest(controllers = AuthenticationHandler.class)
-@Import({AuthenticationHandler.class, AuthenticationRouter.class, AuthCenterSliceTestConfiguration.class})
+@Import({
+    AuthenticationHandler.class,
+    AuthenticationRouter.class,
+    RefreshTokenCookieSupport.class,
+    AuthCenterSliceTestConfiguration.class
+})
 @DisplayName("认证Handler集成测试")
 @WithMockUser
 class AuthenticationHandlerIntegrationTest {
@@ -104,7 +113,7 @@ class AuthenticationHandlerIntegrationTest {
             when(authenticationService.login(any(LoginRequest.class), anyString()))
                     .thenReturn(Mono.just(loginResponse));
 
-            webTestClient
+            var result = webTestClient
                     .mutateWith(SecurityMockServerConfigurers.csrf())
                     .post()
                     .uri("/auth/v1/login")
@@ -123,11 +132,19 @@ class AuthenticationHandlerIntegrationTest {
                     .jsonPath("$.accessToken")
                     .isEqualTo("access-token-123")
                     .jsonPath("$.refreshToken")
-                    .isEqualTo("refresh-token-123")
+                    .doesNotExist()
                     .jsonPath("$.expiresIn")
                     .isEqualTo(7200)
                     .jsonPath("$.tokenType")
-                    .isEqualTo("Bearer");
+                    .isEqualTo("Bearer")
+                    .returnResult();
+            assertThat(result.getResponseHeaders().getFirst(HttpHeaders.SET_COOKIE))
+                    .contains(
+                            "apex_refresh_token=refresh-token-123",
+                            "HttpOnly",
+                            "SameSite=Strict",
+                            "Path=/auth/v1",
+                            "Max-Age=604800");
         }
 
         @Test
@@ -205,13 +222,17 @@ class AuthenticationHandlerIntegrationTest {
         void testLogoutSuccess() {
             when(authenticationService.logout(eq(100L), eq("test-tenant"))).thenReturn(Mono.empty());
 
-            webTestClient
+            var result = webTestClient
                     .mutateWith(SecurityMockServerConfigurers.csrf())
                     .post()
                     .uri("/auth/v1/logout/100?tenantId=test-tenant")
                     .exchange()
                     .expectStatus()
-                    .isOk();
+                    .isOk()
+                    .expectBody()
+                    .returnResult();
+            assertThat(result.getResponseHeaders().getFirst(HttpHeaders.SET_COOKIE))
+                    .contains("apex_refresh_token=", "Max-Age=0", "HttpOnly");
         }
 
         @Test
@@ -261,11 +282,45 @@ class AuthenticationHandlerIntegrationTest {
     class RefreshTokenTest {
 
         @Test
-        @DisplayName("刷新成功返回200和新Token")
+        @DisplayName("刷新成功从 HttpOnly Cookie 读取旧令牌并轮换新 Cookie")
         void testRefreshSuccess() {
             when(authenticationService.refreshToken(eq("refresh-token-123"))).thenReturn(Mono.just(tokenPair));
 
-            webTestClient
+            var result = webTestClient
+                    .mutateWith(SecurityMockServerConfigurers.csrf())
+                    .post()
+                    .uri("/auth/v1/refresh")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .cookie(RefreshTokenCookieSupport.COOKIE_NAME, "refresh-token-123")
+                    .bodyValue(Map.of())
+                    .exchange()
+                    .expectStatus()
+                    .isOk()
+                    .expectBody()
+                    .jsonPath("$.accessToken")
+                    .isEqualTo("new-access-token")
+                    .jsonPath("$.refreshToken")
+                    .doesNotExist()
+                    .jsonPath("$.expiresIn")
+                    .isEqualTo(7200)
+                    .jsonPath("$.tokenType")
+                    .isEqualTo("Bearer")
+                    .jsonPath("$.code")
+                    .doesNotExist()
+                    .jsonPath("$.data")
+                    .doesNotExist()
+                    .returnResult();
+            assertThat(result.getResponseHeaders().getFirst(HttpHeaders.SET_COOKIE))
+                    .contains("apex_refresh_token=new-refresh-token", "HttpOnly", "Path=/auth/v1");
+            org.mockito.Mockito.verify(authenticationService).refreshToken("refresh-token-123");
+        }
+
+        @Test
+        @DisplayName("刷新兼容请求体携带刷新令牌（非浏览器客户端回退）")
+        void testRefreshBodyFallback() {
+            when(authenticationService.refreshToken(eq("refresh-token-123"))).thenReturn(Mono.just(tokenPair));
+
+            var result = webTestClient
                     .mutateWith(SecurityMockServerConfigurers.csrf())
                     .post()
                     .uri("/auth/v1/refresh")
@@ -275,18 +330,9 @@ class AuthenticationHandlerIntegrationTest {
                     .expectStatus()
                     .isOk()
                     .expectBody()
-                    .jsonPath("$.accessToken")
-                    .isEqualTo("new-access-token")
-                    .jsonPath("$.refreshToken")
-                    .isEqualTo("new-refresh-token")
-                    .jsonPath("$.expiresIn")
-                    .isEqualTo(7200)
-                    .jsonPath("$.tokenType")
-                    .isEqualTo("Bearer")
-                    .jsonPath("$.code")
-                    .doesNotExist()
-                    .jsonPath("$.data")
-                    .doesNotExist();
+                    .returnResult();
+            assertThat(result.getResponseHeaders().getFirst(HttpHeaders.SET_COOKIE))
+                    .contains("apex_refresh_token=new-refresh-token");
             org.mockito.Mockito.verify(authenticationService).refreshToken("refresh-token-123");
         }
 
@@ -351,8 +397,9 @@ class AuthenticationHandlerIntegrationTest {
     void testLoginPassesRemoteAddressAndRequestFields() {
         when(authenticationService.login(any(LoginRequest.class), eq("192.0.2.10")))
                 .thenReturn(Mono.just(loginResponse));
+        RefreshTokenCookieSupport cookieSupport = new RefreshTokenCookieSupport(true, "Strict", "/auth/v1", 604800);
         WebTestClient client = WebTestClient.bindToRouterFunction(
-                        new AuthenticationRouter(new AuthenticationHandler(authenticationService))
+                        new AuthenticationRouter(new AuthenticationHandler(authenticationService, cookieSupport))
                                 .authenticationRoutes())
                 .webFilter((exchange, chain) -> chain.filter(exchange.mutate()
                         .request(exchange.getRequest()

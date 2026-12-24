@@ -114,6 +114,7 @@ public class CapabilityMetricClient {
         return webClient
                 .get()
                 .uri(uri)
+                .header(com.apex.scaffold.common.internal.InternalServiceSigner.HEADER_TENANT, tenantId)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .bodyToMono(String.class);

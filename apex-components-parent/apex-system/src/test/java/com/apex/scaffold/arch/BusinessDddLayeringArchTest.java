@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * <p>ArchUnit 的 {@code LayeringArchTest} 只能扫描当前模块类路径，因此本测试沿用
  * {@link ContextBoundaryArchTest} 的源码扫描方式覆盖 system/auth/workflow/file/office/integration/knowledge，
  * 约束：Domain 不依赖 Application/Interfaces/Infrastructure 与持久化框架；Application 不依赖
- * Interfaces/Infrastructure（只读查询服务例外）；Infrastructure 不依赖 Interfaces。</p>
+ * Interfaces/Infrastructure（不再保留只读查询例外，读模型统一通过领域端口访问）；Infrastructure 不依赖 Interfaces。</p>
  *
  * <p>层归属按相对路径中的 {@code domain}/{@code application}/{@code infrastructure} 路径段判定，
  * 因此 integration 的子域结构（{@code connector/domain}、{@code device/infrastructure}）同样受约束，
@@ -52,11 +52,6 @@ class BusinessDddLayeringArchTest {
 
     /** DDD 四层中的三个内层目录名。 */
     private static final String[] LAYER_SEGMENTS = {"domain", "application", "infrastructure"};
-
-    /** 仅读查询/统计服务的受控例外后缀。 */
-    private static final String[] READ_MODEL_SUFFIXES = {
-        "QueryService", "StatisticsService", "StatsService", "LogService"
-    };
 
     /** integration 连接器子域的出站 Connector 例外前缀（仅四个 Connector 所在目录）。 */
     private static final String CONNECTOR_DOMAIN_PREFIX = "connector/domain/connector/";
@@ -94,7 +89,6 @@ class BusinessDddLayeringArchTest {
                         files.filter(p -> p.toString().endsWith(".java")).toList()) {
                     String relative = sourceRoot.relativize(file).toString().replace('\\', '/');
                     scanned++;
-                    String simpleName = file.getFileName().toString();
                     List<String> content = Files.readAllLines(file, StandardCharsets.UTF_8);
                     String layer = layerOf(relative);
                     if (!layer.isEmpty()) {
@@ -116,9 +110,6 @@ class BusinessDddLayeringArchTest {
                         }
                         checkImports(name, relative, content, violations, forbidden.toArray(String[]::new));
                     } else if ("application".equals(layer)) {
-                        if (isReadModelException(simpleName)) {
-                            continue;
-                        }
                         checkImports(
                                 name,
                                 relative,
@@ -137,7 +128,7 @@ class BusinessDddLayeringArchTest {
                 .as("integration 子域必须实际命中 domain/application/infrastructure 三层")
                 .containsExactlyInAnyOrder("domain", "application", "infrastructure");
         assertThat(violations)
-                .as("业务库依赖方向必须符合 DDD 四层约束；只读查询例外仅限 %s", String.join("/", READ_MODEL_SUFFIXES))
+                .as("业务库依赖方向必须符合 DDD 四层约束（应用层不得直接依赖 interfaces/infrastructure）")
                 .isEmpty();
     }
 
@@ -156,22 +147,6 @@ class BusinessDddLayeringArchTest {
             }
         }
         return "";
-    }
-
-    /**
-     * 判断类名是否属于受控只读查询例外。
-     *
-     * @param simpleName 源文件名
-     * @return 命中例外后缀时为 true
-     */
-    private static boolean isReadModelException(String simpleName) {
-        String className = simpleName.endsWith(".java") ? simpleName.substring(0, simpleName.length() - 5) : simpleName;
-        for (String suffix : READ_MODEL_SUFFIXES) {
-            if (className.endsWith(suffix)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**

@@ -3,8 +3,10 @@ package com.apex.scaffold.interfaces.handler;
 import com.apex.scaffold.application.service.CapabilityUsageService;
 import com.apex.scaffold.common.annotation.RequirePermission;
 import com.apex.scaffold.common.dto.PageResponse;
+import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.Result;
 import com.apex.scaffold.common.result.ResultCode;
+import com.apex.scaffold.interfaces.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -18,6 +20,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
@@ -126,9 +130,51 @@ public class CapabilityUsageHandler {
         } catch (DateTimeParseException | NumberFormatException error) {
             return ServerResponse.badRequest().bodyValue(Result.error(ResultCode.PARAM_ERROR.getMsg()));
         }
-        return capabilityUsageService
-                .queryUsage(tenantId, capability, from, to, pageNum, pageSize)
+        LocalDate queryFrom = from;
+        LocalDate queryTo = to;
+        Integer queryPageNum = pageNum;
+        Integer queryPageSize = pageSize;
+        return resolveEffectiveTenantId(tenantId)
+                .flatMap(effectiveTenantId -> capabilityUsageService.queryUsage(
+                        effectiveTenantId.orElse(null), capability, queryFrom, queryTo, queryPageNum, queryPageSize))
                 .flatMap(page -> ServerResponse.ok().bodyValue(Result.success(page)));
+    }
+
+    /**
+     * 解析当前调用方可查询的租户范围：普通租户用户只能查询本租户，平台全量或跨租户查询需管理员角色。
+     *
+     * @param requestedTenantId 请求显式传入的租户标识（可为空）
+     * @return 生效租户标识；平台管理员为空表示全量视角
+     */
+    private Mono<java.util.Optional<String>> resolveEffectiveTenantId(String requestedTenantId) {
+        return ReactiveSecurityContextHolder.getContext()
+                .map(context -> context.getAuthentication())
+                .filter(authentication -> authentication != null
+                        && authentication.isAuthenticated()
+                        && !(authentication instanceof AnonymousAuthenticationToken))
+                .flatMap(authentication -> {
+                    Object principal = authentication.getPrincipal();
+                    if (!(principal instanceof AuthenticatedUser user)
+                            || user.tenantId() == null
+                            || user.tenantId().isBlank()) {
+                        return Mono.error(new BusinessException(ResultCode.UNAUTHORIZED));
+                    }
+                    boolean platformAdmin = authentication.getAuthorities().stream()
+                            .anyMatch(authority -> "ROLE_SUPER_ADMIN".equals(authority.getAuthority())
+                                    || "ROLE_ADMIN".equals(authority.getAuthority()));
+                    if (platformAdmin) {
+                        String normalized =
+                                requestedTenantId == null || requestedTenantId.isBlank() ? null : requestedTenantId;
+                        return Mono.just(java.util.Optional.ofNullable(normalized));
+                    }
+                    if (requestedTenantId != null
+                            && !requestedTenantId.isBlank()
+                            && !requestedTenantId.equals(user.tenantId())) {
+                        return Mono.error(new BusinessException(ResultCode.FORBIDDEN));
+                    }
+                    return Mono.just(java.util.Optional.of(user.tenantId()));
+                })
+                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.UNAUTHORIZED)));
     }
 
     /**

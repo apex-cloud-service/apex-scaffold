@@ -9,6 +9,15 @@
 # ============================================================
 
 apex:
+  database:
+    type: ${APEX_DATABASE_TYPE:mysql}
+  auth:
+    # 办公平台授权回调刷新令牌仅通过 HttpOnly Cookie 下发，生产必须保持 secure=true
+    refresh-cookie:
+      secure: ${AUTH_REFRESH_COOKIE_SECURE:true}
+      same-site: ${AUTH_REFRESH_COOKIE_SAME_SITE:Strict}
+      path: ${AUTH_REFRESH_COOKIE_PATH:/auth/v1}
+      max-age-seconds: ${AUTH_REFRESH_COOKIE_MAX_AGE_SECONDS:604800}
   internal-auth:
     # 内部契约（/internal/v1/**）签名校验。共享密钥必须由部署编排注入；
     # 启用但未配置密钥时一律 503 拒绝。仅本地单测可显式关闭。
@@ -84,15 +93,15 @@ spring:
     max-in-memory-size: 256MB
 
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/apex_office?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
-    username: root
-    password: ${DB_PASSWORD:root}
+    driver-class-name: ${DB_DRIVER_CLASS_NAME:com.mysql.cj.jdbc.Driver}
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:apex_office}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:root}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:root}}
 
   flyway:
     enabled: true
     baseline-on-migrate: true
-    locations: classpath:db/migration/mysql
+    locations: classpath:db/migration/{vendor}
     out-of-order: true
 
 mybatis-plus:

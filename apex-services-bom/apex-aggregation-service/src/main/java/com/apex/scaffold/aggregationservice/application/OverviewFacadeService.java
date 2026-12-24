@@ -1,8 +1,8 @@
-package com.apex.scaffold.application.service;
+package com.apex.scaffold.aggregationservice.application;
 
-import com.apex.scaffold.application.config.OverviewProperties;
-import com.apex.scaffold.application.dto.internal.OverviewResponse;
-import com.apex.scaffold.application.dto.internal.OverviewResponse.SourceResult;
+import com.apex.scaffold.aggregationservice.application.dto.OverviewResponse;
+import com.apex.scaffold.aggregationservice.application.dto.OverviewResponse.SourceResult;
+import com.apex.scaffold.aggregationservice.config.OverviewProperties;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URLEncoder;

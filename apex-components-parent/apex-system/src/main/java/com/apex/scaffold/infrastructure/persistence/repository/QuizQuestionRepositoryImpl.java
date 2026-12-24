@@ -3,9 +3,11 @@ package com.apex.scaffold.infrastructure.persistence.repository;
 import com.apex.scaffold.common.scheduler.BlockingIoSchedulers;
 import com.apex.scaffold.domain.model.entity.QuizQuestionEntity;
 import com.apex.scaffold.domain.repository.QuizQuestionRepository;
+import com.apex.scaffold.infrastructure.persistence.config.DatabaseProperties;
 import com.apex.scaffold.infrastructure.persistence.converter.QuizQuestionPoConverter;
 import com.apex.scaffold.infrastructure.persistence.mapper.QuizQuestionMapper;
 import com.apex.scaffold.infrastructure.persistence.po.QuizQuestionPO;
+import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -29,15 +31,17 @@ public class QuizQuestionRepositoryImpl implements QuizQuestionRepository {
 
     private final QuizQuestionMapper mapper;
     private final QuizQuestionPoConverter quizQuestionPoConverter;
+    private final DatabaseProperties databaseProperties;
 
     /**
      * {@inheritDoc}
      */
     @Override
     public Mono<List<QuizQuestionEntity>> findRandomQuestions(int limit) {
+        String randomFunction = databaseProperties.resolveDbType() == DbType.POSTGRE_SQL ? "RANDOM()" : "RAND()";
         return Mono.fromCallable(() -> mapper.selectList(new LambdaQueryWrapper<QuizQuestionPO>()
                         .eq(QuizQuestionPO::getEnabled, 1)
-                        .apply("order by RAND() limit {0}", limit)))
+                        .apply("order by " + randomFunction + " limit {0}", limit)))
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .map(quizQuestionPoConverter::toEntityList);
     }

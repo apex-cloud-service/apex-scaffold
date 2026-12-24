@@ -10,15 +10,11 @@ import com.apex.scaffold.workflow.application.dto.WorkflowInstanceDTO;
 import com.apex.scaffold.workflow.application.dto.WorkflowInstanceDetailDTO;
 import com.apex.scaffold.workflow.application.dto.WorkflowTaskDTO;
 import com.apex.scaffold.workflow.domain.model.WorkflowDefinitionStatus;
-import com.apex.scaffold.workflow.infrastructure.persistence.mapper.ProcessInstanceMapper;
-import com.apex.scaffold.workflow.infrastructure.persistence.mapper.TaskMapper;
-import com.apex.scaffold.workflow.infrastructure.persistence.mapper.WorkflowDefinitionMapper;
-import com.apex.scaffold.workflow.infrastructure.persistence.po.ProcessInstancePO;
-import com.apex.scaffold.workflow.infrastructure.persistence.po.TaskPO;
-import com.apex.scaffold.workflow.infrastructure.persistence.po.WorkflowDefinitionPO;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.apex.scaffold.workflow.domain.query.PageSlice;
+import com.apex.scaffold.workflow.domain.query.WorkflowDefinitionView;
+import com.apex.scaffold.workflow.domain.query.WorkflowInstanceView;
+import com.apex.scaffold.workflow.domain.query.WorkflowQueryPort;
+import com.apex.scaffold.workflow.domain.query.WorkflowTaskView;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
@@ -59,14 +55,8 @@ import reactor.core.publisher.Mono;
 @RequiredArgsConstructor
 public class WorkflowQueryService {
 
-    /** 流程实例 Mapper，负责流程实例表的持久化查询 */
-    private final ProcessInstanceMapper processInstanceMapper;
-
-    /** 任务 Mapper，负责任务表的持久化查询 */
-    private final TaskMapper taskMapper;
-
-    /** 工作流定义 Mapper，负责流程定义表的持久化查询 */
-    private final WorkflowDefinitionMapper workflowDefinitionMapper;
+    /** 工作流只读查询端口，隔离持久化 Mapper 与 PO */
+    private final WorkflowQueryPort workflowQueryPort;
 
     /** Jackson JSON 解析器，用于解析流程定义的 DAG JSON 结构 */
     private final ObjectMapper objectMapper;
@@ -108,34 +98,21 @@ public class WorkflowQueryService {
                             status,
                             initiatorId);
 
-                    Page<ProcessInstancePO> page = new Page<>(pageNum, pageSize);
-                    LambdaQueryWrapper<ProcessInstancePO> wrapper = new LambdaQueryWrapper<>();
-                    wrapper.eq(ProcessInstancePO::getTenantId, tenantId);
-
-                    if (status != null && !status.isEmpty()) {
-                        wrapper.eq(ProcessInstancePO::getStatus, status);
-                    }
-                    if (initiatorId != null) {
-                        wrapper.eq(ProcessInstancePO::getInitiatorId, initiatorId);
-                    }
-                    wrapper.orderByDesc(ProcessInstancePO::getCreateTime);
-
-                    IPage<ProcessInstancePO> poPage = processInstanceMapper.selectPage(page, wrapper);
-                    log.info("查询到 {} 条记录，总数: {}", poPage.getRecords().size(), poPage.getTotal());
+                    PageSlice<WorkflowInstanceView> page =
+                            workflowQueryPort.pageInstances(tenantId, status, initiatorId, pageNum, pageSize);
+                    log.info("查询到 {} 条记录，总数: {}", page.records().size(), page.total());
 
                     // 转换为 DTO，需要查询工作流定义获取 processCode
-                    List<WorkflowInstanceDTO> dtoList = poPage.getRecords().stream()
-                            .map(po -> {
-                                WorkflowDefinitionPO definition = workflowDefinitionMapper.selectOne(
-                                        new LambdaQueryWrapper<WorkflowDefinitionPO>()
-                                                .eq(WorkflowDefinitionPO::getId, po.getWorkflowDefinitionId())
-                                                .eq(WorkflowDefinitionPO::getTenantId, tenantId));
-                                return convertToInstanceDTO(po, definition);
+                    List<WorkflowInstanceDTO> dtoList = page.records().stream()
+                            .map(view -> {
+                                WorkflowDefinitionView definition =
+                                        workflowQueryPort.findDefinitionById(tenantId, view.workflowDefinitionId());
+                                return convertToInstanceDTO(view, definition);
                             })
                             .collect(Collectors.toList());
 
                     log.info("转换完成，返回 {} 条 DTO", dtoList.size());
-                    return PageResponse.of(dtoList, poPage.getTotal(), pageNum, pageSize);
+                    return PageResponse.of(dtoList, page.total(), pageNum, pageSize);
                 })
                 .doOnError(error -> log.error("查询工作流实例列表失败", error));
     }
@@ -153,31 +130,23 @@ public class WorkflowQueryService {
         return queryForTenant(tenantId -> {
             WorkflowInstanceDetailDTO detail = new WorkflowInstanceDetailDTO();
 
-            ProcessInstancePO processInstance =
-                    processInstanceMapper.selectOne(new LambdaQueryWrapper<ProcessInstancePO>()
-                            .eq(ProcessInstancePO::getId, instanceId)
-                            .eq(ProcessInstancePO::getTenantId, tenantId));
+            WorkflowInstanceView processInstance = workflowQueryPort.findInstance(tenantId, instanceId);
             if (processInstance == null) {
                 return null;
             }
 
-            WorkflowDefinitionPO workflowDefinition =
-                    workflowDefinitionMapper.selectOne(new LambdaQueryWrapper<WorkflowDefinitionPO>()
-                            .eq(WorkflowDefinitionPO::getId, processInstance.getWorkflowDefinitionId())
-                            .eq(WorkflowDefinitionPO::getTenantId, tenantId));
+            WorkflowDefinitionView workflowDefinition =
+                    workflowQueryPort.findDefinitionById(tenantId, processInstance.workflowDefinitionId());
             detail.setInstance(convertToInstanceDTO(processInstance, workflowDefinition));
-            detail.setCurrentNodeId(processInstance.getCurrentNodeCode());
+            detail.setCurrentNodeId(processInstance.currentNodeCode());
 
             if (workflowDefinition != null) {
                 detail.setDefinition(convertToDefinitionDTO(workflowDefinition));
             }
 
-            List<TaskPO> taskList = taskMapper.selectList(new LambdaQueryWrapper<TaskPO>()
-                    .eq(TaskPO::getProcessInstanceId, instanceId)
-                    .eq(TaskPO::getTenantId, tenantId)
-                    .orderByDesc(TaskPO::getCreateTime));
-            List<WorkflowTaskDTO> tasks =
-                    taskList.stream().map(this::convertToTaskDTO).collect(Collectors.toList());
+            List<WorkflowTaskDTO> tasks = workflowQueryPort.listInstanceTasks(tenantId, instanceId).stream()
+                    .map(this::convertToTaskDTO)
+                    .collect(Collectors.toList());
             detail.setTasks(tasks);
 
             return detail;
@@ -196,18 +165,13 @@ public class WorkflowQueryService {
      */
     public Mono<PageResponse<WorkflowTaskDTO>> listMyTasks(Long assigneeId, int pageNum, int pageSize) {
         return queryForTenant(tenantId -> {
-            Page<TaskPO> page = new Page<>(pageNum, pageSize);
-            LambdaQueryWrapper<TaskPO> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(TaskPO::getAssigneeId, assigneeId)
-                    .eq(TaskPO::getStatus, "PENDING")
-                    .eq(TaskPO::getTenantId, tenantId)
-                    .orderByDesc(TaskPO::getCreateTime);
-            IPage<TaskPO> poPage = taskMapper.selectPage(page, wrapper);
+            PageSlice<WorkflowTaskView> page =
+                    workflowQueryPort.pagePendingTasks(tenantId, assigneeId, pageNum, pageSize);
 
             List<WorkflowTaskDTO> dtoList =
-                    poPage.getRecords().stream().map(this::convertToTaskDTO).collect(Collectors.toList());
+                    page.records().stream().map(this::convertToTaskDTO).collect(Collectors.toList());
 
-            return PageResponse.of(dtoList, poPage.getTotal(), pageNum, pageSize);
+            return PageResponse.of(dtoList, page.total(), pageNum, pageSize);
         });
     }
 
@@ -222,9 +186,8 @@ public class WorkflowQueryService {
      */
     public Mono<WorkflowTaskDTO> getTaskById(Long taskId) {
         return queryForTenant(tenantId -> {
-            TaskPO po = taskMapper.selectOne(
-                    new LambdaQueryWrapper<TaskPO>().eq(TaskPO::getId, taskId).eq(TaskPO::getTenantId, tenantId));
-            return po == null ? null : convertToTaskDTO(po);
+            WorkflowTaskView view = workflowQueryPort.findTask(tenantId, taskId);
+            return view == null ? null : convertToTaskDTO(view);
         });
     }
 
@@ -238,12 +201,8 @@ public class WorkflowQueryService {
      */
     public Mono<WorkflowDefinitionDTO> getDefinitionDetail(String workflowCode) {
         return queryForTenant(tenantId -> {
-            WorkflowDefinitionPO workflowDefinition =
-                    workflowDefinitionMapper.selectOne(new LambdaQueryWrapper<WorkflowDefinitionPO>()
-                            .eq(WorkflowDefinitionPO::getWorkflowCode, workflowCode)
-                            .eq(WorkflowDefinitionPO::getTenantId, tenantId)
-                            .orderByDesc(WorkflowDefinitionPO::getVersion)
-                            .last("LIMIT 1"));
+            WorkflowDefinitionView workflowDefinition =
+                    workflowQueryPort.findLatestDefinitionByCode(tenantId, workflowCode);
             if (workflowDefinition == null) {
                 return null;
             }
@@ -261,10 +220,7 @@ public class WorkflowQueryService {
      */
     public Mono<WorkflowDefinitionDTO> getDefinitionDetail(Long definitionId) {
         return queryForTenant(tenantId -> {
-            WorkflowDefinitionPO workflowDefinition =
-                    workflowDefinitionMapper.selectOne(new LambdaQueryWrapper<WorkflowDefinitionPO>()
-                            .eq(WorkflowDefinitionPO::getId, definitionId)
-                            .eq(WorkflowDefinitionPO::getTenantId, tenantId));
+            WorkflowDefinitionView workflowDefinition = workflowQueryPort.findDefinitionById(tenantId, definitionId);
             if (workflowDefinition == null) {
                 return null;
             }
@@ -288,24 +244,11 @@ public class WorkflowQueryService {
             String workflowCode, String status, int pageNum, int pageSize) {
         WorkflowDefinitionStatus parsedStatus = parseStatus(status);
         return queryForTenant(tenantId -> {
-            Page<WorkflowDefinitionPO> page = new Page<>(pageNum, pageSize);
-            LambdaQueryWrapper<WorkflowDefinitionPO> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(WorkflowDefinitionPO::getTenantId, tenantId)
-                    .eq(
-                            workflowCode != null && !workflowCode.isBlank(),
-                            WorkflowDefinitionPO::getWorkflowCode,
-                            workflowCode)
-                    .eq(
-                            parsedStatus != null,
-                            WorkflowDefinitionPO::getStatus,
-                            parsedStatus == null ? null : parsedStatus.name())
-                    .orderByDesc(WorkflowDefinitionPO::getUpdateTime);
-
-            IPage<WorkflowDefinitionPO> poPage = workflowDefinitionMapper.selectPage(page, wrapper);
-            List<WorkflowDefinitionDTO> dtoList = poPage.getRecords().stream()
-                    .map(this::convertToDefinitionDTO)
-                    .collect(Collectors.toList());
-            return PageResponse.of(dtoList, poPage.getTotal(), pageNum, pageSize);
+            PageSlice<WorkflowDefinitionView> page = workflowQueryPort.pageDefinitions(
+                    tenantId, workflowCode, parsedStatus == null ? null : parsedStatus.name(), pageNum, pageSize);
+            List<WorkflowDefinitionDTO> dtoList =
+                    page.records().stream().map(this::convertToDefinitionDTO).collect(Collectors.toList());
+            return PageResponse.of(dtoList, page.total(), pageNum, pageSize);
         });
     }
 
@@ -320,18 +263,12 @@ public class WorkflowQueryService {
      */
     public Mono<List<WorkflowDefinitionDTO>> listDefinitionVersions(Long definitionId) {
         return queryForTenant(tenantId -> {
-            WorkflowDefinitionPO definition =
-                    workflowDefinitionMapper.selectOne(new LambdaQueryWrapper<WorkflowDefinitionPO>()
-                            .eq(WorkflowDefinitionPO::getId, definitionId)
-                            .eq(WorkflowDefinitionPO::getTenantId, tenantId));
+            WorkflowDefinitionView definition = workflowQueryPort.findDefinitionById(tenantId, definitionId);
             if (definition == null) {
                 return List.<WorkflowDefinitionDTO>of();
             }
-            List<WorkflowDefinitionPO> versions =
-                    workflowDefinitionMapper.selectList(new LambdaQueryWrapper<WorkflowDefinitionPO>()
-                            .eq(WorkflowDefinitionPO::getWorkflowCode, definition.getWorkflowCode())
-                            .eq(WorkflowDefinitionPO::getTenantId, tenantId)
-                            .orderByDesc(WorkflowDefinitionPO::getVersion));
+            List<WorkflowDefinitionView> versions =
+                    workflowQueryPort.listDefinitionVersions(tenantId, definition.workflowCode());
             return versions.stream().map(this::convertToDefinitionDTO).collect(Collectors.toList());
         });
     }
@@ -362,27 +299,27 @@ public class WorkflowQueryService {
      *
      * <p>流程编码取自关联的工作流定义而非业务键；发起人姓名暂采用简化规则拼接。
      *
-     * @param po 流程实例持久化对象
-     * @param definition 关联的工作流定义持久化对象（可能为 null）
+     * @param view 流程实例只读视图
+     * @param definition 关联的流程定义只读视图（可能为 null）
      * @return 流程实例 DTO
      */
-    private WorkflowInstanceDTO convertToInstanceDTO(ProcessInstancePO po, WorkflowDefinitionPO definition) {
+    private WorkflowInstanceDTO convertToInstanceDTO(WorkflowInstanceView view, WorkflowDefinitionView definition) {
         WorkflowInstanceDTO dto = new WorkflowInstanceDTO();
-        dto.setId(po.getId());
-        dto.setDefinitionId(po.getWorkflowDefinitionId());
+        dto.setId(view.id());
+        dto.setDefinitionId(view.workflowDefinitionId());
         // 从工作流定义获取 processCode，而不是使用 businessKey
-        dto.setProcessCode(definition != null ? definition.getWorkflowCode() : null);
-        dto.setTitle(po.getRemark() != null ? po.getRemark() : "流程实例-" + po.getId());
-        dto.setStatus(po.getStatus());
-        dto.setSuspended(Boolean.TRUE.equals(po.getSuspended()) || "SUSPENDED".equals(po.getStatus()));
-        dto.setInitiatorId(po.getInitiatorId());
+        dto.setProcessCode(definition != null ? definition.workflowCode() : null);
+        dto.setTitle(view.remark() != null ? view.remark() : "流程实例-" + view.id());
+        dto.setStatus(view.status());
+        dto.setSuspended(Boolean.TRUE.equals(view.suspended()) || "SUSPENDED".equals(view.status()));
+        dto.setInitiatorId(view.initiatorId());
         // 简化映射，实际应关联用户表
-        dto.setInitiatorName("用户-" + po.getInitiatorId());
-        dto.setBusinessKey(po.getBusinessKey());
-        dto.setCurrentNodeId(po.getCurrentNodeCode());
-        dto.setStartTime(po.getStartTime());
-        dto.setEndTime(po.getEndTime());
-        dto.setCreateTime(po.getCreateTime());
+        dto.setInitiatorName("用户-" + view.initiatorId());
+        dto.setBusinessKey(view.businessKey());
+        dto.setCurrentNodeId(view.currentNodeCode());
+        dto.setStartTime(view.startTime());
+        dto.setEndTime(view.endTime());
+        dto.setCreateTime(view.createTime());
         return dto;
     }
 
@@ -391,25 +328,25 @@ public class WorkflowQueryService {
      *
      * <p>任务类型暂固定为 USER_TASK，办理人姓名采用简化规则拼接。
      *
-     * @param po 任务持久化对象
+     * @param view 任务只读视图
      * @return 任务 DTO
      */
-    private WorkflowTaskDTO convertToTaskDTO(TaskPO po) {
+    private WorkflowTaskDTO convertToTaskDTO(WorkflowTaskView view) {
         WorkflowTaskDTO dto = new WorkflowTaskDTO();
-        dto.setId(po.getId());
-        dto.setInstanceId(po.getProcessInstanceId());
-        dto.setTaskName(po.getTaskName());
+        dto.setId(view.id());
+        dto.setInstanceId(view.processInstanceId());
+        dto.setTaskName(view.taskName());
         // 简化映射
         dto.setTaskType("USER_TASK");
-        dto.setStatus(po.getStatus());
-        dto.setAssigneeId(po.getAssigneeId());
+        dto.setStatus(view.status());
+        dto.setAssigneeId(view.assigneeId());
         // 简化映射
-        dto.setAssigneeName("用户-" + po.getAssigneeId());
-        dto.setComment(po.getRemark());
-        dto.setNodeId(po.getNodeCode());
-        dto.setStartTime(po.getCreateTime());
-        dto.setCompletedTime(po.getCompleteTime());
-        dto.setCreateTime(po.getCreateTime());
+        dto.setAssigneeName("用户-" + view.assigneeId());
+        dto.setComment(view.remark());
+        dto.setNodeId(view.nodeCode());
+        dto.setStartTime(view.createTime());
+        dto.setCompletedTime(view.completeTime());
+        dto.setCreateTime(view.createTime());
         return dto;
     }
 
@@ -419,27 +356,27 @@ public class WorkflowQueryService {
      * <p>会解析 {@code node_definition} 字段中的 DAG JSON 结构，
      * 提取其中节点列表与连线列表。解析失败时返回空的节点与连线列表。
      *
-     * @param po 工作流定义持久化对象
+     * @param view 流程定义只读视图
      * @return 流程定义 DTO
      */
-    private WorkflowDefinitionDTO convertToDefinitionDTO(WorkflowDefinitionPO po) {
+    private WorkflowDefinitionDTO convertToDefinitionDTO(WorkflowDefinitionView view) {
         WorkflowDefinitionDTO dto = new WorkflowDefinitionDTO();
-        dto.setId(po.getId());
-        dto.setCode(po.getWorkflowCode());
-        dto.setName(po.getWorkflowName());
-        dto.setDescription(po.getDescription());
-        dto.setFormCode(po.getFormCode());
-        dto.setVersion(po.getVersion());
-        dto.setEnabled(Integer.valueOf(1).equals(po.getEnabled()));
-        dto.setStatus(WorkflowDefinitionStatus.from(po.getStatus()).name());
-        dto.setPublishedAt(po.getPublishedAt());
-        dto.setPublishedBy(po.getPublishedBy());
+        dto.setId(view.id());
+        dto.setCode(view.workflowCode());
+        dto.setName(view.workflowName());
+        dto.setDescription(view.description());
+        dto.setFormCode(view.formCode());
+        dto.setVersion(view.version());
+        dto.setEnabled(Integer.valueOf(1).equals(view.enabled()));
+        dto.setStatus(WorkflowDefinitionStatus.from(view.status()).name());
+        dto.setPublishedAt(view.publishedAt());
+        dto.setPublishedBy(view.publishedBy());
 
         // 解析 DAG JSON，增加 null 防护
         try {
-            if (po.getNodeDefinition() != null && !po.getNodeDefinition().isEmpty()) {
+            if (view.nodeDefinition() != null && !view.nodeDefinition().isEmpty()) {
                 Map<String, Object> dag =
-                        objectMapper.readValue(po.getNodeDefinition(), new TypeReference<Map<String, Object>>() {});
+                        objectMapper.readValue(view.nodeDefinition(), new TypeReference<Map<String, Object>>() {});
 
                 // 解析节点，增加 null 检查
                 if (dag != null) {

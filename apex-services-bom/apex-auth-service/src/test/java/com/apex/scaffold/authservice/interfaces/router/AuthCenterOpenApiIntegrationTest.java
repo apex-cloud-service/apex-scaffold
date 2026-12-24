@@ -376,10 +376,13 @@ class AuthCenterOpenApiIntegrationTest extends EmbeddedRedisBootTestSupport {
                 .contains("可信登录租户", "不能");
         assertThat(schema("RefreshTokenRequest").path("required").toString()).contains("refreshToken");
         assertThat(schema("LoginResponse").path("properties").has("code")).isFalse();
+        assertThat(schema("LoginResponse").path("properties").has("refreshToken"))
+                .isFalse();
         assertThat(schema("TokenPair").path("properties").has("data")).isFalse();
-        // 6 个字段：accessToken / accessTokenId / refreshToken / refreshTokenJti / expiresIn / tokenType
-        // accessTokenId、refreshTokenJti 为撤销传播（A3）所需的令牌标识，随统一认证收口加入
-        assertThat(schema("TokenPair").path("properties").size()).isEqualTo(6);
+        // 5 个字段：accessToken / accessTokenId / refreshTokenJti / expiresIn / tokenType
+        // refreshToken 仅经 HttpOnly Cookie 下发，不进入响应体 schema
+        assertThat(schema("TokenPair").path("properties").has("refreshToken")).isFalse();
+        assertThat(schema("TokenPair").path("properties").size()).isEqualTo(5);
         assertThat(property(schema("TokenPair"), "expiresIn").path("format").asText())
                 .isEqualTo("int64");
         for (String endpoint : new String[] {"login", "refresh"}) {
@@ -403,31 +406,35 @@ class AuthCenterOpenApiIntegrationTest extends EmbeddedRedisBootTestSupport {
 
     @Test
     void actualAuthenticationResponsesAgreeWithDocumentation() {
-        JsonNode login = login();
-        assertThat(login.has("code")).isFalse();
-        assertThat(login.path("userId").asLong()).isEqualTo(91001L);
-        JsonNode refreshed = client.post()
+        LoginSession login = loginWithCookie();
+        assertThat(login.body().has("code")).isFalse();
+        assertThat(login.body().path("userId").asLong()).isEqualTo(91001L);
+        assertThat(login.body().has("refreshToken")).isFalse();
+        var refreshedResult = client.post()
                 .uri("/auth/v1/refresh")
-                .bodyValue(Map.of("refreshToken", login.path("refreshToken").asText()))
+                .cookie("apex_refresh_token", login.refreshToken())
+                .bodyValue(Map.of())
                 .exchange()
                 .expectStatus()
                 .isOk()
                 .expectBody(JsonNode.class)
-                .returnResult()
-                .getResponseBody();
+                .returnResult();
+        JsonNode refreshed = refreshedResult.getResponseBody();
         assertThat(refreshed).isNotNull();
-        // 与 TokenPair schema 字段数一致（含撤销传播所需的 accessTokenId / refreshTokenJti）
-        assertThat(refreshed.size()).isEqualTo(6);
-        assertThat(refreshed.path("refreshToken").asText())
-                .isNotEqualTo(login.path("refreshToken").asText());
+        // 与 TokenPair schema 字段数一致（refreshToken 仅经 HttpOnly Cookie 下发）
+        assertThat(refreshed.size()).isEqualTo(5);
+        assertThat(refreshed.has("refreshToken")).isFalse();
+        String rotatedRefresh = refreshTokenFromHeaders(refreshedResult.getResponseHeaders());
+        assertThat(rotatedRefresh).isNotBlank().isNotEqualTo(login.refreshToken());
         client.post()
                 .uri("/auth/v1/refresh")
-                .bodyValue(Map.of("refreshToken", login.path("refreshToken").asText()))
+                .cookie("apex_refresh_token", login.refreshToken())
+                .bodyValue(Map.of())
                 .exchange()
                 .expectStatus()
                 .isUnauthorized();
         // 重放检测已撤销该用户全部令牌，登出授权边界需使用重新登录后的新访问令牌。
-        String access = login().path("accessToken").asText();
+        String access = loginWithCookie().body().path("accessToken").asText();
         client.post()
                 .uri("/auth/v1/logout/91002")
                 .headers(headers -> headers.setBearerAuth(access))
@@ -450,11 +457,10 @@ class AuthCenterOpenApiIntegrationTest extends EmbeddedRedisBootTestSupport {
     @Test
     void documentationEndpointKeepsAuthenticationRequirement() {
         client.get().uri("/v3/api-docs").exchange().expectStatus().isUnauthorized();
-        JsonNode login = login();
+        LoginSession login = loginWithCookie();
         client.get()
                 .uri("/v3/api-docs")
-                .headers(headers ->
-                        headers.setBearerAuth(login.path("refreshToken").asText()))
+                .headers(headers -> headers.setBearerAuth(login.refreshToken()))
                 .exchange()
                 .expectStatus()
                 .isUnauthorized();
@@ -532,16 +538,37 @@ class AuthCenterOpenApiIntegrationTest extends EmbeddedRedisBootTestSupport {
     }
 
     private JsonNode login() {
-        return client.post()
+        return loginWithCookie().body();
+    }
+
+    private LoginSession loginWithCookie() {
+        var result = client.post()
                 .uri("/auth/v1/login")
                 .bodyValue(Map.of("username", "openapi-user", "password", password))
                 .exchange()
                 .expectStatus()
                 .isOk()
                 .expectBody(JsonNode.class)
-                .returnResult()
-                .getResponseBody();
+                .returnResult();
+        return new LoginSession(result.getResponseBody(), refreshTokenFromHeaders(result.getResponseHeaders()));
     }
+
+    private static String refreshTokenFromHeaders(org.springframework.http.HttpHeaders headers) {
+        String setCookie = headers.getFirst("Set-Cookie");
+        if (setCookie == null) {
+            return null;
+        }
+        String prefix = "apex_refresh_token=";
+        int start = setCookie.indexOf(prefix);
+        if (start < 0) {
+            return null;
+        }
+        int valueStart = start + prefix.length();
+        int end = setCookie.indexOf(';', valueStart);
+        return setCookie.substring(valueStart, end < 0 ? setCookie.length() : end);
+    }
+
+    private record LoginSession(JsonNode body, String refreshToken) {}
 
     private void assertParameters(JsonNode operation, String expected) {
         String[] parameters = expected.isEmpty() ? new String[0] : expected.split(",");

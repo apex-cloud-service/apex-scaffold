@@ -1,4 +1,4 @@
-package com.apex.scaffold.application.dto.internal;
+package com.apex.scaffold.aggregationservice.application.dto;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import io.swagger.v3.oas.annotations.media.Schema;

@@ -2,7 +2,7 @@ package com.apex.scaffold.workflow.application.query;
 
 import com.apex.scaffold.common.context.TenantContext;
 import com.apex.scaffold.common.scheduler.BlockingIoSchedulers;
-import com.apex.scaffold.workflow.infrastructure.persistence.mapper.ProcessInstanceMapper;
+import com.apex.scaffold.workflow.domain.query.WorkflowStatisticsPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -29,7 +29,8 @@ public class WorkflowInternalStatsService {
     /** 进行中流程实例状态值（与 {@code wf_process_instance.status} 枚举口径一致）。 */
     private static final String STATUS_RUNNING = "RUNNING";
 
-    private final ProcessInstanceMapper processInstanceMapper;
+    /** 工作流只读统计端口，隔离持久化 Mapper */
+    private final WorkflowStatisticsPort workflowStatisticsPort;
 
     /**
      * 统计当前租户进行中的流程实例数。
@@ -39,10 +40,8 @@ public class WorkflowInternalStatsService {
      */
     public Mono<Long> countInProgressInstances() {
         return requireTenant()
-                .flatMap(tenant -> Mono.fromCallable(() -> {
-                            Integer count = processInstanceMapper.countByStatus(tenant, STATUS_RUNNING);
-                            return count == null ? 0L : count.longValue();
-                        })
+                .flatMap(tenant -> Mono.fromCallable(
+                                () -> (long) workflowStatisticsPort.countInstancesByStatus(tenant, STATUS_RUNNING))
                         .subscribeOn(BlockingIoSchedulers.jdbc()));
     }
 

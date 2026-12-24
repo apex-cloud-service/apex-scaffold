@@ -1,8 +1,8 @@
-package com.apex.scaffold.application.service;
+package com.apex.scaffold.aggregationservice.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.apex.scaffold.application.config.OverviewProperties;
+import com.apex.scaffold.aggregationservice.config.OverviewProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.util.HashMap;

@@ -5,11 +5,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.apex.scaffold.common.context.TenantContext;
-import com.apex.scaffold.workflow.infrastructure.persistence.mapper.ProcessInstanceMapper;
+import com.apex.scaffold.workflow.domain.query.WorkflowStatisticsPort;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import reactor.test.StepVerifier;
@@ -36,15 +36,19 @@ class WorkflowInternalStatsServiceTest {
     private static final Context TENANT_CONTEXT = Context.of(TenantContext.REACTOR_CONTEXT_KEY, TENANT);
 
     @Mock
-    private ProcessInstanceMapper processInstanceMapper;
+    private WorkflowStatisticsPort statisticsPort;
 
-    @InjectMocks
     private WorkflowInternalStatsService statsService;
+
+    @BeforeEach
+    void setUp() {
+        statsService = new WorkflowInternalStatsService(statisticsPort);
+    }
 
     @Test
     @DisplayName("countInProgressInstances - 成功返回进行中实例数")
     void testCountInProgress_Success() {
-        when(processInstanceMapper.countByStatus(TENANT, "RUNNING")).thenReturn(7);
+        when(statisticsPort.countInstancesByStatus(TENANT, "RUNNING")).thenReturn(7);
 
         statsService
                 .countInProgressInstances()
@@ -55,9 +59,9 @@ class WorkflowInternalStatsServiceTest {
     }
 
     @Test
-    @DisplayName("countInProgressInstances - 计数为 null 时映射为 0")
-    void testCountInProgress_NullCountMapsToZero() {
-        when(processInstanceMapper.countByStatus(TENANT, "RUNNING")).thenReturn(null);
+    @DisplayName("countInProgressInstances - 计数为 0 时映射为 0")
+    void testCountInProgress_ZeroCountMapsToZero() {
+        when(statisticsPort.countInstancesByStatus(TENANT, "RUNNING")).thenReturn(0);
 
         statsService
                 .countInProgressInstances()
@@ -92,7 +96,7 @@ class WorkflowInternalStatsServiceTest {
     @Test
     @DisplayName("countInProgressInstances - 使用 RUNNING 状态口径查询")
     void testCountInProgress_UsesRunningStatus() {
-        when(processInstanceMapper.countByStatus(TENANT, "RUNNING")).thenReturn(3);
+        when(statisticsPort.countInstancesByStatus(TENANT, "RUNNING")).thenReturn(3);
 
         statsService
                 .countInProgressInstances()
@@ -101,6 +105,6 @@ class WorkflowInternalStatsServiceTest {
                 .expectNext(3L)
                 .verifyComplete();
 
-        verify(processInstanceMapper).countByStatus(eq(TENANT), eq("RUNNING"));
+        verify(statisticsPort).countInstancesByStatus(eq(TENANT), eq("RUNNING"));
     }
 }

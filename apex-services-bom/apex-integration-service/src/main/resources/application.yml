@@ -10,6 +10,8 @@
 # ============================================================
 
 apex:
+  database:
+    type: ${APEX_DATABASE_TYPE:mysql}
   internal-auth:
     # 内部契约（/internal/v1/**）签名校验。共享密钥必须由部署编排注入；
     # 启用但未配置密钥时一律 503 拒绝。仅本地单测可显式关闭。
@@ -71,7 +73,7 @@ spring:
     max-in-memory-size: 16MB
 
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    driver-class-name: ${DB_DRIVER_CLASS_NAME:com.mysql.cj.jdbc.Driver}
     # Compose/K8s 注入 SPRING_DATASOURCE_URL 时优先使用（含 createDatabaseIfNotExist），
     # 否则回退到 DB_HOST/DB_PORT/DB_NAME 拼装的本地默认地址。
     url: ${SPRING_DATASOURCE_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:apex_integration}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false}
@@ -86,7 +88,7 @@ spring:
       strict: false
       datasource:
         master:
-          driver-class-name: com.mysql.cj.jdbc.Driver
+          driver-class-name: ${DB_DRIVER_CLASS_NAME:com.mysql.cj.jdbc.Driver}
           url: ${SPRING_DATASOURCE_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:apex_integration}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false}
           username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:root}}
           password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:root}}

@@ -127,8 +127,12 @@ public final class SystemConstants {
     /** 开放应用限流档查询内部路径（方案 D2）：集群内服务直连，不经网关，供网关分档限流消费 */
     public static final List<String> INTERNAL_OPEN_APP_PATHS = List.of("/internal/v1/open-apps/**");
 
-    /** 跨域只读聚合门面路径（方案 D5）：集群内服务直连，不经网关，租户范围由 tenantId 参数显式声明 */
-    public static final List<String> INTERNAL_OVERVIEW_PATHS = List.of("/internal/v1/overview");
+    /**
+     * 平台权限内部校验路径（跨域聚合迁移）：集群内服务直连，不经网关，
+     * 租户由内部签名固定的 {@code X-Internal-Tenant} 传入，供聚合服务校验
+     * {@code system:monitor:view} 等平台权限码。
+     */
+    public static final List<String> INTERNAL_PERMISSION_PATHS = List.of("/internal/v1/permissions/**");
 
     /**
      * 公开路径定义（无需认证）
@@ -149,11 +153,8 @@ public final class SystemConstants {
      *   <li>/api/v1/health — 应用业务健康检查</li>
      *   <li>/health — 基础健康检查端点</li>
      *   <li>/ — 根路径探活（负载均衡/反向代理默认探活路径；无路由时返回 404 而非 401）</li>
-     *   <li>/actuator、/actuator/health、/actuator/info、/actuator/metrics、/actuator/metrics/**、
-     *       /actuator/circuitbreakers、/actuator/prometheus — Actuator 监控端点；
-     *       管理端口默认绑定 127.0.0.1，由 MANAGEMENT_SERVER_ADDRESS 控制访问范围，
-     *       仅本机访问，安全风险可控。Prometheus 抓取端点必须放行以满足指标采集需求；
-     *       /actuator 仅返回端点目录索引，其余未列出端点仍要求管理员角色（精确放行）</li>
+     *   <li>/actuator/health、/actuator/health/liveness、/actuator/health/readiness — 健康探针端点；
+     *       指标、目录等管理端点不得经公网网关放行，应由独立管理端口仅供集群内监控抓取</li>
      *   <li>/swagger-ui/**、/v3/api-docs/** — API 文档接口</li>
      *   <li>/uploads/apex/** — 二选一和四选二使用的 AF/AM 投票照片静态资源（本地存储）</li>
      *   <li>/tos/** — 火山云 TOS 照片代理路径（通过预签名 URL 302 重定向访问）</li>
@@ -190,15 +191,9 @@ public final class SystemConstants {
             "/api/v1/auth/captcha/**",
             "/api/v1/health",
             "/health",
-            "/actuator",
             "/actuator/health",
             "/actuator/health/liveness",
             "/actuator/health/readiness",
-            "/actuator/info",
-            "/actuator/metrics",
-            "/actuator/metrics/**",
-            "/actuator/circuitbreakers",
-            "/actuator/prometheus",
             "/swagger-ui/**",
             "/swagger-ui.html",
             "/v3/api-docs/**",

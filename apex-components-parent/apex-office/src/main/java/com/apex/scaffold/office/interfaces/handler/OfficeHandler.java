@@ -6,6 +6,7 @@ import com.apex.scaffold.office.application.OfficeApplicationService;
 import com.apex.scaffold.office.application.dto.LoginResponse;
 import com.apex.scaffold.office.domain.OfficePlatform;
 import com.apex.scaffold.office.infrastructure.spi.OfficeOAuthClient;
+import com.apex.scaffold.office.interfaces.support.RefreshTokenCookieSupport;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -42,6 +43,7 @@ public class OfficeHandler {
     private final OfficeApplicationService service;
     private final List<OfficeOAuthClient> clients;
     private final com.apex.scaffold.office.infrastructure.config.OfficePlatformProperties properties;
+    private final RefreshTokenCookieSupport refreshTokenCookieSupport;
 
     /** 已注册平台列表响应。 */
     @Schema(name = "OfficePlatformStatusResult")
@@ -203,9 +205,14 @@ public class OfficeHandler {
         return tenantScoped(platform(request)
                         .flatMap(platform -> service.login(
                                 platform, code, state, request.headers().firstHeader("X-Device-Id"), clientIp)))
-                .flatMap(response -> ServerResponse.ok()
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .bodyValue(Result.success(response)));
+                .flatMap(response -> {
+                    ServerResponse.BodyBuilder builder = ServerResponse.ok().contentType(MediaType.APPLICATION_JSON);
+                    if (response.getRefreshToken() != null
+                            && !response.getRefreshToken().isBlank()) {
+                        builder.cookie(refreshTokenCookieSupport.buildCookie(response.getRefreshToken()));
+                    }
+                    return builder.bodyValue(Result.success(response));
+                });
     }
 
     /**

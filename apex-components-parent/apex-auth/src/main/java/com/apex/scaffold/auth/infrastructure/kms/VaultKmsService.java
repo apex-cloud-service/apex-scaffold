@@ -1,5 +1,7 @@
 package com.apex.scaffold.auth.infrastructure.kms;
 
+import io.netty.channel.ChannelOption;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
@@ -8,9 +10,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import reactor.netty.http.client.HttpClient;
 
 /**
  * HashiCorp Vault密钥管理服务实现
@@ -46,8 +50,12 @@ public class VaultKmsService implements KeyManagementService {
      */
     public VaultKmsService(VaultKmsProperties properties) {
         this.properties = properties;
+        HttpClient httpClient = HttpClient.create()
+                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 3000)
+                .responseTimeout(Duration.ofSeconds(5));
         this.webClient = WebClient.builder()
                 .baseUrl(properties.getAddress())
+                .clientConnector(new ReactorClientHttpConnector(httpClient))
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .defaultHeader("X-Vault-Token", properties.getToken())
                 .defaultHeader("X-Vault-Namespace", properties.getNamespace())

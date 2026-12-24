@@ -1,6 +1,5 @@
-package com.apex.scaffold.interfaces.router;
+package com.apex.scaffold.aggregationservice.interfaces;
 
-import com.apex.scaffold.interfaces.handler.PlatformOverviewHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springdoc.core.annotations.RouterOperation;

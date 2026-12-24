@@ -29,17 +29,20 @@ public interface ContentModerationReviewMapper extends BaseMapper<ContentModerat
     ContentModerationReviewPO selectActive(@Param("id") Long id);
 
     /**
-     * 插入复核任务；发送方重试产生的重复内容命中唯一键时忽略（content_hash 去重）。
+     * 插入复核任务；重复内容命中唯一键时由调用方捕获重复键异常后回查已存在任务。
+     *
+     * <p>使用标准 {@code INSERT} 语法，同时兼容 MySQL 与 PostgreSQL；
+     * 不再使用 MySQL 专有的 {@code INSERT IGNORE}。</p>
      *
      * @param row 复核任务
      * @return 影响行数
      */
-    @Insert("INSERT IGNORE INTO biz_content_moderation_review (id,source_type,user_id,content_text,media_json,"
+    @Insert("INSERT INTO biz_content_moderation_review (id,source_type,user_id,content_text,media_json,"
             + "provider,provider_request_id,findings_json,content_hash,status,reviewer_open_id,review_comment,"
             + "claimed_at,decided_at,create_time,update_time,version,deleted) VALUES (#{id},#{sourceType},#{userId},"
             + "#{contentText},#{mediaJson},#{provider},#{providerRequestId},#{findingsJson},#{contentHash},#{status},"
             + "#{reviewerOpenId},#{reviewComment},#{claimedAt},#{decidedAt},NOW(),NOW(),0,0)")
-    int insertIgnore(ContentModerationReviewPO row);
+    int insertRow(ContentModerationReviewPO row);
 
     /**
      * 分页查询复核任务，PENDING 优先排序。
@@ -57,7 +60,7 @@ public interface ContentModerationReviewMapper extends BaseMapper<ContentModerat
         "<if test='status != null'> AND status=#{status}</if>",
         "<if test='mine and reviewerOpenId != null'> AND reviewer_open_id=#{reviewerOpenId}</if>",
         "ORDER BY CASE WHEN status='PENDING' THEN 0 WHEN status='REVIEWING' THEN 1 ELSE 2 END, id ASC ",
-        "LIMIT #{offset},#{limit}",
+        "LIMIT #{limit} OFFSET #{offset}",
         "</script>"
     })
     List<ContentModerationReviewPO> selectPage(

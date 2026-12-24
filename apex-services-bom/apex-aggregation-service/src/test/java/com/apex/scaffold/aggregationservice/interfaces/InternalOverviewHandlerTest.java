@@ -1,4 +1,4 @@
-package com.apex.scaffold.interfaces.handler;
+package com.apex.scaffold.aggregationservice.interfaces;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -8,8 +8,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.apex.scaffold.application.dto.internal.OverviewResponse;
-import com.apex.scaffold.application.service.OverviewFacadeService;
+import com.apex.scaffold.aggregationservice.application.OverviewFacadeService;
+import com.apex.scaffold.aggregationservice.application.dto.OverviewResponse;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;

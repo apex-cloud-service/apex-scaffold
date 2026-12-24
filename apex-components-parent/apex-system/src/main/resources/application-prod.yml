@@ -124,7 +124,7 @@ spring:
           type: com.alibaba.druid.pool.DruidDataSource
           druid:
             # 数据库类型标识。
-            db-type: mysql
+            db-type: ${APEX_DATABASE_TYPE:mysql}
             # ---------- 连接池容量 ----------
             # 初始连接数：启动时立即创建，避免冷启动期间投票/预取链路连接等待。
             # P3 高并发优化：从 5 提升至 15。
@@ -193,7 +193,7 @@ spring:
           type: com.alibaba.druid.pool.DruidDataSource
           druid:
             # 数据库类型标识。
-            db-type: mysql
+            db-type: ${APEX_DATABASE_TYPE:mysql}
             # ---------- 连接池容量（与 master 一致） ----------
             initial-size: 15
             min-idle: 15

@@ -3,11 +3,11 @@ package com.apex.scaffold.application.service;
 import com.apex.scaffold.application.dto.log.UnifiedBusinessLogDTO;
 import com.apex.scaffold.common.dto.PageResponse;
 import com.apex.scaffold.common.scheduler.BlockingIoSchedulers;
-import com.apex.scaffold.infrastructure.persistence.mapper.*;
-import com.apex.scaffold.infrastructure.persistence.po.*;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.apex.scaffold.domain.log.UnifiedBusinessLogQueryPort;
+import com.apex.scaffold.domain.log.UnifiedBusinessLogRecord;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -28,19 +28,15 @@ import reactor.core.publisher.Mono;
 @RequiredArgsConstructor
 public class UnifiedBusinessLogService {
 
-    private static final String LOG_TYPE_LOGIN = "login";
-    private static final String LOG_TYPE_OPERATION = "operation";
-    private static final String LOG_TYPE_API = "api";
     private static final int DEFAULT_CAPACITY = 16;
 
-    private final LoginLogMapper loginLogMapper;
-    private final OperationLogMapper operationLogMapper;
-    private final ApiCallLogMapper apiCallLogMapper;
+    /** 统一业务日志只读查询端口，隔离持久化 Mapper。 */
+    private final UnifiedBusinessLogQueryPort unifiedBusinessLogQueryPort;
 
     /**
      * 统一查询业务日志
      *
-     * <p>订阅时在 {@link BlockingIoSchedulers#jdbc()} 执行同步 Mapper 查询和结果聚合，
+     * <p>订阅时在 {@link BlockingIoSchedulers#jdbc()} 执行同步查询和结果聚合，
      * 避免占用请求线程；查询失败沿用空分页降级。
      *
      * @param logType   日志类型（login/operation/api，null表示全部）
@@ -62,31 +58,33 @@ public class UnifiedBusinessLogService {
             int pageSize) {
 
         return Mono.fromCallable(() -> {
-                    List<UnifiedBusinessLogDTO> allLogs = new ArrayList<>(DEFAULT_CAPACITY);
+                    List<UnifiedBusinessLogRecord> allLogs = new ArrayList<>(DEFAULT_CAPACITY);
 
-                    if (logType == null || LOG_TYPE_LOGIN.equals(logType)) {
-                        List<UnifiedBusinessLogDTO> loginLogs = queryLoginLogs(startTime, endTime, username, pageSize);
-                        allLogs.addAll(loginLogs);
+                    if (logType == null || UnifiedBusinessLogQueryPort.LOG_TYPE_LOGIN.equals(logType)) {
+                        allLogs.addAll(
+                                unifiedBusinessLogQueryPort.findLoginLogs(startTime, endTime, username, pageSize));
                     }
 
-                    if (logType == null || LOG_TYPE_OPERATION.equals(logType)) {
-                        List<UnifiedBusinessLogDTO> operationLogs =
-                                queryOperationLogs(startTime, endTime, username, module, pageSize);
-                        allLogs.addAll(operationLogs);
+                    if (logType == null || UnifiedBusinessLogQueryPort.LOG_TYPE_OPERATION.equals(logType)) {
+                        allLogs.addAll(unifiedBusinessLogQueryPort.findOperationLogs(
+                                startTime, endTime, username, module, pageSize));
                     }
 
-                    if (logType == null || LOG_TYPE_API.equals(logType)) {
-                        List<UnifiedBusinessLogDTO> apiLogs = queryApiLogs(startTime, endTime, username, pageSize);
-                        allLogs.addAll(apiLogs);
+                    if (logType == null || UnifiedBusinessLogQueryPort.LOG_TYPE_API.equals(logType)) {
+                        allLogs.addAll(unifiedBusinessLogQueryPort.findApiCallLogs(startTime, endTime, pageSize));
                     }
 
                     // 按时间倒序排序
-                    allLogs.sort((a, b) -> b.getTimestamp().compareTo(a.getTimestamp()));
+                    allLogs.sort(Comparator.comparing(UnifiedBusinessLogRecord::getTimestamp)
+                            .reversed());
 
                     int start = (pageNum - 1) * pageSize;
                     int end = Math.min(start + pageSize, allLogs.size());
-                    List<UnifiedBusinessLogDTO> pagedLogs =
-                            start < allLogs.size() ? allLogs.subList(start, end) : new ArrayList<>(DEFAULT_CAPACITY);
+                    List<UnifiedBusinessLogDTO> pagedLogs = start < allLogs.size()
+                            ? allLogs.subList(start, end).stream()
+                                    .map(UnifiedBusinessLogService::toDto)
+                                    .collect(Collectors.toList())
+                            : new ArrayList<>(DEFAULT_CAPACITY);
 
                     return PageResponse.of(pagedLogs, (long) allLogs.size(), pageNum, pageSize);
                 })
@@ -95,103 +93,10 @@ public class UnifiedBusinessLogService {
                 .onErrorReturn(PageResponse.of(new ArrayList<>(DEFAULT_CAPACITY), 0L, pageNum, pageSize));
     }
 
-    private List<UnifiedBusinessLogDTO> queryLoginLogs(
-            LocalDateTime startTime, LocalDateTime endTime, String username, int limit) {
-
-        LambdaQueryWrapper<LoginLogPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.ge(LoginLogPO::getLoginTime, startTime)
-                .le(LoginLogPO::getLoginTime, endTime)
-                .orderByDesc(LoginLogPO::getLoginTime)
-                .last("LIMIT " + limit);
-
-        if (username != null && !username.isEmpty()) {
-            wrapper.like(LoginLogPO::getUsername, username);
-        }
-
-        List<LoginLogPO> logs = loginLogMapper.selectList(wrapper);
-
-        return logs.stream()
-                .map(log -> UnifiedBusinessLogDTO.builder()
-                        .id(log.getId().toString())
-                        .logType(LOG_TYPE_LOGIN)
-                        .timestamp(log.getLoginTime())
-                        .username(log.getUsername())
-                        .module("用户登录")
-                        .operation(log.getStatus() == 1 ? "登录成功" : "登录失败")
-                        .ipAddress(log.getIp())
-                        .browser(log.getBrowser())
-                        .operatingSystem(log.getOs())
-                        .message(log.getMessage())
-                        .build())
-                .collect(Collectors.toList());
-    }
-
-    private List<UnifiedBusinessLogDTO> queryOperationLogs(
-            LocalDateTime startTime, LocalDateTime endTime, String username, String module, int limit) {
-
-        LambdaQueryWrapper<OperationLogPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.ge(OperationLogPO::getCreateTime, startTime)
-                .le(OperationLogPO::getCreateTime, endTime)
-                .orderByDesc(OperationLogPO::getCreateTime)
-                .last("LIMIT " + limit);
-
-        if (username != null && !username.isEmpty()) {
-            wrapper.like(OperationLogPO::getUserName, username);
-        }
-
-        if (module != null && !module.isEmpty()) {
-            wrapper.like(OperationLogPO::getModule, module);
-        }
-
-        List<OperationLogPO> logs = operationLogMapper.selectList(wrapper);
-
-        return logs.stream()
-                .map(log -> UnifiedBusinessLogDTO.builder()
-                        .id(log.getId().toString())
-                        .logType(LOG_TYPE_OPERATION)
-                        .timestamp(log.getCreateTime())
-                        .username(log.getUserName())
-                        .module(log.getModule())
-                        .operation(log.getDescription())
-                        .ipAddress(log.getIp())
-                        .duration(null)
-                        .status(log.getStatus())
-                        .message(log.getErrorMsg())
-                        .build())
-                .collect(Collectors.toList());
-    }
-
-    private List<UnifiedBusinessLogDTO> queryApiLogs(
-            LocalDateTime startTime, LocalDateTime endTime, String username, int limit) {
-
-        LambdaQueryWrapper<ApiCallLogPO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.ge(ApiCallLogPO::getCallTime, startTime)
-                .le(ApiCallLogPO::getCallTime, endTime)
-                .orderByDesc(ApiCallLogPO::getCallTime)
-                .last("LIMIT " + limit);
-
-        List<ApiCallLogPO> logs = apiCallLogMapper.selectList(wrapper);
-
-        return logs.stream()
-                .map(log -> UnifiedBusinessLogDTO.builder()
-                        .id(log.getId().toString())
-                        .logType(LOG_TYPE_API)
-                        .timestamp(log.getCallTime())
-                        .username("")
-                        .module("API调用")
-                        .operation(log.getMethod() + " " + log.getPath())
-                        .ipAddress("")
-                        .duration(log.getExecutionTime())
-                        .status(log.getStatus())
-                        .message(log.getErrorMsg())
-                        .build())
-                .collect(Collectors.toList());
-    }
-
     /**
      * 统计业务日志数量
      *
-     * <p>订阅时将同步 Mapper 统计隔离至 {@link BlockingIoSchedulers#jdbc()}，
+     * <p>订阅时将同步统计隔离至 {@link BlockingIoSchedulers#jdbc()}，
      * 保持按日志类型累加及异常返回零的既有语义。
      *
      * @param logType   日志类型
@@ -204,22 +109,16 @@ public class UnifiedBusinessLogService {
         return Mono.fromCallable(() -> {
                     long total = 0;
 
-                    if (logType == null || LOG_TYPE_LOGIN.equals(logType)) {
-                        LambdaQueryWrapper<LoginLogPO> wrapper = new LambdaQueryWrapper<>();
-                        wrapper.ge(LoginLogPO::getLoginTime, startTime).le(LoginLogPO::getLoginTime, endTime);
-                        total += loginLogMapper.selectCount(wrapper);
+                    if (logType == null || UnifiedBusinessLogQueryPort.LOG_TYPE_LOGIN.equals(logType)) {
+                        total += unifiedBusinessLogQueryPort.countLoginLogs(startTime, endTime);
                     }
 
-                    if (logType == null || LOG_TYPE_OPERATION.equals(logType)) {
-                        LambdaQueryWrapper<OperationLogPO> wrapper = new LambdaQueryWrapper<>();
-                        wrapper.ge(OperationLogPO::getCreateTime, startTime).le(OperationLogPO::getCreateTime, endTime);
-                        total += operationLogMapper.selectCount(wrapper);
+                    if (logType == null || UnifiedBusinessLogQueryPort.LOG_TYPE_OPERATION.equals(logType)) {
+                        total += unifiedBusinessLogQueryPort.countOperationLogs(startTime, endTime);
                     }
 
-                    if (logType == null || LOG_TYPE_API.equals(logType)) {
-                        LambdaQueryWrapper<ApiCallLogPO> wrapper = new LambdaQueryWrapper<>();
-                        wrapper.ge(ApiCallLogPO::getCallTime, startTime).le(ApiCallLogPO::getCallTime, endTime);
-                        total += apiCallLogMapper.selectCount(wrapper);
+                    if (logType == null || UnifiedBusinessLogQueryPort.LOG_TYPE_API.equals(logType)) {
+                        total += unifiedBusinessLogQueryPort.countApiCallLogs(startTime, endTime);
                     }
 
                     return total;
@@ -227,5 +126,28 @@ public class UnifiedBusinessLogService {
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .doOnError(e -> log.error("Count unified business logs failed", e))
                 .onErrorReturn(0L);
+    }
+
+    /**
+     * 将领域只读记录转换为统一业务日志 DTO。
+     *
+     * @param record 只读记录
+     * @return 统一业务日志 DTO
+     */
+    private static UnifiedBusinessLogDTO toDto(UnifiedBusinessLogRecord record) {
+        return UnifiedBusinessLogDTO.builder()
+                .id(record.getId())
+                .logType(record.getLogType())
+                .timestamp(record.getTimestamp())
+                .username(record.getUsername())
+                .module(record.getModule())
+                .operation(record.getOperation())
+                .ipAddress(record.getIpAddress())
+                .browser(record.getBrowser())
+                .operatingSystem(record.getOperatingSystem())
+                .message(record.getMessage())
+                .duration(record.getDuration())
+                .status(record.getStatus())
+                .build();
     }
 }

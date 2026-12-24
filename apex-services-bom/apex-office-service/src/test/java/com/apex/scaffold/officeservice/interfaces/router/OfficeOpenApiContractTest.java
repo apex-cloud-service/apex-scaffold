@@ -282,7 +282,7 @@ class OfficeOpenApiContractTest {
                 .isEqualTo("string");
         JsonNode login = resolveSchema(document, schemas.at("/OfficeLoginResult/properties/data"));
         assertThat(login.at("/properties/accessToken/type").asText()).isEqualTo("string");
-        assertThat(login.at("/properties/refreshToken/type").asText()).isEqualTo("string");
+        assertThat(login.path("properties").has("refreshToken")).isFalse();
         assertThat(login.at("/properties/expiresIn/type").asText()).isEqualTo("integer");
 
         for (String method : java.util.List.of("post", "put")) {

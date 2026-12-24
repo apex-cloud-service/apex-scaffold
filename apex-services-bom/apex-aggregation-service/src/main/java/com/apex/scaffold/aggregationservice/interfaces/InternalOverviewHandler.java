@@ -1,7 +1,7 @@
-package com.apex.scaffold.interfaces.handler;
+package com.apex.scaffold.aggregationservice.interfaces;
 
-import com.apex.scaffold.application.dto.internal.OverviewResponse;
-import com.apex.scaffold.application.service.OverviewFacadeService;
+import com.apex.scaffold.aggregationservice.application.OverviewFacadeService;
+import com.apex.scaffold.aggregationservice.application.dto.OverviewResponse;
 import com.apex.scaffold.common.result.Result;
 import com.apex.scaffold.common.result.ResultCode;
 import io.swagger.v3.oas.annotations.Operation;

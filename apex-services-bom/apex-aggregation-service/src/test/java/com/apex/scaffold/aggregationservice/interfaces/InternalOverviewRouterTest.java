@@ -1,12 +1,11 @@
-package com.apex.scaffold.interfaces.router;
+package com.apex.scaffold.aggregationservice.interfaces;
 
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.apex.scaffold.application.dto.internal.OverviewResponse;
-import com.apex.scaffold.application.service.OverviewFacadeService;
-import com.apex.scaffold.interfaces.handler.InternalOverviewHandler;
+import com.apex.scaffold.aggregationservice.application.OverviewFacadeService;
+import com.apex.scaffold.aggregationservice.application.dto.OverviewResponse;
 import java.time.LocalDateTime;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;

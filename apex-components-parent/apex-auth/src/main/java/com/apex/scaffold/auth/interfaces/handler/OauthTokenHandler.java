@@ -3,6 +3,7 @@ package com.apex.scaffold.auth.interfaces.handler;
 import com.apex.scaffold.auth.application.service.OAuth2Service;
 import com.apex.scaffold.auth.application.service.OAuth2Service.OAuthException;
 import com.apex.scaffold.auth.domain.service.UnifiedAuditService;
+import com.apex.scaffold.auth.interfaces.support.RefreshTokenCookieSupport;
 import com.apex.scaffold.common.annotation.OperationLog;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -72,16 +73,22 @@ public class OauthTokenHandler {
             Set.of("authorization_code", "password", "client_credentials", "refresh_token");
     private final OAuth2Service service;
     private final UnifiedAuditService auditService;
+    private final RefreshTokenCookieSupport refreshTokenCookieSupport;
 
     /**
      * 构造OAuth2令牌端点处理器。
      *
      * @param service OAuth2应用服务
      * @param auditService 统一审计服务
+     * @param refreshTokenCookieSupport 刷新令牌 HttpOnly Cookie 支持
      */
-    public OauthTokenHandler(OAuth2Service service, UnifiedAuditService auditService) {
+    public OauthTokenHandler(
+            OAuth2Service service,
+            UnifiedAuditService auditService,
+            RefreshTokenCookieSupport refreshTokenCookieSupport) {
         this.service = service;
         this.auditService = auditService;
+        this.refreshTokenCookieSupport = refreshTokenCookieSupport;
     }
 
     /**
@@ -215,11 +222,18 @@ public class OauthTokenHandler {
                                     true,
                                     new LinkedHashMap<>(Map.of("grantType", grant)))
                             .thenReturn(body))
-                    .flatMap(body -> ServerResponse.ok()
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .header(HttpHeaders.CACHE_CONTROL, "no-store")
-                            .header(HttpHeaders.PRAGMA, "no-cache")
-                            .bodyValue(body))
+                    .flatMap(body -> {
+                        ServerResponse.BodyBuilder builder = ServerResponse.ok()
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                                .header(HttpHeaders.PRAGMA, "no-cache");
+                        if (body instanceof Map<?, ?> response
+                                && response.get("refresh_token") instanceof String refreshToken
+                                && !refreshToken.isBlank()) {
+                            builder.cookie(refreshTokenCookieSupport.buildCookie(refreshToken));
+                        }
+                        return builder.bodyValue(body);
+                    })
                     .onErrorResume(
                             OAuthException.class,
                             exception -> auditService

@@ -4,13 +4,11 @@ import com.apex.scaffold.common.context.TenantContext;
 import com.apex.scaffold.common.scheduler.BlockingIoSchedulers;
 import com.apex.scaffold.workflow.application.dto.WorkflowStatisticsDTO;
 import com.apex.scaffold.workflow.application.dto.WorkflowTrendDTO;
-import com.apex.scaffold.workflow.infrastructure.persistence.mapper.ProcessInstanceMapper;
-import com.apex.scaffold.workflow.infrastructure.persistence.mapper.TaskMapper;
+import com.apex.scaffold.workflow.domain.query.WorkflowStatisticsPort;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -23,8 +21,8 @@ import reactor.core.publisher.Mono;
  * <p>提供流程统计数据、趋势分析等功能。</p>
  *
  * <p>该服务基于响应式编程模型，所有统计查询方法均返回 {@link Mono}，
- * 内部对 MyBatis-Plus 的阻塞式 Mapper 统计调用统一通过
- * {@link BlockingIoSchedulers#jdbc()} 调度器承载，避免阻塞 Netty 事件循环线程。
+ * 内部对 {@link WorkflowStatisticsPort} 的阻塞式统计查询统一通过
+ * {@link BlockingIoSchedulers#jdbc()} 调度器承载，避免阻塞 Netty 事件循环线程。</p>
  *
  * <h2>职责范围</h2>
  * <ul>
@@ -40,11 +38,8 @@ import reactor.core.publisher.Mono;
 @RequiredArgsConstructor
 public class WorkflowStatisticsService {
 
-    /** 流程实例 Mapper，负责流程实例表的统计查询 */
-    private final ProcessInstanceMapper processInstanceMapper;
-
-    /** 任务 Mapper，负责任务表的统计查询 */
-    private final TaskMapper taskMapper;
+    /** 工作流只读统计端口，隔离持久化 Mapper */
+    private final WorkflowStatisticsPort workflowStatisticsPort;
 
     /**
      * 获取工作流统计概览。
@@ -63,42 +58,17 @@ public class WorkflowStatisticsService {
                             // 今日发起流程数
                             LocalDateTime todayStart = LocalDateTime.of(LocalDate.now(), LocalTime.MIN);
                             LocalDateTime todayEnd = LocalDateTime.of(LocalDate.now(), LocalTime.MAX);
-                            Integer todayStarted =
-                                    processInstanceMapper.countTodayStarted(tenant, todayStart, todayEnd);
-                            stats.setTodayStarted(todayStarted != null ? todayStarted : 0);
+                            stats.setTodayStarted(
+                                    workflowStatisticsPort.countStartedInstances(tenant, todayStart, todayEnd));
 
-                            Integer runningTotal = processInstanceMapper.countByStatus(tenant, "RUNNING");
-                            stats.setRunningTotal(runningTotal != null ? runningTotal : 0);
-
-                            Integer suspendedCount = processInstanceMapper.countSuspended(tenant);
-                            stats.setSuspendedCount(suspendedCount != null ? suspendedCount : 0);
-
-                            Integer pendingTaskTotal = taskMapper.countPendingTasks(tenant);
-                            stats.setPendingTaskTotal(pendingTaskTotal != null ? pendingTaskTotal : 0);
-
-                            Integer timeoutCount = taskMapper.countTimeoutTasks(tenant, LocalDateTime.now());
-                            stats.setTimeoutCount(timeoutCount != null ? timeoutCount : 0);
-
-                            Integer transferredCount = taskMapper.countTransferredTasks(tenant);
-                            stats.setTransferredCount(transferredCount != null ? transferredCount : 0);
-
-                            Long avgSeconds = processInstanceMapper.avgCompletionSeconds(tenant);
-                            stats.setAvgCompletionSeconds(avgSeconds != null ? avgSeconds : 0L);
-
-                            // 转换状态分布 List<Map> 为 Map<String, Integer>
-                            List<Map<String, Object>> statusList = processInstanceMapper.statusDistribution(tenant);
-                            Map<String, Integer> statusMap = new HashMap<>(16);
-                            if (statusList != null) {
-                                for (Map<String, Object> row : statusList) {
-                                    String status = (String) row.get("status");
-                                    Object countObj = row.get("count");
-                                    Integer count = countObj instanceof Long
-                                            ? ((Long) countObj).intValue()
-                                            : (Integer) countObj;
-                                    statusMap.put(status, count);
-                                }
-                            }
-                            stats.setStatusDistribution(statusMap);
+                            stats.setRunningTotal(workflowStatisticsPort.countInstancesByStatus(tenant, "RUNNING"));
+                            stats.setSuspendedCount(workflowStatisticsPort.countSuspendedInstances(tenant));
+                            stats.setPendingTaskTotal(workflowStatisticsPort.countPendingTasks(tenant));
+                            stats.setTimeoutCount(
+                                    workflowStatisticsPort.countTimeoutTasks(tenant, LocalDateTime.now()));
+                            stats.setTransferredCount(workflowStatisticsPort.countTransferredTasks(tenant));
+                            stats.setAvgCompletionSeconds(workflowStatisticsPort.avgCompletionSeconds(tenant));
+                            stats.setStatusDistribution(workflowStatisticsPort.instanceStatusDistribution(tenant));
 
                             return stats;
                         })
@@ -130,14 +100,10 @@ public class WorkflowStatisticsService {
                                 LocalDateTime dayStart = LocalDateTime.of(date, LocalTime.MIN);
                                 LocalDateTime dayEnd = LocalDateTime.of(date, LocalTime.MAX);
 
-                                // 转换 List<Map> 为 Map<LocalDate, Integer>
-                                List<Map<String, Object>> startedList =
-                                        processInstanceMapper.countStartedByDateRange(tenant, dayStart, dayEnd);
-                                List<Map<String, Object>> completedList =
-                                        processInstanceMapper.countCompletedByDateRange(tenant, dayStart, dayEnd);
-
-                                Map<LocalDate, Integer> startedByDate = convertToDateMap(startedList);
-                                Map<LocalDate, Integer> completedByDate = convertToDateMap(completedList);
+                                Map<LocalDate, Integer> startedByDate =
+                                        workflowStatisticsPort.countStartedByDate(tenant, dayStart, dayEnd);
+                                Map<LocalDate, Integer> completedByDate =
+                                        workflowStatisticsPort.countCompletedByDate(tenant, dayStart, dayEnd);
 
                                 startedCounts.add(startedByDate.getOrDefault(date, 0));
                                 completedCounts.add(completedByDate.getOrDefault(date, 0));
@@ -164,39 +130,5 @@ public class WorkflowStatisticsService {
             }
             return Mono.just(tenant);
         });
-    }
-
-    /**
-     * 转换 List&lt;Map&gt; 为 Map&lt;LocalDate, Integer&gt;。
-     *
-     * <p>将统计查询返回的行集合转换为以日期为键、数量为值的映射。
-     * 兼容 MySQL DATE() 返回的 {@link java.sql.Date} 以及直接返回的 {@link LocalDate} 两种类型。
-     *
-     * @param list 统计查询结果行集合
-     * @return 以日期为键、数量为值的映射
-     */
-    private Map<LocalDate, Integer> convertToDateMap(List<Map<String, Object>> list) {
-        Map<LocalDate, Integer> result = new HashMap<>(16);
-        if (list != null) {
-            for (Map<String, Object> row : list) {
-                Object dateObj = row.get("date");
-                Object countObj = row.get("count");
-
-                // MySQL DATE() 返回 java.sql.Date
-                LocalDate date = null;
-                if (dateObj instanceof java.sql.Date) {
-                    date = ((java.sql.Date) dateObj).toLocalDate();
-                } else if (dateObj instanceof LocalDate) {
-                    date = (LocalDate) dateObj;
-                }
-
-                Integer count = countObj instanceof Long ? ((Long) countObj).intValue() : (Integer) countObj;
-
-                if (date != null && count != null) {
-                    result.put(date, count);
-                }
-            }
-        }
-        return result;
     }
 }

@@ -1,5 +1,6 @@
 package com.apex.scaffold.auth.domain.model.vo;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,8 +30,9 @@ public class TokenPair {
     private Long accessTokenId;
 
     /**
-     * 刷新令牌
+     * 刷新令牌（仅用于服务端写入 HttpOnly Cookie，不参与 JSON 序列化）
      */
+    @JsonIgnore
     private String refreshToken;
 
     /**

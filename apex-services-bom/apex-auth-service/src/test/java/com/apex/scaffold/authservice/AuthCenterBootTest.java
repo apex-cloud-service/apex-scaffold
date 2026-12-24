@@ -19,6 +19,7 @@ import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWeb
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -209,41 +210,51 @@ class AuthCenterBootTest extends EmbeddedRedisBootTestSupport {
 
     @Test
     void refreshRotatesAndLogoutUsesAuthenticatedSubject() {
-        Map<?, ?> pair = login(200);
-        String refresh = (String) pair.get("refreshToken");
-        Map<?, ?> renewed = client.post()
+        LoginSession session = loginSession(200);
+        assertThat(session.refreshToken()).isNotBlank();
+        assertThat(session.body()).doesNotContainKey("refreshToken");
+        var renewedResult = client.post()
                 .uri("/auth/v1/refresh")
-                .bodyValue(Map.of("refreshToken", refresh))
+                .cookie("apex_refresh_token", session.refreshToken())
+                .bodyValue(Map.of())
                 .exchange()
                 .expectStatus()
                 .isOk()
                 .expectBody(Map.class)
-                .returnResult()
-                .getResponseBody();
+                .returnResult();
+        String renewedRefresh = refreshTokenFromHeaders(renewedResult.getResponseHeaders());
+        assertThat(renewedRefresh).isNotBlank().isNotEqualTo(session.refreshToken());
+        assertThat(renewedResult.getResponseBody()).doesNotContainKey("refreshToken");
         client.post()
                 .uri("/auth/v1/refresh")
-                .bodyValue(Map.of("refreshToken", refresh))
+                .cookie("apex_refresh_token", session.refreshToken())
+                .bodyValue(Map.of())
                 .exchange()
                 .expectStatus()
                 .isUnauthorized();
         // 重放检测已撤销该用户全部令牌，登出授权边界需使用重新登录后的新访问令牌。
-        Map<?, ?> fresh = login(200);
-        String access = (String) fresh.get("accessToken");
+        LoginSession fresh = loginSession(200);
+        String access = (String) fresh.body().get("accessToken");
         client.post()
                 .uri("/auth/v1/logout/2?tenantId=other")
                 .headers(h -> h.setBearerAuth(access))
                 .exchange()
                 .expectStatus()
                 .isForbidden();
-        client.post()
+        var logoutResult = client.post()
                 .uri("/auth/v1/logout/1")
                 .headers(h -> h.setBearerAuth(access))
                 .exchange()
                 .expectStatus()
-                .isOk();
+                .isOk()
+                .expectBody()
+                .returnResult();
+        assertThat(logoutResult.getResponseHeaders().getFirst(HttpHeaders.SET_COOKIE))
+                .contains("apex_refresh_token=", "Max-Age=0");
         client.post()
                 .uri("/auth/v1/refresh")
-                .bodyValue(Map.of("refreshToken", renewed.get("refreshToken")))
+                .cookie("apex_refresh_token", renewedRefresh)
+                .bodyValue(Map.of())
                 .exchange()
                 .expectStatus()
                 .isUnauthorized();
@@ -259,7 +270,7 @@ class AuthCenterBootTest extends EmbeddedRedisBootTestSupport {
 
     @Test
     void concurrentRefreshHasExactlyOneWinner() {
-        String refresh = (String) login(200).get("refreshToken");
+        String refresh = loginSession(200).refreshToken();
         java.util.List<Boolean> outcomes = Flux.range(0, 8)
                 .flatMap(index -> tokens.refreshToken(refresh).map(pair -> true).onErrorReturn(false), 8)
                 .collectList()
@@ -269,11 +280,11 @@ class AuthCenterBootTest extends EmbeddedRedisBootTestSupport {
 
     @Test
     void refreshCannotAuthenticateAndTrustedTenantCannotBeOverridden() {
-        Map<?, ?> pair = login(200);
-        String access = (String) pair.get("accessToken");
+        LoginSession session = loginSession(200);
+        String access = (String) session.body().get("accessToken");
         client.post()
                 .uri("/auth/v1/logout/1")
-                .headers(headers -> headers.setBearerAuth((String) pair.get("refreshToken")))
+                .headers(headers -> headers.setBearerAuth(session.refreshToken()))
                 .exchange()
                 .expectStatus()
                 .isUnauthorized();
@@ -291,13 +302,44 @@ class AuthCenterBootTest extends EmbeddedRedisBootTestSupport {
                 .isZero();
     }
 
-    private Map<?, ?> login(int status) {
-        WebTestClient.ResponseSpec response = client.post()
+    private void login(int status) {
+        client.post()
                 .uri("/auth/v1/login")
                 .bodyValue(Map.of("username", "alice", "password", password, "tenantId", "default"))
                 .exchange()
                 .expectStatus()
                 .isEqualTo(status);
-        return status == 200 ? response.expectBody(Map.class).returnResult().getResponseBody() : Map.of();
     }
+
+    private LoginSession loginSession(int status) {
+        var result = client.post()
+                .uri("/auth/v1/login")
+                .bodyValue(Map.of("username", "alice", "password", password, "tenantId", "default"))
+                .exchange()
+                .expectStatus()
+                .isEqualTo(status)
+                .expectBody(Map.class)
+                .returnResult();
+        Map<?, ?> raw = result.getResponseBody() == null ? Map.of() : result.getResponseBody();
+        @SuppressWarnings("unchecked")
+        Map<String, Object> body = (Map<String, Object>) raw;
+        return new LoginSession(body, refreshTokenFromHeaders(result.getResponseHeaders()));
+    }
+
+    private static String refreshTokenFromHeaders(org.springframework.http.HttpHeaders headers) {
+        String setCookie = headers.getFirst(HttpHeaders.SET_COOKIE);
+        if (setCookie == null) {
+            return null;
+        }
+        String prefix = "apex_refresh_token=";
+        int start = setCookie.indexOf(prefix);
+        if (start < 0) {
+            return null;
+        }
+        int valueStart = start + prefix.length();
+        int end = setCookie.indexOf(';', valueStart);
+        return setCookie.substring(valueStart, end < 0 ? setCookie.length() : end);
+    }
+
+    private record LoginSession(Map<String, Object> body, String refreshToken) {}
 }

@@ -1,5 +1,6 @@
 package com.apex.scaffold.auth.application.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -44,7 +45,11 @@ public class LoginResponse {
     @Schema(description = "访问令牌", example = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
     private String accessToken;
 
-    @Schema(description = "刷新令牌", example = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
+    /**
+     * 刷新令牌（仅用于服务端写入 HttpOnly Cookie，不参与 JSON 序列化）。
+     */
+    @JsonIgnore
+    @Schema(description = "刷新令牌（仅 HttpOnly Cookie 下发，响应体不返回）", hidden = true)
     private String refreshToken;
 
     @Schema(description = "令牌类型", example = "Bearer")

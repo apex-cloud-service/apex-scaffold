@@ -38,6 +38,23 @@ apex:
     # 单源并发隔离舱壁；未配置的源使用 default-bulkhead-max-concurrency（饱和即降级）
     bulkhead: {}
     default-bulkhead-max-concurrency: ${APEX_TODO_DEFAULT_BULKHEAD:8}
+  overview:
+    # 跨域只读概览（/api/v2/overview 与 /internal/v1/overview，由 system 迁入）；
+    # 数据源基址缺省指向本机各服务开发端口，部署时按拓扑覆盖。
+    sources:
+      file: ${APEX_OVERVIEW_SOURCES_FILE:http://127.0.0.1:8085}
+      workflow: ${APEX_OVERVIEW_SOURCES_WORKFLOW:http://127.0.0.1:8093}
+      integration: ${APEX_OVERVIEW_SOURCES_INTEGRATION:http://127.0.0.1:8094}
+      office: ${APEX_OVERVIEW_SOURCES_OFFICE:http://127.0.0.1:8084}
+    # 聚合结果短 TTL 缓存秒数与单源调用超时毫秒数
+    cache-ttl-seconds: ${APEX_OVERVIEW_CACHE_TTL_SECONDS:30}
+    timeout-millis: ${APEX_OVERVIEW_TIMEOUT_MILLIS:3000}
+    # 单源并发隔离舱壁（饱和即降级）；未配置的源使用默认并发数
+    bulkhead: {}
+    default-bulkhead-max-concurrency: ${APEX_OVERVIEW_DEFAULT_BULKHEAD:8}
+    # 平台权限校验（system 内部端点 /internal/v1/permissions/check）基址与超时
+    permission-base-url: ${APEX_OVERVIEW_PERMISSION_BASE_URL:http://127.0.0.1:8082}
+    permission-timeout-millis: ${APEX_OVERVIEW_PERMISSION_TIMEOUT_MILLIS:3000}
 
 aggregation:
   security:

@@ -1,6 +1,9 @@
 package com.apex.scaffold.file.infrastructure.tenant;
 
 import com.apex.scaffold.common.exception.BusinessException;
+import com.apex.scaffold.common.internal.InternalAuthExchangeFilter;
+import com.apex.scaffold.common.internal.InternalAuthProperties;
+import com.apex.scaffold.common.internal.InternalServiceSigner;
 import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.common.util.JsonUtil;
 import com.apex.scaffold.file.domain.repository.DocumentRepository;
@@ -48,18 +51,24 @@ public class RemoteStorageQuotaAdapter implements StorageQuotaPort {
     /**
      * 构造适配器。
      *
-     * @param baseUrl           租户中心内部基址；空 = 配额校验跳过
-     * @param usageCacheSeconds 已用字节缓存秒数
-     * @param documentRepository 文档仓储（本租户已用聚合）
+     * @param baseUrl             租户中心内部基址；空 = 配额校验跳过
+     * @param usageCacheSeconds   已用字节缓存秒数
+     * @param documentRepository  文档仓储（本租户已用聚合）
+     * @param internalAuthProperties 内部调用认证配置
+     * @param internalServiceSigner 内部调用签名器（/internal/v1/** 必须签名）
      */
     public RemoteStorageQuotaAdapter(
             @Value("${apex.tenant-check.base-url:}") String baseUrl,
             @Value("${apex.storage-quota.usage-cache-seconds:60}") long usageCacheSeconds,
-            DocumentRepository documentRepository) {
+            DocumentRepository documentRepository,
+            InternalAuthProperties internalAuthProperties,
+            InternalServiceSigner internalServiceSigner) {
         this.baseUrl = baseUrl == null ? "" : baseUrl.trim();
         this.cacheMillis = Math.max(5, usageCacheSeconds) * 1000L;
         this.documentRepository = documentRepository;
-        this.webClient = WebClient.builder().build();
+        this.webClient = InternalAuthExchangeFilter.apply(
+                        WebClient.builder(), internalAuthProperties, internalServiceSigner)
+                .build();
     }
 
     @Override
@@ -92,6 +101,7 @@ public class RemoteStorageQuotaAdapter implements StorageQuotaPort {
         return webClient
                 .get()
                 .uri(baseUrl + "/internal/v1/tenants/" + tenantCode + "/status")
+                .header(InternalServiceSigner.HEADER_TENANT, tenantCode)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .bodyToMono(String.class)

@@ -99,7 +99,8 @@ class ProductionReadinessConfigurationTest {
                         "/api/v1/auth/refresh",
                         "/api/v1/health")
                 .doesNotContain("/api/**", "/api/v1/info", "/api/v1/onboarding/consents");
-        assertThat(SystemConstants.PUBLIC_PATHS).contains("/actuator/prometheus");
+        // 管理指标由独立管理端口在集群内抓取，不得经公网网关公共路径暴露
+        assertThat(SystemConstants.PUBLIC_PATHS).contains("/actuator/health").doesNotContain("/actuator/prometheus");
         assertThat(SystemConstants.PUBLIC_PATHS)
                 .doesNotContain(
                         "/api/v1/admin/photo-batch-upload",

@@ -1,4 +1,13 @@
 apex:
+  database:
+    type: ${APEX_DATABASE_TYPE:mysql}
+  auth:
+    # 刷新令牌仅通过 HttpOnly Cookie 下发（响应体不返回），生产必须保持 secure=true
+    refresh-cookie:
+      secure: ${AUTH_REFRESH_COOKIE_SECURE:true}
+      same-site: ${AUTH_REFRESH_COOKIE_SAME_SITE:Strict}
+      path: ${AUTH_REFRESH_COOKIE_PATH:/auth/v1}
+      max-age-seconds: ${AUTH_REFRESH_COOKIE_MAX_AGE_SECONDS:604800}
   tenant:
     # 认证中心仓储统一走 JdbcTemplate 显式 tenantId / JdbcTenantScope 或 MyBatis-Plus 显式 tenant_id 条件，
     # 不依赖共享行级拦截器；缺省 true 时 dev/prod 的 MFA/密码找回链路（未安装 ThreadLocal 租户上下文）
@@ -61,10 +70,10 @@ spring:
     name: apex-auth-service
   
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/apex_auth?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
-    username: root
-    password: ${DB_PASSWORD:root}
+    driver-class-name: ${DB_DRIVER_CLASS_NAME:com.mysql.cj.jdbc.Driver}
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/apex_auth?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false}
+    username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:root}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:root}}
     # dynamic-datasource 由 apex-infrastructure-persistence（经 apex-auth）传递引入，
     # 其自动配置要求 spring.datasource.dynamic.datasource 下至少有一个数据源，
     # 否则启动报 "dynamic-datasource can not find primary datasource"。
@@ -81,12 +90,12 @@ spring:
           url: ${SPRING_DATASOURCE_URL:${DB_MASTER_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:apex_auth}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}}
           username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:root}}
           password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:root}}
-          driver-class-name: com.mysql.cj.jdbc.Driver
+          driver-class-name: ${DB_DRIVER_CLASS_NAME:com.mysql.cj.jdbc.Driver}
   
   flyway:
     enabled: true
     baseline-on-migrate: true
-    locations: classpath:db/migration/mysql
+    locations: classpath:db/migration/{vendor}
     out-of-order: true
 
 mybatis-plus:

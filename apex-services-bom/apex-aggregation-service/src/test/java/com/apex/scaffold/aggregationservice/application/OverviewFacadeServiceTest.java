@@ -1,8 +1,8 @@
-package com.apex.scaffold.application.service;
+package com.apex.scaffold.aggregationservice.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.apex.scaffold.application.config.OverviewProperties;
+import com.apex.scaffold.aggregationservice.config.OverviewProperties;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeoutException;

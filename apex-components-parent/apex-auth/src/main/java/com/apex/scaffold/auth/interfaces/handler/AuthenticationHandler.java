@@ -4,6 +4,7 @@ import com.apex.scaffold.auth.application.dto.LoginRequest;
 import com.apex.scaffold.auth.application.dto.LoginResponse;
 import com.apex.scaffold.auth.application.dto.RefreshTokenRequest;
 import com.apex.scaffold.auth.application.service.AuthenticationApplicationService;
+import com.apex.scaffold.auth.interfaces.support.RefreshTokenCookieSupport;
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.Result;
@@ -63,6 +64,8 @@ public class AuthenticationHandler {
     private static final String USER_ID_PATH_VARIABLE = "userId";
 
     private final AuthenticationApplicationService authenticationService;
+
+    private final RefreshTokenCookieSupport refreshTokenCookieSupport;
 
     /**
      * 用户登录
@@ -134,7 +137,14 @@ public class AuthenticationHandler {
 
         return request.bodyToMono(LoginRequest.class)
                 .flatMap(loginRequest -> authenticationService.login(loginRequest, clientIp))
-                .flatMap(loginResponse -> ServerResponse.ok().bodyValue(loginResponse))
+                .flatMap(loginResponse -> {
+                    ServerResponse.BodyBuilder builder = ServerResponse.ok();
+                    if (loginResponse.getRefreshToken() != null
+                            && !loginResponse.getRefreshToken().isBlank()) {
+                        builder.cookie(refreshTokenCookieSupport.buildCookie(loginResponse.getRefreshToken()));
+                    }
+                    return builder.bodyValue(loginResponse);
+                })
                 .onErrorResume(error -> {
                     if (error instanceof BusinessException) {
                         BusinessException be = (BusinessException) error;
@@ -182,7 +192,14 @@ public class AuthenticationHandler {
         return request.bodyToMono(com.apex.scaffold.auth.application.dto.MfaVerifyRequest.class)
                 .flatMap(verifyRequest -> authenticationService.verifyMfaChallenge(
                         verifyRequest.getChallengeToken(), verifyRequest.getCode(), clientIp))
-                .flatMap(loginResponse -> ServerResponse.ok().bodyValue(loginResponse))
+                .flatMap(loginResponse -> {
+                    ServerResponse.BodyBuilder builder = ServerResponse.ok();
+                    if (loginResponse.getRefreshToken() != null
+                            && !loginResponse.getRefreshToken().isBlank()) {
+                        builder.cookie(refreshTokenCookieSupport.buildCookie(loginResponse.getRefreshToken()));
+                    }
+                    return builder.bodyValue(loginResponse);
+                })
                 .onErrorResume(error -> {
                     if (error instanceof BusinessException) {
                         BusinessException be = (BusinessException) error;
@@ -260,7 +277,9 @@ public class AuthenticationHandler {
                     }
                     return authenticationService
                             .logout(Long.valueOf(authentication.getName()), (String) authentication.getDetails())
-                            .then(ServerResponse.ok().build());
+                            .then(ServerResponse.ok()
+                                    .cookie(refreshTokenCookieSupport.clearCookie())
+                                    .build());
                 })
                 .switchIfEmpty(ServerResponse.status(401).build());
     }
@@ -341,12 +360,22 @@ public class AuthenticationHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> refreshToken(ServerRequest request) {
-        return request.bodyToMono(RefreshTokenRequest.class)
-                .flatMap(req -> authenticationService.refreshToken(req.getRefreshToken()))
-                .flatMap(tokenPair -> ServerResponse.ok().bodyValue(tokenPair))
+        return refreshTokenCookieSupport
+                .readRefreshToken(request)
+                .map(Mono::just)
+                .orElseGet(() -> request.bodyToMono(RefreshTokenRequest.class)
+                        .mapNotNull(RefreshTokenRequest::getRefreshToken)
+                        .filter(token -> !token.isBlank()))
+                .switchIfEmpty(Mono.error(new BusinessException(ResultCode.UNAUTHORIZED)))
+                .flatMap(authenticationService::refreshToken)
+                .flatMap(tokenPair -> ServerResponse.ok()
+                        .cookie(refreshTokenCookieSupport.buildCookie(tokenPair.getRefreshToken()))
+                        .bodyValue(tokenPair))
                 .onErrorResume(error -> {
                     if (error instanceof BusinessException) {
-                        return ServerResponse.status(401).bodyValue("刷新令牌无效或已过期");
+                        return ServerResponse.status(401)
+                                .cookie(refreshTokenCookieSupport.clearCookie())
+                                .bodyValue("刷新令牌无效或已过期");
                     }
                     return ServerResponse.status(500).bodyValue("刷新失败");
                 });
