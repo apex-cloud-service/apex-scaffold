@@ -13,7 +13,8 @@
 # 行为
 #   1. 正常执行 mvnd "$@"，输出原样透传；
 #   2. 失败时检查输出是否匹配「网络/仓库」类特征：
-#        · 匹配 → 清除 ~/.m2/repository 下所有 *.lastUpdated，加 -U 重试一次；
+#        · 匹配 → 等待 MVND_RETRY_DELAY_SECONDS 秒（默认 30，给 429/5xx 限流与瞬时故障冷却），
+#          清除 ~/.m2/repository 下所有 *.lastUpdated，加 -U 重试一次；
 #        · 不匹配 → 立即以原退出码失败。
 #   3. 重试仍失败则以重试的退出码失败。
 #   只对网络类失败重试，编译错误、测试失败、PMD/Spotless 违规都不会被重试，
@@ -25,6 +26,7 @@
 set -uo pipefail
 
 MVND_BIN="${MVND_BIN:-mvnd}"
+MVND_RETRY_DELAY_SECONDS="${MVND_RETRY_DELAY_SECONDS:-30}"
 
 # 依赖下载类失败特征。
 # 判定原则：只认 Maven 解析阶段的报错措辞，不认裸的异常类名。
@@ -58,9 +60,12 @@ if ! grep -qE "$NET_PATTERN" "$LOG" 2>/dev/null; then
   exit "$RC"
 fi
 
-echo "::warning::检测到依赖下载类失败，清除 *.lastUpdated 后用 -U 重试一次"
+echo "::warning::检测到依赖下载类失败，等待 ${MVND_RETRY_DELAY_SECONDS}s 后清除 *.lastUpdated 并用 -U 重试一次"
 echo "--- 匹配到的特征 ---"
 grep -oE "$NET_PATTERN" "$LOG" 2>/dev/null | sort -u | sed 's/^/  /'
+if [ "${MVND_RETRY_DELAY_SECONDS}" -gt 0 ] 2>/dev/null; then
+  sleep "${MVND_RETRY_DELAY_SECONDS}"
+fi
 find "${HOME}/.m2/repository" -name '*.lastUpdated' -delete 2>/dev/null || true
 rm -f "$LOG"
 

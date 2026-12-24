@@ -540,3 +540,5 @@ memory: 07-change-memory.md#311
 memory: 07-change-memory.md#312
 | 313 | 2026-12-24 | 修复/CI | **补齐 4 个 Handler 写端点 `@RequestBody` 声明**：远端 CI `Code Quality Check` 的 `check-springdoc-coverage.sh` 报 85 个写端点缺 4 个（`AuthHandler.sendSmsCode`/`sendClSmsCode`/`bindPhone`、`UserHandler.listUsers`）；按现有 Handler 注解风格补 `@io.swagger.v3.oas.annotations.parameters.RequestBody`（`SendSmsRequest`/`WxPhoneRequest`/`PageRequest`），`spotless:apply` 格式化 | 本条提交 | `bash scripts/ci/check-springdoc-coverage.sh` 85/85（100%）通过；`mvnd -T4 -B -pl :apex-system test -Dtest=OpenApiExportTest,RouterOpenApiCoverageTest` 13 passed；`spotless:apply`/`spotless:check` 通过 | 仅补充 Handler OpenAPI 请求体元数据；无接口路径/参数/业务逻辑变更 |
 memory: 07-change-memory.md#313
+| 314 | 2026-12-24 | 修复/CI | **`run-mvnd.sh` 依赖下载失败重试增加冷却等待**：远端 CI 多个分支 `Maven Central HTTP 429` 时立即 `-U` 重试再次命中限流（doc-link-check 失败）；新增 `MVND_RETRY_DELAY_SECONDS`（默认 30 秒），清 `*.lastUpdated` 并重试前先等待，仍只对依赖下载类特征重试一次 | 本条提交 | `bash -n scripts/ci/run-mvnd.sh` 通过；模拟 mvnd 首次 429、第二次成功（`MVND_RETRY_DELAY_SECONDS=0`）调用 2 次退出 0；`git diff --check` 通过 | 仅 CI 重试包装脚本；不改变真实编译/测试失败不重试语义 |
+memory: 07-change-memory.md#314
