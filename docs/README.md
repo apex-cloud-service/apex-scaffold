@@ -1,5 +1,11 @@
 # 📚 Apex Scaffold 文档中心
 
+- [2026-12-24 中台 / DDD / 微服务架构评审报告](./reviews/2026-12-24-architecture-review.md) — 对前后端、文档、脚本、配置的全量静态评审：1 项 P0、4 项 P1、9 项 P2、3 项 P3，含证据、整改方向与验证要求。
+- [2026-12-24 架构评审整改实施计划](./plans/2026-12-24-architecture-remediation-plan.md) — 用户确认后的分批执行清单与当前进展。
+- [2026-12-24 架构评审整改记录](./records/2026-12-24-architecture-remediation.md) — BE-118 / FE-040 已实施改动、验证结果、未验证项与回滚方式。
+- [2026-12-24 架构评审重构变更摘要](./records/2026-12-24-refactor-change-summary.md) — 本次重构（BE-118 / FE-040 + 五项遗留任务）的变更清单、契约变化、验证证据、未验证项与回滚方式。
+- [ADR：跨域聚合边界与数据库运行时口径](./specs/2026-12-24-aggregation-boundary-and-runtime-db.md) — 明确 aggregation-service/system 聚合归属，以及生产 MySQL 与 PostgreSQL 迁移兼容资产口径。
+
 - [2026-12-19 BE-115 多租户、DDD 与交付整改记录](./records/2026-12-19-be115-platform-remediation.md) — 多租户默认值与构造器注入、低代码分页租户下推、字段级 @Value 红线与 DDD 七业务库守卫、lowcode dataSource 白名单、交付文档与全量验证报告。
 - [2026-12-19 多租户、DDD、低代码与交付规范评估及整改评审](./reviews/2026-12-19-platform-tenant-ddd-lowcode-delivery-review.md) — 四维现状评估、整改落地证据与未验证项；独立 R5 首轮 REQUEST_CHANGES（2 项必须修）→ 整改 → 新的独立实例复验 APPROVE_WITH_NITS（必须修 0，建议修已处置）。
 - [2026-12-19 全量验证报告](./06-testing/2026-12-19-full-verify-report.md) — 当前基线 `mvnd -T1 -B clean verify` 45/45 BUILD SUCCESS、6989 用例 0 失败 / 34 跳过（含 `-T2/-T4` 下 daemon 崩溃与计时 flake 的处置记录）。

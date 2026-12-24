@@ -59,6 +59,12 @@ Token 存储加密使用 `security.encryption.key`（环境变量 `SECURITY_ENCR
 
 认证服务的数据源必须使用 `spring.datasource.dynamic.datasource.master`（dynamic-datasource 由 `apex-infrastructure-persistence` 传递引入）。只配置普通 `spring.datasource.url` 会在启动时报 `dynamic-datasource can not find primary datasource`；basic 档位通过排除该自动配置改用 H2。认证服务的容器健康检查目标为 `GET /actuator/health/readiness`，安全链必须放行 `/actuator/health/**`，否则镜像始终为 unhealthy。
 
+刷新令牌仅通过 HttpOnly Cookie `apex_refresh_token` 下发与携带（登录、MFA 二步验证、刷新、登出清理与办公平台回调；响应体不再序列化 `refreshToken`，刷新端点仍兼容请求体回退读取）。安全属性由 `apex.auth.refresh-cookie.*` 控制：`secure` 默认 `true`（dev/basic 可用 `AUTH_REFRESH_COOKIE_SECURE=false` 关闭）、`same-site` 默认 `Strict`、`path` 默认 `/auth/v1`、`max-age-seconds` 默认 `604800`；前端 axios 开启 `withCredentials`，不再在 localStorage 保存刷新令牌。
+
+数据库运行时由 `APEX_DATABASE_TYPE`（`apex.database.type`，默认 `mysql`，可选 `postgresql`）统一驱动 MyBatis-Plus 分页方言、Druid `db-type` 与 Flyway `{vendor}` 迁移目录；各业务服务数据源驱动/URL/用户名/密码支持 `SPRING_DATASOURCE_*` 覆盖（认证服务还支持 `SPRING_R2DBC_URL/USERNAME/PASSWORD`），PostgreSQL 需部署方提供 `org.postgresql` 的 JDBC/R2DBC URL 与凭据。默认生产运行时仍为 MySQL。
+
+跨域只读概览 `/api/v2/overview` 与 `/internal/v1/overview` 已由 system 迁入 `apex-aggregation-service`：聚合服务需注入 `APEX_OVERVIEW_SOURCES_{FILE,WORKFLOW,OFFICE,INTEGRATION}` 与 `APEX_OVERVIEW_PERMISSION_BASE_URL`（默认 `http://127.0.0.1:8082`，指向 system 内部权限校验端点 `/internal/v1/permissions/check`）；`system` 仍保留 `APEX_OVERVIEW_SOURCES_*` 供能力用量计量使用。NetworkPolicy 启用时 Helm 强制要求配置 `networkPolicy.infraNamespace` 或 `networkPolicy.infraCidrs` 之一（出站仅放行 kube-dns、同 namespace 与基础设施命名空间/IP 段，见 `charts/apex-scaffold/values.yaml`）。
+
 Compose 强制注入 `APEX_DATA_ENCRYPTION_KEY`、`SECURITY_ENCRYPTION_KEY`、`CONFIG_ENCRYPTION_KEY`、`APEX_CONFIG_ENCRYPTION_KEY` 和 `JWT_SECRET`，缺失或为空时拒绝渲染。一次性 `security-key-check` 服务使用 Java 21 JRE 镜像和预构建的离线工具 JAR 校验格式，成功后才允许启动应用；四类加密密钥必须独立生成并安全保存，不应每次启动重新生成。三个 Base64 密钥可分别用 `openssl rand -base64 32` 生成；公共配置密钥可用 `openssl rand -hex 16` 生成（结果是 32 字节 ASCII）。`.env.example` 仅保留空值。环境变量仍可被具有 Podman 管理权限的用户查看。
 
 安全检查命令（捕获渲染结果，不把展开后的密钥打印到终端）：

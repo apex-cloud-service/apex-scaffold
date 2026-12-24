@@ -35,7 +35,7 @@
 | Spring Cloud Alibaba | 2025.0.0.0 |
 | Web 层 | Spring WebFlux、Reactor、函数式 Router + Handler |
 | 持久化 | MyBatis-Plus 3.5.10.1；部分服务使用 R2DBC |
-| 数据库迁移 | Flyway 11.20.3；MySQL / PostgreSQL 迁移资源 |
+| 数据库迁移 | Flyway 11.20.3；生产运行时 MySQL，PostgreSQL 迁移脚本作为配对兼容资产 |
 | 对象转换 | MapStruct 1.5.5.Final、Lombok 1.18.36 |
 | API 文档 | SpringDoc 2.8.1 |
 | 质量检查 | Surefire、Failsafe、ArchUnit、Spotless、PMD/p3c、JaCoCo |
@@ -127,7 +127,7 @@ WebFlux 不会使 JDBC、同步 Redis 或文件操作自动变为非阻塞。项
 
 system 的默认管理端口为 8083；workflow 自 2026-11-07 起默认业务端口为 8093，两者不再冲突，同机直跑无须调整端口。集成服务管理端口为 8097（避开任务代理 8095 与脱敏服务 8096）。查询聚合服务默认业务端口 8098，无独立管理端口；XXL 控制台默认宿主端口为 8099（避开 8097 与 8098）。example 与 gateway 也不能同时占用默认 8080。
 
-数据库由各服务分别管理。system 的迁移资源位于 `apex-components-parent/apex-system/src/main/resources/db/migration/`，由 system-service 从依赖 classpath 加载；integration 的迁移资源位于 `apex-components-parent/apex-integration/src/main/resources/db/migration/`；其他四个业务服务与知识库的迁移资源位于各自 service 模块（知识库为 `apex-services-bom/apex-knowledge-service/src/main/resources/db/migration/`）。迁移包含 MySQL、PostgreSQL 两套目录，实际选择由服务数据源及 Flyway 配置决定。
+数据库由各服务分别管理。system 的迁移资源位于 `apex-components-parent/apex-system/src/main/resources/db/migration/`，由 system-service 从依赖 classpath 加载；integration 的迁移资源位于 `apex-components-parent/apex-integration/src/main/resources/db/migration/`；其他四个业务服务与知识库的迁移资源位于各自 service 模块（知识库为 `apex-services-bom/apex-knowledge-service/src/main/resources/db/migration/`）。迁移包含 MySQL、PostgreSQL 两套目录；当前受支持的生产运行时为 **MySQL**（各服务 Flyway 与数据源/驱动均按 MySQL 配置），PostgreSQL 迁移脚本作为配对兼容资产保留，不等同于 PostgreSQL 生产运行时支持。
 
 <a id="快速开始"></a>
 

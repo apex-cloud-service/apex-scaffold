@@ -340,7 +340,8 @@ podman build -f Containerfile \
 
 构建说明（Containerfile）：
 
-- 多阶段构建：builder 阶段编译整个反应堆（`mvnd clean package -P<profile>`），runtime 仅含 JRE + 选中微服务的可执行 jar
+- 多阶段构建：builder 阶段固定 JDK `21.0.13+9`（`eclipse-temurin:21.0.13_9-jdk-jammy` tag+digest）与 `mvnd 2.0.0-rc-3`（归档 sha512 校验后安装），编译整个反应堆（`mvnd clean package -P<profile>`），runtime 仅含 JRE + 选中微服务的可执行 jar
+- `BUILD_MODE=source`（默认）在容器内从源码构建，需可访问 Maven 仓库；`BUILD_MODE=prebuilt` 复用 CI/宿主机已构建的 `target/<模块>-<版本>.jar`，CI 发布流水线走 `prebuilt`（`package-artifacts` 产出 jar 后由 `build-image` 下载复用）
 - 业务端口 / 管理端口 / 健康检查端口均需通过 `--build-arg SERVICE_PORT/MANAGEMENT_PORT/HEALTHCHECK_PORT` 显式注入；
   三者默认都是 8080，未传时非网关镜像会探测错误端口（网关 8080，各服务见 §1）
 - 非 root 用户 `appuser` 运行；时区默认 `Asia/Shanghai`（含 tzdata）
