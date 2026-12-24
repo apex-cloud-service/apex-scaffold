@@ -63,6 +63,17 @@ else
   fi
 fi
 
+echo "== 1d. 生产代码 Schedulers.boundedElastic()（红线：必须使用 BlockingIoSchedulers 专用池） =="
+BE=$(find . -name '*.java' -not -path '*/target/*' -not -path '*/src/test/*' -print0 \
+  | xargs -0 grep -nE 'Schedulers[[:space:]]*\.[[:space:]]*boundedElastic[[:space:]]*\(' 2>/dev/null \
+  | grep -vE ':[0-9]+:[[:space:]]*(\*|//|/\*)' \
+  | sed -E 's|^\./||' | cut -d: -f1 | sort -u)
+if [ -n "$BE" ]; then
+  hit "生产代码直接调用 Schedulers.boundedElastic()：$(echo "$BE" | tr '\n' ' ')"
+else
+  ok "生产代码无 Schedulers.boundedElastic() 直接调用（统一走 BlockingIoSchedulers 专用池）"
+fi
+
 echo "== 2. @Controller / @RestController（红线：只允许 Handler + RouterFunction） =="
 R=$(ANNO "^[[:space:]]*@RestController\(|^[[:space:]]*@Controller\(")
 if [ -n "$R" ]; then
@@ -88,15 +99,20 @@ if [ -n "$R" ]; then hit "生产代码手动 Logger：$(echo "$R" | tr '\n' ' ')
 echo "  测试代码手动 Logger：$(echo "${R_TEST:-无}" | tr '\n' ' ')（测试可保留，不计入阻断）"
 
 echo "== 6. Lombok 覆盖抽查（POJO 手写 getter/setter） =="
-HAND=$(grep -rl --include="*.java" -E "public (void set|String get|Integer get|Long get)" . 2>/dev/null \
-  | grep -v "/target/" | grep -v "/test/" \
-  | xargs grep -LE "@(Data|Getter|Setter|Builder|Value|ConfigurationProperties)|record |enum |interface " 2>/dev/null | head -10)
+# 仅抽查 POJO 典型包（dto/vo/bo/entity/po）及 *DTO/*VO/*BO/*Entity/*PO/*Query 文件；
+# 服务/处理器/仓储/工具等非 POJO 类不纳入，避免把正常 getter 误报为 POJO 违规。
+# 豁免：@Data/@Getter/@Setter/@Builder/@Value、@ConfigurationProperties、record、enum、interface。
+HAND=$(find . -path '*/src/main/java/*' -name '*.java' -not -path '*/target/*' -print0 \
+  | xargs -0 grep -lE '^[[:space:]]*public[[:space:]]+[A-Za-z0-9_<>, ]+[[:space:]]+(get|set|is)[A-Z][A-Za-z0-9_]*[[:space:]]*\(' 2>/dev/null \
+  | grep -E '/(dto|vo|bo|entity|po)/|(DTO|VO|BO|Entity|PO|Query)\.java$' \
+  | grep -vE '/(Service|Handler|Controller|Repository|Mapper|Assembler|Converter|Config|Configuration|Exception|Filter|Aspect|Job|Task|Command|Event|Listener|Client|Adapter|Strategy|Provider|Context|Holder|Manager|Util|Parser|Validator|Builder|Factory|Resolver)\.java$' \
+  | xargs grep -LE '@(Data|Getter|Setter|Builder|Value|ConfigurationProperties)|record |enum |interface ' 2>/dev/null | head -10)
 if [ -n "$HAND" ]; then
-  echo "  疑似手写存取方法（抽样前 10）："
+  echo "  疑似 POJO 手写存取方法（抽样前 10）："
   echo "$HAND" | sed 's/^/    /'
-  echo "  说明：接口/枚举/Builder 等合法场景需人工确认，不阻断。"
+  echo "  说明：不可变载体（record）、@ConfigurationProperties 与 Lombok 类已豁免，其余需人工确认，不阻断。"
 else
-  ok "未发现手写 getter/setter 抽样命中"
+  ok "未发现 POJO 手写 getter/setter 抽样命中（record/@ConfigurationProperties/Lombok 已豁免）"
 fi
 
 echo "== 7. 构建环境 =="
