@@ -198,7 +198,7 @@ class RouterOpenApiCoverageTest {
             }
         }
 
-        for (Field field : OpenApiDocumentationCustomizer.class.getDeclaredFields()) {
+        for (Field field : OpenApiOperationMetadata.class.getDeclaredFields()) {
             if (!Map.class.isAssignableFrom(field.getType())) {
                 continue;
             }
@@ -306,7 +306,7 @@ class RouterOpenApiCoverageTest {
                 java.math.BigInteger.class,
                 java.math.BigDecimal.class);
         for (String fieldName : List.of("JSON_REQUEST_TYPES", "RESPONSE_TYPES")) {
-            Field field = OpenApiDocumentationCustomizer.class.getDeclaredField(fieldName);
+            Field field = OpenApiOperationMetadata.class.getDeclaredField(fieldName);
             field.setAccessible(true);
             Map<?, ?> mapping = (Map<?, ?>) field.get(null);
             for (Object value : mapping.values()) {
@@ -330,7 +330,7 @@ class RouterOpenApiCoverageTest {
     @Test
     @SuppressWarnings("unchecked")
     void shouldDeclareQueryParametersForDocumentedEndpoints() throws Exception {
-        Field field = OpenApiDocumentationCustomizer.class.getDeclaredField("QUERY_PARAMETERS");
+        Field field = OpenApiOperationMetadata.class.getDeclaredField("QUERY_PARAMETERS");
         field.setAccessible(true);
         Map<String, List<?>> queryParams = (Map<String, List<?>>) field.get(null);
 
@@ -515,10 +515,13 @@ class RouterOpenApiCoverageTest {
      */
     private List<RouterOperation> documentedOperations() {
         List<RouterOperation> operations = new ArrayList<>();
-        for (Method method : RouterOpenApiConfig.class.getDeclaredMethods()) {
-            RouterOperations annotations = method.getAnnotation(RouterOperations.class);
-            if (annotations != null) {
-                operations.addAll(List.of(annotations.value()));
+        for (Class<?> config :
+                List.of(RouterOpenApiConfig.class, AdminRouterOpenApiConfig.class, SystemRouterOpenApiConfig.class)) {
+            for (Method method : config.getDeclaredMethods()) {
+                RouterOperations annotations = method.getAnnotation(RouterOperations.class);
+                if (annotations != null) {
+                    operations.addAll(List.of(annotations.value()));
+                }
             }
         }
         return operations;
@@ -571,7 +574,7 @@ class RouterOpenApiCoverageTest {
     @SuppressWarnings("unchecked")
     private Set<String> operationIdsFromMap(String fieldName) {
         try {
-            Field field = OpenApiDocumentationCustomizer.class.getDeclaredField(fieldName);
+            Field field = OpenApiOperationMetadata.class.getDeclaredField(fieldName);
             field.setAccessible(true);
             Map<String, ?> map = (Map<String, ?>) field.get(null);
             return map.keySet();

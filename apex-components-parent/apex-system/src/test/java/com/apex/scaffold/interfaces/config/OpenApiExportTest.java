@@ -10,7 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springdoc.core.annotations.RouterOperation;
 import org.springdoc.core.annotations.RouterOperations;
@@ -29,6 +31,31 @@ import org.springframework.web.bind.annotation.RequestMethod;
  * @since 2.2.0
  */
 class OpenApiExportTest {
+
+    /** 路由文档 Bean 的导出顺序，固定产物中的路径键顺序以保证快照可复现。 */
+    private static final Map<Class<?>, List<String>> OPERATION_METHOD_ORDER = Map.of(
+            RouterOpenApiConfig.class,
+                    List.of("authRoutesDocs", "authorizationRoutesDocs", "userRoutesDocs", "healthRoutesDocs"),
+            AdminRouterOpenApiConfig.class,
+                    List.of(
+                            "adminUserManagementRoutesDocs",
+                            "adminMenuRoutesDocs",
+                            "adminDictRoutesDocs",
+                            "adminConfigRoutesDocs",
+                            "adminJobRoutesDocs",
+                            "adminLoginLogRoutesDocs",
+                            "adminAuditLogRoutesDocs",
+                            "adminApiCallLogRoutesDocs",
+                            "adminDeptRoutesDocs",
+                            "adminExportRoutesDocs"),
+            SystemRouterOpenApiConfig.class,
+                    List.of(
+                            "notificationSseRoutesDocs",
+                            "systemMessageRoutesDocs",
+                            "adminOnlineUserRoutesDocs",
+                            "adminMonitorRoutesDocs",
+                            "captchaRoutesDocs",
+                            "unifiedSearchRoutesDocs"));
 
     /** 导出目录（相对于项目根目录）。 */
     private static final String EXPORT_DIR = "target/openapi-export";
@@ -93,10 +120,19 @@ class OpenApiExportTest {
      */
     private List<RouterOperation> documentedOperations() {
         List<RouterOperation> operations = new ArrayList<>();
-        for (Method method : RouterOpenApiConfig.class.getDeclaredMethods()) {
-            RouterOperations annotations = method.getAnnotation(RouterOperations.class);
-            if (annotations != null) {
-                operations.addAll(List.of(annotations.value()));
+        for (Class<?> config :
+                List.of(RouterOpenApiConfig.class, AdminRouterOpenApiConfig.class, SystemRouterOpenApiConfig.class)) {
+            List<String> order = OPERATION_METHOD_ORDER.getOrDefault(config, List.of());
+            List<Method> methods = new ArrayList<>(List.of(config.getDeclaredMethods()));
+            methods.sort(Comparator.comparingInt(method -> {
+                int index = order.indexOf(method.getName());
+                return index < 0 ? Integer.MAX_VALUE : index;
+            }));
+            for (Method method : methods) {
+                RouterOperations annotations = method.getAnnotation(RouterOperations.class);
+                if (annotations != null) {
+                    operations.addAll(List.of(annotations.value()));
+                }
             }
         }
         return operations;
