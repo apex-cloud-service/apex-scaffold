@@ -526,3 +526,5 @@ memory: 07-change-memory.md#304
 memory: 07-change-memory.md#305
 | 306 | 2026-12-24 | 技术债 | **BE-116-5 MonitorMetricsCollector 拆分**：`MonitorMetricsCollector`（1040→760 行）抽出指标名常量 `MonitorMetricNames`、主机磁盘/网络采样 `MonitorHostMetrics`、中间件指标 `MonitorMiddlewareMetrics`；采集器保留公开采集方法与构造器签名 | 本条提交 | `MonitorDashboardHandlerTest` 3 例全绿；`apex-system` 全量 test 1872 例 0 失败；`spotless:check` 通过 | 仅 `apex-system` 监控采集内部拆分；监控响应字段与指标名不变 |
 memory: 07-change-memory.md#306
+| 307 | 2026-12-24 | 技术债 | **BE-116-6 RemoteApiClient 拆分**：`RemoteApiClient`（1188→919 行）抽出 WebClient 构建与请求头合并 `RemoteApiWebClientFactory`、multipart 组装白名单 `RemoteApiMultipartSupport`、请求体日志序列化 `RemoteApiBodySupport`；保留测试构造器与 `MultipartFilePart` 嵌套 record，重试/熔断/日志行为不变 | 本条提交 | `RemoteApiClientTest` 42 例与 `apex-infrastructure-remote` 全量 84 例全绿；`spotless:check` 通过 | 仅 `apex-infrastructure-remote` 客户端内部拆分；公开 API 与调用策略不变 |
+memory: 07-change-memory.md#307

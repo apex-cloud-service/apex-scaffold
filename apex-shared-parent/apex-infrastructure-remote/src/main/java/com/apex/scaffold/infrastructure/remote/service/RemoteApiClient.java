@@ -6,17 +6,13 @@ import com.apex.scaffold.infrastructure.remote.config.RemoteApiProperties;
 import com.apex.scaffold.infrastructure.remote.config.RemoteApiProperties.ServiceConfig;
 import com.apex.scaffold.infrastructure.remote.filter.ApiCallLogFilter;
 import com.apex.scaffold.infrastructure.remote.logging.ApiCallLogService;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.reactor.circuitbreaker.operator.CircuitBreakerOperator;
-import io.netty.channel.ChannelOption;
-import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
@@ -24,8 +20,6 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.MultipartBodyBuilder;
-import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.reactive.function.BodyInserters;
@@ -86,19 +80,6 @@ public class RemoteApiClient {
     /** 默认的返回类型引用，用于 Void 响应 */
     private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE_REF =
             new ParameterizedTypeReference<Map<String, Object>>() {};
-
-    /** Python 分析服务当前支持的文件字段名 */
-    private static final Set<String> SUPPORTED_FILE_FIELD_NAMES = Set.of(
-            "image",
-            "image_a",
-            "image_b",
-            "file",
-            "identity_reference",
-            "photo",
-            "photos",
-            "match_record",
-            "feature_table",
-            "model_json");
 
     /** 远程API配置属性 */
     private final RemoteApiProperties properties;
@@ -446,7 +427,8 @@ public class RemoteApiClient {
                 .path(path)
                 .method(HttpMethod.POST)
                 .headers(headers)
-                .multipartBody(buildMultipartBody(fileFieldName, fileResource, fileContentType, formData))
+                .multipartBody(RemoteApiMultipartSupport.buildMultipartBody(
+                        fileFieldName, fileResource, fileContentType, formData))
                 .build());
     }
 
@@ -479,7 +461,8 @@ public class RemoteApiClient {
                 .path(path)
                 .method(HttpMethod.POST)
                 .headers(headers)
-                .multipartBody(buildMultipartBody(fileFieldName, fileResource, null, formData))
+                .multipartBody(
+                        RemoteApiMultipartSupport.buildMultipartBody(fileFieldName, fileResource, null, formData))
                 .build());
     }
 
@@ -510,7 +493,7 @@ public class RemoteApiClient {
                 .path(path)
                 .method(HttpMethod.POST)
                 .headers(headers)
-                .multipartBody(buildMultipartBody(fileParts, formData))
+                .multipartBody(RemoteApiMultipartSupport.buildMultipartBody(fileParts, formData))
                 .build());
     }
 
@@ -542,7 +525,8 @@ public class RemoteApiClient {
                 .path(path)
                 .method(HttpMethod.POST)
                 .headers(headers)
-                .multipartBody(buildMultipartBody(fileFieldName, fileResource, fileContentType, formData))
+                .multipartBody(RemoteApiMultipartSupport.buildMultipartBody(
+                        fileFieldName, fileResource, fileContentType, formData))
                 .build());
     }
 
@@ -574,7 +558,7 @@ public class RemoteApiClient {
                 .path(path)
                 .method(HttpMethod.POST)
                 .headers(headers)
-                .multipartBody(buildMultipartBody(fileParts, formData))
+                .multipartBody(RemoteApiMultipartSupport.buildMultipartBody(fileParts, formData))
                 .build());
     }
 
@@ -602,7 +586,7 @@ public class RemoteApiClient {
                 .path(path)
                 .method(HttpMethod.POST)
                 .headers(headers)
-                .multipartBody(buildMultipartBody(fileParts, formData))
+                .multipartBody(RemoteApiMultipartSupport.buildMultipartBody(fileParts, formData))
                 .build());
     }
 
@@ -711,7 +695,8 @@ public class RemoteApiClient {
             Class<T> responseType,
             Function<WebClient, Mono<T>> requestBuilder) {
         ServiceConfig config = resolveServiceConfig(serviceName);
-        WebClient webClient = buildWebClient(config, headers);
+        WebClient webClient = RemoteApiWebClientFactory.build(
+                webClientBuilder, properties, connectionProvider, compressResponse, logService, config, headers);
         return requestBuilder
                 .apply(webClient)
                 .retryWhen(buildRetrySpec(config, serviceName, path))
@@ -737,84 +722,6 @@ public class RemoteApiClient {
             throw new IllegalArgumentException("远程服务未配置baseUrl, serviceName: " + serviceName);
         }
         return config;
-    }
-
-    /**
-     * 构建WebClient实例
-     *
-     * <p>根据服务配置创建带有超时设置的WebClient实例。
-     *
-     * @param config 服务配置
-     * @return 配置好的WebClient实例
-     */
-    private WebClient buildWebClient(ServiceConfig config) {
-        return buildWebClientBuilder(config).build();
-    }
-
-    /**
-     * 构建WebClient实例，并应用默认请求头与方法级请求头。
-     *
-     * @param config 服务配置
-     * @param headers 方法级请求头，可为空；同名头会覆盖服务默认请求头
-     * @return 配置好的WebClient实例
-     */
-    private WebClient buildWebClient(ServiceConfig config, Map<String, String> headers) {
-        return buildWebClientBuilder(config)
-                .defaultHeaders(httpHeaders -> applyHeaderValues(httpHeaders::set, config, headers))
-                .build();
-    }
-
-    /**
-     * 构建带超时、连接池和响应压缩的 {@code WebClient.Builder}。
-     *
-     * <p>核心性能优化（v2.1.0）：</p>
-     * <ul>
-     *   <li><b>连接池复用</b> — 通过共享 {@link ConnectionProvider} 复用 TCP/TLS 连接，
-     *       消除每次请求的 TLS 完整握手和 TCP 三次握手开销。</li>
-     *   <li><b>响应压缩</b> — 添加 {@code compress(true)} 自动请求 gzip/deflate 压缩，
-     *       减少 Python 分析服务返回的大 JSON 响应体传输量。</li>
-     *   <li><b>独立超时控制</b> — 连接超时、响应总超时按服务独立配置。</li>
-     * </ul>
-     *
-     * <p>兼容性：当 {@link #connectionProvider} 为 {@code null} 时回退到
-     * {@code HttpClient.create()} 无连接池模式（单元测试环境）。</p>
-     *
-     * @param config 服务配置
-     * @return 配置完成的 WebClient.Builder
-     */
-    private WebClient.Builder buildWebClientBuilder(ServiceConfig config) {
-        int connectTimeout = resolveConnectTimeout(config);
-        int readTimeout = resolveReadTimeout(config);
-
-        // 使用共享连接池（若已注入）或回退到 HttpClient.create() 无连接池模式
-        HttpClient httpClient;
-        if (connectionProvider != null) {
-            httpClient = HttpClient.create(connectionProvider)
-                    .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, connectTimeout)
-                    .responseTimeout(Duration.ofMillis(readTimeout + connectTimeout))
-                    .compress(compressResponse);
-        } else {
-            httpClient = HttpClient.create()
-                    .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, connectTimeout)
-                    .responseTimeout(Duration.ofMillis(readTimeout + connectTimeout))
-                    .compress(compressResponse);
-        }
-
-        log.debug(
-                "构建 HTTP 客户端: baseUrl={}, connectTimeout={}ms, readTimeout={}ms, " + "connectionPool={}, compress={}",
-                config.getBaseUrl(),
-                connectTimeout,
-                readTimeout,
-                connectionProvider != null ? "shared" : "none",
-                compressResponse);
-
-        return webClientBuilder
-                .clone()
-                .baseUrl(config.getBaseUrl())
-                .codecs(codecConfigurer ->
-                        codecConfigurer.defaultCodecs().maxInMemorySize(properties.getMaxInMemorySize()))
-                .filter(ApiCallLogFilter.create(logService))
-                .clientConnector(new ReactorClientHttpConnector(httpClient));
     }
 
     /**
@@ -854,7 +761,8 @@ public class RemoteApiClient {
     private <T> Mono<T> execute(RemoteRequest<T> request, boolean retryEnabled) {
         java.util.Objects.requireNonNull(request, "request不能为空");
         ServiceConfig config = resolveServiceConfig(request.serviceName());
-        WebClient webClient = buildWebClient(config);
+        WebClient webClient = RemoteApiWebClientFactory.build(
+                webClientBuilder, properties, connectionProvider, compressResponse, logService, config);
         RequestBodySpec spec = webClient.method(request.method()).uri(builder -> {
             builder.path(request.path());
             request.queryParams().forEach(builder::queryParam);
@@ -867,7 +775,7 @@ public class RemoteApiClient {
 
         // 注入 API 调用日志所需的请求体文本（JSON/FORM 序列化，MULTIPART/NONE 跳过）
         if (request.logRequestBody()) {
-            serializeRequestBody(request)
+            RemoteApiBodySupport.serializeRequestBody(objectMapper, request)
                     .ifPresent(bodyStr -> spec.attribute(ApiCallLogFilter.ATTRIBUTE_REQUEST_BODY, bodyStr));
         }
 
@@ -929,164 +837,7 @@ public class RemoteApiClient {
      * @param headers 自定义请求头
      */
     private void applyHeaders(RequestBodySpec spec, ServiceConfig config, Map<String, String> headers) {
-        spec.headers(httpHeaders -> applyHeaderValues(httpHeaders::set, config, headers));
-    }
-
-    /**
-     * 将默认请求头与自定义请求头合并写入 HTTP 请求。
-     *
-     * <p>先写入服务配置中的默认 header，再覆盖写入调用方传入的自定义 header，
-     * 因此当 key 冲突时自定义 header 优先。</p>
-     *
-     * @param headerSetter 向 HTTP 请求写入单个 header 键值对的 setter 函数
-     * @param config 服务配置，携带默认请求头（可为 null，跳过）
-     * @param headers 调用方自定义请求头，覆盖同 key 的默认值（可为 null，跳过）
-     */
-    private void applyHeaderValues(
-            java.util.function.BiConsumer<String, String> headerSetter,
-            ServiceConfig config,
-            Map<String, String> headers) {
-        if (config.getDefaultHeaders() != null) {
-            config.getDefaultHeaders().forEach(headerSetter);
-        }
-        if (headers != null) {
-            headers.forEach(headerSetter);
-        }
-    }
-
-    /**
-     * 构建单文件 multipart 表单体。
-     *
-     * @param fileFieldName 文件对应的表单字段名
-     * @param fileResource 文件资源
-     * @param fileContentType 文件的 MIME 类型，可为 null
-     * @param formData 额外普通表单字段，可为 null
-     * @return Spring 的 {@link MultiValueMap} 格式 multipart 请求体
-     */
-    private MultiValueMap<String, org.springframework.http.HttpEntity<?>> buildMultipartBody(
-            String fileFieldName, Resource fileResource, MediaType fileContentType, Map<String, String> formData) {
-        validateFileFieldName(fileFieldName);
-        if (fileResource == null) {
-            throw new IllegalArgumentException("multipart文件不能为空");
-        }
-
-        MultipartBodyBuilder builder = new MultipartBodyBuilder();
-        MultipartBodyBuilder.PartBuilder filePart = builder.part(fileFieldName, fileResource);
-        String filename = fileResource.getFilename();
-        if (filename != null && !filename.isBlank()) {
-            filePart.filename(filename);
-        }
-        if (fileContentType != null) {
-            filePart.contentType(fileContentType);
-        }
-        if (formData != null) {
-            formData.forEach(builder::part);
-        }
-        return builder.build();
-    }
-
-    /**
-     * 将请求体序列化为日志记录字符串。
-     *
-     * <p>JSON 请求体使用 Jackson 序列化；表单请求体按 key=value 拼接；
-     * Multipart 和无请求体的情况返回 {@link Optional#empty()}。</p>
-     *
-     * @param request 远程请求
-     * @return 序列化后的请求体字符串，或空 Optional
-     */
-    private Optional<String> serializeRequestBody(RemoteRequest<?> request) {
-        return switch (request.bodyKind()) {
-            case NONE -> Optional.empty();
-            case JSON -> {
-                Object body = request.body();
-                if (body == null) {
-                    yield Optional.empty();
-                }
-                try {
-                    String json = objectMapper != null ? objectMapper.writeValueAsString(body) : body.toString();
-                    yield Optional.of(truncateBody(json));
-                } catch (JsonProcessingException e) {
-                    log.warn("JSON序列化请求体失败: {}", e.getMessage());
-                    yield Optional.empty();
-                }
-            }
-            case FORM -> {
-                Object body = request.body();
-                if (body instanceof Map) {
-                    @SuppressWarnings("unchecked")
-                    Map<String, String> map = (Map<String, String>) body;
-                    yield Optional.of(truncateBody(map.entrySet().stream()
-                            .map(e -> e.getKey() + "=" + e.getValue())
-                            .collect(java.util.stream.Collectors.joining("&"))));
-                }
-                yield Optional.empty();
-            }
-            case MULTIPART -> Optional.of("[multipart body]");
-        };
-    }
-
-    /**
-     * 截断超长请求体，避免日志膨胀。
-     *
-     * @param body 请求体字符串
-     * @return 截断后的字符串
-     */
-    private String truncateBody(String body) {
-        int maxLen = 4096;
-        if (body != null && body.length() > maxLen) {
-            return body.substring(0, maxLen) + "...[truncated]";
-        }
-        return body;
-    }
-
-    /**
-     * 构建多文件 multipart 表单体。
-     *
-     * @param fileParts 多个文件部件列表，每个部件包含字段名、资源和可选的 MIME 类型
-     * @param formData 额外普通表单字段，可为 null
-     * @return Spring 的 {@link MultiValueMap} 格式 multipart 请求体
-     */
-    private MultiValueMap<String, org.springframework.http.HttpEntity<?>> buildMultipartBody(
-            List<MultipartFilePart> fileParts, Map<String, String> formData) {
-        if (fileParts == null || fileParts.isEmpty()) {
-            throw new IllegalArgumentException("multipart文件不能为空");
-        }
-
-        MultipartBodyBuilder builder = new MultipartBodyBuilder();
-        for (MultipartFilePart part : fileParts) {
-            if (part == null) {
-                throw new IllegalArgumentException("multipart文件part不能为空");
-            }
-            validateFileFieldName(part.fieldName());
-            if (part.resource() == null) {
-                throw new IllegalArgumentException("multipart文件不能为空");
-            }
-            MultipartBodyBuilder.PartBuilder filePart = builder.part(part.fieldName(), part.resource());
-            String filename = part.resource().getFilename();
-            if (filename != null && !filename.isBlank()) {
-                filePart.filename(filename);
-            }
-            if (part.contentType() != null) {
-                filePart.contentType(part.contentType());
-            }
-        }
-        if (formData != null) {
-            formData.forEach(builder::part);
-        }
-        return builder.build();
-    }
-
-    /**
-     * 校验 multipart 文件字段名是否在允许的集合内。
-     *
-     * @param fileFieldName 待校验的文件字段名，如 "file", "photo", "image" 等
-     * @throws IllegalArgumentException 如果字段名不在 {@link #SUPPORTED_FILE_FIELD_NAMES} 白名单中
-     */
-    private void validateFileFieldName(String fileFieldName) {
-        if (!SUPPORTED_FILE_FIELD_NAMES.contains(fileFieldName)) {
-            throw new IllegalArgumentException(
-                    "不支持的multipart文件字段名: " + fileFieldName + ", 仅支持 " + SUPPORTED_FILE_FIELD_NAMES);
-        }
+        spec.headers(httpHeaders -> RemoteApiWebClientFactory.applyHeaderValues(httpHeaders::set, config, headers));
     }
 
     /**
@@ -1155,26 +906,6 @@ public class RemoteApiClient {
      */
     private RemoteApiException wrapException(String serviceName, String path, Throwable e) {
         return callPolicy().wrap(serviceName, path, e);
-    }
-
-    /**
-     * 解析连接超时时间
-     *
-     * @param config 服务配置
-     * @return 连接超时毫秒数
-     */
-    private int resolveConnectTimeout(ServiceConfig config) {
-        return callPolicy().connectTimeout(config);
-    }
-
-    /**
-     * 解析读取超时时间
-     *
-     * @param config 服务配置
-     * @return 读取超时毫秒数
-     */
-    private int resolveReadTimeout(ServiceConfig config) {
-        return callPolicy().readTimeout(config);
     }
 
     /**
