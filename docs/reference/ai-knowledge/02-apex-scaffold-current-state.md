@@ -1,13 +1,14 @@
-# 02 · apex 后端现状（2026-12-23）
+# 02 · apex 后端现状（2026-12-24）
 
-> 采集：2026-12-23（git 跟踪口径，末次提交 `82ac69d8`，含标签 `v1.3.1`），来源为源码实测 + 方案 §1 评审结论 + 各批测试报告。数字会漂移，**结论比数字寿命长**。
+> 采集：2026-12-24（git 跟踪口径，末次代码提交 `55392c6f`，含标签 `v1.3.1`），来源为源码实测 + 方案 §1 评审结论 + 各批测试报告。数字会漂移，**结论比数字寿命长**。
 
 ## 1. 形态
 
 - **API 网关 + 六业务服务 + 只读查询聚合 + 任务代理 + 可选脱敏 + 可选知识库**，另有组合部署档 `apex-boot-all`：**13 个启动入口（12 个部署单元 + 组合档）**；Maven 根直接聚合 7 组、递归 44 个模块、含根 45 个 reactor 项目（2026-11-14 两级布局：37 个叶子已物理移入分组父目录）。
 - 业务代码以**库**形式复用（`apex-system` / `apex-auth` / `apex-workflow` / `apex-file` / `apex-office` / `apex-integration` / `apex-knowledge`），运行模块只做启动与装配；C7 起业务库自带 `AutoConfiguration.imports` 组件入口。
-- 规模：主源码 **2294** 个 Java 文件，测试类 **798** 个（`src/test/**/*Test.java`；`src/test` 下全部 Java 为 832 个，含测试支撑类），迁移 **300** 个（MySQL 150 + PG 150；office 最高 V12、system V94、workflow V7、auth V66、knowledge V2、**integration V4**、**gateway V1**）。
-- 2026-12-23 全量评审整改（BE-117）：生产 `.block()` 建立白名单（`scripts/governance/block-allowlist.txt`，32 处例外）与审计第 1c 项阻断；默认凭据去硬编码；OpenAPI 归档刷新为 `1.3.1-2d7144ac`；`docs/` Markdown 911 篇；`v1.3.1` 标签已创建；千行大类拆分登记 BE-116（待规划）。
+- 规模：主源码 **2315** 个 Java 文件（BE-116 拆分新增协作类 21 个），测试类 **799** 个（`src/test/**/*Test.java`；`src/test` 下全部 Java 为 833 个，含测试支撑类），迁移 **300** 个（MySQL 150 + PG 150；office 最高 V12、system V94、workflow V7、auth V66、knowledge V2、**integration V4**、**gateway V1**）。
+- 2026-12-23 全量评审整改（BE-117，`c20ad3c8`）：生产 `.block()` 建立白名单（`scripts/governance/block-allowlist.txt`，32 处例外）与审计第 1c 项阻断；默认凭据去硬编码；OpenAPI 归档刷新为 `1.3.1-2d7144ac`；`v1.3.1` 标签已创建。
+- 2026-12-24 千行大类拆分（BE-116，`da2d2a5a`..`55392c6f`）：8 个千行类拆至 606–990 行（OpenAPI 配置/文档定制、GeneratorWizardService、AuthService、SamlProtocolAdapter、MonitorMetricsCollector、RemoteApiClient、TokenV42Recover），公开签名与 OpenAPI 语义不变；审计脚本补齐 1d `Schedulers.boundedElastic()` 检查并收窄第 6 项 POJO 抽样噪声；`docs/` Markdown 915 篇。
 - `apex-system` 仍是**四层合一巨库**（interfaces/application/domain/infrastructure 同包，902 个主源码文件），是当前最大结构债（C4/D07 已裁决维持现状）。
 
 ## 2. 分层约束（ArchUnit 有门禁）
@@ -75,6 +76,7 @@ interfaces → application → domain ← infrastructure
 ## 9. 结构性缺口清单（用于排期，不用于宣传）
 
 1. `apex-system` 四层合一 → C4/D07 迁移 interfaces 层至 `apex-system-service`（21 Router + 44 Handler 量级），M3 收官项。
+   - 2026-12-24 复核：BE-116 已拆分 8 个千行大类，全部生产 Java 主文件均低于 1000 行；四层合一与 interfaces 归属仍是最大结构债。
 2. 组件化缺口已补：starter JAR 级裁剪（C1）、api-contract 死代码清理（C2）、SPI 扩展点（C3）、业务库组件入口自动装配（C7）、事件通道自适应（C8）、`apex-boot-all` 组合拓扑（C9）。
 3. 开放平台：`OpenAppAdminRouter` / `InternalOpenAppRouter` / `OpenUserRouter`（`apex-system`，11-07 起 auth 侧 `OpenAppRouter`/`OpenAppHandler` 已移除）+ `/open-api` 网关路由已接（11-02），能力目录与用量见 `CapabilityCatalog`。
 4. 共享数据服务层（D5）已提交（11-02 `0d8cda0a`）。

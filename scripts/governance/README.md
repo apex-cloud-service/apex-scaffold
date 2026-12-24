@@ -36,16 +36,17 @@ bash scripts/governance/audit-backend-rules.sh --strict    # 有阻断项 exit 1
 | # | 检查 | 说明 |
 | --- | --- | --- |
 | 1 | `@Autowired` | `^[[:space:]]*@(org.springframework...)?Autowired`；0 命中即合规 |
+| 1b | 字段级 `@Value` | 配置注入须走构造器/参数，生产代码 0 命中 |
+| 1c | 生产代码 `.block()` | 仅允许 `scripts/governance/block-allowlist.txt` 登记的后台/启动/消费/同步边界，文件级上限校验 |
+| 1d | `Schedulers.boundedElastic()` | 生产代码直接调用即阻断（统一使用 `BlockingIoSchedulers` 专用池） |
 | 2 | `@Controller` / `@RestController` | 仅匹配带 `(` 的真实注解；`@RestControllerAdvice` 不算 |
 | 3 | `@RestControllerAdvice` | 例外清单，仅展示不阻断（BE-004） |
 | 4 | `BeanUtils.copyProperties` | 违规即阻断 |
 | 5 | 生产代码手写 Logger | `private static final Logger ...` 且路径不含 `/test/`；测试单列展示不阻断 |
-| 6 | Lombok 覆盖抽样 | 手写 getter/setter 抽样前 10，人工确认 |
+| 6 | Lombok 覆盖抽样 | 仅抽查 `dto/vo/bo/entity/po` 包与 `*DTO/*VO/*BO/*Entity/*PO/*Query` 文件；豁免 `record`、`@ConfigurationProperties`、Lombok 注解类，非 POJO 服务/工具类不纳入 |
 | 7 | 构建环境 | `.sdkmanrc` 存在、根 POM 有 WebFlux、无 MVC starter |
 
-已知结论（2026-12-05 `--strict` 实测）：无阻断项。BE-017 的唯一阻断项（`apex-common` 的
-`VirtualThreadBoundedExecutor` 手写 Logger）已于 2026-11-16 改为 `@Slf4j`；`@RestControllerAdvice`
-两处例外按 BE-004 仅展示不阻断。
+已知结论（2026-12-24 `--strict` 实测）：无阻断项。`.block()` 32 处均在白名单内、`boundedElastic` 生产调用 0、POJO 手写存取抽样 0；`@RestControllerAdvice` 两处例外按 BE-004 仅展示不阻断。
 
 ## 3. 与 pre-commit 的关系
 

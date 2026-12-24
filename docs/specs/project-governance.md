@@ -458,7 +458,7 @@ git branch test master && git push -u origin test
 | `scripts/governance/check-doc-refs.sh` | 活文档私有路径残留 + Markdown 断链（含白名单豁免） | `bash scripts/governance/check-doc-refs.sh [--strict]` |
 | `scripts/governance/check-memory-sync.sh` | 改动是否登记记忆台账、提交信息是否带 `memory:` 标记 | `bash scripts/governance/check-memory-sync.sh [--msg <提交信息>] [--strict]` |
 | `scripts/governance/report-doc-orphans.sh` | 孤儿文档盘点（只读，不移动、不删除） | `bash scripts/governance/report-doc-orphans.sh` |
-| `scripts/governance/audit-backend-rules.sh` | 行首精确注解匹配：`@Autowired`、`@Controller`、`@RestControllerAdvice`（例外）、`BeanUtils`、生产代码手写 Logger、`.sdkmanrc`/WebFlux/MVC starter | `bash scripts/governance/audit-backend-rules.sh [--strict]` |
+| `scripts/governance/audit-backend-rules.sh` | 行首精确注解/调用匹配：`@Autowired`、字段级 `@Value`、生产 `.block()`（白名单上限）、`Schedulers.boundedElastic()`、`@Controller`/`@RestController`、`@RestControllerAdvice`（例外）、`BeanUtils`、生产手写 Logger、POJO 抽样（dto/vo/bo/entity/po，豁免 record/Lombok/@ConfigurationProperties）、`.sdkmanrc`/WebFlux/MVC starter | `bash scripts/governance/audit-backend-rules.sh [--strict]` |
 | `scripts/governance/check-service-data-ownership.sh` | 服务数据所有权与跨服务同名表（按迁移链终态判定，已登记例外以 `[KNOWN]` 展示） | `bash scripts/governance/check-service-data-ownership.sh [--strict]` |
 | `scripts/governance/check-helm-chart.sh` | Helm chart 静态约束；装有 helm 时追加 lint/template | `bash scripts/governance/check-helm-chart.sh [--strict]` |
 | `scripts/governance/check-k8s-cluster.sh` | 真实集群服务端 dry-run；集群不可达时输出「未验证」 | `bash scripts/governance/check-k8s-cluster.sh [--dry-run-only]` |
@@ -477,7 +477,7 @@ git branch test master && git push -u origin test
 
 ### 9.1 做了什么
 
-1. `AGENTS.md`：前置新增第 0 章（含 0.3 图表保护、0.4 多智能体、0.5 十条红线），原文下移为附录 A（`tail -n 306` 哈希 `aa0c25fc…60ed` 与原文件一致）。
+1. `AGENTS.md`：前置新增第 0 章（含 0.3 图表保护、0.4 多智能体、0.5 十条红线），原文下移为附录 A（`tail -n 306` 哈希 `2747ea02…6294`，2026-12-03 BE-083 重钉并由 `apex-preflight.sh` 校验）。
 2. 新建六标准目录 + 各 `README.md` + 任务大盘（BE-001~008 待规划、BE-010~013 治理完成、BE-014~016 迁移完成、BE-017 技术债、BE-018 规范正文入仓已完成、BE-019 他人 3 项改动纳入已完成、BE-020 治理评审整改待规划）。
 3. 私有目录正文迁入 `docs/`（逐文件 SHA-256 一致）：
    - `.trae/documents` 4 份 → `docs/plans/archived-ai-sessions/`（原路径留指针，修 3 处引用）
@@ -494,7 +494,7 @@ git branch test master && git push -u origin test
 | --- | --- |
 | 基线 1272 个 docs 文件 | 1269 个逐字节一致；3 个为纯追加（`docs/README.md` 40+0）或单行链接替换（`01+01`），零删除 |
 | 图表 | SVG 217、MMD 68，**一个没少**（2026-11-16 BE-001 补导出至 SVG 247、MMD 68） |
-| AGENTS.md 原文 | 306 行 / `aa0c25fcc3d4b32a79981efb4e01534ae68449fb320d37037263d4668d8960ed` 一致 |
+| AGENTS.md 原文 | 306 行 / `2747ea024f6f4be9145b6483dff0a4d41c79a669c65c6dd4fe2ef226c0386294` 一致（2026-12-03 重钉） |
 | Java 代码 / POM / `.sdkmanrc` | 0 文件改动 |
 | 治理自检 | `verify-docs.sh` 通过（0 项告警，30 个 MMD 缺口已于 BE-001 补齐）；`audit-backend-rules.sh` 0 阻断（BE-017 已改 `@Slf4j`） |
 

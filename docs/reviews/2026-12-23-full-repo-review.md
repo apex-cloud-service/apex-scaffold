@@ -6,7 +6,7 @@
 > - 前端 `apex-admin-web`：`dev` 分支，HEAD `78a995e`，`package.json` 版本 `1.3.0`（工作区 2 项未提交改动）
 > **评审方式**：只读静态评审（脚本门禁实跑 + 全仓 grep 取证 + 关键文件人工核读），未运行 Java 构建与前端单测/E2E
 > **整改状态**：2026-12-23 已按方案完成 B1–B5（后端）与 F1–F3（前端），证据见 [整改记录](../records/2026-12-23-full-review-remediation.md)；2026-12-24 后端千行大类拆分 BE-116 已完成（[记录](../records/2026-12-24-be116-split-large-classes.md)），前端巨型 SFC 拆分与 WebKit 浏览器矩阵 FE-041 亦已完成（`apex-admin-web` 提交 `165aa29`..`177c8f3`，记录 `apex-admin-web/docs/records/2026-12-24-fe041-split-large-components-and-browser-matrix.md`）
-> **配套整改方案**：[2026-12-23-full-repo-review-optimization-plan.md](../plans/2026-12-23-full-repo-review-optimization-plan.md)（待业主确认后再执行）
+> **配套整改方案**：[2026-12-23-full-repo-review-optimization-plan.md](../plans/2026-12-23-full-repo-review-optimization-plan.md)（已确认并执行；P1/P2/P3 全部整改项于 2026-12-24 复核闭环，含审计 1d `boundedElastic` 检查、POJO 抽样去噪与前端依赖审计 artifact 归档）
 
 ---
 
@@ -197,27 +197,27 @@
 ### 3.1 后端代码
 
 - **通过项**：无 `@Autowired`、无字段级 `@Value`、无注解控制器（2 处 `@RestControllerAdvice` 为登记例外）、无 `BeanUtils`、生产无手动 `LoggerFactory`；多租户解析以 JWT claims 为准（`JwtAuthenticationFilter.java:333-343,455-549`），`X-Tenant-Id` 仅用于内部接口并在 `InternalAuthWebFilter` 校验；DDD 七库分层守卫与租户隔离架构测试在位。
-- **待改项**：P1-B1 `.block()` 缺口；P2-B5 大类；P3-B1/B2/B3。
+- **整改闭环（2026-12-24）**：P1-B1（白名单+1c 阻断）、P2-B5（BE-116 拆 8 个千行类）、P3-B1（CLI Javadoc）、P3-B2（第 6 项 POJO 抽样去噪并豁免 record/@ConfigurationProperties/Lombok）、P3-B3（1c `.block()` + 1d `boundedElastic`）均已完成。
 
 ### 3.2 后端脚本与配置
 
 - **通过项**：构建脚本统一 `init-build-env.sh` + `mvnd`，`release.sh:50` 已改为从 `pom.xml` 解析版本；`release.sh:184-205` 有敏感文件防泄露自检；`check-helm-chart.sh` 拒绝空/latest 镜像 tag；`verify-docs.sh --strict` 与 `audit-backend-rules.sh --strict` 全绿。
-- **待改项**：P2-B4 默认凭据；P2-B6 计划/基线状态。
+- **整改闭环（2026-12-24）**：P2-B4 默认凭据去硬编码；P2-B6 计划/评审/交付基线（`55392c6f`）已同步，方案状态已更新为全部闭环。
 
 ### 3.3 后端文档
 
 - **通过项**：迁移版本实测与交付文档一致（system V94/94、auth V66/23、workflow V7/7、file V7/7、office V12/12、integration V4/4）；`docs/06-testing/2026-12-19-full-verify-report.md` 记录 6989 用例 0 失败 0 错误 34 跳过；图表基线 271 SVG/92 MMD 未漂移；断链检查通过。
-- **待改项**：P1-D1 AI 快照租户缺省值冲突；P2-B2 OpenAPI 快照；P2-B6 计划状态与交付基线回填；P2-B3 版本标签。
+- **整改闭环（2026-12-24）**：P1-D1 租户缺省值对齐；P2-B2 OpenAPI 快照刷新至 `1.3.1-2d7144ac`；P2-B6 基线回填 `55392c6f`；P2-B3 `v1.3.1` 标签已创建。
 
 ### 3.4 前端代码
 
 - **通过项**：`tsconfig.json` 开启 `strict/noUnusedLocals/noUnusedParameters`；无 `@ts-ignore/@ts-nocheck/@ts-expect-error`；`audit-frontend-rules.sh` 无越权 Axios/会话键直读；41 个业务 API 模块 + 32 个契约测试与交付文档一致；views 73 个 `.vue` 与文档一致；单测 89 文件（含 99 个测试文件口径）/794 用例全通过；E2E 10 spec；覆盖率行 77.68%、分支 68.03%；Containerfile 多阶段构建 + 非 root/nginx 运行。
-- **待改项**：P2-F1 lint 缺失；P2-F2 console；P2-F4 巨型 SFC；P3-F1/F2。
+- **整改闭环（2026-12-24）**：P2-F1 ESLint/Prettier/check:comments 已接入本地与 CI；P2-F2 生产 console 清零；P2-F4 FE-041 拆分 6 个巨型文件至 508–758 行；P3-F1 `renderHighlight` 单测已补；P3-F2 `dependency-audit` job 归档 `reports/audit/audit.json`（artifact `frontend-dependency-audit`）。
 
 ### 3.5 前端脚本/配置/文档
 
 - **通过项**：`verify-docs --strict`、`check-arch-baseline --strict`（含后端可达时校验）、红线扫描全绿；CI workflow 以 `--strict` 执行治理脚本；`.env.production` 同域相对路径默认空 `VITE_API_BASE_URL`；`.gitignore` 覆盖 `dist/reports/test-results` 等。
-- **待改项**：P2-F3 交付基线哈希回填；P2-F5 生成物入库；P3-F2 审计产物。
+- **整改闭环（2026-12-24）**：P2-F3 交付基线回填 `fce820b`；P2-F5 生成物移出跟踪改 CI artifact；P3-F2 依赖审计报告入 artifact；风险登记册 R-01/R-11 已关闭。
 
 ---
 
