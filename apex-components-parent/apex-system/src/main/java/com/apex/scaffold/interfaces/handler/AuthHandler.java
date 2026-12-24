@@ -295,6 +295,10 @@ public class AuthHandler extends BaseHandler {
      * @return 包含绑定结果的响应对象，成功时返回已绑定的手机号
      */
     @Operation(operationId = "bindPhone", summary = "绑定微信手机号", description = "获取并绑定用户微信手机号")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            description = "绑定微信手机号请求信息",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = WxPhoneRequest.class)))
     @ApiResponses({
         @ApiResponse(
                 responseCode = "200",
@@ -427,6 +431,10 @@ public class AuthHandler extends BaseHandler {
      * @return 包含发送结果的响应对象
      */
     @Operation(operationId = "sendSmsCode", summary = "发送短信验证码", description = "向指定手机号发送短信验证码，用于短信验证码登录")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            description = "发送短信验证码请求信息",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = SendSmsRequest.class)))
     @ApiResponses({
         @ApiResponse(
                 responseCode = "200",
@@ -462,6 +470,10 @@ public class AuthHandler extends BaseHandler {
      * @return 包含发送结果的响应对象
      */
     @Operation(operationId = "sendClSmsCode", summary = "发送创蓝短信验证码", description = "通过创蓝253短信平台向指定手机号发送验证码，用于创蓝短信验证码登录")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            description = "发送创蓝短信验证码请求信息",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = SendSmsRequest.class)))
     @ApiResponses({
         @ApiResponse(
                 responseCode = "200",

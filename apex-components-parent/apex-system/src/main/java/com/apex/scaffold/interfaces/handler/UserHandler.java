@@ -192,6 +192,10 @@ public class UserHandler extends BaseHandler {
      * @return 包含分页查询结果的响应对象，成功时返回 {@code PageResponse<UserDTO>}
      */
     @Operation(operationId = "listUsers", summary = "分页查询用户列表", description = "分页查询用户列表，无需携带 Token")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            description = "分页查询请求信息",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = PageRequest.class)))
     @ApiResponses({
         @ApiResponse(
                 responseCode = "200",
