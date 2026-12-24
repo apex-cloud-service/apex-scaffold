@@ -1,5 +1,7 @@
 package com.apex.scaffold.interfaces.monitor.dashboard;
 
+import static com.apex.scaffold.interfaces.monitor.dashboard.MonitorMetricNames.*;
+
 import com.apex.scaffold.interfaces.dto.monitor.MonitorBusinessResponse;
 import com.apex.scaffold.interfaces.dto.monitor.MonitorGovernanceResponse;
 import com.apex.scaffold.interfaces.dto.monitor.MonitorMiddlewareResponse;
@@ -11,23 +13,18 @@ import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.Meter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
-import java.io.BufferedReader;
-import java.io.FileReader;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryMXBean;
 import java.lang.management.MemoryUsage;
 import java.lang.management.OperatingSystemMXBean;
 import java.net.NetworkInterface;
 import java.nio.file.FileStore;
-import java.nio.file.FileSystems;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
-import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -82,81 +79,20 @@ public class MonitorMetricsCollector {
     /** 时间格式化。 */
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss");
 
-    /* ==================== 指标名常量 ==================== */
-
-    private static final String M_JVM_MEMORY_USED = "jvm.memory.used";
-    private static final String M_JVM_MEMORY_COMMITTED = "jvm.memory.committed";
-    private static final String M_JVM_MEMORY_MAX = "jvm.memory.max";
-    private static final String M_JVM_THREADS_LIVE = "jvm.threads.live";
-    private static final String M_JVM_THREADS_PEAK = "jvm.threads.peak";
-    private static final String M_JVM_THREADS_DAEMON = "jvm.threads.daemon";
-    private static final String M_JVM_GC_PAUSE = "jvm.gc.pause";
-    private static final String M_JVM_CLASSES_LOADED = "jvm.classes.loaded";
-    private static final String M_JVM_CLASSES_UNLOADED = "jvm.classes.unloaded";
-    private static final String M_JVM_BUFFER_MEMORY = "jvm.buffer.memory.used";
-    private static final String M_SYSTEM_CPU = "system.cpu.usage";
-    private static final String M_PROCESS_CPU = "process.cpu.usage";
-    private static final String M_SYSTEM_CPU_COUNT = "system.cpu.count";
-    private static final String M_PROCESS_UPTIME = "process.uptime";
-    private static final String M_PROCESS_START_TIME = "process.start.time";
-    private static final String M_PROCESS_FILES_OPEN = "process.files.open.files";
-    private static final String M_PROCESS_FILES_MAX = "process.files.max.files";
-    private static final String M_PROCESS_RESIDENT = "process.resident.memory.bytes";
-    private static final String M_PROCESS_VIRTUAL = "process.virtual.memory.bytes";
-
-    private static final String M_DRUID_ACTIVE = "druid.connections.active";
-    private static final String M_DRUID_MAX = "druid.connections.max";
-    private static final String M_DRUID_IDLE = "druid.connections.idle";
-    private static final String M_HIKARI_ACTIVE = "hikaricp.connections.active";
-    private static final String M_HIKARI_MAX = "hikaricp.connections.max";
-    private static final String M_HIKARI_IDLE = "hikaricp.connections.idle";
-
-    private static final String M_REDISSON_NODES = "redisson.nodes.total";
-    private static final String M_REDISSON_HEALTHY = "redisson.healthy";
-    private static final String M_REDIS_UP = "apex.security.redis.metrics.up";
-    private static final String M_REDIS_LAST_SUCCESS = "apex.security.redis.metrics.last.success.timestamp";
-    private static final String M_ACTIVE_SESSIONS = "apex.security.active.sessions";
-    private static final String M_IP_BLACKLIST = "apex.security.ip.blacklist.size";
-    private static final String M_TOKEN_BLACKLIST = "apex.security.token.blacklist.size";
-
-    private static final String M_RATE_LIMIT_REJECTED = "apex.security.rate.limit.rejected";
-    private static final String M_CIRCUIT_OPENED = "apex.security.circuit.breaker.opened";
-    private static final String M_IP_BLOCKED = "apex.security.ip.blocked";
-    private static final String M_LOGIN_FAILED = "apex.security.login.failed";
-    private static final String M_XSS_INTERCEPTED = "apex.security.xss.intercepted";
-    private static final String M_ANTI_REPLAY = "apex.security.anti.replay.rejected";
-    private static final String M_REPEAT_SUBMIT = "apex.security.repeat.submit.rejected";
-
-    private static final String M_API_REQUEST_COUNT = "apex.api.request.count";
-    private static final String M_API_RESPONSE_TIME = "apex.api.response.time";
-    private static final String M_GATEWAY_REQUEST_COUNT = "apex.gateway.request.count";
-    private static final String M_GATEWAY_RESPONSE_TIME = "apex.gateway.response.time";
-
-    private static final String M_BUSINESS_LOGIN_SUCCESS = "apex.business.login.success";
-    private static final String M_BUSINESS_REGISTER = "apex.business.register";
-    private static final String M_BUSINESS_UPLOAD = "apex.business.upload";
-    private static final String M_BUSINESS_CREDIT_CHANGE = "apex.business.credit.change";
-
-    private static final String POOL_TYPE_JDBC = "jdbc";
-    private static final String POOL_TYPE_CACHE = "cache";
-    private static final String POOL_TYPE_STORAGE = "storage";
-    private static final String POOL_TYPE_EVENT = "event";
-    private static final String POOL_TYPE_REMOTE = "remote";
-    private static final String POOL_TYPE_GENERAL = "general";
-
-    private static final double MIN_SAMPLE_INTERVAL_SECONDS = 0.5;
-    private static final double MAX_SAMPLE_INTERVAL_SECONDS = 60;
     private static final long MILLISECONDS_PER_MINUTE = 60_000;
 
     /* ==================== 依赖与配置 ==================== */
 
     private final MeterRegistry meterRegistry;
 
+    /** 主机磁盘与网络采样器。 */
+    private final MonitorHostMetrics hostMetrics = new MonitorHostMetrics();
+
+    /** 中间件指标采集器。 */
+    private final MonitorMiddlewareMetrics middlewareMetrics;
+
     /** 熔断器注册表（Resilience4j，可能未配置）。 */
     private final ObjectProvider<CircuitBreakerRegistry> circuitBreakerRegistryProvider;
-
-    /** RocketMQ 模板（可能未接入）。 */
-    private final ObjectProvider<RocketMQTemplate> rocketMqTemplateProvider;
 
     /** 应用名称（读配置，兜底默认值与应用名 apex-scaffold 保持一致）。 */
     private final String applicationName;
@@ -164,25 +100,11 @@ public class MonitorMetricsCollector {
     /** 应用版本（三档构建时由 apex-build.properties 注入，兜底默认值随发布版本同步）。 */
     private final String applicationVersion;
 
-    /** SkyWalking OAP 后端地址，未配置时链路追踪状态降级。 */
-    private final String skywalkingBackend;
-
-    /** 链路采样率（0.0-1.0），默认 1.0。 */
-    private final float samplingRate;
-
-    /** RocketMQ NameServer 地址，未配置时按未接入处理。 */
-    private final String rocketMqNameServer;
-
     /** 业务趋势聚合：指标键 → 最近 10 分钟每分钟累计值（key=epoch 分钟）。 */
     private final Map<String, Deque<BusinessBucket>> businessTrends = new ConcurrentHashMap<>();
 
     /** 业务指标上次读取值（用于分钟窗口增量）。 */
     private final Map<String, Double> businessLastValue = new ConcurrentHashMap<>();
-
-    /** 网络速率上次采样（Linux /proc/net/dev）。 */
-    private volatile Map<String, long[]> lastNetSample = Collections.emptyMap();
-
-    private volatile long lastNetSampleNanos;
 
     /**
      * 每分钟业务聚合桶。
@@ -219,12 +141,10 @@ public class MonitorMetricsCollector {
             @Value("${rocketmq.name-server:}") String rocketMqNameServer) {
         this.meterRegistry = meterRegistry;
         this.circuitBreakerRegistryProvider = circuitBreakerRegistryProvider;
-        this.rocketMqTemplateProvider = rocketMqTemplateProvider;
         this.applicationName = applicationName;
         this.applicationVersion = applicationVersion;
-        this.skywalkingBackend = skywalkingBackend;
-        this.samplingRate = samplingRate;
-        this.rocketMqNameServer = rocketMqNameServer;
+        this.middlewareMetrics = new MonitorMiddlewareMetrics(
+                meterRegistry, rocketMqTemplateProvider, rocketMqNameServer, skywalkingBackend, samplingRate);
     }
 
     /* ==================== 概览 ==================== */
@@ -356,8 +276,8 @@ public class MonitorMetricsCollector {
                 cpu,
                 process,
                 threadStats,
-                diskUsage(),
-                networkUsage(),
+                hostMetrics.diskUsage(),
+                hostMetrics.networkUsage(),
                 blockingIoPools());
     }
 
@@ -370,7 +290,11 @@ public class MonitorMetricsCollector {
      */
     public MonitorMiddlewareResponse middleware() {
         return new MonitorMiddlewareResponse(
-                System.currentTimeMillis(), mysqlStats(), redisStats(), mqStats(), tracingStats());
+                System.currentTimeMillis(),
+                middlewareMetrics.mysqlStats(),
+                middlewareMetrics.redisStats(),
+                middlewareMetrics.mqStats(),
+                middlewareMetrics.tracingStats());
     }
 
     /* ==================== 治理 ==================== */
@@ -435,130 +359,6 @@ public class MonitorMetricsCollector {
     /* ==================== 系统资源实现 ==================== */
 
     /**
-     * 采集磁盘使用。
-     *
-     * @return 磁盘使用列表
-     */
-    private List<MonitorSystemResponse.DiskUsage> diskUsage() {
-        List<MonitorSystemResponse.DiskUsage> list = new ArrayList<>();
-        try {
-            for (FileStore store : FileSystems.getDefault().getFileStores()) {
-                long total = store.getTotalSpace();
-                long usable = store.getUsableSpace();
-                long free = store.getUnallocatedSpace();
-                list.add(new MonitorSystemResponse.DiskUsage(
-                        store.name(), store.type(), total, free, usable, safeRatio(total - usable, total)));
-            }
-        } catch (Exception e) {
-            log.debug("采集磁盘指标失败: {}", e.getMessage());
-        }
-        return list;
-    }
-
-    /**
-     * 采集网络使用（Linux 读取 /proc/net/dev 计算速率，其他平台仅网卡状态）。
-     *
-     * @return 网络使用列表
-     */
-    private List<MonitorSystemResponse.NetworkUsage> networkUsage() {
-        List<MonitorSystemResponse.NetworkUsage> list = new ArrayList<>();
-        boolean linux = System.getProperty("os.name", "").toLowerCase().contains("linux");
-        try {
-            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
-            while (interfaces != null && interfaces.hasMoreElements()) {
-                NetworkInterface net = interfaces.nextElement();
-                if (!net.isUp() || net.isLoopback() || net.isVirtual()) {
-                    continue;
-                }
-                long rx = 0;
-                long tx = 0;
-                if (linux) {
-                    long[] sample = linuxNetDev(net.getName());
-                    if (sample != null) {
-                        rx = sample[0];
-                        tx = sample[1];
-                    }
-                }
-                long speed = -1;
-                list.add(new MonitorSystemResponse.NetworkUsage(net.getName(), net.isUp(), speed, rx, tx, 0, 0, false));
-            }
-            if (linux && !list.isEmpty()) {
-                fillNetRates(list);
-            }
-        } catch (Exception e) {
-            log.debug("采集网络指标失败: {}", e.getMessage());
-        }
-        return list;
-    }
-
-    /**
-     * 读取 Linux /proc/net/dev 的累计收发字节。
-     *
-     * @param name 网卡名
-     * @return [rxBytes, txBytes]
-     */
-    private long[] linuxNetDev(String name) {
-        try (BufferedReader reader = new BufferedReader(new FileReader("/proc/net/dev"))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String trimmed = line.trim();
-                if (!trimmed.startsWith(name + ":")) {
-                    continue;
-                }
-                String[] parts = trimmed.substring(name.length() + 1).trim().split("\\s+");
-                if (parts.length >= 9) {
-                    return new long[] {Long.parseLong(parts[0]), Long.parseLong(parts[8])};
-                }
-            }
-        } catch (Exception e) {
-            log.debug("读取 /proc/net/dev 失败: {}", e.getMessage());
-        }
-        return null;
-    }
-
-    /**
-     * 基于两次采样差值计算网络收发速率。
-     *
-     * @param usages 当前网络使用列表（原地更新速率字段）
-     */
-    private void fillNetRates(List<MonitorSystemResponse.NetworkUsage> usages) {
-        Map<String, long[]> current = new LinkedHashMap<>();
-        usages.forEach(u -> current.put(u.name(), new long[] {u.rxBytes(), u.txBytes()}));
-        long now = System.nanoTime();
-        if (!lastNetSample.isEmpty() && lastNetSampleNanos > 0) {
-            double seconds = (now - lastNetSampleNanos) / 1_000_000_000.0;
-            if (seconds > MIN_SAMPLE_INTERVAL_SECONDS && seconds < MAX_SAMPLE_INTERVAL_SECONDS) {
-                List<MonitorSystemResponse.NetworkUsage> updated = new ArrayList<>();
-                for (MonitorSystemResponse.NetworkUsage usage : usages) {
-                    long[] prev = lastNetSample.get(usage.name());
-                    if (prev != null) {
-                        double rxRate = Math.max(0, (usage.rxBytes() - prev[0]) / seconds);
-                        double txRate = Math.max(0, (usage.txBytes() - prev[1]) / seconds);
-                        updated.add(new MonitorSystemResponse.NetworkUsage(
-                                usage.name(),
-                                usage.up(),
-                                usage.speedMbps(),
-                                usage.rxBytes(),
-                                usage.txBytes(),
-                                rxRate,
-                                txRate,
-                                true));
-                    } else {
-                        updated.add(usage);
-                    }
-                }
-                lastNetSample = current;
-                lastNetSampleNanos = now;
-                usages.clear();
-                usages.addAll(updated);
-                return;
-            }
-        }
-        lastNetSample = current;
-        lastNetSampleNanos = now;
-    }
-
-    /**
      * 采集阻塞 IO 线程池快照（读取 apex.blocking.io.* 指标）。
      *
      * @return 池名 → 快照
@@ -585,86 +385,6 @@ public class MonitorMetricsCollector {
                             up >= 1));
         }
         return pools;
-    }
-
-    /* ==================== 中间件实现 ==================== */
-
-    /**
-     * 采集 MySQL 连接池指标（Druid 优先，Hikari 兜底）。
-     *
-     * @return MySQL 指标
-     */
-    private MonitorMiddlewareResponse.MysqlStats mysqlStats() {
-        double active = gauge(M_DRUID_ACTIVE);
-        double max = gauge(M_DRUID_MAX);
-        double idle = gauge(M_DRUID_IDLE);
-        String driver = "Druid";
-        if (Double.isNaN(active) && Double.isNaN(max)) {
-            active = gauge(M_HIKARI_ACTIVE);
-            max = gauge(M_HIKARI_MAX);
-            idle = gauge(M_HIKARI_IDLE);
-            driver = "HikariCP";
-        }
-        boolean available = !Double.isNaN(active) || !Double.isNaN(max);
-        return new MonitorMiddlewareResponse.MysqlStats(
-                available,
-                available ? driver : null,
-                active,
-                max,
-                idle,
-                safeRatio(active, max),
-                counter("druid.statistics.connect"),
-                counter("druid.statistics.error"),
-                gauge("druid.statistics.slow.sql.count"));
-    }
-
-    /**
-     * 采集 Redis 指标（Redisson 探针 + 派生键数）。
-     *
-     * @return Redis 指标
-     */
-    private MonitorMiddlewareResponse.RedisStats redisStats() {
-        double nodes = gauge(M_REDISSON_NODES);
-        double healthy = gauge(M_REDISSON_HEALTHY);
-        double up = gauge(M_REDIS_UP);
-        boolean available = !Double.isNaN(nodes) || !Double.isNaN(healthy) || up >= 1;
-        return new MonitorMiddlewareResponse.RedisStats(
-                available,
-                healthy >= 1,
-                nodes,
-                up >= 1,
-                gauge(M_ACTIVE_SESSIONS),
-                gauge(M_IP_BLACKLIST),
-                gauge(M_TOKEN_BLACKLIST),
-                gauge(M_REDIS_LAST_SUCCESS));
-    }
-
-    /**
-     * 采集消息中间件（RocketMQ）状态。
-     *
-     * @return 消息中间件指标
-     */
-    private MonitorMiddlewareResponse.MqStats mqStats() {
-        RocketMQTemplate template = rocketMqTemplateProvider.getIfAvailable();
-        if (template == null || template.getProducer() == null) {
-            return new MonitorMiddlewareResponse.MqStats(false, "RocketMQ", rocketMqNameServer, null, "未接入", 0);
-        }
-        return new MonitorMiddlewareResponse.MqStats(
-                true, "RocketMQ", rocketMqNameServer, template.getProducer().getProducerGroup(), "RUNNING", 0);
-    }
-
-    /**
-     * 采集链路追踪（SkyWalking）状态。
-     *
-     * <p>当前提供 Agent 级信息（OAP 后端地址、采样率）；Agent 不暴露待上报
-     * Segment 队列读取 API，积压/丢弃计数暂置 0。</p>
-     *
-     * @return 链路追踪指标
-     */
-    private MonitorMiddlewareResponse.TracingStats tracingStats() {
-        boolean available = skywalkingBackend != null && !skywalkingBackend.isBlank();
-        return new MonitorMiddlewareResponse.TracingStats(
-                available, "SkyWalking", available ? skywalkingBackend : null, samplingRate, 0, 0);
     }
 
     /* ==================== 治理实现 ==================== */

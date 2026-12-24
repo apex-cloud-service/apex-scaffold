@@ -524,3 +524,5 @@ memory: 07-change-memory.md#303
 memory: 07-change-memory.md#304
 | 305 | 2026-12-24 | 技术债 | **BE-116-4 SamlProtocolAdapter 拆分**：`SamlProtocolAdapter`（1046→737 行）抽出 XML 构建 `SamlXmlBuilder` 与签名/证书校验 `SamlSignatureSupport`；适配器保留协议接口实现、证书缓存、重放保护与 `SsoCredentialSafetyTest` 依赖构造器 | 本条提交 | `SsoCredentialSafetyTest` 14 例全绿；`apex-system` 全量 test 1872 例 0 失败；`spotless:check` 通过 | 仅 `apex-system` SAML 适配器内部拆分；SAML 报文与校验行为不变 |
 memory: 07-change-memory.md#305
+| 306 | 2026-12-24 | 技术债 | **BE-116-5 MonitorMetricsCollector 拆分**：`MonitorMetricsCollector`（1040→760 行）抽出指标名常量 `MonitorMetricNames`、主机磁盘/网络采样 `MonitorHostMetrics`、中间件指标 `MonitorMiddlewareMetrics`；采集器保留公开采集方法与构造器签名 | 本条提交 | `MonitorDashboardHandlerTest` 3 例全绿；`apex-system` 全量 test 1872 例 0 失败；`spotless:check` 通过 | 仅 `apex-system` 监控采集内部拆分；监控响应字段与指标名不变 |
+memory: 07-change-memory.md#306
