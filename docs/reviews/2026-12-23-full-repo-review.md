@@ -5,7 +5,7 @@
 > - 后端 `apex-scaffold`：`dev` 分支，HEAD `b5927de1`，根 `pom.xml` 版本 `1.3.1`（工作区 9 项未提交改动）
 > - 前端 `apex-admin-web`：`dev` 分支，HEAD `78a995e`，`package.json` 版本 `1.3.0`（工作区 2 项未提交改动）
 > **评审方式**：只读静态评审（脚本门禁实跑 + 全仓 grep 取证 + 关键文件人工核读），未运行 Java 构建与前端单测/E2E
-> **整改状态**：2026-12-23 已按方案完成 B1–B5（后端）与 F1–F3（前端），证据见 [整改记录](../records/2026-12-23-full-review-remediation.md)；B5/F4 千行大类与巨型 SFC 拆分登记 BE-116 / FE-041 后续迭代
+> **整改状态**：2026-12-23 已按方案完成 B1–B5（后端）与 F1–F3（前端），证据见 [整改记录](../records/2026-12-23-full-review-remediation.md)；2026-12-24 后端千行大类拆分 BE-116 已完成（[记录](../records/2026-12-24-be116-split-large-classes.md)），前端巨型 SFC 拆分与 WebKit 浏览器矩阵 FE-041 亦已完成（`apex-admin-web` 提交 `165aa29`..`177c8f3`，记录 `apex-admin-web/docs/records/2026-12-24-fe041-split-large-components-and-browser-matrix.md`）
 > **配套整改方案**：[2026-12-23-full-repo-review-optimization-plan.md](../plans/2026-12-23-full-repo-review-optimization-plan.md)（待业主确认后再执行）
 
 ---
@@ -131,6 +131,8 @@
 | `apex-tools-parent/apex-tools-deployment/.../TokenV42Recover.java` | 1031 |
 | 其余 800–1000 行 | 11 个文件 |
 
+> 2026-12-24 更新：BE-116 已完成，上述 8 个千行类均拆分至 1000 行以下（主文件 606–990 行），公开签名与 OpenAPI 语义不变，证据见 [BE-116 记录](../records/2026-12-24-be116-split-large-classes.md)。
+
 - 影响：可读性、评审成本、测试隔离难度；`RouterOpenApiConfig`/`OpenApiDocumentationCustomizer` 为 OpenAPI 元数据配置，可拆分按域组织，其余服务类建议按用例拆分。
 
 #### P2-B6 文档/计划状态滞后
@@ -167,6 +169,8 @@
 | `src/views/system/sso/index.vue` | 814 |
 | `src/views/system/security/index.vue` | 784 |
 | `src/views/lowcode/page-designer/index.vue` | 755 |
+
+> 2026-12-24 更新：FE-041 已完成，`dashboard`→547、`generator`→599、`schema.ts`→508、`FileUploadEnhanced`→758、`auth`→612、`organization`→517；剩余 `sso`/`security`/`page-designer` 均低于 800 行保持现状；新增 WebKit 冒烟与 CI `e2e` job（Chromium 33 + Firefox 11 + WebKit 11 全通过）。
 
 #### P2-F5 前端生成型测试报告产物入库
 
