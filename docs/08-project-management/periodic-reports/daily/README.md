@@ -46,6 +46,7 @@
 | 2026-12-20 | all-projects | 多租户与低代码收口 | [2026-12-20-all-projects-daily-report.md](./2026-12-20-all-projects-daily-report.md) |
 | 2026-12-22 | all-projects | 三仓无变更与在途待收口 | [2026-12-22-all-projects-daily-report.md](./2026-12-22-all-projects-daily-report.md) |
 | 2026-12-24 | all-projects | 大类与巨型组件拆分收口 | [2026-12-24-all-projects-daily-report.md](./2026-12-24-all-projects-daily-report.md) |
+| 2026-12-26 | all-projects | 低代码整改续作待提交 | [2026-12-26-all-projects-daily-report.md](./2026-12-26-all-projects-daily-report.md) |
 
 ## 生成与补写约定
 

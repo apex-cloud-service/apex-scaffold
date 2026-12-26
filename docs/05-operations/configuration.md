@@ -1335,3 +1335,15 @@ security:
 [auth配置契约测试](../../apex-services-bom/apex-auth-service/src/test/java/com/apex/scaffold/authservice/AuthDataSourceConfigContractTest.java)新增两项覆盖场景，总计9项通过，无失败、错误或跳过，Spotless检查通过。测试解析真实Compose合并后的环境变量，并使用真实application、prod及bootstrap配置进行隔离的Spring Binder绑定：仅覆盖DB_HOST/DB_NAME时，显式JDBC URL仍指向mysql:3306/apex_auth并保留useSSL=false，R2DBC则派生至覆盖目标并保留sslMode=REQUIRED；显式覆盖双URL时，两客户端目标对齐，合成凭据及JDBC的useSSL=true、requireSSL=true和R2DBC的sslMode=REQUIRED均保留。
 
 本轮仅验证离线配置绑定，未连接数据库、执行TLS握手、访问Nacos或启动应用；远端配置实际加载及优先级仍未知。生产部署仍须核对最终双URL、凭据与TLS策略。完整命令、失败尝试和结果见[绑定证据](../06-testing/jdk21-unified-auth/20261016-p0/auth-compose-binder-override-20261020-evidence.json)。
+
+## 低代码数据源白名单（apex-system-service）
+
+低代码页面 `schema.dataSource` 的后端校验与运行期调用受白名单约束，默认 fail-closed：未配置时拒绝所有 `dataSource`。
+
+| 配置项 | 环境变量 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `apex.lowcode.datasource.allowed-prefixes` | `APEX_LOWCODE_DATASOURCE_ALLOWED_PREFIXES` | 空（拒绝所有） | 允许的接口路径前缀列表，逗号分隔，例如 `/admin-api/v1/customers,/api/v1/orders` |
+| `apex.lowcode.datasource.forbidden-prefixes` | — | `/internal/`、`/auth/`、`/actuator/`、`/admin-api/v1/lowcode/`、`/admin-api/v1/system/` | 固定禁止前缀；即使误配置到允许列表也会被拒绝 |
+| `apex.lowcode.datasource.proxy-base-url` | `APEX_LOWCODE_DATASOURCE_PROXY_BASE_URL` | `http://127.0.0.1:8082` | 数据源服务端代理的目标基础地址（网关或 system 服务地址），代理请求透传 Authorization 并解包 `Result.data` |
+
+部署时按实际业务接口前缀注入 `APEX_LOWCODE_DATASOURCE_ALLOWED_PREFIXES`；每个 `dataSource.operations.*` 可声明 `permission` 权限码，未声明时运行期仅允许 GET。详见 [低代码平台运行期元数据规格](../specs/2026-12-18-lowcode-platform-runtime-metadata.md)。

@@ -27,6 +27,7 @@
 
 | 日期 | 主题 | 状态 | 文件 |
 | --- | --- | --- | --- |
+| 2026-12-25 | 低代码平台评审整改方案（批次 A–E：缺陷与安全、生命周期治理、运行期/流程/扩展、数据建模与生成闭环、持续质量） | 批次 A+B 已实施并收口（含 B3 菜单整合、B5 导入导出页、工作流 FormRuntime；见 `docs/records/2026-12-25-lowcode-remediation-batch-ab.md`）；C 其余项与 D/E 待业主确认 | [2026-12-25-lowcode-platform-remediation-plan.md](./2026-12-25-lowcode-platform-remediation-plan.md) |
 | 2026-11-16 | 治理规范对齐整改（RV-01~RV-14，批次 1–6） | 已执行（见 `docs/records/2026-11-16-governance-alignment-remediation.md`） | [2026-11-16-governance-alignment-plan.md](./2026-11-16-governance-alignment-plan.md) |
 | 2026-11-16 | `dev` 分支一致性整改（B1–B6，关闭 D-01~D-10） | **待业主确认**（未执行） | [2026-11-16-dev-alignment-remediation-plan.md](./2026-11-16-dev-alignment-remediation-plan.md) |
 | 2026-11-16 | 目录规范化（文档/脚本/配置/智能体目录/测试报告） | 已执行 | [2026-11-16-directory-normalization-plan.md](./2026-11-16-directory-normalization-plan.md) |

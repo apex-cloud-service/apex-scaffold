@@ -98,6 +98,8 @@
 
 # 同时生成前端 schema 页（-f 指定 apex-admin-web 工程根目录）
 ./scripts/codegen/generate.sh -i my-table.json -f /path/to/apex-admin-web --write
+# 低代码导出包（--from-lowcode，与 -i 互斥）
+./scripts/codegen/generate.sh --from-lowcode /path/to/lowcode-export.json -o ./generated -v 2 -f /path/to/apex-admin-web --write
 ```
 
 生成后放置：
