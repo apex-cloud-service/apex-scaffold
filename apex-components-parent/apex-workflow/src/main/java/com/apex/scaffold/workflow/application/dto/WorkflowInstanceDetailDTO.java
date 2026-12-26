@@ -47,4 +47,12 @@ public class WorkflowInstanceDetailDTO {
     /** 当前节点 ID */
     @Schema(description = "当前节点ID", example = "node_2")
     private String currentNodeId;
+
+    /** 关联表单编码（取自流程定义，可空） */
+    @Schema(description = "关联的低代码表单编码，未绑定表单时为空", example = "customer_form")
+    private String formCode;
+
+    /** 流程实例表单数据 JSON */
+    @Schema(description = "流程实例表单数据 JSON（来自 wf_process_instance.form_data）", example = "{\"days\":3}")
+    private String formData;
 }

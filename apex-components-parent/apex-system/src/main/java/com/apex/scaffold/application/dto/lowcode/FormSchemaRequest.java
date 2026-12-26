@@ -37,10 +37,11 @@ public class FormSchemaRequest {
     private String name;
 
     @Schema(
-            description = "表单 JSON Schema（纯数据契约，禁止函数值）",
+            description = "表单 JSON Schema（纯数据契约，禁止函数值，最大 256KB）",
             example = "{\"key\":\"customer\",\"title\":\"客户信息\",\"form\":[]}",
             requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "表单 schemaJson 不能为空")
+    @Size(max = 262144, message = "表单 schemaJson 长度不能超过262144")
     private String schemaJson;
 
     @Schema(description = "描述说明", example = "客户管理模块基础表单")

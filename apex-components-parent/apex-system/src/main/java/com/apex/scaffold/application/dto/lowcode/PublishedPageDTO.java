@@ -38,4 +38,10 @@ public class PublishedPageDTO {
 
     @Schema(description = "访问权限码", example = "lowcode:page:read")
     private String perms;
+
+    @Schema(description = "线上发布快照版本号", example = "1")
+    private Integer releaseVersion;
+
+    @Schema(description = "关联的已发布表单编码", example = "customer_form")
+    private String formCode;
 }

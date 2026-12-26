@@ -1,7 +1,9 @@
 package com.apex.scaffold.interfaces.test;
 
 import com.apex.scaffold.common.constant.SystemConstants;
+import com.apex.scaffold.common.context.TenantContext;
 import com.apex.scaffold.common.util.JsonUtil;
+import com.apex.scaffold.interfaces.security.AuthenticatedUser;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Collections;
@@ -58,11 +60,20 @@ class ItProfileSecurityConfiguration {
             if (openId == null || openId.isBlank()) {
                 return chain.filter(exchange);
             }
+            AuthenticatedUser principal = new AuthenticatedUser(1L, openId, "default");
             Authentication authentication =
-                    new UsernamePasswordAuthenticationToken(openId, token, Collections.emptyList());
-            return chain.filter(exchange)
-                    .contextWrite(ReactiveSecurityContextHolder.withSecurityContext(
-                            Mono.just(new SecurityContextImpl(authentication))));
+                    new UsernamePasswordAuthenticationToken(principal, token, Collections.emptyList());
+            String previousTenant = TenantContext.setTenantId("default");
+            try {
+                return chain.filter(exchange)
+                        .contextWrite(TenantContext.withTenant("default"))
+                        .contextWrite(ReactiveSecurityContextHolder.withSecurityContext(
+                                Mono.just(new SecurityContextImpl(authentication))))
+                        .doFinally(signal -> TenantContext.restoreTenantId(previousTenant));
+            } catch (RuntimeException ex) {
+                TenantContext.restoreTenantId(previousTenant);
+                throw ex;
+            }
         };
     }
 

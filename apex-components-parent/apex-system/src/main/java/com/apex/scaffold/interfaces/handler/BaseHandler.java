@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.server.ServerRequest;
@@ -65,6 +66,9 @@ import reactor.core.publisher.Mono;
  * @see com.apex.scaffold.application.service
  */
 public abstract class BaseHandler {
+
+    /** ETag 通配符（If-None-Match: *）。 */
+    private static final String ETAG_WILDCARD = "*";
 
     /** 国际化消息工具，用于根据客户端语言返回对应文本 */
     protected final MessageUtils messageUtils;
@@ -227,6 +231,34 @@ public abstract class BaseHandler {
      */
     protected <T> Mono<ServerResponse> buildSuccess(T data) {
         return buildOk(Result.success(data, TraceIdUtil.getTraceId()));
+    }
+
+    /**
+     * 构建带 ETag 与 Cache-Control 的成功响应，并在 If-None-Match 命中时返回 304。
+     *
+     * @param request HTTP 请求（用于读取 If-None-Match）
+     * @param data 业务数据
+     * @param etag ETag 原始值（方法内部补充双引号）
+     * @return HTTP 200 或 304 响应
+     */
+    protected Mono<ServerResponse> buildSuccessWithEtag(ServerRequest request, Object data, String etag) {
+        String quoted = "\"" + etag + "\"";
+        String ifNoneMatch = request.headers().firstHeader(HttpHeaders.IF_NONE_MATCH);
+        if (ifNoneMatch != null) {
+            String trimmed = ifNoneMatch.trim();
+            boolean matched = quoted.equals(trimmed) || ETAG_WILDCARD.equals(trimmed);
+            if (matched) {
+                return ServerResponse.status(HttpStatus.NOT_MODIFIED)
+                        .header(HttpHeaders.ETAG, quoted)
+                        .header(HttpHeaders.CACHE_CONTROL, "no-cache")
+                        .build();
+            }
+        }
+        return ServerResponse.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.ETAG, quoted)
+                .header(HttpHeaders.CACHE_CONTROL, "no-cache")
+                .bodyValue(Result.success(data, TraceIdUtil.getTraceId()));
     }
 
     /**

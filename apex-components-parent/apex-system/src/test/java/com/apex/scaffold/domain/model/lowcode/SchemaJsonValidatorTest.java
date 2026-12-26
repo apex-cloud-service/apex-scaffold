@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.apex.scaffold.domain.model.exception.SchemaValidationException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -29,11 +30,18 @@ class SchemaJsonValidatorTest {
      */
     @BeforeEach
     void setUp() {
-        validator = new SchemaJsonValidator(new ObjectMapper());
+        validator = new SchemaJsonValidator(new ObjectMapper(), dataSourceProperties());
+    }
+
+    private static LowCodeDataSourceProperties dataSourceProperties() {
+        LowCodeDataSourceProperties properties = new LowCodeDataSourceProperties();
+        properties.setAllowedPrefixes(List.of("/admin-api/v1/customers", "/api/v1/x"));
+        return properties;
     }
 
     private static void assertInvalid(String schema, String path, String messagePart) {
-        assertThatThrownBy(() -> new SchemaJsonValidator(new ObjectMapper()).validateFormSchema(schema))
+        assertThatThrownBy(() ->
+                        new SchemaJsonValidator(new ObjectMapper(), dataSourceProperties()).validateFormSchema(schema))
                 .isInstanceOf(SchemaValidationException.class)
                 .satisfies(ex -> {
                     SchemaValidationException e = (SchemaValidationException) ex;

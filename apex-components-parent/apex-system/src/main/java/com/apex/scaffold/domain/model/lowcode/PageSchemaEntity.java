@@ -59,19 +59,38 @@ public class PageSchemaEntity extends BaseEntity {
     /** 页面 JSON Schema（纯数据契约，禁止函数值）。 */
     private String schemaJson;
 
+    /** 业务发布版本号，每次发布递增（与发布快照 releaseVersion 对齐）。 */
+    private Integer version;
+
     /** 发布状态：0 草稿 / 1 已发布，见 {@link SchemaStatus}。 */
     private Integer status;
 
     /** 描述说明。 */
     private String description;
 
+    /** 关联 sys_menu 主键（发布登记菜单后写入）。 */
+    private Long menuId;
+
+    /** 发布时是否登记为菜单（0-否，1-是）。 */
+    private Integer menuEnabled;
+
+    /** 菜单父级 ID（0 表示顶级菜单）。 */
+    private Long menuParentId;
+
+    /** 菜单显示顺序。 */
+    private Integer menuSort;
+
+    /** 菜单是否显示（0-隐藏，1-显示）。 */
+    private Integer menuVisible;
+
     /**
      * 发布页面。
      *
-     * <p>将状态置为已发布并刷新更新时间。
+     * <p>将状态置为已发布并递增业务版本号，同时刷新更新时间。
      */
     public void publish() {
         this.status = SchemaStatus.PUBLISHED.getCode();
+        this.version = (this.version == null ? 0 : this.version) + 1;
         touch();
     }
 

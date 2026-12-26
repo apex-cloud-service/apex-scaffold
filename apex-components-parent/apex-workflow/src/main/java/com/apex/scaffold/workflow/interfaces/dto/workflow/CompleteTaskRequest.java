@@ -33,4 +33,8 @@ public class CompleteTaskRequest {
     @Size(max = 1000, message = "审批意见不能超过1000字")
     @Schema(description = "审批意见或处理备注，用于流程追溯和审计，最多 1000 字", example = "同意，请按计划推进后续节点")
     private String comment;
+
+    @Size(max = 262144, message = "表单数据不能超过262144字符")
+    @Schema(description = "低代码表单数据（JSON 对象字符串），提供时更新流程实例 form_data", example = "{\"days\":3}")
+    private String formData;
 }

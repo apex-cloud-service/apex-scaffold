@@ -177,7 +177,8 @@ public class WorkflowQueryAdapter implements WorkflowQueryPort {
                 po.getCurrentNodeCode(),
                 po.getStartTime(),
                 po.getEndTime(),
-                po.getCreateTime());
+                po.getCreateTime(),
+                po.getFormData());
     }
 
     /**

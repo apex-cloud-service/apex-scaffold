@@ -7,6 +7,8 @@ import com.apex.scaffold.application.service.lowcode.PageSchemaService;
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.annotation.RequirePermission;
 import com.apex.scaffold.common.dto.PageResponse;
+import com.apex.scaffold.common.exception.BusinessException;
+import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.interfaces.util.MessageUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -20,6 +22,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Validator;
+import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
@@ -232,7 +235,7 @@ public class PageSchemaHandler extends BaseHandler {
      * @param request HTTP 请求，路径参数 {@code code} 为页面编码
      * @return 带 traceId 的统一成功响应，data 为页面 DTO
      */
-    @RequirePermission("lowcode:page:read")
+    @RequirePermission("lowcode:runtime:read")
     @Operation(
             operationId = "adminGetLowcodePageByCode",
             summary = "按编码查询页面",
@@ -262,7 +265,10 @@ public class PageSchemaHandler extends BaseHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> getByCode(ServerRequest request) {
-        return pageSchemaService.getByCode(request.pathVariable("code")).flatMap(this::buildSuccess);
+        return pageSchemaService
+                .getByCode(request.pathVariable("code"))
+                .flatMap(dto ->
+                        buildSuccessWithEtag(request, dto, "page-" + dto.getCode() + "-" + dto.getReleaseVersion()));
     }
 
     /**
@@ -274,7 +280,7 @@ public class PageSchemaHandler extends BaseHandler {
      * @param request HTTP 请求
      * @return 带 traceId 的统一成功响应，data 为已发布页面摘要列表
      */
-    @RequirePermission("lowcode:page:read")
+    @RequirePermission("lowcode:runtime:read")
     @Operation(
             operationId = "adminListPublishedLowcodePages",
             summary = "查询已发布页面清单",
@@ -296,7 +302,177 @@ public class PageSchemaHandler extends BaseHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> published(ServerRequest request) {
-        return pageSchemaService.publishedList().flatMap(this::buildSuccess);
+        return pageSchemaService
+                .publishedList()
+                .flatMap(list -> buildSuccessWithEtag(request, list, publishedEtag(list)));
+    }
+
+    /**
+     * 校验页面工作副本是否可发布。
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 必须为正整数
+     * @return 校验结果（valid + errors）
+     */
+    @RequirePermission("lowcode:page:update")
+    @Operation(
+            operationId = "adminValidateLowcodePage",
+            summary = "校验页面",
+            description = "校验低代码页面工作副本是否满足发布要求，返回错误路径与信息")
+    @Parameter(
+            name = "id",
+            description = "页面ID",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64"))
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "校验完成"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:page:update 权限"),
+        @ApiResponse(responseCode = "404", description = "页面不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-页面",
+            type = OperationLog.OperationType.SELECT,
+            description = "校验页面",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> validate(ServerRequest request) {
+        return pageSchemaService.validate(requirePositiveId(request)).flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 查询页面发布版本历史。
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 必须为正整数
+     * @return 版本历史摘要列表
+     */
+    @RequirePermission("lowcode:page:read")
+    @Operation(operationId = "adminListLowcodePageReleases", summary = "查询页面发布版本历史", description = "查询低代码页面的历史发布快照摘要列表")
+    @Parameter(
+            name = "id",
+            description = "页面ID",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64"))
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "查询成功"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:page:read 权限"),
+        @ApiResponse(responseCode = "404", description = "页面不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-页面",
+            type = OperationLog.OperationType.SELECT,
+            description = "查询页面发布版本历史",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> releases(ServerRequest request) {
+        return pageSchemaService.releases(requirePositiveId(request)).flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 查询页面指定发布版本快照。
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 与 {@code version}
+     * @return 快照详情
+     */
+    @RequirePermission("lowcode:page:read")
+    @Operation(
+            operationId = "adminGetLowcodePageRelease",
+            summary = "查询页面指定发布版本",
+            description = "查询低代码页面指定发布版本的 Schema 与元数据快照")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "查询成功"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:page:read 权限"),
+        @ApiResponse(responseCode = "404", description = "页面或版本不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-页面",
+            type = OperationLog.OperationType.SELECT,
+            description = "查询页面指定发布版本",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> release(ServerRequest request) {
+        return pageSchemaService
+                .release(requirePositiveId(request), requirePositivePathVariable(request, "version"))
+                .flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 对比页面两个发布版本的结构差异。
+     *
+     * @param request HTTP 请求，查询参数 {@code from} 与 {@code to}
+     * @return 差异结果
+     */
+    @RequirePermission("lowcode:page:read")
+    @Operation(
+            operationId = "adminDiffLowcodePageReleases",
+            summary = "对比页面发布版本差异",
+            description = "按 JSON 路径对比低代码页面两个发布版本的结构差异")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "对比成功"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:page:read 权限"),
+        @ApiResponse(responseCode = "404", description = "页面或版本不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-页面",
+            type = OperationLog.OperationType.SELECT,
+            description = "对比页面发布版本差异",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> diff(ServerRequest request) {
+        return pageSchemaService
+                .diff(
+                        requirePositiveId(request),
+                        requirePositiveQuery(request, "from"),
+                        requirePositiveQuery(request, "to"))
+                .flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 回滚页面到指定历史版本。
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 与 {@code version}
+     * @return 回滚后的页面 DTO
+     */
+    @RequirePermission("lowcode:page:publish")
+    @Operation(operationId = "adminRollbackLowcodePage", summary = "回滚页面版本", description = "以指定历史快照生成新的发布版本，不覆盖历史记录")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "回滚成功"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:page:publish 权限"),
+        @ApiResponse(responseCode = "404", description = "页面或版本不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-页面",
+            type = OperationLog.OperationType.UPDATE,
+            description = "回滚页面版本",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> rollback(ServerRequest request) {
+        return pageSchemaService
+                .rollback(requirePositiveId(request), requirePositivePathVariable(request, "version"))
+                .flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 克隆页面为新的草稿。
+     *
+     * @param request HTTP 请求，路径参数 {@code id}
+     * @return 新页面 DTO
+     */
+    @RequirePermission("lowcode:page:create")
+    @Operation(operationId = "adminCloneLowcodePage", summary = "克隆页面", description = "复制低代码页面工作副本为新的草稿")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "克隆成功"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:page:create 权限"),
+        @ApiResponse(responseCode = "404", description = "页面不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-页面",
+            type = OperationLog.OperationType.INSERT,
+            description = "克隆页面",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> cloneSchema(ServerRequest request) {
+        return pageSchemaService.cloneSchema(requirePositiveId(request)).flatMap(this::buildSuccess);
     }
 
     /**
@@ -468,6 +644,51 @@ public class PageSchemaHandler extends BaseHandler {
             saveResponse = false)
     public Mono<ServerResponse> unpublish(ServerRequest request) {
         return pageSchemaService.unpublish(requirePositiveId(request)).flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 计算已发布页面清单 ETag（按编码与版本号排序拼接后哈希）。
+     *
+     * @param list 已发布页面摘要列表
+     * @return ETag 原始值
+     */
+    private String publishedEtag(List<PublishedPageDTO> list) {
+        StringBuilder builder = new StringBuilder();
+        list.stream()
+                .map(item -> item.getCode() + ":" + item.getReleaseVersion())
+                .sorted()
+                .forEach(item -> builder.append(item).append('|'));
+        return "pages-" + Integer.toHexString(builder.toString().hashCode());
+    }
+
+    /**
+     * 解析路径参数中的正版本号。
+     *
+     * @param request HTTP 请求
+     * @param name 路径参数名
+     * @return 正整数版本号
+     */
+    private Integer requirePositivePathVariable(ServerRequest request, String name) {
+        Integer value = safeParseInt(request.pathVariable(name), -1);
+        if (value <= 0) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, name + "格式错误");
+        }
+        return value;
+    }
+
+    /**
+     * 解析查询参数中的正版本号。
+     *
+     * @param request HTTP 请求
+     * @param name 查询参数名
+     * @return 正整数版本号
+     */
+    private Integer requirePositiveQuery(ServerRequest request, String name) {
+        Integer value = safeParseInt(request.queryParam(name).orElse(null), -1);
+        if (value <= 0) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, name + "格式错误");
+        }
+        return value;
     }
 
     /**

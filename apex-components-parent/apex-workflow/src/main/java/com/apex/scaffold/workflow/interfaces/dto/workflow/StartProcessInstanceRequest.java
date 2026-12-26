@@ -45,4 +45,8 @@ public class StartProcessInstanceRequest {
             description = "流程上下文数据（JSON 格式），包含流程流转所需的业务参数，最多 10000 字符",
             example = "{\"days\":3,\"leaveType\":\"annual\"}")
     private String contextJson;
+
+    @Size(max = 262144, message = "表单数据不能超过262144字符")
+    @Schema(description = "低代码表单数据（JSON 对象字符串），提供时优先于 contextJson 写入流程实例 form_data", example = "{\"days\":3}")
+    private String formData;
 }

@@ -48,6 +48,12 @@ apex:
     allowed-origins: []
   features:
     auth-center-permission: ${APEX_AUTH_CENTER_PERMISSION_ENABLED:false}
+  lowcode:
+    datasource:
+      # 低代码 dataSource 允许的接口前缀（逗号分隔）；默认空 = fail-closed 拒绝所有 dataSource
+      allowed-prefixes: ${APEX_LOWCODE_DATASOURCE_ALLOWED_PREFIXES:}
+      # 服务端代理目标基础地址；生产按部署注入网关或服务地址
+      proxy-base-url: ${APEX_LOWCODE_DATASOURCE_PROXY_BASE_URL:http://127.0.0.1:8082}
   open-api:
     guard:
       # D4 服务侧能力二次校验：携带网关 X-Open-Api-Capability 标记头的请求须通过能力订阅复核

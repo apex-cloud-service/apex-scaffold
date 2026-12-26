@@ -6,6 +6,8 @@ import com.apex.scaffold.application.service.lowcode.FormSchemaService;
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.annotation.RequirePermission;
 import com.apex.scaffold.common.dto.PageResponse;
+import com.apex.scaffold.common.exception.BusinessException;
+import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.interfaces.util.MessageUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -229,7 +231,7 @@ public class FormSchemaHandler extends BaseHandler {
      * @param request HTTP 请求，路径参数 {@code code} 为表单编码
      * @return 带 traceId 的统一成功响应，data 为表单 DTO
      */
-    @RequirePermission("lowcode:form:read")
+    @RequirePermission("lowcode:runtime:read")
     @Operation(
             operationId = "adminGetLowcodeFormByCode",
             summary = "按编码查询表单",
@@ -259,7 +261,203 @@ public class FormSchemaHandler extends BaseHandler {
             saveRequest = false,
             saveResponse = false)
     public Mono<ServerResponse> getByCode(ServerRequest request) {
-        return formSchemaService.getByCode(request.pathVariable("code")).flatMap(this::buildSuccess);
+        return formSchemaService
+                .getByCode(request.pathVariable("code"))
+                .flatMap(dto ->
+                        buildSuccessWithEtag(request, dto, "form-" + dto.getCode() + "-" + dto.getReleaseVersion()));
+    }
+
+    /**
+     * 查询已发布表单摘要列表。
+     *
+     * @param request HTTP 请求
+     * @return 统一成功响应，data 为已发布表单摘要列表
+     */
+    @RequirePermission("lowcode:runtime:read")
+    @Operation(
+            operationId = "adminListPublishedLowcodeForms",
+            summary = "查询已发布表单摘要",
+            description = "查询当前租户已发布表单的编码、名称与版本摘要，供设计器与工作流选择")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "查询成功"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:read 权限")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.SELECT,
+            description = "查询已发布表单摘要",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> published(ServerRequest request) {
+        return formSchemaService.publishedSummaries().flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 校验表单工作副本是否可发布。
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 必须为正整数
+     * @return 校验结果（valid + errors）
+     */
+    @RequirePermission("lowcode:form:update")
+    @Operation(
+            operationId = "adminValidateLowcodeForm",
+            summary = "校验表单",
+            description = "校验低代码表单工作副本是否满足发布要求，返回错误路径与信息")
+    @Parameter(
+            name = "id",
+            description = "表单ID",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64"))
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "校验完成"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:update 权限"),
+        @ApiResponse(responseCode = "404", description = "表单不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.SELECT,
+            description = "校验表单",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> validate(ServerRequest request) {
+        return formSchemaService.validate(requirePositiveId(request)).flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 查询表单发布版本历史。
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 必须为正整数
+     * @return 版本历史摘要列表
+     */
+    @RequirePermission("lowcode:form:read")
+    @Operation(operationId = "adminListLowcodeFormReleases", summary = "查询表单发布版本历史", description = "查询低代码表单的历史发布快照摘要列表")
+    @Parameter(
+            name = "id",
+            description = "表单ID",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64"))
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "查询成功"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:read 权限"),
+        @ApiResponse(responseCode = "404", description = "表单不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.SELECT,
+            description = "查询表单发布版本历史",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> releases(ServerRequest request) {
+        return formSchemaService.releases(requirePositiveId(request)).flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 查询表单指定发布版本快照。
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 与 {@code version}
+     * @return 快照详情
+     */
+    @RequirePermission("lowcode:form:read")
+    @Operation(
+            operationId = "adminGetLowcodeFormRelease",
+            summary = "查询表单指定发布版本",
+            description = "查询低代码表单指定发布版本的 Schema 与元数据快照")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "查询成功"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:read 权限"),
+        @ApiResponse(responseCode = "404", description = "表单或版本不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.SELECT,
+            description = "查询表单指定发布版本",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> release(ServerRequest request) {
+        return formSchemaService
+                .release(requirePositiveId(request), requirePositivePathVariable(request, "version"))
+                .flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 对比表单两个发布版本的结构差异。
+     *
+     * @param request HTTP 请求，查询参数 {@code from} 与 {@code to}
+     * @return 差异结果
+     */
+    @RequirePermission("lowcode:form:read")
+    @Operation(
+            operationId = "adminDiffLowcodeFormReleases",
+            summary = "对比表单发布版本差异",
+            description = "按 JSON 路径对比低代码表单两个发布版本的结构差异")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "对比成功"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:read 权限"),
+        @ApiResponse(responseCode = "404", description = "表单或版本不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.SELECT,
+            description = "对比表单发布版本差异",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> diff(ServerRequest request) {
+        return formSchemaService
+                .diff(
+                        requirePositiveId(request),
+                        requirePositiveQuery(request, "from"),
+                        requirePositiveQuery(request, "to"))
+                .flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 回滚表单到指定历史版本。
+     *
+     * @param request HTTP 请求，路径参数 {@code id} 与 {@code version}
+     * @return 回滚后的表单 DTO
+     */
+    @RequirePermission("lowcode:form:publish")
+    @Operation(operationId = "adminRollbackLowcodeForm", summary = "回滚表单版本", description = "以指定历史快照生成新的发布版本，不覆盖历史记录")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "回滚成功"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:publish 权限"),
+        @ApiResponse(responseCode = "404", description = "表单或版本不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.UPDATE,
+            description = "回滚表单版本",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> rollback(ServerRequest request) {
+        return formSchemaService
+                .rollback(requirePositiveId(request), requirePositivePathVariable(request, "version"))
+                .flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 克隆表单为新的草稿。
+     *
+     * @param request HTTP 请求，路径参数 {@code id}
+     * @return 新表单 DTO
+     */
+    @RequirePermission("lowcode:form:create")
+    @Operation(operationId = "adminCloneLowcodeForm", summary = "克隆表单", description = "复制低代码表单工作副本为新的草稿")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "克隆成功"),
+        @ApiResponse(responseCode = "403", description = "权限不足，需要 lowcode:form:create 权限"),
+        @ApiResponse(responseCode = "404", description = "表单不存在")
+    })
+    @OperationLog(
+            module = "低代码平台-表单",
+            type = OperationLog.OperationType.INSERT,
+            description = "克隆表单",
+            saveRequest = false,
+            saveResponse = false)
+    public Mono<ServerResponse> cloneSchema(ServerRequest request) {
+        return formSchemaService.cloneSchema(requirePositiveId(request)).flatMap(this::buildSuccess);
     }
 
     /**
@@ -431,6 +629,36 @@ public class FormSchemaHandler extends BaseHandler {
             saveResponse = false)
     public Mono<ServerResponse> unpublish(ServerRequest request) {
         return formSchemaService.unpublish(requirePositiveId(request)).flatMap(this::buildSuccess);
+    }
+
+    /**
+     * 解析路径参数中的正版本号。
+     *
+     * @param request HTTP 请求
+     * @param name 路径参数名
+     * @return 正整数版本号
+     */
+    private Integer requirePositivePathVariable(ServerRequest request, String name) {
+        Integer value = safeParseInt(request.pathVariable(name), -1);
+        if (value <= 0) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, name + "格式错误");
+        }
+        return value;
+    }
+
+    /**
+     * 解析查询参数中的正版本号。
+     *
+     * @param request HTTP 请求
+     * @param name 查询参数名
+     * @return 正整数版本号
+     */
+    private Integer requirePositiveQuery(ServerRequest request, String name) {
+        Integer value = safeParseInt(request.queryParam(name).orElse(null), -1);
+        if (value <= 0) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, name + "格式错误");
+        }
+        return value;
     }
 
     /**

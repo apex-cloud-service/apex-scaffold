@@ -26,6 +26,7 @@ public interface PageSchemaPoConverter {
      * @param entity 低代码页面实体
      * @return 低代码页面持久化对象
      */
+    @Mapping(target = "schemaVersion", source = "version")
     @Mapping(target = "version", source = "lockVersion")
     PageSchemaPO toPo(PageSchemaEntity entity);
 
@@ -35,6 +36,7 @@ public interface PageSchemaPoConverter {
      * @param po 低代码页面持久化对象
      * @return 低代码页面实体
      */
+    @Mapping(target = "version", source = "schemaVersion")
     @Mapping(target = "lockVersion", source = "version")
     PageSchemaEntity toEntity(PageSchemaPO po);
 

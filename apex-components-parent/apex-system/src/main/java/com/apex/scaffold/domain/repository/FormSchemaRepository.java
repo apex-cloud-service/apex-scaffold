@@ -52,13 +52,14 @@ public interface FormSchemaRepository {
     Mono<FormSchemaEntity> findPublishedByCode(String code);
 
     /**
-     * 查询当前租户下全部已发布的表单元数据。
+     * 查询指定租户下全部已发布的表单元数据。
      *
-     * <p>按创建时间倒序排列，用于运行时下拉选择与页面绑定。</p>
+     * <p>按创建时间倒序排列，用于运行时下拉选择与页面绑定；租户条件下推到 SQL。</p>
      *
+     * @param tenantId 当前租户 ID
      * @return 已发布表单实体列表
      */
-    Mono<List<FormSchemaEntity>> findPublished();
+    Mono<List<FormSchemaEntity>> findPublished(String tenantId);
 
     /**
      * 分页搜索表单元数据。

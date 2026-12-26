@@ -57,6 +57,12 @@ public final class WorkflowDefinitionGraph {
 
     private static final String INVALID_PREFIX = "流程定义不合法：";
 
+    /** 节点表单编码最大长度 */
+    private static final int FORM_CODE_MAX_LENGTH = 100;
+
+    /** 节点表单编码字符集 */
+    private static final String FORM_CODE_PATTERN = "^[A-Za-z0-9_:-]+$";
+
     private final Map<String, Node> nodes;
 
     private final Map<String, String> successors;
@@ -171,6 +177,7 @@ public final class WorkflowDefinitionGraph {
             Integer timeoutHours = integer(item, "timeoutHours", nodeId);
             String timeoutAction = text(item, "timeoutAction");
             String approvalStrategy = text(item, "approvalStrategy");
+            validateNodeFormCode(nodeId, text(item, "formCode"));
             Node node = new Node(
                     nodeId,
                     nodeType,
@@ -186,6 +193,24 @@ public final class WorkflowDefinitionGraph {
             nodes.put(nodeId, node);
         }
         return nodes;
+    }
+
+    /**
+     * 校验节点级关联表单编码（可空，非空时限制长度与字符集）。
+     *
+     * @param nodeId 节点编码
+     * @param formCode 节点表单编码
+     */
+    private static void validateNodeFormCode(String nodeId, String formCode) {
+        if (formCode == null || formCode.isBlank()) {
+            return;
+        }
+        if (formCode.length() > FORM_CODE_MAX_LENGTH) {
+            throw invalid("节点 " + nodeId + " 的 formCode 长度不能超过" + FORM_CODE_MAX_LENGTH);
+        }
+        if (!formCode.matches(FORM_CODE_PATTERN)) {
+            throw invalid("节点 " + nodeId + " 的 formCode 格式不合法：" + formCode);
+        }
     }
 
     private static void validateApprover(Node node) {

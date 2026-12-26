@@ -3,7 +3,9 @@ package com.apex.scaffold.workflow.interfaces.handler;
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.annotation.TenantAware;
 import com.apex.scaffold.common.dto.PageResponse;
+import com.apex.scaffold.common.exception.BusinessException;
 import com.apex.scaffold.common.result.Result;
+import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.contract.event.TaskAssignedEvent;
 import com.apex.scaffold.contract.event.TaskCompletedEvent;
 import com.apex.scaffold.contract.event.WorkflowInstanceStartedEvent;
@@ -217,18 +219,27 @@ public class WorkflowHandler {
 
         return request.bodyToMono(StartProcessInstanceRequest.class)
                 .flatMap(requestHandlerUtil::validateAndThrow)
-                .flatMap(req -> getCurrentUserId()
-                        .flatMap(userId -> workflowService.startProcessInstance(
-                                workflowCode,
-                                req.getBusinessKey(),
-                                userId,
-                                req.getContextJson(),
-                                instance -> new WorkflowInstanceStartedEvent(
-                                        instance.getId(),
-                                        workflowCode,
-                                        instance.getBusinessKey(),
-                                        instance.getInitiatorId(),
-                                        instance.getStartTime()))))
+                .flatMap(req -> {
+                    if (req.getFormData() != null && !req.getFormData().isBlank() && !isJsonObject(req.getFormData())) {
+                        return Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "formData 必须为 JSON 对象"));
+                    }
+                    String context =
+                            req.getFormData() != null && !req.getFormData().isBlank()
+                                    ? req.getFormData()
+                                    : req.getContextJson();
+                    return getCurrentUserId()
+                            .flatMap(userId -> workflowService.startProcessInstance(
+                                    workflowCode,
+                                    req.getBusinessKey(),
+                                    userId,
+                                    context,
+                                    instance -> new WorkflowInstanceStartedEvent(
+                                            instance.getId(),
+                                            workflowCode,
+                                            instance.getBusinessKey(),
+                                            instance.getInitiatorId(),
+                                            instance.getStartTime())));
+                })
                 .flatMap(instance -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)
                         .bodyValue(Result.success(instance)));
@@ -326,18 +337,29 @@ public class WorkflowHandler {
 
         return request.bodyToMono(CompleteTaskRequest.class)
                 .flatMap(requestHandlerUtil::validateAndThrow)
-                .flatMap(req -> getCurrentUserId()
-                        .flatMap(userId -> workflowService.completeTask(
-                                taskId,
+                .flatMap(req -> {
+                    if (req.getFormData() != null && !req.getFormData().isBlank() && !isJsonObject(req.getFormData())) {
+                        return Mono.error(new BusinessException(ResultCode.PARAM_ERROR, "formData 必须为 JSON 对象"));
+                    }
+                    return getCurrentUserId().flatMap(userId -> {
+                        java.util.function.BiFunction<
+                                        com.apex.scaffold.workflow.domain.model.Task,
+                                        com.apex.scaffold.workflow.domain.model.ProcessInstance,
+                                        com.apex.scaffold.common.event.AbstractDomainEvent>
+                                eventFactory = (task, instance) -> new TaskCompletedEvent(
+                                task.getId(),
+                                instance.getId(),
                                 userId,
+                                TaskCompletedEvent.ACTION_APPROVE,
                                 req.getComment(),
-                                (task, instance) -> new TaskCompletedEvent(
-                                        task.getId(),
-                                        instance.getId(),
-                                        userId,
-                                        TaskCompletedEvent.ACTION_APPROVE,
-                                        req.getComment(),
-                                        LocalDateTime.now()))))
+                                LocalDateTime.now());
+                        if (req.getFormData() == null || req.getFormData().isBlank()) {
+                            return workflowService.completeTask(taskId, userId, req.getComment(), eventFactory);
+                        }
+                        return workflowService.completeTask(
+                                taskId, userId, req.getComment(), req.getFormData(), eventFactory);
+                    });
+                })
                 .then(ServerResponse.ok().bodyValue(Result.success()));
     }
 
@@ -814,5 +836,16 @@ public class WorkflowHandler {
                 .ofType(AuthenticatedUser.class)
                 .map(AuthenticatedUser::userId)
                 .switchIfEmpty(Mono.error(new IllegalStateException("当前请求未包含有效认证用户")));
+    }
+
+    /**
+     * 粗略判断字符串是否为 JSON 对象（以 { 开头、以 } 结尾）。
+     *
+     * @param value 原始字符串
+     * @return true 表示形态为 JSON 对象
+     */
+    private boolean isJsonObject(String value) {
+        String trimmed = value.trim();
+        return trimmed.startsWith("{") && trimmed.endsWith("}");
     }
 }

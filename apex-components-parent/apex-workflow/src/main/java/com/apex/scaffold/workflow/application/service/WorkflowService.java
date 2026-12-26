@@ -447,6 +447,26 @@ public class WorkflowService {
             String comment,
             java.util.function.BiFunction<Task, ProcessInstance, com.apex.scaffold.common.event.AbstractDomainEvent>
                     eventFactory) {
+        return completeTask(taskId, approverId, comment, null, eventFactory);
+    }
+
+    /**
+     * 完成任务并提交表单数据，同时在同一事务内追加待投递事件。
+     *
+     * @param taskId 任务ID
+     * @param approverId 审批人ID
+     * @param comment 审批意见
+     * @param formData 低代码表单数据 JSON（可空；非空时更新流程实例 form_data）
+     * @param eventFactory 由已完成任务与实例构造事件；可空
+     * @return 完成信号
+     */
+    public Mono<Void> completeTask(
+            Long taskId,
+            Long approverId,
+            String comment,
+            String formData,
+            java.util.function.BiFunction<Task, ProcessInstance, com.apex.scaffold.common.event.AbstractDomainEvent>
+                    eventFactory) {
         log.info("完成任务: taskId={}, approverId={}, comment={}", taskId, approverId, comment);
 
         return inTaskTransaction(operations -> {
@@ -455,6 +475,9 @@ public class WorkflowService {
             task.setCompletedTime(LocalDateTime.now());
             requireOne(operations.updateTask(task), "任务已被其他操作修改");
             ProcessInstance instance = requireInstance(operations, task.getProcessInstanceId());
+            if (formData != null && !formData.isBlank()) {
+                instance.setContextJson(formData);
+            }
             if (!STATUS_RUNNING.equals(instance.getStatus())) {
                 throw new IllegalStateException("流程实例不在运行状态，无法推进");
             }

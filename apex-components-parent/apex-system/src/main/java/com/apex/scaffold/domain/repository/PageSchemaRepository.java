@@ -52,13 +52,14 @@ public interface PageSchemaRepository {
     Mono<PageSchemaEntity> findPublishedByCode(String code);
 
     /**
-     * 查询当前租户下全部已发布的页面元数据。
+     * 查询指定租户下全部已发布的页面元数据。
      *
-     * <p>按创建时间倒序排列，用于动态路由注册与运行期渲染。</p>
+     * <p>按创建时间倒序排列，用于动态路由注册与运行期渲染；租户条件下推到 SQL。</p>
      *
+     * @param tenantId 当前租户 ID
      * @return 已发布页面实体列表
      */
-    Mono<List<PageSchemaEntity>> findPublishedList();
+    Mono<List<PageSchemaEntity>> findPublishedList(String tenantId);
 
     /**
      * 分页搜索页面元数据。
@@ -96,4 +97,14 @@ public interface PageSchemaRepository {
      * @return 影响行数
      */
     Mono<Integer> deleteById(Long id);
+
+    /**
+     * 判断指定租户内路由路径是否已被其他未删除页面占用。
+     *
+     * @param tenantId 租户 ID
+     * @param routePath 路由路径
+     * @param excludeId 排除的页面主键（更新场景传当前页面 ID，创建场景为 {@code null}）
+     * @return true 表示已存在占用
+     */
+    Mono<Boolean> existsByRoutePath(String tenantId, String routePath, Long excludeId);
 }

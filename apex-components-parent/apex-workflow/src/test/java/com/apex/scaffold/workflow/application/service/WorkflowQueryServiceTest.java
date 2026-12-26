@@ -67,7 +67,8 @@ class WorkflowQueryServiceTest {
                 "node_2",
                 LocalDateTime.now().minusHours(2),
                 null,
-                LocalDateTime.now().minusHours(2));
+                LocalDateTime.now().minusHours(2),
+                null);
         testTask = new WorkflowTaskView(
                 1L,
                 1L,
@@ -154,7 +155,8 @@ class WorkflowQueryServiceTest {
                 "node_2",
                 LocalDateTime.now().minusHours(2),
                 null,
-                LocalDateTime.now().minusHours(2));
+                LocalDateTime.now().minusHours(2),
+                null);
         when(queryPort.pageInstances(TENANT, null, null, 1, 10)).thenReturn(new PageSlice<>(List.of(instance), 1));
         when(queryPort.findDefinitionById(TENANT, 100L)).thenReturn(null);
         StepVerifier.create(queryService.listInstances(null, 1, 10).contextWrite(TenantContext.withTenant(TENANT)))

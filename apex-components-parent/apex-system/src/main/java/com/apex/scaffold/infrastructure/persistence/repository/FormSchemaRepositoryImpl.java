@@ -91,8 +91,9 @@ public class FormSchemaRepositoryImpl implements FormSchemaRepository {
      * @return 已发布表单实体列表
      */
     @Override
-    public Mono<List<FormSchemaEntity>> findPublished() {
+    public Mono<List<FormSchemaEntity>> findPublished(String tenantId) {
         return Mono.fromCallable(() -> formSchemaMapper.selectList(ConditionUtil.lambda(FormSchemaPO.class)
+                        .eq(FormSchemaPO::getTenantId, tenantId)
                         .eq(FormSchemaPO::getStatus, SchemaStatus.PUBLISHED.getCode())
                         .orderByDesc(FormSchemaPO::getCreateTime)))
                 .subscribeOn(BlockingIoSchedulers.jdbc())
@@ -137,7 +138,14 @@ public class FormSchemaRepositoryImpl implements FormSchemaRepository {
      */
     @Override
     public Mono<Integer> insert(FormSchemaEntity entity) {
-        return Mono.fromCallable(() -> formSchemaMapper.insert(formSchemaPoConverter.toPo(entity)))
+        return Mono.fromCallable(() -> {
+                    FormSchemaPO po = formSchemaPoConverter.toPo(entity);
+                    int rows = formSchemaMapper.insert(po);
+                    if (rows > 0) {
+                        entity.setId(po.getId());
+                    }
+                    return rows;
+                })
                 .subscribeOn(BlockingIoSchedulers.jdbc());
     }
 
@@ -168,6 +176,6 @@ public class FormSchemaRepositoryImpl implements FormSchemaRepository {
      */
     @Override
     public Mono<Integer> deleteById(Long id) {
-        return Mono.fromCallable(() -> formSchemaMapper.deleteById(id)).subscribeOn(BlockingIoSchedulers.jdbc());
+        return Mono.fromCallable(() -> formSchemaMapper.softDeleteById(id)).subscribeOn(BlockingIoSchedulers.jdbc());
     }
 }

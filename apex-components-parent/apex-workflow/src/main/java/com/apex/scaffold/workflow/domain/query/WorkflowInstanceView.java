@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
  * @param startTime 开始时间
  * @param endTime 结束时间
  * @param createTime 创建时间
+ * @param formData 表单数据 JSON（流程运行期业务变量）
  * @author Apex Team
  * @version 1.3.2
  * @since 1.3.2
@@ -33,4 +34,5 @@ public record WorkflowInstanceView(
         String currentNodeCode,
         LocalDateTime startTime,
         LocalDateTime endTime,
-        LocalDateTime createTime) {}
+        LocalDateTime createTime,
+        String formData) {}

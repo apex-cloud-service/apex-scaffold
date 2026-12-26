@@ -23,6 +23,7 @@
 | `scripts/dev/openapi/archive-openapi.sh` | OpenAPI 文档版本归档脚本 | `bash scripts/dev/openapi/archive-openapi.sh` |
 | `scripts/dev/optimization-plan.sh` | optimization-plan.sh - 按顺序执行完成报告中的后续优化建议 | `bash scripts/dev/optimization-plan.sh` |
 | `scripts/dev/quick-start.sh` | 基于脚本位置解析项目目录，避免依赖开发机绝对路径 | `bash scripts/dev/quick-start.sh` |
+| `scripts/dev/run-real-browser-e2e.sh` | 低代码真实后端浏览器 E2E 一键运行（临时 MySQL/Redis 容器 + 打包启动 system-service + gated Playwright，退出自动清理；CI 由 `.github/workflows/lowcode-real-e2e.yml` 调用） | `bash scripts/dev/run-real-browser-e2e.sh` 或前端 `npm run test:e2e:real` |
 
 ## 约定
 

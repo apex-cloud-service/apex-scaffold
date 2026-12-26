@@ -1,0 +1,285 @@
+{
+  "formCases": [
+    {
+      "name": "valid-basic",
+      "valid": true,
+      "schema": {
+        "key": "customer",
+        "title": "客户",
+        "form": [
+          { "prop": "name", "label": "姓名", "control": "input" }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-prop",
+      "valid": false,
+      "path": "form[1].prop",
+      "schema": {
+        "form": [
+          { "prop": "name", "label": "姓名", "control": "input" },
+          { "prop": "name", "label": "名称", "control": "input" }
+        ]
+      }
+    },
+    {
+      "name": "min-greater-than-max",
+      "valid": false,
+      "path": "form[0].min",
+      "schema": {
+        "form": [
+          { "prop": "age", "label": "年龄", "control": "number", "min": 10, "max": 5 }
+        ]
+      }
+    },
+    {
+      "name": "invalid-pattern",
+      "valid": false,
+      "path": "form[0].rules[0].pattern",
+      "schema": {
+        "form": [
+          {
+            "prop": "code",
+            "label": "编码",
+            "control": "input",
+            "rules": [{ "pattern": "[" }]
+          }
+        ]
+      }
+    },
+    {
+      "name": "rule-min-greater-than-max",
+      "valid": false,
+      "path": "form[0].rules[0].min",
+      "schema": {
+        "form": [
+          {
+            "prop": "amount",
+            "label": "金额",
+            "control": "number",
+            "rules": [{ "min": 5, "max": 2 }]
+          }
+        ]
+      }
+    },
+    {
+      "name": "number-default-string",
+      "valid": false,
+      "path": "form[0].defaultValue",
+      "schema": {
+        "form": [
+          { "prop": "age", "label": "年龄", "control": "number", "defaultValue": "abc" }
+        ]
+      }
+    },
+    {
+      "name": "tags-default-scalar",
+      "valid": false,
+      "path": "form[0].defaultValue",
+      "schema": {
+        "form": [
+          { "prop": "tags", "label": "标签", "control": "tags", "defaultValue": "a" }
+        ]
+      }
+    },
+    {
+      "name": "options-too-deep",
+      "valid": false,
+      "path": "form[0].options[0].children[0].children[0].children",
+      "schema": {
+        "form": [
+          {
+            "prop": "category",
+            "label": "分类",
+            "control": "select",
+            "options": [
+              {
+                "value": 1,
+                "label": "一级",
+                "children": [
+                  {
+                    "value": 2,
+                    "label": "二级",
+                    "children": [
+                      {
+                        "value": 3,
+                        "label": "三级",
+                        "children": [{ "value": 4, "label": "四级" }]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-option-value",
+      "valid": false,
+      "path": "form[0].options[1].value",
+      "schema": {
+        "form": [
+          {
+            "prop": "status",
+            "label": "状态",
+            "control": "select",
+            "options": [
+              { "value": 1, "label": "启用" },
+              { "value": 1, "label": "停用" }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "pageCases": [
+    {
+      "name": "valid-basic",
+      "valid": true,
+      "schema": {
+        "key": "customer",
+        "title": "客户管理",
+        "form": [],
+        "columns": [{ "prop": "name", "label": "姓名" }],
+        "dataSource": {
+          "baseUrl": "/admin-api/v1/customers/",
+          "operations": {
+            "list": {
+              "url": "/admin-api/v1/customers/",
+              "method": "GET",
+              "permission": "crm:customer:list"
+            },
+            "create": {
+              "url": "/admin-api/v1/customers/",
+              "method": "POST",
+              "permission": "crm:customer:create"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "duplicate-column-prop",
+      "valid": false,
+      "path": "columns[1].prop",
+      "schema": {
+        "form": [],
+        "columns": [
+          { "prop": "name", "label": "姓名" },
+          { "prop": "name", "label": "名称" }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-search-prop",
+      "valid": false,
+      "path": "search[1].prop",
+      "schema": {
+        "form": [],
+        "columns": [],
+        "search": [
+          { "prop": "name", "label": "姓名", "control": "input" },
+          { "prop": "name", "label": "名称", "control": "input" }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-row-action-key",
+      "valid": false,
+      "path": "rowActions[1].key",
+      "schema": {
+        "form": [],
+        "columns": [],
+        "rowActions": [
+          { "key": "edit", "label": "编辑" },
+          { "key": "edit", "label": "编辑副本" }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-toolbar-key",
+      "valid": false,
+      "path": "toolbar[1].key",
+      "schema": {
+        "form": [],
+        "columns": [],
+        "toolbar": [
+          { "key": "create", "label": "新增" },
+          { "key": "create", "label": "新增副本" }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-status-value",
+      "valid": false,
+      "path": "statusMap[1].value",
+      "schema": {
+        "form": [],
+        "columns": [],
+        "statusMap": [
+          { "value": 1, "label": "启用" },
+          { "value": 1, "label": "停用" }
+        ]
+      }
+    },
+    {
+      "name": "invalid-placeholder",
+      "valid": false,
+      "path": "dataSource.operations.list.url",
+      "schema": {
+        "form": [],
+        "columns": [],
+        "dataSource": {
+          "baseUrl": "/admin-api/v1/customers/",
+          "operations": {
+            "list": {
+              "url": "/admin-api/v1/customers/{foo}",
+              "method": "GET",
+              "permission": "crm:customer:list"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "forbidden-datasource-prefix",
+      "valid": false,
+      "path": "dataSource.baseUrl",
+      "schema": {
+        "form": [],
+        "columns": [],
+        "dataSource": {
+          "baseUrl": "/admin-api/v1/system/users/",
+          "operations": {
+            "list": {
+              "url": "/admin-api/v1/system/users/",
+              "method": "GET",
+              "permission": "system:user:list"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "datasource-internal-path",
+      "valid": false,
+      "path": "dataSource.baseUrl",
+      "schema": {
+        "form": [],
+        "columns": [],
+        "dataSource": {
+          "baseUrl": "/internal/secret/",
+          "operations": {
+            "list": {
+              "url": "/internal/secret/",
+              "method": "GET",
+              "permission": "x:y:z"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

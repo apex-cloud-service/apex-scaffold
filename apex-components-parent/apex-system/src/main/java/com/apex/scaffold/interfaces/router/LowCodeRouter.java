@@ -5,6 +5,10 @@ import static org.springdoc.core.fn.builders.parameter.Builder.parameterBuilder;
 import static org.springdoc.core.fn.builders.requestbody.Builder.requestBodyBuilder;
 
 import com.apex.scaffold.interfaces.handler.FormSchemaHandler;
+import com.apex.scaffold.interfaces.handler.LowCodeDataModelHandler;
+import com.apex.scaffold.interfaces.handler.LowCodeDataSourceHandler;
+import com.apex.scaffold.interfaces.handler.LowCodeMaterialHandler;
+import com.apex.scaffold.interfaces.handler.LowCodePackageHandler;
 import com.apex.scaffold.interfaces.handler.PageSchemaHandler;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import org.springdoc.core.annotations.RouterOperation;
@@ -156,12 +160,197 @@ public class LowCodeRouter {
                 path = "/admin-api/v1/lowcode/pages/{id}/unpublish",
                 method = RequestMethod.POST,
                 beanClass = PageSchemaHandler.class,
-                beanMethod = "unpublish")
+                beanMethod = "unpublish"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/forms/published",
+                method = RequestMethod.GET,
+                beanClass = FormSchemaHandler.class,
+                beanMethod = "published"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/forms/{id}/validate",
+                method = RequestMethod.POST,
+                beanClass = FormSchemaHandler.class,
+                beanMethod = "validate"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/forms/{id}/releases",
+                method = RequestMethod.GET,
+                beanClass = FormSchemaHandler.class,
+                beanMethod = "releases"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/forms/{id}/releases/diff",
+                method = RequestMethod.GET,
+                beanClass = FormSchemaHandler.class,
+                beanMethod = "diff"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/forms/{id}/releases/{version}",
+                method = RequestMethod.GET,
+                beanClass = FormSchemaHandler.class,
+                beanMethod = "release"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/forms/{id}/rollback/{version}",
+                method = RequestMethod.POST,
+                beanClass = FormSchemaHandler.class,
+                beanMethod = "rollback"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/forms/{id}/clone",
+                method = RequestMethod.POST,
+                beanClass = FormSchemaHandler.class,
+                beanMethod = "cloneSchema"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/pages/{id}/validate",
+                method = RequestMethod.POST,
+                beanClass = PageSchemaHandler.class,
+                beanMethod = "validate"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/pages/{id}/releases",
+                method = RequestMethod.GET,
+                beanClass = PageSchemaHandler.class,
+                beanMethod = "releases"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/pages/{id}/releases/diff",
+                method = RequestMethod.GET,
+                beanClass = PageSchemaHandler.class,
+                beanMethod = "diff"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/pages/{id}/releases/{version}",
+                method = RequestMethod.GET,
+                beanClass = PageSchemaHandler.class,
+                beanMethod = "release"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/pages/{id}/rollback/{version}",
+                method = RequestMethod.POST,
+                beanClass = PageSchemaHandler.class,
+                beanMethod = "rollback"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/pages/{id}/clone",
+                method = RequestMethod.POST,
+                beanClass = PageSchemaHandler.class,
+                beanMethod = "cloneSchema"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/export",
+                method = RequestMethod.GET,
+                beanClass = LowCodePackageHandler.class,
+                beanMethod = "export"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/import",
+                method = RequestMethod.POST,
+                beanClass = LowCodePackageHandler.class,
+                beanMethod = "importPackage"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/templates",
+                method = RequestMethod.GET,
+                beanClass = LowCodePackageHandler.class,
+                beanMethod = "templates"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/app-templates",
+                method = RequestMethod.GET,
+                beanClass = LowCodePackageHandler.class,
+                beanMethod = "appTemplates"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/app-templates/{key}/instantiate",
+                method = RequestMethod.POST,
+                beanClass = LowCodePackageHandler.class,
+                beanMethod = "instantiateAppTemplate"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-sources",
+                method = RequestMethod.GET,
+                beanClass = LowCodeDataSourceHandler.class,
+                beanMethod = "list"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-sources",
+                method = RequestMethod.POST,
+                beanClass = LowCodeDataSourceHandler.class,
+                beanMethod = "create"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-sources/by-code/{code}",
+                method = RequestMethod.GET,
+                beanClass = LowCodeDataSourceHandler.class,
+                beanMethod = "getByCode"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-sources/{id}",
+                method = RequestMethod.GET,
+                beanClass = LowCodeDataSourceHandler.class,
+                beanMethod = "getById"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-sources/{id}",
+                method = RequestMethod.PUT,
+                beanClass = LowCodeDataSourceHandler.class,
+                beanMethod = "update"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-sources/{id}",
+                method = RequestMethod.DELETE,
+                beanClass = LowCodeDataSourceHandler.class,
+                beanMethod = "delete"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-sources/{id}/publish",
+                method = RequestMethod.POST,
+                beanClass = LowCodeDataSourceHandler.class,
+                beanMethod = "publish"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-sources/{id}/unpublish",
+                method = RequestMethod.POST,
+                beanClass = LowCodeDataSourceHandler.class,
+                beanMethod = "unpublish"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/materials",
+                method = RequestMethod.GET,
+                beanClass = LowCodeMaterialHandler.class,
+                beanMethod = "list"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-sources/by-code/{code}/proxy/{operation}",
+                method = RequestMethod.POST,
+                beanClass = LowCodeDataSourceHandler.class,
+                beanMethod = "proxy"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-models",
+                method = RequestMethod.GET,
+                beanClass = LowCodeDataModelHandler.class,
+                beanMethod = "list"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-models",
+                method = RequestMethod.POST,
+                beanClass = LowCodeDataModelHandler.class,
+                beanMethod = "create"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-models/export",
+                method = RequestMethod.GET,
+                beanClass = LowCodeDataModelHandler.class,
+                beanMethod = "export"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-models/{id}",
+                method = RequestMethod.GET,
+                beanClass = LowCodeDataModelHandler.class,
+                beanMethod = "getById"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-models/{id}",
+                method = RequestMethod.PUT,
+                beanClass = LowCodeDataModelHandler.class,
+                beanMethod = "update"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-models/{id}",
+                method = RequestMethod.DELETE,
+                beanClass = LowCodeDataModelHandler.class,
+                beanMethod = "delete"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-models/{id}/publish",
+                method = RequestMethod.POST,
+                beanClass = LowCodeDataModelHandler.class,
+                beanMethod = "publish"),
+        @RouterOperation(
+                path = "/admin-api/v1/lowcode/data-models/{id}/ddl-preview",
+                method = RequestMethod.POST,
+                beanClass = LowCodeDataModelHandler.class,
+                beanMethod = "ddlPreview")
     })
     @Bean
     @SuppressWarnings("PMD.MethodTooLongRule")
     public RouterFunction<ServerResponse> lowCodeRoutes(
-            FormSchemaHandler formSchemaHandler, PageSchemaHandler pageSchemaHandler) {
+            FormSchemaHandler formSchemaHandler,
+            PageSchemaHandler pageSchemaHandler,
+            LowCodePackageHandler lowCodePackageHandler,
+            LowCodeDataSourceHandler lowCodeDataSourceHandler,
+            LowCodeMaterialHandler lowCodeMaterialHandler,
+            LowCodeDataModelHandler lowCodeDataModelHandler) {
         return SpringdocRouteBuilder.route()
                 .GET(
                         BASE + "/forms",
@@ -200,6 +389,13 @@ public class LowCodeRouter {
                                         .content(org.springdoc.core.fn.builders.content.Builder.contentBuilder()
                                                 .mediaType(MediaType.APPLICATION_JSON_VALUE)))
                                 .response(responseBuilder().responseCode("200").description("创建成功")))
+                .GET(
+                        BASE + "/forms/published",
+                        formSchemaHandler::published,
+                        ops -> ops.operationId("adminListPublishedLowcodeForms")
+                                .summary("查询已发布表单摘要")
+                                .tag("后台-低代码平台-表单")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
                 .GET(
                         BASE + "/forms/by-code/{code}",
                         formSchemaHandler::getByCode,
@@ -256,6 +452,48 @@ public class LowCodeRouter {
                                         .required(true)
                                         .example("1"))
                                 .response(responseBuilder().responseCode("200").description("删除成功")))
+                .POST(
+                        BASE + "/forms/{id}/validate",
+                        formSchemaHandler::validate,
+                        ops -> ops.operationId("adminValidateLowcodeForm")
+                                .summary("校验表单")
+                                .tag("后台-低代码平台-表单")
+                                .response(responseBuilder().responseCode("200").description("校验完成")))
+                .POST(
+                        BASE + "/forms/{id}/clone",
+                        formSchemaHandler::cloneSchema,
+                        ops -> ops.operationId("adminCloneLowcodeForm")
+                                .summary("克隆表单")
+                                .tag("后台-低代码平台-表单")
+                                .response(responseBuilder().responseCode("200").description("克隆成功")))
+                .GET(
+                        BASE + "/forms/{id}/releases",
+                        formSchemaHandler::releases,
+                        ops -> ops.operationId("adminListLowcodeFormReleases")
+                                .summary("查询表单发布版本历史")
+                                .tag("后台-低代码平台-表单")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .GET(
+                        BASE + "/forms/{id}/releases/diff",
+                        formSchemaHandler::diff,
+                        ops -> ops.operationId("adminDiffLowcodeFormReleases")
+                                .summary("对比表单发布版本差异")
+                                .tag("后台-低代码平台-表单")
+                                .response(responseBuilder().responseCode("200").description("对比成功")))
+                .GET(
+                        BASE + "/forms/{id}/releases/{version}",
+                        formSchemaHandler::release,
+                        ops -> ops.operationId("adminGetLowcodeFormRelease")
+                                .summary("查询表单指定发布版本")
+                                .tag("后台-低代码平台-表单")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .POST(
+                        BASE + "/forms/{id}/rollback/{version}",
+                        formSchemaHandler::rollback,
+                        ops -> ops.operationId("adminRollbackLowcodeForm")
+                                .summary("回滚表单版本")
+                                .tag("后台-低代码平台-表单")
+                                .response(responseBuilder().responseCode("200").description("回滚成功")))
                 .POST(
                         BASE + "/forms/{id}/publish",
                         formSchemaHandler::publish,
@@ -383,6 +621,48 @@ public class LowCodeRouter {
                                         .example("1"))
                                 .response(responseBuilder().responseCode("200").description("删除成功")))
                 .POST(
+                        BASE + "/pages/{id}/validate",
+                        pageSchemaHandler::validate,
+                        ops -> ops.operationId("adminValidateLowcodePage")
+                                .summary("校验页面")
+                                .tag("后台-低代码平台-页面")
+                                .response(responseBuilder().responseCode("200").description("校验完成")))
+                .POST(
+                        BASE + "/pages/{id}/clone",
+                        pageSchemaHandler::cloneSchema,
+                        ops -> ops.operationId("adminCloneLowcodePage")
+                                .summary("克隆页面")
+                                .tag("后台-低代码平台-页面")
+                                .response(responseBuilder().responseCode("200").description("克隆成功")))
+                .GET(
+                        BASE + "/pages/{id}/releases",
+                        pageSchemaHandler::releases,
+                        ops -> ops.operationId("adminListLowcodePageReleases")
+                                .summary("查询页面发布版本历史")
+                                .tag("后台-低代码平台-页面")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .GET(
+                        BASE + "/pages/{id}/releases/diff",
+                        pageSchemaHandler::diff,
+                        ops -> ops.operationId("adminDiffLowcodePageReleases")
+                                .summary("对比页面发布版本差异")
+                                .tag("后台-低代码平台-页面")
+                                .response(responseBuilder().responseCode("200").description("对比成功")))
+                .GET(
+                        BASE + "/pages/{id}/releases/{version}",
+                        pageSchemaHandler::release,
+                        ops -> ops.operationId("adminGetLowcodePageRelease")
+                                .summary("查询页面指定发布版本")
+                                .tag("后台-低代码平台-页面")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .POST(
+                        BASE + "/pages/{id}/rollback/{version}",
+                        pageSchemaHandler::rollback,
+                        ops -> ops.operationId("adminRollbackLowcodePage")
+                                .summary("回滚页面版本")
+                                .tag("后台-低代码平台-页面")
+                                .response(responseBuilder().responseCode("200").description("回滚成功")))
+                .POST(
                         BASE + "/pages/{id}/publish",
                         pageSchemaHandler::publish,
                         ops -> ops.operationId("adminPublishLowcodePage")
@@ -408,6 +688,167 @@ public class LowCodeRouter {
                                         .required(true)
                                         .example("1"))
                                 .response(responseBuilder().responseCode("200").description("下线成功")))
+                .GET(
+                        BASE + "/export",
+                        lowCodePackageHandler::export,
+                        ops -> ops.operationId("adminExportLowcodeSchemas")
+                                .summary("导出低代码 Schema")
+                                .tag("后台-低代码平台-导入导出")
+                                .response(responseBuilder().responseCode("200").description("导出成功")))
+                .POST(
+                        BASE + "/import",
+                        lowCodePackageHandler::importPackage,
+                        ops -> ops.operationId("adminImportLowcodeSchemas")
+                                .summary("导入低代码 Schema")
+                                .tag("后台-低代码平台-导入导出")
+                                .response(responseBuilder().responseCode("200").description("导入完成")))
+                .GET(
+                        BASE + "/templates",
+                        lowCodePackageHandler::templates,
+                        ops -> ops.operationId("adminListLowcodeTemplates")
+                                .summary("查询低代码内置模板")
+                                .tag("后台-低代码平台-导入导出")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .GET(
+                        BASE + "/app-templates",
+                        lowCodePackageHandler::appTemplates,
+                        ops -> ops.operationId("adminListLowcodeAppTemplates")
+                                .summary("查询低代码应用模板")
+                                .tag("后台-低代码平台-导入导出")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .POST(
+                        BASE + "/app-templates/{key}/instantiate",
+                        lowCodePackageHandler::instantiateAppTemplate,
+                        ops -> ops.operationId("adminInstantiateLowcodeAppTemplate")
+                                .summary("实例化低代码应用模板")
+                                .tag("后台-低代码平台-导入导出")
+                                .response(responseBuilder().responseCode("200").description("实例化成功")))
+                .GET(
+                        BASE + "/data-sources",
+                        lowCodeDataSourceHandler::list,
+                        ops -> ops.operationId("adminListLowcodeDataSources")
+                                .summary("查询数据源列表")
+                                .tag("后台-低代码平台-数据源")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .POST(
+                        BASE + "/data-sources",
+                        lowCodeDataSourceHandler::create,
+                        ops -> ops.operationId("adminCreateLowcodeDataSource")
+                                .summary("新增数据源")
+                                .tag("后台-低代码平台-数据源")
+                                .response(responseBuilder().responseCode("200").description("创建成功")))
+                .GET(
+                        BASE + "/data-sources/by-code/{code}",
+                        lowCodeDataSourceHandler::getByCode,
+                        ops -> ops.operationId("adminGetLowcodeDataSourceByCode")
+                                .summary("按编码查询已发布数据源")
+                                .tag("后台-低代码平台-数据源")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .GET(
+                        BASE + "/data-sources/{id}",
+                        lowCodeDataSourceHandler::getById,
+                        ops -> ops.operationId("adminGetLowcodeDataSource")
+                                .summary("查询数据源详情")
+                                .tag("后台-低代码平台-数据源")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .PUT(
+                        BASE + "/data-sources/{id}",
+                        lowCodeDataSourceHandler::update,
+                        ops -> ops.operationId("adminUpdateLowcodeDataSource")
+                                .summary("更新数据源")
+                                .tag("后台-低代码平台-数据源")
+                                .response(responseBuilder().responseCode("200").description("更新成功")))
+                .DELETE(
+                        BASE + "/data-sources/{id}",
+                        lowCodeDataSourceHandler::delete,
+                        ops -> ops.operationId("adminDeleteLowcodeDataSource")
+                                .summary("删除数据源")
+                                .tag("后台-低代码平台-数据源")
+                                .response(responseBuilder().responseCode("200").description("删除成功")))
+                .POST(
+                        BASE + "/data-sources/{id}/publish",
+                        lowCodeDataSourceHandler::publish,
+                        ops -> ops.operationId("adminPublishLowcodeDataSource")
+                                .summary("发布数据源")
+                                .tag("后台-低代码平台-数据源")
+                                .response(responseBuilder().responseCode("200").description("发布成功")))
+                .POST(
+                        BASE + "/data-sources/{id}/unpublish",
+                        lowCodeDataSourceHandler::unpublish,
+                        ops -> ops.operationId("adminUnpublishLowcodeDataSource")
+                                .summary("下线数据源")
+                                .tag("后台-低代码平台-数据源")
+                                .response(responseBuilder().responseCode("200").description("下线成功")))
+                .GET(
+                        BASE + "/materials",
+                        lowCodeMaterialHandler::list,
+                        ops -> ops.operationId("adminListLowcodeMaterials")
+                                .summary("查询物料清单")
+                                .tag("后台-低代码平台-物料")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .POST(
+                        BASE + "/data-sources/by-code/{code}/proxy/{operation}",
+                        lowCodeDataSourceHandler::proxy,
+                        ops -> ops.operationId("adminProxyLowcodeDataSource")
+                                .summary("代理执行数据源操作")
+                                .tag("后台-低代码平台-数据源")
+                                .response(responseBuilder().responseCode("200").description("调用成功")))
+                .GET(
+                        BASE + "/data-models",
+                        lowCodeDataModelHandler::list,
+                        ops -> ops.operationId("adminListLowcodeDataModels")
+                                .summary("查询数据模型列表")
+                                .tag("后台-低代码平台-数据模型")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .POST(
+                        BASE + "/data-models",
+                        lowCodeDataModelHandler::create,
+                        ops -> ops.operationId("adminCreateLowcodeDataModel")
+                                .summary("新增数据模型")
+                                .tag("后台-低代码平台-数据模型")
+                                .response(responseBuilder().responseCode("200").description("创建成功")))
+                .GET(
+                        BASE + "/data-models/export",
+                        lowCodeDataModelHandler::export,
+                        ops -> ops.operationId("adminExportLowcodeDataModels")
+                                .summary("导出数据模型")
+                                .tag("后台-低代码平台-数据模型")
+                                .response(responseBuilder().responseCode("200").description("导出成功")))
+                .GET(
+                        BASE + "/data-models/{id}",
+                        lowCodeDataModelHandler::getById,
+                        ops -> ops.operationId("adminGetLowcodeDataModel")
+                                .summary("查询数据模型详情")
+                                .tag("后台-低代码平台-数据模型")
+                                .response(responseBuilder().responseCode("200").description("查询成功")))
+                .PUT(
+                        BASE + "/data-models/{id}",
+                        lowCodeDataModelHandler::update,
+                        ops -> ops.operationId("adminUpdateLowcodeDataModel")
+                                .summary("更新数据模型")
+                                .tag("后台-低代码平台-数据模型")
+                                .response(responseBuilder().responseCode("200").description("更新成功")))
+                .DELETE(
+                        BASE + "/data-models/{id}",
+                        lowCodeDataModelHandler::delete,
+                        ops -> ops.operationId("adminDeleteLowcodeDataModel")
+                                .summary("删除数据模型")
+                                .tag("后台-低代码平台-数据模型")
+                                .response(responseBuilder().responseCode("200").description("删除成功")))
+                .POST(
+                        BASE + "/data-models/{id}/publish",
+                        lowCodeDataModelHandler::publish,
+                        ops -> ops.operationId("adminPublishLowcodeDataModel")
+                                .summary("发布数据模型")
+                                .tag("后台-低代码平台-数据模型")
+                                .response(responseBuilder().responseCode("200").description("发布成功")))
+                .POST(
+                        BASE + "/data-models/{id}/ddl-preview",
+                        lowCodeDataModelHandler::ddlPreview,
+                        ops -> ops.operationId("adminPreviewLowcodeDataModelDdl")
+                                .summary("预览数据模型 DDL")
+                                .tag("后台-低代码平台-数据模型")
+                                .response(responseBuilder().responseCode("200").description("生成成功")))
                 .build();
     }
 }

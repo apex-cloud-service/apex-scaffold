@@ -143,9 +143,15 @@ public class WorkflowQueryService {
             if (workflowDefinition != null) {
                 detail.setDefinition(convertToDefinitionDTO(workflowDefinition));
             }
+            detail.setFormCode(workflowDefinition != null ? workflowDefinition.formCode() : null);
+            detail.setFormData(processInstance.formData());
 
             List<WorkflowTaskDTO> tasks = workflowQueryPort.listInstanceTasks(tenantId, instanceId).stream()
-                    .map(this::convertToTaskDTO)
+                    .map(view -> {
+                        WorkflowTaskDTO dto = convertToTaskDTO(view);
+                        enrichTaskForm(dto, workflowDefinition, processInstance);
+                        return dto;
+                    })
                     .collect(Collectors.toList());
             detail.setTasks(tasks);
 
@@ -168,8 +174,18 @@ public class WorkflowQueryService {
             PageSlice<WorkflowTaskView> page =
                     workflowQueryPort.pagePendingTasks(tenantId, assigneeId, pageNum, pageSize);
 
-            List<WorkflowTaskDTO> dtoList =
-                    page.records().stream().map(this::convertToTaskDTO).collect(Collectors.toList());
+            List<WorkflowTaskDTO> dtoList = page.records().stream()
+                    .map(view -> {
+                        WorkflowTaskDTO dto = convertToTaskDTO(view);
+                        WorkflowInstanceView instance =
+                                workflowQueryPort.findInstance(tenantId, view.processInstanceId());
+                        WorkflowDefinitionView definition = instance == null
+                                ? null
+                                : workflowQueryPort.findDefinitionById(tenantId, instance.workflowDefinitionId());
+                        enrichTaskForm(dto, definition, instance);
+                        return dto;
+                    })
+                    .collect(Collectors.toList());
 
             return PageResponse.of(dtoList, page.total(), pageNum, pageSize);
         });
@@ -187,8 +203,66 @@ public class WorkflowQueryService {
     public Mono<WorkflowTaskDTO> getTaskById(Long taskId) {
         return queryForTenant(tenantId -> {
             WorkflowTaskView view = workflowQueryPort.findTask(tenantId, taskId);
-            return view == null ? null : convertToTaskDTO(view);
+            if (view == null) {
+                return null;
+            }
+            WorkflowTaskDTO dto = convertToTaskDTO(view);
+            WorkflowInstanceView instance = workflowQueryPort.findInstance(tenantId, view.processInstanceId());
+            WorkflowDefinitionView definition = instance == null
+                    ? null
+                    : workflowQueryPort.findDefinitionById(tenantId, instance.workflowDefinitionId());
+            enrichTaskForm(dto, definition, instance);
+            return dto;
         });
+    }
+
+    /**
+     * 为任务 DTO 补充关联表单编码与流程实例表单数据。
+     *
+     * @param dto 任务 DTO
+     * @param definition 所属流程定义视图（可空）
+     * @param instance 所属流程实例视图（可空）
+     */
+    private void enrichTaskForm(WorkflowTaskDTO dto, WorkflowDefinitionView definition, WorkflowInstanceView instance) {
+        dto.setFormCode(resolveTaskFormCode(definition, dto.getNodeId()));
+        dto.setFormData(instance != null ? instance.formData() : null);
+    }
+
+    /**
+     * 解析任务关联表单编码：优先取任务所在节点的 {@code formCode}，未配置时回退流程定义级表单。
+     *
+     * @param definition 所属流程定义视图（可空）
+     * @param nodeId 任务节点编码（可空）
+     * @return 关联表单编码，未配置返回 {@code null}
+     */
+    private String resolveTaskFormCode(WorkflowDefinitionView definition, String nodeId) {
+        if (definition == null) {
+            return null;
+        }
+        if (nodeId != null
+                && !nodeId.isBlank()
+                && definition.nodeDefinition() != null
+                && !definition.nodeDefinition().isBlank()) {
+            try {
+                Map<String, Object> dag = objectMapper.readValue(
+                        definition.nodeDefinition(), new TypeReference<Map<String, Object>>() {});
+                Object nodesObj = dag.get("nodes");
+                if (nodesObj instanceof List<?> nodes) {
+                    for (Object item : nodes) {
+                        if (item instanceof Map<?, ?> node && nodeId.equals(node.get("nodeId"))) {
+                            Object nodeFormCode = node.get("formCode");
+                            if (nodeFormCode instanceof String text && !text.isBlank()) {
+                                return text.trim();
+                            }
+                            break;
+                        }
+                    }
+                }
+            } catch (Exception ex) {
+                log.warn("解析流程定义 DAG 节点表单失败，回退流程级表单，nodeId={}", nodeId, ex);
+            }
+        }
+        return definition.formCode();
     }
 
     /**

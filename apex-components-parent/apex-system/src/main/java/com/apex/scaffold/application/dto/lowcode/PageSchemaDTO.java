@@ -1,5 +1,7 @@
 package com.apex.scaffold.application.dto.lowcode;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -26,6 +28,7 @@ import lombok.NoArgsConstructor;
 public class PageSchemaDTO {
 
     @Schema(description = "页面主键 ID", example = "1")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "租户 ID", example = "tenant-001")
@@ -51,6 +54,12 @@ public class PageSchemaDTO {
             example = "{\"key\":\"customer\",\"title\":\"客户管理\",\"form\":[],\"columns\":[]}")
     private String schemaJson;
 
+    @Schema(description = "业务发布版本号（每次发布递增）", example = "1")
+    private Integer version;
+
+    @Schema(description = "当前线上发布快照版本号（无 ACTIVE 快照时为空）", example = "1")
+    private Integer releaseVersion;
+
     @Schema(description = "乐观锁版本号（更新时回传）", example = "0")
     private Integer lockVersion;
 
@@ -59,6 +68,23 @@ public class PageSchemaDTO {
 
     @Schema(description = "描述说明", example = "客户管理低代码页面")
     private String description;
+
+    @Schema(description = "关联 sys_menu 主键（未登记菜单时为空）", example = "7231")
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long menuId;
+
+    @Schema(description = "发布时是否登记为菜单", example = "false")
+    private Boolean registerMenu;
+
+    @Schema(description = "登记菜单的父级菜单 ID", example = "0")
+    @JsonSerialize(using = ToStringSerializer.class)
+    private Long menuParentId;
+
+    @Schema(description = "登记菜单的显示顺序", example = "10")
+    private Integer menuSort;
+
+    @Schema(description = "登记菜单是否显示：0-隐藏，1-显示", example = "1")
+    private Integer menuVisible;
 
     @Schema(description = "创建时间", example = "2026-01-01T10:00:00")
     private LocalDateTime createTime;

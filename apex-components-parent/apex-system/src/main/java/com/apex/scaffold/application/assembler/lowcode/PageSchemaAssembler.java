@@ -40,6 +40,9 @@ public interface PageSchemaAssembler {
      * @param entity 页面领域实体
      * @return 页面响应 DTO，入参为空时返回 {@code null}
      */
+    @Mapping(
+            target = "registerMenu",
+            expression = "java(entity.getMenuEnabled() != null && entity.getMenuEnabled() == 1)")
     PageSchemaDTO toDTO(PageSchemaEntity entity);
 
     /**
@@ -61,11 +64,17 @@ public interface PageSchemaAssembler {
      */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "tenantId", ignore = true)
+    @Mapping(target = "version", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "createTime", ignore = true)
     @Mapping(target = "updateTime", ignore = true)
     @Mapping(target = "lockVersion", ignore = true)
     @Mapping(target = "deleted", ignore = true)
+    @Mapping(target = "menuId", ignore = true)
+    @Mapping(target = "menuEnabled", ignore = true)
+    @Mapping(target = "menuParentId", ignore = true)
+    @Mapping(target = "menuSort", ignore = true)
+    @Mapping(target = "menuVisible", ignore = true)
     PageSchemaEntity toEntity(PageSchemaRequest request);
 
     /**
@@ -79,11 +88,17 @@ public interface PageSchemaAssembler {
      */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "tenantId", ignore = true)
+    @Mapping(target = "version", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "createTime", ignore = true)
     @Mapping(target = "updateTime", ignore = true)
     @Mapping(target = "lockVersion", ignore = true)
     @Mapping(target = "deleted", ignore = true)
+    @Mapping(target = "menuId", ignore = true)
+    @Mapping(target = "menuEnabled", ignore = true)
+    @Mapping(target = "menuParentId", ignore = true)
+    @Mapping(target = "menuSort", ignore = true)
+    @Mapping(target = "menuVisible", ignore = true)
     void updateEntity(PageSchemaRequest request, @MappingTarget PageSchemaEntity entity);
 
     /**

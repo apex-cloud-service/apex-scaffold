@@ -162,4 +162,12 @@ public class WorkflowTaskDTO {
      */
     @Schema(description = "任务创建时间", example = "2026-09-26T10:00:00")
     private LocalDateTime createTime;
+
+    /** 关联表单编码（取自所属流程定义，可空） */
+    @Schema(description = "关联的低代码表单编码，未绑定表单时为空", example = "customer_form")
+    private String formCode;
+
+    /** 所属流程实例表单数据 JSON */
+    @Schema(description = "所属流程实例表单数据 JSON，用于任务办理页回填", example = "{\"days\":3}")
+    private String formData;
 }

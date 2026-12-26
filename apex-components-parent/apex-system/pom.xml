@@ -336,6 +336,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- 低代码生成物编译校验：仅测试作用域引用生成器，验证 from-lowcode 产物可被 javac 编译 -->
+        <dependency>
+            <groupId>com.apex.scaffold</groupId>
+            <artifactId>apex-generator</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

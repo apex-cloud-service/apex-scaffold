@@ -66,12 +66,68 @@ class PageSchemaServiceTest {
     @Mock
     private TenantGuard tenantGuard;
 
+    @Mock
+    private LowCodeReleaseService lowCodeReleaseService;
+
+    @Mock
+    private com.apex.scaffold.domain.repository.LowCodeGovernanceRepository governanceRepository;
+
+    @Mock
+    private com.apex.scaffold.domain.repository.LowCodeDataSourceRepository lowCodeDataSourceRepository;
+
+    @Mock
+    private LowCodeMaterialService lowCodeMaterialService;
+
+    @Mock
+    private LowCodeMetrics lowCodeMetrics;
+
     private PageSchemaService service;
 
     @BeforeEach
     void setUp() {
-        service = new PageSchemaService(pageSchemaRepository, pageSchemaAssembler, schemaJsonValidator, tenantGuard);
+        service = new PageSchemaService(
+                pageSchemaRepository,
+                pageSchemaAssembler,
+                schemaJsonValidator,
+                tenantGuard,
+                lowCodeReleaseService,
+                lowCodeDataSourceRepository,
+                lowCodeMaterialService,
+                lowCodeMetrics,
+                governanceRepository);
         lenient().when(tenantGuard.assertActive()).thenReturn(Mono.empty());
+        lenient()
+                .when(lowCodeMaterialService.findMissingPublishedKeys(any(), any()))
+                .thenReturn(Mono.just(java.util.Set.of()));
+        lenient()
+                .when(lowCodeDataSourceRepository.findPublishedByCode(anyString(), anyString()))
+                .thenReturn(Mono.just(new com.apex.scaffold.domain.model.lowcode.LowCodeDataSourceEntity()));
+        lenient()
+                .when(lowCodeReleaseService.findActive(any(), any(), any()))
+                .thenReturn(Mono.just(java.util.Optional.empty()));
+        lenient().when(lowCodeReleaseService.listActive(any(), any())).thenReturn(Mono.just(List.of()));
+        lenient().when(governanceRepository.permissionExists(anyString())).thenReturn(Mono.just(true));
+        lenient()
+                .when(pageSchemaRepository.existsByRoutePath(anyString(), anyString(), any()))
+                .thenReturn(Mono.just(false));
+        lenient()
+                .when(lowCodeReleaseService.parseMeta(anyString()))
+                .thenReturn(new com.apex.scaffold.domain.model.lowcode.SchemaReleaseMeta());
+        lenient().when(pageSchemaAssembler.toEntity(any())).thenReturn(entity(null, null, null));
+        lenient()
+                .when(governanceRepository.ensurePermission(anyString(), anyString(), anyString()))
+                .thenReturn(Mono.just(1L));
+        lenient().when(lowCodeReleaseService.deactivate(any(), any(), any())).thenReturn(Mono.empty());
+        lenient()
+                .when(lowCodeReleaseService.publishSnapshot(any(), any(), any(), any(), any(), any()))
+                .thenAnswer(inv -> Mono.just(com.apex.scaffold.domain.model.lowcode.SchemaReleaseEntity.builder()
+                        .tenantId(inv.getArgument(0))
+                        .schemaType(((com.apex.scaffold.domain.model.lowcode.SchemaType) inv.getArgument(1)).name())
+                        .schemaCode(inv.getArgument(2))
+                        .releaseVersion(1)
+                        .schemaJson(inv.getArgument(3))
+                        .status("ACTIVE")
+                        .build()));
         lenient().when(pageSchemaAssembler.toDTO(any())).thenAnswer(inv -> {
             PageSchemaEntity entity = inv.getArgument(0);
             PageSchemaDTO dto = new PageSchemaDTO();
@@ -185,18 +241,20 @@ class PageSchemaServiceTest {
     }
 
     @Test
-    @DisplayName("update 已发布应拒绝")
-    void update_publishedRejected() {
+    @DisplayName("update 已发布允许编辑工作副本")
+    void update_publishedAllowedAsWorkingCopy() {
         PageSchemaEntity existing = entity(10L, TENANT, SchemaStatus.PUBLISHED.getCode());
         existing.setLockVersion(0);
         PageSchemaRequest req = request();
         req.setVersion(0);
         when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+        when(pageSchemaRepository.findByCode("customer-page")).thenReturn(Mono.just(existing));
+        when(pageSchemaRepository.updateById(existing)).thenReturn(Mono.just(1));
 
         runInTenant(service.update(10L, req))
-                .expectErrorMatches(e -> e instanceof BusinessException && "页面已发布，请先下线".equals(e.getMessage()))
-                .verify();
-        verify(pageSchemaRepository, never()).updateById(any());
+                .assertNext(dto -> assertThat(dto.getStatus()).isEqualTo(SchemaStatus.PUBLISHED.getCode()))
+                .verifyComplete();
+        verify(pageSchemaRepository).updateById(existing);
     }
 
     @Test
@@ -324,26 +382,34 @@ class PageSchemaServiceTest {
     }
 
     @Test
-    @DisplayName("getByCode 空编码、跨租户、仅已发布与成功")
+    @DisplayName("getByCode 空编码、无 ACTIVE 快照与成功")
     void getByCode_cases() {
         runInTenant(service.getByCode(null))
                 .expectErrorMatches(e -> e instanceof BusinessException && "页面编码不能为空".equals(e.getMessage()))
                 .verify();
 
-        when(pageSchemaRepository.findPublishedByCode("other"))
-                .thenReturn(Mono.just(entity(10L, "tenant-b", SchemaStatus.PUBLISHED.getCode())));
-        runInTenant(service.getByCode("other"))
-                .expectErrorMatches(e -> e instanceof BusinessException && "无权访问其他租户的数据".equals(e.getMessage()))
-                .verify();
-
-        when(pageSchemaRepository.findPublishedByCode("draft")).thenReturn(Mono.empty());
+        when(lowCodeReleaseService.findActive(TENANT, com.apex.scaffold.domain.model.lowcode.SchemaType.PAGE, "draft"))
+                .thenReturn(Mono.just(java.util.Optional.empty()));
         runInTenant(service.getByCode("draft"))
                 .expectErrorMatches(e -> e instanceof BusinessException && "页面不存在".equals(e.getMessage()))
                 .verify();
 
-        when(pageSchemaRepository.findPublishedByCode("customer-page"))
-                .thenReturn(Mono.just(entity(10L, TENANT, SchemaStatus.PUBLISHED.getCode())));
-        runInTenant(service.getByCode("customer-page")).expectNextCount(1).verifyComplete();
+        com.apex.scaffold.domain.model.lowcode.SchemaReleaseEntity release =
+                com.apex.scaffold.domain.model.lowcode.SchemaReleaseEntity.builder()
+                        .tenantId(TENANT)
+                        .schemaType("PAGE")
+                        .schemaCode("customer-page")
+                        .releaseVersion(1)
+                        .schemaJson("{\"form\":[],\"columns\":[]}")
+                        .metaJson("{}")
+                        .status("ACTIVE")
+                        .build();
+        when(lowCodeReleaseService.findActive(
+                        TENANT, com.apex.scaffold.domain.model.lowcode.SchemaType.PAGE, "customer-page"))
+                .thenReturn(Mono.just(java.util.Optional.of(release)));
+        runInTenant(service.getByCode("customer-page"))
+                .assertNext(dto -> assertThat(dto.getReleaseVersion()).isEqualTo(1))
+                .verifyComplete();
     }
 
     @Test
@@ -452,17 +518,117 @@ class PageSchemaServiceTest {
     }
 
     @Test
-    @DisplayName("publishedList 应只返回当前租户页面摘要")
-    void publishedList_filtersTenant() {
-        when(pageSchemaRepository.findPublishedList())
-                .thenReturn(Mono.just(List.of(
-                        entity(1L, TENANT, SchemaStatus.PUBLISHED.getCode()),
-                        entity(2L, "tenant-b", SchemaStatus.PUBLISHED.getCode()))));
+    @DisplayName("publishedList 应返回当前租户 ACTIVE 快照摘要")
+    void publishedList_readsActiveSnapshots() {
+        com.apex.scaffold.domain.model.lowcode.SchemaReleaseEntity release =
+                com.apex.scaffold.domain.model.lowcode.SchemaReleaseEntity.builder()
+                        .tenantId(TENANT)
+                        .schemaType("PAGE")
+                        .schemaCode("customer-page")
+                        .releaseVersion(1)
+                        .schemaJson("{\"form\":[],\"columns\":[]}")
+                        .metaJson("{}")
+                        .status("ACTIVE")
+                        .build();
+        when(lowCodeReleaseService.listActive(TENANT, com.apex.scaffold.domain.model.lowcode.SchemaType.PAGE))
+                .thenReturn(Mono.just(List.of(release)));
 
         runInTenant(service.publishedList())
                 .assertNext(list -> {
                     assertThat(list).hasSize(1);
                     assertThat(list.get(0).getCode()).isEqualTo("customer-page");
+                    assertThat(list.get(0).getReleaseVersion()).isEqualTo(1);
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    @DisplayName("validate 应返回表单引用与权限码不存在错误")
+    void validate_reportsReferenceAndPermissionErrors() {
+        PageSchemaEntity existing = entity(10L, TENANT, SchemaStatus.DRAFT.getCode());
+        existing.setRoutePath("/lowcode/customer-page");
+        existing.setPerms("bad:perm");
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+        when(schemaJsonValidator.extractFormCode(anyString())).thenReturn("missing-form");
+        when(lowCodeReleaseService.findActive(
+                        TENANT, com.apex.scaffold.domain.model.lowcode.SchemaType.FORM, "missing-form"))
+                .thenReturn(Mono.just(java.util.Optional.empty()));
+        when(governanceRepository.permissionExists("bad:perm")).thenReturn(Mono.just(false));
+
+        runInTenant(service.validate(10L))
+                .assertNext(result -> {
+                    assertThat(result.getValid()).isFalse();
+                    assertThat(result.getErrors()).extracting(e -> e.getPath()).contains("formCode", "perms");
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    @DisplayName("publish 空 perms 应自动登记页面专属权限并写回工作副本")
+    void publish_autoProvisionsPagePermission() {
+        PageSchemaEntity existing = entity(10L, TENANT, SchemaStatus.DRAFT.getCode());
+        existing.setPerms(null);
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+        when(pageSchemaRepository.updateById(existing)).thenReturn(Mono.just(1));
+
+        runInTenant(service.publish(10L))
+                .assertNext(dto -> assertThat(dto.getReleaseVersion()).isEqualTo(1))
+                .verifyComplete();
+        assertThat(existing.getPerms()).isEqualTo("lowcode:page:customer-page:view");
+        verify(governanceRepository).ensurePermission(eq("lowcode:page:customer-page:view"), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("publish 登记菜单应幂等写入 sys_menu 并回写 menuId")
+    void publish_registersMenuWhenEnabled() {
+        PageSchemaEntity existing = entity(10L, TENANT, SchemaStatus.DRAFT.getCode());
+        existing.setPerms("lowcode:page:read,lowcode:page:update");
+        existing.setIcon("User");
+        existing.setMenuEnabled(1);
+        existing.setMenuParentId(0L);
+        existing.setMenuSort(6);
+        existing.setMenuVisible(1);
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+        when(pageSchemaRepository.updateById(existing)).thenReturn(Mono.just(1));
+        when(governanceRepository.ensureMenu(null, 0L, "客户管理", "/lowcode/customer", "lowcode:page:read", "User", 6, 1))
+                .thenReturn(Mono.just(888L));
+
+        runInTenant(service.publish(10L))
+                .assertNext(dto -> assertThat(dto.getStatus()).isEqualTo(SchemaStatus.PUBLISHED.getCode()))
+                .verifyComplete();
+        assertThat(existing.getMenuId()).isEqualTo(888L);
+        verify(governanceRepository)
+                .ensureMenu(null, 0L, "客户管理", "/lowcode/customer", "lowcode:page:read", "User", 6, 1);
+    }
+
+    @Test
+    @DisplayName("unpublish 应停用已关联菜单")
+    void unpublish_disablesMenu() {
+        PageSchemaEntity existing = entity(10L, TENANT, SchemaStatus.PUBLISHED.getCode());
+        existing.setMenuId(888L);
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+        when(pageSchemaRepository.updateById(existing)).thenReturn(Mono.just(1));
+        when(governanceRepository.disableMenu(888L)).thenReturn(Mono.empty());
+
+        runInTenant(service.unpublish(10L))
+                .assertNext(dto -> assertThat(dto.getStatus()).isEqualTo(SchemaStatus.DRAFT.getCode()))
+                .verifyComplete();
+        verify(governanceRepository).disableMenu(888L);
+    }
+
+    @Test
+    @DisplayName("validate 登记菜单父级无效应返回 menuParentId 错误")
+    void validate_reportsInvalidMenuParent() {
+        PageSchemaEntity existing = entity(10L, TENANT, SchemaStatus.DRAFT.getCode());
+        existing.setMenuEnabled(1);
+        existing.setMenuParentId(999L);
+        when(pageSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+        when(governanceRepository.menuParentValid(999L)).thenReturn(Mono.just(false));
+
+        runInTenant(service.validate(10L))
+                .assertNext(result -> {
+                    assertThat(result.getValid()).isFalse();
+                    assertThat(result.getErrors()).extracting(e -> e.getPath()).contains("menuParentId");
                 })
                 .verifyComplete();
     }

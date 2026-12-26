@@ -82,6 +82,7 @@ class PageSchemaHandlerTest {
         PageSchemaRequest req = new PageSchemaRequest();
         req.setCode("customer-page");
         req.setName("客户管理");
+        req.setRoutePath("/lowcode/customer");
         req.setSchemaJson("{\"form\":[],\"columns\":[]}");
         return req;
     }

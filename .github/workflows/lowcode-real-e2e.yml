@@ -1,0 +1,61 @@
+name: 低代码真实后端浏览器 E2E
+
+# 低代码平台真实后端浏览器 E2E 门禁：真实 MySQL 9 + Redis + apex-system-service
+# 通过 scripts/dev/run-real-browser-e2e.sh 启动临时容器与真实服务，执行 gated Playwright 用例。
+on:
+  push:
+    branches: [ master, test, dev ]
+  pull_request:
+    branches: [ master, test, dev ]
+  workflow_dispatch:
+
+env:
+  JAVA_VERSION: '21.0.13.0+9-tem'
+  MVND_VERSION: '2.0.0-rc-3'
+
+jobs:
+  lowcode-real-browser-e2e:
+    name: Lowcode Real Backend Browser E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout backend
+        uses: actions/checkout@v7
+
+      - name: Set up SDKMAN (fixed JDK + mvnd)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zsh
+          curl -s "https://get.sdkman.io" | bash
+          source "$HOME/.sdkman/bin/sdkman-init.sh"
+          sdk install java "${JAVA_VERSION}"
+          sdk install mvnd "${MVND_VERSION}"
+          JAVA_HOME="$HOME/.sdkman/candidates/java/${JAVA_VERSION}"
+          export JAVA_HOME
+          echo "JAVA_HOME=${JAVA_HOME}" >> "$GITHUB_ENV"
+          echo "${JAVA_HOME}/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.sdkman/candidates/mvnd/current/bin" >> "$GITHUB_PATH"
+
+      - name: Checkout frontend
+        run: |
+          git clone --depth 1 https://github.com/apex-cloud-service/apex-admin-web.git \
+            "$GITHUB_WORKSPACE/apex-admin-web"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apex-admin-web/package-lock.json
+
+      - name: Install frontend dependencies and Playwright Chromium
+        working-directory: apex-admin-web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run real backend browser E2E
+        env:
+          APEX_ADMIN_WEB_DIR: ${{ github.workspace }}/apex-admin-web
+        run: bash scripts/dev/run-real-browser-e2e.sh

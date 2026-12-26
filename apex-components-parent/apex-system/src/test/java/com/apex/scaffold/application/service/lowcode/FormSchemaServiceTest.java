@@ -66,12 +66,49 @@ class FormSchemaServiceTest {
     @Mock
     private TenantGuard tenantGuard;
 
+    @Mock
+    private LowCodeReleaseService lowCodeReleaseService;
+
+    @Mock
+    private LowCodeMaterialService lowCodeMaterialService;
+
+    @Mock
+    private LowCodeMetrics lowCodeMetrics;
+
     private FormSchemaService service;
 
     @BeforeEach
     void setUp() {
-        service = new FormSchemaService(formSchemaRepository, formSchemaAssembler, schemaJsonValidator, tenantGuard);
+        service = new FormSchemaService(
+                formSchemaRepository,
+                formSchemaAssembler,
+                schemaJsonValidator,
+                tenantGuard,
+                lowCodeReleaseService,
+                lowCodeMaterialService,
+                lowCodeMetrics);
         lenient().when(tenantGuard.assertActive()).thenReturn(Mono.empty());
+        lenient()
+                .when(lowCodeMaterialService.findMissingPublishedKeys(any(), any()))
+                .thenReturn(Mono.just(java.util.Set.of()));
+        lenient()
+                .when(lowCodeReleaseService.findActive(any(), any(), any()))
+                .thenReturn(Mono.just(java.util.Optional.empty()));
+        lenient().when(lowCodeReleaseService.listActive(any(), any())).thenReturn(Mono.just(List.of()));
+        lenient()
+                .when(lowCodeReleaseService.parseMeta(anyString()))
+                .thenReturn(new com.apex.scaffold.domain.model.lowcode.SchemaReleaseMeta());
+        lenient().when(lowCodeReleaseService.deactivate(any(), any(), any())).thenReturn(Mono.empty());
+        lenient()
+                .when(lowCodeReleaseService.publishSnapshot(any(), any(), any(), any(), any(), any()))
+                .thenAnswer(inv -> Mono.just(com.apex.scaffold.domain.model.lowcode.SchemaReleaseEntity.builder()
+                        .tenantId(inv.getArgument(0))
+                        .schemaType(((com.apex.scaffold.domain.model.lowcode.SchemaType) inv.getArgument(1)).name())
+                        .schemaCode(inv.getArgument(2))
+                        .releaseVersion(1)
+                        .schemaJson(inv.getArgument(3))
+                        .status("ACTIVE")
+                        .build()));
         lenient().when(formSchemaAssembler.toDTO(any())).thenAnswer(inv -> {
             FormSchemaEntity entity = inv.getArgument(0);
             FormSchemaDTO dto = new FormSchemaDTO();
@@ -178,18 +215,20 @@ class FormSchemaServiceTest {
     }
 
     @Test
-    @DisplayName("update 已发布应拒绝")
-    void update_publishedRejected() {
+    @DisplayName("update 已发布允许编辑工作副本")
+    void update_publishedAllowedAsWorkingCopy() {
         FormSchemaEntity existing = entity(10L, TENANT, SchemaStatus.PUBLISHED.getCode(), 1);
         existing.setLockVersion(0);
         FormSchemaRequest req = request();
         req.setVersion(0);
         when(formSchemaRepository.findById(10L)).thenReturn(Mono.just(existing));
+        when(formSchemaRepository.findByCode("customer")).thenReturn(Mono.just(existing));
+        when(formSchemaRepository.updateById(existing)).thenReturn(Mono.just(1));
 
         runInTenant(service.update(10L, req))
-                .expectErrorMatches(e -> e instanceof BusinessException && "表单已发布，请先下线".equals(e.getMessage()))
-                .verify();
-        verify(formSchemaRepository, never()).updateById(any());
+                .assertNext(dto -> assertThat(dto.getStatus()).isEqualTo(SchemaStatus.PUBLISHED.getCode()))
+                .verifyComplete();
+        verify(formSchemaRepository).updateById(existing);
     }
 
     @Test
@@ -317,25 +356,34 @@ class FormSchemaServiceTest {
     }
 
     @Test
-    @DisplayName("getByCode 空编码、跨租户、仅已发布与成功")
+    @DisplayName("getByCode 空编码、无 ACTIVE 快照与成功")
     void getByCode_cases() {
         runInTenant(service.getByCode(" "))
                 .expectErrorMatches(e -> e instanceof BusinessException && "表单编码不能为空".equals(e.getMessage()))
                 .verify();
 
-        when(formSchemaRepository.findPublishedByCode("other")).thenReturn(Mono.just(entity(10L, "tenant-b", 1, 1)));
-        runInTenant(service.getByCode("other"))
-                .expectErrorMatches(e -> e instanceof BusinessException && "无权访问其他租户的数据".equals(e.getMessage()))
-                .verify();
-
-        when(formSchemaRepository.findPublishedByCode("draft")).thenReturn(Mono.empty());
+        when(lowCodeReleaseService.findActive(TENANT, com.apex.scaffold.domain.model.lowcode.SchemaType.FORM, "draft"))
+                .thenReturn(Mono.just(java.util.Optional.empty()));
         runInTenant(service.getByCode("draft"))
                 .expectErrorMatches(e -> e instanceof BusinessException && "表单不存在".equals(e.getMessage()))
                 .verify();
 
-        when(formSchemaRepository.findPublishedByCode("customer"))
-                .thenReturn(Mono.just(entity(10L, TENANT, SchemaStatus.PUBLISHED.getCode(), 1)));
-        runInTenant(service.getByCode("customer")).expectNextCount(1).verifyComplete();
+        com.apex.scaffold.domain.model.lowcode.SchemaReleaseEntity release =
+                com.apex.scaffold.domain.model.lowcode.SchemaReleaseEntity.builder()
+                        .tenantId(TENANT)
+                        .schemaType("FORM")
+                        .schemaCode("customer")
+                        .releaseVersion(1)
+                        .schemaJson("{\"form\":[]}")
+                        .metaJson("{}")
+                        .status("ACTIVE")
+                        .build();
+        when(lowCodeReleaseService.findActive(
+                        TENANT, com.apex.scaffold.domain.model.lowcode.SchemaType.FORM, "customer"))
+                .thenReturn(Mono.just(java.util.Optional.of(release)));
+        runInTenant(service.getByCode("customer"))
+                .assertNext(dto -> assertThat(dto.getReleaseVersion()).isEqualTo(1))
+                .verifyComplete();
     }
 
     @Test
@@ -453,17 +501,26 @@ class FormSchemaServiceTest {
     }
 
     @Test
-    @DisplayName("publishedForms 应只返回当前租户记录")
-    void publishedForms_filtersTenant() {
-        when(formSchemaRepository.findPublished())
-                .thenReturn(Mono.just(List.of(
-                        entity(1L, TENANT, SchemaStatus.PUBLISHED.getCode(), 1),
-                        entity(2L, "tenant-b", SchemaStatus.PUBLISHED.getCode(), 1))));
+    @DisplayName("publishedForms 应返回当前租户 ACTIVE 快照")
+    void publishedForms_readsActiveSnapshots() {
+        com.apex.scaffold.domain.model.lowcode.SchemaReleaseEntity release =
+                com.apex.scaffold.domain.model.lowcode.SchemaReleaseEntity.builder()
+                        .tenantId(TENANT)
+                        .schemaType("FORM")
+                        .schemaCode("customer")
+                        .releaseVersion(1)
+                        .schemaJson("{\"form\":[]}")
+                        .metaJson("{}")
+                        .status("ACTIVE")
+                        .build();
+        when(lowCodeReleaseService.listActive(TENANT, com.apex.scaffold.domain.model.lowcode.SchemaType.FORM))
+                .thenReturn(Mono.just(List.of(release)));
 
         runInTenant(service.publishedForms())
                 .assertNext(list -> {
                     assertThat(list).hasSize(1);
-                    assertThat(list.get(0).getId()).isEqualTo(1L);
+                    assertThat(list.get(0).getCode()).isEqualTo("customer");
+                    assertThat(list.get(0).getReleaseVersion()).isEqualTo(1);
                 })
                 .verifyComplete();
     }

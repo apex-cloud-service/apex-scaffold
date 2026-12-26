@@ -1,6 +1,7 @@
 package com.apex.scaffold.infrastructure.persistence.po;
 
 import com.apex.scaffold.common.persistence.po.BasePO;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -49,9 +50,28 @@ public class PageSchemaPO extends BasePO {
     /** 页面 JSON Schema。 */
     private String schemaJson;
 
+    /** 页面业务版本号（发布时递增，对应列 {@code schema_version}）。 */
+    @TableField("schema_version")
+    private Integer schemaVersion;
+
     /** 发布状态：0 草稿 / 1 已发布。 */
     private Integer status;
 
     /** 描述说明。 */
     private String description;
+
+    /** 关联 sys_menu 主键。 */
+    private Long menuId;
+
+    /** 发布时是否登记为菜单（0-否，1-是）。 */
+    private Integer menuEnabled;
+
+    /** 菜单父级 ID（0 表示顶级菜单）。 */
+    private Long menuParentId;
+
+    /** 菜单显示顺序。 */
+    private Integer menuSort;
+
+    /** 菜单是否显示（0-隐藏，1-显示）。 */
+    private Integer menuVisible;
 }

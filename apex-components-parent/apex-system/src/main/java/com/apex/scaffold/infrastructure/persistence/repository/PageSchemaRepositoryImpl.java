@@ -89,8 +89,9 @@ public class PageSchemaRepositoryImpl implements PageSchemaRepository {
      * @return 已发布页面实体列表
      */
     @Override
-    public Mono<List<PageSchemaEntity>> findPublishedList() {
+    public Mono<List<PageSchemaEntity>> findPublishedList(String tenantId) {
         return Mono.fromCallable(() -> pageSchemaMapper.selectList(ConditionUtil.lambda(PageSchemaPO.class)
+                        .eq(PageSchemaPO::getTenantId, tenantId)
                         .eq(PageSchemaPO::getStatus, SchemaStatus.PUBLISHED.getCode())
                         .orderByDesc(PageSchemaPO::getCreateTime)))
                 .subscribeOn(BlockingIoSchedulers.jdbc())
@@ -135,7 +136,14 @@ public class PageSchemaRepositoryImpl implements PageSchemaRepository {
      */
     @Override
     public Mono<Integer> insert(PageSchemaEntity entity) {
-        return Mono.fromCallable(() -> pageSchemaMapper.insert(pageSchemaPoConverter.toPo(entity)))
+        return Mono.fromCallable(() -> {
+                    PageSchemaPO po = pageSchemaPoConverter.toPo(entity);
+                    int rows = pageSchemaMapper.insert(po);
+                    if (rows > 0) {
+                        entity.setId(po.getId());
+                    }
+                    return rows;
+                })
                 .subscribeOn(BlockingIoSchedulers.jdbc());
     }
 
@@ -166,6 +174,27 @@ public class PageSchemaRepositoryImpl implements PageSchemaRepository {
      */
     @Override
     public Mono<Integer> deleteById(Long id) {
-        return Mono.fromCallable(() -> pageSchemaMapper.deleteById(id)).subscribeOn(BlockingIoSchedulers.jdbc());
+        return Mono.fromCallable(() -> pageSchemaMapper.softDeleteById(id)).subscribeOn(BlockingIoSchedulers.jdbc());
+    }
+
+    /**
+     * 判断指定租户内路由路径是否已被其他未删除页面占用。
+     *
+     * @param tenantId 租户 ID
+     * @param routePath 路由路径
+     * @param excludeId 排除的页面主键（更新场景传当前页面 ID，创建场景为 {@code null}）
+     * @return true 表示已存在占用
+     */
+    @Override
+    public Mono<Boolean> existsByRoutePath(String tenantId, String routePath, Long excludeId) {
+        return Mono.fromCallable(() -> {
+                    var wrapper = ConditionUtil.lambda(PageSchemaPO.class)
+                            .eq(PageSchemaPO::getTenantId, tenantId)
+                            .eq(PageSchemaPO::getRoutePath, routePath)
+                            .ne(excludeId != null, PageSchemaPO::getId, excludeId);
+                    Long count = pageSchemaMapper.selectCount(wrapper);
+                    return count != null && count > 0;
+                })
+                .subscribeOn(BlockingIoSchedulers.jdbc());
     }
 }
