@@ -7,7 +7,7 @@
 | 基线提交 | 前端 `1455fbc`、后端 `14f6bc2a` |
 | 执行日期 | 2026-11-16 |
 | 决策口径 | D1 历史断链豁免不改正文；D2 根目录 2 份迁入 `docs/` 留指针；D3 新增自检接入（默认告警）；D4 远端暂缓（无地址）；D5 记录须列全卡号；D6 `.trae` 规则镜像补条款 |
-| 功能影响 | **零**。改动仅限 Markdown、`scripts/governance/`、`.githooks`、`.trae`（不入库）；未触碰任何 Java / Vue / 配置代码 |
+| 功能影响 | **零**。改动仅限 Markdown、`scripts/governance`、`.githooks`、`.trae`（不入库）；未触碰任何 Java / Vue / 配置代码 |
 
 ## 1. 批次与提交
 
@@ -26,14 +26,14 @@
 | --- | --- | --- | --- |
 | RV-01 后端 §5.2 仍写「3 项他人改动全程未动、未纳入提交」 | P1 | 改写为「默认不纳入；授权后只做指针/索引对齐，正文一字不改」 | `docs/specs/project-governance.md` §5.2 |
 | RV-02 两仓 §9.1/§9.3 任务编号范围过期 | P1 | 更新至 BE-020 / FE-015 | 两仓规范 §9 |
-| RV-03 `docs/reviews/` 零评审记录 | P1 | 评审报告 + 方案入仓，索引登记 | `docs/reviews/README.md`、`docs/plans/README.md` |
+| RV-03 `docs/reviews` 零评审记录 | P1 | 评审报告 + 方案入仓，索引登记 | `docs/reviews/README.md`、`docs/plans/README.md` |
 | RV-04 后端 25 篇 / 56 行活文档指向已迁走的私有目录 | P1 | 23 篇 51 行批量解析修正，其余 2 篇属豁免或双仓共用 | `git show 511ecc25 --stat` |
 | RV-05 前端 1 处死指针 | P1 | `docs/features/database-config.md:153` 改为跨仓指针 + 标注原文未入库 | `eee0225` |
 | RV-06 `.trae/rules/project_rules.md` 仅 40 行、无红线与收口条款 | P2 | 补到 82 行（五节），备份 `/tmp/project_rules.bak.md` | 私有目录，不入库 |
 | RV-07 自检不查链接可达性与私有路径残留（后端已有 `check-doc-links.sh` 未接入） | P2 | 新增 `check-doc-refs.sh`（Python 实现，双检查）并入第 8 项 | `scripts/governance/README.md` §5 |
 | RV-08 断链清单 15 条无豁免口径 | P2 | 白名单三类豁免 + 规范 §3.6 明文口径 | 规范 §3.6、`doc-refs-allowlist.txt` |
-| RV-09 后端根目录 2 份散落文档 | P2 | `git mv` 迁入 `docs/plans/`、`docs/reviews/`，根目录留 3 行指针 | `7bd25936` |
-| RV-10 前端 `docs/archived/project-reports/` 3 条相对层级错 | P2 | `../../../../AGENTS.md` → `../../../AGENTS.md` | `4eac00f` |
+| RV-09 后端根目录 2 份散落文档 | P2 | `git mv` 迁入 `docs/plans`、`docs/reviews`，根目录留 3 行指针 | `7bd25936` |
+| RV-10 前端 `docs/archive/ai-sessions/project-reports` 3 条相对层级错 | P2 | `../../../../AGENTS.md` → `../../../AGENTS.md` | `4eac00f` |
 | RV-11 两仓 `git remote` = 0，无备份机制 | P3 | 规范 §5.3 写入「无远端时每周 tar + bundle + SHA-256」离线归档 | 两仓规范 §5.3 |
 | RV-12 records 未列全卡号 | P3 | 规范 §2.5 增补「同批次一条记录须列全本批次卡号」；本记录即按此口径 | 两仓规范 §2.5 / 本文件 |
 | RV-13 `docs/reference/ai-knowledge/README.md` 4 处指向 `.workbuddy/rag|ops` | P3 | 改为文字说明 + 标注原文未入库 | `docs/reference/ai-knowledge/README.md` |
@@ -43,8 +43,8 @@
 
 | 文件 | 迁移前 | 迁移后 | 结论 |
 | --- | --- | --- | --- |
-| `aggregation-optimization-plan.md` → `docs/plans/` | `38d3724d…`（252 行） | `d521ac27…`（252 行） | 仅 3 处相对链接由根路径改为 `../05-operations/…`，逐行 `diff` 确认无其它差异 |
-| `architecture-review-report.md` → `docs/reviews/` | `5624dca1…` | `5624dca1…` | 逐字一致 |
+| `aggregation-optimization-plan.md` → `docs/plans` | `38d3724d…`（252 行） | `d521ac27…`（252 行） | 仅 3 处相对链接由根路径改为 `../05-operations/…`，逐行 `diff` 确认无其它差异 |
+| `architecture-review-report.md` → `docs/reviews` | `5624dca1…` | `5624dca1…` | 逐字一致 |
 
 ## 4. 回归证据（全部实跑）
 

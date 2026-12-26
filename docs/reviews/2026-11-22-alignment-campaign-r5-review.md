@@ -37,8 +37,8 @@
 - 暂存 54 文件逐路径对照租约写入范围（`docs/tasks/project-tasks.md:32`）：50 个文件落在清单内；`apex-services-bom/apex-system-service` 暂存 diff **为空**（yml 零改动，与记录 §1.3「18848 经查为本地 infra 刻意约定不改」及任务卡结果一致）；生产代码仅 `FileAuditFieldFillHandler.java` 一个文件。
 - `AGENTS.md` 暂存 diff 仅 1 个 hunk（0.5-2 一行措辞），落在「仅第 0 章 0.5-2」授权内；新措辞「例外仅 2 处 `@RestControllerAdvice`（system 的 `GlobalExceptionHandler`、`SentinelExceptionHandler`）」经 `grep -rn -E "^\s*@(Rest)?Controller\b"` 全仓 main 源码核实：注解式控制器 0 处，两个 Advice 类均存在。
 - 超出租约字面清单的暂存路径共 2 处（实质均属授权内容，缺登在租约/记录侧）：
-  1. `docs/specs/project-governance.md`（§6 B6/B7 更新）——BE-048 任务卡验收标准明确要求该更新（任务卡即「任务卡写入范围」的一部分），租约「写入范围」行漏列 `docs/specs/**`；
-  2. `docs/archived/ai-sessions/zcode-plans/`（README 更新 + 新增 `plan-sess_96a81a21-*.md`）——ZCode 会话计划按 `AGENTS.md` 0.4-5 必须迁入 `docs/archived/ai-sessions/`（BE-042 有同类先例且当时租约明确列入 `docs/archived/**`），本轮租约与任务卡均未列，且战役记录 §1–§7 对该迁入**零记载**。
+  1. `docs/specs/project-governance.md`（§6 B6/B7 更新）——BE-048 任务卡验收标准明确要求该更新（任务卡即「任务卡写入范围」的一部分），租约「写入范围」行漏列 `docs/specs**`；
+  2. `docs/archive/ai-sessions/zcode-plans`（README 更新 + 新增 `plan-sess_96a81a21-*.md`）——ZCode 会话计划按 `AGENTS.md` 0.4-5 必须迁入 `docs/archive/ai-sessions`（BE-042 有同类先例且当时租约明确列入 `docs/archive/ai-sessions**`），本轮租约与任务卡均未列，且战役记录 §1–§7 对该迁入**零记载**。
 
 ### 3.2 附录 A 哈希不变 — PASS
 
@@ -48,7 +48,7 @@
 ### 3.3 图表资产保护 — PASS
 
 - `git diff --cached --name-status -- docs/diagrams`：32 个 `A`（16 对新图源+导出）+ 2 个 `M`（`docs/diagrams/README.md`、`docs/diagrams/sequence/README.md` 两个索引）；**无 `D`，既有 `.mmd`/`.svg` 零修改**。全暂存区 name-status 仅 A/M 两类，无删除。
-- 新增编号与清单吻合：130/131/132/134–137/139–144 共 13 对在 `docs/diagrams/`，133/138/145 共 3 对在 `docs/diagrams/sequence/`，合计 16 对；与 BE-047 任务卡及记录 §3 一致。
+- 新增编号与清单吻合：130/131/132/134–137/139–144 共 13 对在 `docs/diagrams`，133/138/145 共 3 对在 `docs/diagrams/sequence`，合计 16 对；与 BE-047 任务卡及记录 §3 一致。
 - SVG 均为真实渲染产物（抽查 130/132/140/145 均含 `<svg>` 且 13KB–89KB，非占位文件）；`.mmd` 主题色与刷新后的配色表逐一吻合（130 靛蓝、131/133/134 青、132/136 蓝、135/137/138/144/145 绿、139–143 琥珀）。
 - 计数：实测 `docs/` 下 svg=263、mmd=84，与「SVG 247→263、MMD 68→84」一致；`verify-docs.sh` 第 6 项「所有 MMD 均有同名 SVG」通过（配对缺口 0）。
 
@@ -111,13 +111,13 @@
 
 ### MF-01（P1）租约「写入范围」清单与暂存实际不符，且战役记录漏载 zcode-plans 迁入
 
-**问题**：暂存包含 `docs/specs/project-governance.md`（BE-048 卡明确要求，租约清单漏列）与 `docs/archived/ai-sessions/zcode-plans/`（AGENTS.md 0.4-5 强制归档，租约与任务卡均未列，战役记录 §1–§7 对该迁入零记载）。执行内容本身合规，缺登在治理文档侧，但不补记将使后续审计看到「暂存超出租约」而无法自洽。
+**问题**：暂存包含 `docs/specs/project-governance.md`（BE-048 卡明确要求，租约清单漏列）与 `docs/archive/ai-sessions/zcode-plans`（AGENTS.md 0.4-5 强制归档，租约与任务卡均未列，战役记录 §1–§7 对该迁入零记载）。执行内容本身合规，缺登在治理文档侧，但不补记将使后续审计看到「暂存超出租约」而无法自洽。
 
-**必须修**：由 R0 以追加方式补记（不改已交付文件内容）：① 在 `docs/tasks/project-tasks.md` 租约块「写入范围」补列 `docs/specs/project-governance.md`（§6 B6/B7，BE-048 卡授权）与 `docs/archived/ai-sessions/zcode-plans/**`（AGENTS.md 0.4 归档义务），或在战役记录追加「租约范围增补」段说明两路径授权依据；② 战役记录补一段 `plan-sess_96a81a21-*.md` 迁入记载（迁入任务 BE-045、目录 15 份、`.zcode/plans/` 原位留短指针）。（私有目录原文未入库）
+**必须修**：由 R0 以追加方式补记（不改已交付文件内容）：① 在 `docs/tasks/project-tasks.md` 租约块「写入范围」补列 `docs/specs/project-governance.md`（§6 B6/B7，BE-048 卡授权）与 `docs/archive/ai-sessions/zcode-plans**`（AGENTS.md 0.4 归档义务），或在战役记录追加「租约范围增补」段说明两路径授权依据；② 战役记录补一段 `plan-sess_96a81a21-*.md` 迁入记载（迁入任务 BE-045、目录 15 份、`.zcode/plans/` 原位留短指针）。（私有目录原文未入库）
 
 ### MF-02（P1）zcode-plans 归档 README 计数未随第 15 份更新
 
-**问题**：`docs/archived/ai-sessions/zcode-plans/README.md` 导语仍写「原 `.zcode/plans/` 的 **14 份**会话计划原文」，而本轮新增第 15 行清单（13+1+1=15），`.zcode/plans/MIGRATED.md` 已写「15 份」。该文件本轮已触碰，计数自相矛盾属本轮引入。（私有目录原文未入库）
+**问题**：`docs/archive/ai-sessions/zcode-plans/README.md` 导语仍写「原 `.zcode/plans/` 的 **14 份**会话计划原文」，而本轮新增第 15 行清单（13+1+1=15），`.zcode/plans/MIGRATED.md` 已写「15 份」。该文件本轮已触碰，计数自相矛盾属本轮引入。（私有目录原文未入库）
 
 **必须修**：导语「14 份」→「15 份」（一词改动）。
 

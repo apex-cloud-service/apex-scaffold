@@ -111,7 +111,7 @@
 
 - `scripts/test/test-workflow-api.sh`
 - `scripts/data/init_workflow_test_data.sql`、`init_workflow_test_data_v2.sql`
-- 文档：`docs/01-guides/workflow-*.md`、`docs/08-project-management/features/README-WORKFLOW-PROJECT.md`、`docs/03-api/api-routes.md`、`docs/03-api/API_ROUTES.md`、`docs/diagrams/06_workflow_approval_flow.svg`、`60_workflow_engine_lifecycle.svg` 等
+- 文档：`docs/01-guides/workflow-*.md`、`docs/08-project-management/features/README-WORKFLOW-PROJECT.md`、`docs/03-api/api-routes.md`、`docs/03-api/API_ROUTES.md`、`docs/diagrams/flow/workflow-approval-2.svg`、`workflow-engine-lifecycle.svg` 等
 - 监控配置：`config/monitoring/grafana/apex-dashboard*.json` 中如含工作流指标看板需复核 label 来源
 
 ---
@@ -264,7 +264,7 @@ com.apex.scaffold.workflow
 2. 根 POM + 各受影响模块 POM 更新。
 3. 冗余代码清理后的干净代码仓。
 4. 更新的文档、脚本、配置。
-5. **工作流模块测试报告文档**（拟放 `docs/06-testing/` 或 `docs/08-project-management/plans/` 配套，命名如 `workflow-module-test-report.md`），内容含：迁移前后测试用例对照、覆盖率、回归执行记录、12 条路由回归结果、前端回归结果。
+5. **工作流模块测试报告文档**（拟放 `docs/06-testing` 或 `docs/08-project-management/plans/` 配套，命名如 `workflow-module-test-report.md`），内容含：迁移前后测试用例对照、覆盖率、回归执行记录、12 条路由回归结果、前端回归结果。
 6. 前端如有改动，一并交付（预计无需改动）。
 
 ### 6.2 验收标准

@@ -2,7 +2,7 @@
 
 > 版本: v1.0 | 最后更新: 2026-09-11 | 适用版本: apex-scaffold v1.2.0+
 >
-> 配套图表: [36_keycloak_integration_architecture.svg](../diagrams/36_keycloak_integration_architecture.svg)、[37_keycloak_oidc_sequence.svg](../diagrams/37_keycloak_oidc_sequence.svg)
+> 配套图表: [keycloak-integration-architecture.svg](../diagrams/architecture/keycloak-integration-architecture.svg)、[keycloak-oidc.svg](../diagrams/sequence/keycloak-oidc.svg)
 
 ---
 
@@ -34,7 +34,7 @@ Apex Scaffold 将 Keycloak 作为**身份提供商(IdP)**,通过 OIDC 协议集�
 4. 生成本地 Apex JWT Token 用于业务 API 调用
 5. 业务 API 仍使用本地 JWT,不直接使用 Keycloak Token
 
-**架构图参考**: [36_keycloak_integration_architecture.svg](../diagrams/36_keycloak_integration_architecture.svg)
+**架构图参考**: [keycloak-integration-architecture.svg](../diagrams/architecture/keycloak-integration-architecture.svg)
 
 ---
 
@@ -610,9 +610,9 @@ async function logout() {
 
 ## 9. 参考图表
 
-- [Keycloak 集成架构图](../diagrams/36_keycloak_integration_architecture.svg)
-- [Keycloak OIDC 认证流程时序图](../diagrams/37_keycloak_oidc_sequence.svg)
-- [统一权限认证整体架构图](../diagrams/38_unified_auth_architecture.svg)
+- [Keycloak 集成架构图](../diagrams/architecture/keycloak-integration-architecture.svg)
+- [Keycloak OIDC 认证流程时序图](../diagrams/sequence/keycloak-oidc.svg)
+- [统一权限认证整体架构图](../diagrams/architecture/unified-auth-architecture.svg)
 
 ---
 

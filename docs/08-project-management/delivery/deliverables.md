@@ -64,7 +64,7 @@ source scripts/build/init-build-env.sh
 | `scripts/build` / `scripts/deploy` / `scripts/lib` | `scripts/` | 构建与部署脚本及其公共函数库 |
 | `tools/local-deployment.jar` | `apex-tools-deployment/target/` | Compose `security-key-check` 离线校验工具 |
 
-**不含**：`apex-license-tools`、`scripts/license/`、`config/license/private.key`、真实环境变量文件（`.env`、`config/office-platforms.env` 及其 `.bak` 等变体；模板指引把 `office-platforms.env.example` 复制到 `config/` 下，该文件已被 `.gitignore` 排除，git 不会提醒）、测试源码、构建中间产物。
+**不含**：`apex-license-tools`、`scripts/release/license`、`config/license/private.key`、真实环境变量文件（`.env`、`config/office-platforms.env` 及其 `.bak` 等变体；模板指引把 `office-platforms.env.example` 复制到 `config/` 下，该文件已被 `.gitignore` 排除，git 不会提醒）、测试源码、构建中间产物。
 
 ---
 
@@ -113,7 +113,7 @@ source scripts/build/init-build-env.sh
 | 授权 | [license-management.md](../../07-commercial/license-management.md) | 商业版必需 |
 | 法律与社区 | `LICENSE`、`LICENSE-COMMERCIAL.md`、`NOTICE`、`CODE_OF_CONDUCT.md`、`CONTRIBUTING.md` | 必需 |
 | 交付管理 | 本目录文档集 | 必需（内部与客户交接共用） |
-| 内部过程文档 | `docs/tasks/`、`docs/records/`、`docs/reviews/`、`docs/reference/`、`docs/06-testing/`、`docs/08-project-management/periodic-reports/`、`docs/_archive/` | **不作为客户交付文档**；`release.sh` 仅按文件名排除 `COMMERCIAL_*`/`REFACTORING_*`/`*GAP_ANALYSIS*`，其余 Markdown 随包以保持跨目录链接可解析（现状见 [风险登记册](./risk-register.md) R-13） |
+| 内部过程文档 | `docs/tasks/`、`docs/records/`、`docs/reviews/`、`docs/reference/`、`docs/06-testing/`、`docs/08-project-management/periodic-reports/`、`docs/archive/legacy` | **不作为客户交付文档**；`release.sh` 仅按文件名排除 `COMMERCIAL_*`/`REFACTORING_*`/`*GAP_ANALYSIS*`，其余 Markdown 随包以保持跨目录链接可解析（现状见 [风险登记册](./risk-register.md) R-13） |
 
 > `release.sh` 按 `docs/` 子目录结构复制 Markdown 与图片，当前**不按目录排除**内部过程文档。是否收窄打包范围属于交付范围决策，须先评估跨目录链接影响并更新本节。
 
@@ -134,7 +134,7 @@ bash scripts/release/verify-distribution.sh dist/apex-scaffold-<版本>-<档位>
 | 1 | 八个服务 JAR 存在且唯一 | 每个标准服务在包内恰有一个发布 `*.jar`（排除 sources/javadoc/test-support） | 通过 / 不通过 |
 | 2 | 档位标识正确 | 包内携带 `apex-build.properties` 的服务 JAR 中 `build.profile.id` 与构建命令一致，一个都读不到即不通过；脚本打印实际覆盖数量（当前覆盖面见下方说明） | 通过 / 不通过 |
 | 3 | 私钥未打入 | `unzip -l <交付包> \| grep private.key` 无输出 | 通过 / 不通过 |
-| 4 | 授权工具未打入 | 包内无 `apex-license-tools`、无 `scripts/license/` | 通过 / 不通过 |
+| 4 | 授权工具未打入 | 包内无 `apex-license-tools`、无 `scripts/release/license` | 通过 / 不通过 |
 | 5 | 公钥存在 | 包内 `config/license/public.key` 存在 | 通过 / 不通过 |
 | 6 | 迁移双库齐全 | 每个域 `mysql` 与 `postgresql` 版本集合一致；两侧都找不到 `V<版本>__<描述>.sql`、或同一方言内版本号重复，均判不通过 | 通过 / 不通过 |
 | 7 | 文档可读 | 包内关键文档与门面文件存在（本脚本检查）；仓库内文档链接可解析由 `check-doc-links.sh` 单独执行（CI 的文档链接检查），本脚本不调用它 | 通过 / 不通过 |

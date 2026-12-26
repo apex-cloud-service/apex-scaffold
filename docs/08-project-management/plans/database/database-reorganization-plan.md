@@ -52,7 +52,7 @@
 **处理方案**: 
 - javadoc_todo_list_*.md：全部删除（已完成任务的临时文件）
 - check-report*.txt：删除（扫描报告临时文件）
-- deploy_monitoring_configs.sh：移动到 `scripts/deploy/` 或删除（如已整合）
+- deploy_monitoring_configs.sh：移动到 `scripts/deploy` 或删除（如已整合）
 
 #### 1.2 .trae/documents/ 目录（需大幅精简并整合到 docs/）
 
@@ -62,7 +62,7 @@
 
 ##### A. 有价值文档 - 整合到 docs/ 正式目录
 
-1. **前端开发指南类** → 整合到 `docs/04-development/frontend/`
+1. **前端开发指南类** → 整合到 `docs/04-development/frontend`
    ```
    - FRONTEND-ENHANCEMENT-GUIDE.md → frontend-enhancement-guide.md
    - FRONTEND-IMPLEMENTATION-STATUS.md → frontend-implementation-status.md
@@ -72,7 +72,7 @@
    ```
    **处理方式**: 检查内容，与现有前端开发文档去重后整合
 
-2. **实施计划类** → 整合到 `docs/08-project-management/plans/`
+2. **实施计划类** → 整合到 `docs/08-project-management/plans`
    ```
    - office-platform-integration-plan.md → 保持原名
    - phase-2-3-implementation-plan.md → 保持原名
@@ -81,14 +81,14 @@
    ```
    **处理方式**: 检查是否已完成，未完成的保留在 plans/，已完成的归档
 
-3. **快速指南类** → 整合到 `docs/00-getting-started/` 或 `docs/08-project-management/`
+3. **快速指南类** → 整合到 `docs/00-getting-started` 或 `docs/08-project-management`
    ```
    - QUICK-START.md → 对比 docs/00-getting-started/quickstart.md，内容相同则删除
    - phase-2-3-quick-guide.md → 移动到 docs/08-project-management/quick-guides/
    - phase-3-frontend-guide.md → 移动到 docs/08-project-management/quick-guides/
    ```
 
-4. **配置清单类** → 整合到 `docs/05-operations/`
+4. **配置清单类** → 整合到 `docs/05-operations`
    ```
    - configuration-inventory.md → 移动到 docs/05-operations/configuration-inventory.md
    - phase-2-3-delivery-checklist.md → 移动到 docs/08-project-management/checklists/
@@ -99,7 +99,7 @@
    - README.md → 检查内容，如有价值则整合到 docs/README.md 或主 README.md
    ```
 
-##### B. 历史报告 - 归档到 docs/_archive/trae-reports/2026-09/
+##### B. 历史报告 - 归档到 docs/archive/legacy/trae-reports/2026-09
 
 **完成报告类**（按时间顺序归档）:
 ```
@@ -184,7 +184,7 @@
 
 ##### D. 前端临时文件 - 归档或删除
 
-**TypeScript/Vue 文件** → 归档到 `docs/_archive/frontend-integration/code-samples/`
+**TypeScript/Vue 文件** → 归档到 `docs/archive/legacy/frontend-integration/code-samples`
 ```
 - frontend-api-extension.ts
 - frontend-api-implementation.ts
@@ -195,24 +195,24 @@
 **处理方式**:
 1. 检查前端项目 `/Users/work/apex-admin-web/` 是否已整合这些代码
 2. 如已整合且无参考价值 → 删除
-3. 如需保留作为代码示例 → 归档到 `docs/_archive/frontend-integration/code-samples/`
+3. 如需保留作为代码示例 → 归档到 `docs/archive/legacy/frontend-integration/code-samples`
 
 #### 1.3 .trae/ 其他目录
 
 **frontend-integration/** 和 **frontend-补充/**:
 - 包含前端集成脚本和临时文件
-- **处理方案**: 归档到 `docs/_archive/frontend-integration/` 后删除 `.trae` 中的副本
+- **处理方案**: 归档到 `docs/archive/legacy/frontend-integration` 后删除 `.trae` 中的副本
 
 **scripts/**:
 - 包含3个脚本：`integrate-frontend-code.sh`、`update-router-registry.sh`、`verify-frontend-integration.sh`
-- **处理方案**: 移动到 `docs/_archive/frontend-integration/scripts/` 后删除
+- **处理方案**: 移动到 `docs/archive/legacy/frontend-integration/scripts` 后删除
 
-#### 1.4 docs/_archive/ 优化
+#### 1.4 docs/archive/legacy 优化
 
 **当前状态**: 已有良好的归档结构，包含 100+ 历史文档
 
 **优化方案**:
-- 创建子目录 `docs/_archive/trae-reports/` 存放所有 TRAE 生成的临时报告
+- 创建子目录 `docs/archive/legacy/trae-reports` 存放所有 TRAE 生成的临时报告
 - 保持现有分类结构（api/、changes/、integration/、operations/ 等）
 
 ### 2. 数据库脚本问题
@@ -257,13 +257,13 @@ menu-config-pg.sql
 - **内容**: 办公平台菜单配置
 - **处理方案**: 检查 V36__add_office_platform_menus.sql 是否已包含，如是则删除
 
-**C. scripts/data/**:
+**C. scripts/data**:
 ```
 init_workflow_test_data.sql
 init_workflow_test_data_v2.sql
 ```
 - **用途**: 工作流测试数据
-- **处理方案**: 保留在 `scripts/data/` 目录（测试数据不属于 Flyway 版本化迁移范围）
+- **处理方案**: 保留在 `scripts/data` 目录（测试数据不属于 Flyway 版本化迁移范围）
 - **重命名**: `init_workflow_test_data_v2.sql` → `workflow_test_data.sql`，删除 v1
 
 **D. apex-example/src/main/resources/db/**:
@@ -274,7 +274,7 @@ init.sql
 - **处理方案**: 保留（示例模块独立管理，不纳入主 Flyway）
 - **优化**: 添加更清晰的注释说明其用途和幂等性
 
-**E. scripts/datasource/**:
+**E. scripts/data/datasource**:
 ```
 init-slave.sql
 ```
@@ -312,20 +312,20 @@ scripts/
 #### 3.2 需要处理的文件
 
 **根目录脚本**:
-- `deploy_monitoring_configs.sh` → 移动到 `scripts/deploy/` 或删除
+- `deploy_monitoring_configs.sh` → 移动到 `scripts/deploy` 或删除
 
-**scripts/data/ 优化**:
+**scripts/data 优化**:
 - 删除 `init_workflow_test_data.sql`（保留 v2）
 - 重命名 `init_workflow_test_data_v2.sql` → `workflow_test_data.sql`
 
-**scripts/office/ 评估**:
+**scripts/test/office 评估**:
 - `generate-message-infrastructure.sh`
 - `generate-phase2-code.sh`（已归档至 `scripts/archive/office/`）
 - `generate-test-report.sh`
 - `smoke-test.sh`
 - `validate-office-config.sh`
 
-**处理方案**: 检查这些脚本是否仍在使用，如已废弃则移动到 `docs/_archive/scripts/office/`
+**处理方案**: 检查这些脚本是否仍在使用，如已废弃则移动到 `docs/archive/legacy/scripts/office`
 
 ### 4. 配置文件管理
 
@@ -372,8 +372,8 @@ bootstrap.yml
 ### 5. 其他需要清理的项目
 
 **A. 根目录**:
-- `MAPSTRUCT_MIGRATION_SUMMARY.md` → 移动到 `docs/_archive/reports/`
-- `DATABASE_CONFIG_QUICK_REFERENCE.md` → 移动到 `docs/04-development/`
+- `MAPSTRUCT_MIGRATION_SUMMARY.md` → 移动到 `docs/archive/legacy/reports`
+- `DATABASE_CONFIG_QUICK_REFERENCE.md` → 移动到 `docs/04-development`
 
 **B. reports/ 目录**:
 ```
@@ -381,13 +381,13 @@ reports/project-summary-report/
 ├── README.md
 └── project-summary-report.html
 ```
-**处理方案**: 移动到 `docs/_archive/reports/`
+**处理方案**: 移动到 `docs/archive/legacy/reports`
 
 **C. ppt/ 目录**（如果存在）:
 ```
 ppt/架构图表新人培训/
 ```
-**处理方案**: 检查内容，考虑移动到 `docs/_archive/` 或保留在 `ppt/` 作为培训资料
+**处理方案**: 检查内容，考虑移动到 `docs/archive/legacy` 或保留在 `ppt/` 作为培训资料
 
 **D. application/ 目录**（根目录）:
 ```
@@ -411,7 +411,7 @@ rm -f /Users/work/apex-scaffold/javadoc_todo_list_*.md
 rm -f /Users/work/apex-scaffold/check-report*.txt
 
 # 移动或删除部署脚本
-# （需先检查是否已整合到 scripts/deploy/）
+# （需先检查是否已整合到 scripts/deploy）
 ```
 
 #### 步骤 1.2: 整合 .trae/documents/ 到 docs/ 目录
@@ -419,18 +419,18 @@ rm -f /Users/work/apex-scaffold/check-report*.txt
 **子步骤 1.2.1: 创建必要的目录结构**
 ```bash
 # 创建归档目录
-mkdir -p docs/_archive/trae-reports/2026-09
-mkdir -p docs/_archive/frontend-integration/code-samples
+mkdir -p docs/archive/legacy/trae-reports/2026-09
+mkdir -p docs/archive/legacy/frontend-integration/code-samples
 
 # 创建项目管理子目录
-mkdir -p docs/08-project-management/quick-guides
-mkdir -p docs/08-project-management/checklists
-mkdir -p docs/08-project-management/plans/database
+mkdir -p docs/08-project-management/quick-guides/
+mkdir -p docs/08-project-management/checklists/
+mkdir -p docs/08-project-management/plans/database/
 ```
 
 **子步骤 1.2.2: 整合有价值文档到 docs/ 正式目录**
 
-**A. 前端开发指南类** → `docs/04-development/frontend/`
+**A. 前端开发指南类** → `docs/04-development/frontend`
 ```bash
 cd /Users/work/apex-scaffold
 
@@ -454,35 +454,35 @@ fi
 # frontend-api-update-guide.md
 if [ -f .trae/documents/frontend-api-update-guide.md ]; then
   mv .trae/documents/frontend-api-update-guide.md \
-     docs/04-development/frontend/
+     docs/04-development/frontend
 fi
 
 # frontend-manual-steps.md
 if [ -f .trae/documents/frontend-manual-steps.md ]; then
   mv .trae/documents/frontend-manual-steps.md \
-     docs/04-development/frontend/
+     docs/04-development/frontend
 fi
 
 # frontend-router-and-menu-config.md
 if [ -f .trae/documents/frontend-router-and-menu-config.md ]; then
   mv .trae/documents/frontend-router-and-menu-config.md \
-     docs/04-development/frontend/
+     docs/04-development/frontend
 fi
 ```
 
-**B. 实施计划类** → `docs/08-project-management/plans/`
+**B. 实施计划类** → `docs/08-project-management/plans`
 ```bash
 # office-platform-integration-plan.md
 if [ -f .trae/documents/office-platform-integration-plan.md ]; then
   # 检查计划状态：如已完成则归档，未完成则保留在 plans/
   mv .trae/documents/office-platform-integration-plan.md \
-     docs/08-project-management/plans/
+     docs/08-project-management/plans
 fi
 
 # phase-2-3-implementation-plan.md
 if [ -f .trae/documents/phase-2-3-implementation-plan.md ]; then
   mv .trae/documents/phase-2-3-implementation-plan.md \
-     docs/08-project-management/plans/
+     docs/08-project-management/plans
 fi
 
 # flyway-version-conflict-fix-plan.md
@@ -494,11 +494,11 @@ fi
 # documentation-optimization-plan.md（已完成，归档）
 if [ -f .trae/documents/documentation-optimization-plan.md ]; then
   mv .trae/documents/documentation-optimization-plan.md \
-     docs/_archive/trae-reports/2026-09/
+     docs/archive/legacy/trae-reports/2026-09
 fi
 ```
 
-**C. 快速指南类** → `docs/00-getting-started/` 或 `docs/08-project-management/quick-guides/`
+**C. 快速指南类** → `docs/00-getting-started` 或 `docs/08-project-management/quick-guides/`
 ```bash
 # QUICK-START.md - 对比现有文档
 if [ -f .trae/documents/QUICK-START.md ]; then
@@ -526,12 +526,12 @@ if [ -f .trae/documents/phase-3-frontend-guide.md ]; then
 fi
 ```
 
-**D. 配置清单类** → `docs/05-operations/` 和 `docs/08-project-management/checklists/`
+**D. 配置清单类** → `docs/05-operations` 和 `docs/08-project-management/checklists/`
 ```bash
 # configuration-inventory.md
 if [ -f .trae/documents/configuration-inventory.md ]; then
   mv .trae/documents/configuration-inventory.md \
-     docs/05-operations/
+     docs/05-operations
 fi
 
 # phase-2-3-delivery-checklist.md
@@ -554,70 +554,70 @@ if [ -f .trae/documents/README.md ]; then
 fi
 ```
 
-**子步骤 1.2.3: 归档历史报告到 docs/_archive/trae-reports/2026-09/**
+**子步骤 1.2.3: 归档历史报告到 docs/archive/legacy/trae-reports/2026-09**
 
 ```bash
 # 完成报告类
-mv .trae/documents/FINAL-REPORT.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/FINAL_COMPLETION_SUMMARY.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/final-completion-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/final-completion-report-v2.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/final-completion-report-v3.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/final-integration-completion-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/office-platform-completion-summary.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/office-platform-delivery-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
+mv .trae/documents/FINAL-REPORT.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/FINAL_COMPLETION_SUMMARY.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/final-completion-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/final-completion-report-v2.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/final-completion-report-v3.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/final-integration-completion-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/office-platform-completion-summary.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/office-platform-delivery-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
 
 # 任务执行报告类
-mv .trae/documents/TASK-COMPLETION-REPORT.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/TASK-EXECUTION-SUMMARY.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/TEST-REPORT.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/implementation-consistency-fix-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/integration-verification-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
+mv .trae/documents/TASK-COMPLETION-REPORT.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/TASK-EXECUTION-SUMMARY.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/TEST-REPORT.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/implementation-consistency-fix-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/integration-verification-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
 
 # 阶段报告类
-mv .trae/documents/phase1-issues-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/phase-2-progress-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/phase-2-3-backend-completion-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/phase-2-3-implementation-summary.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/phase-2-3-final-summary.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/phase4-assessment-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
+mv .trae/documents/phase1-issues-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/phase-2-progress-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/phase-2-3-backend-completion-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/phase-2-3-implementation-summary.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/phase-2-3-final-summary.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/phase4-assessment-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
 
 # 前端集成报告类
-mv .trae/documents/frontend-code-cleanup-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/frontend-implementation-gap-analysis.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/frontend-integration-completion-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/frontend-integration-final-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/frontend-integration-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/frontend-integration-summary.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/frontend-message-approval-completion-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
+mv .trae/documents/frontend-code-cleanup-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/frontend-implementation-gap-analysis.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/frontend-integration-completion-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/frontend-integration-final-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/frontend-integration-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/frontend-integration-summary.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/frontend-message-approval-completion-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
 
 # 办公平台报告类
-mv .trae/documents/office-integration-progress.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
+mv .trae/documents/office-integration-progress.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
 
 # 项目总结类
-mv .trae/documents/project-final-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/project-summary.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
+mv .trae/documents/project-final-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/project-summary.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
 
 # 其他审查报告
-mv .trae/documents/p0-fix-completion-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/scripts-review-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/svg-deep-verification-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/svg-diagrams-review-report.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/short-term-optimization-summary.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
-mv .trae/documents/change-summary.md docs/_archive/trae-reports/2026-09/ 2>/dev/null || true
+mv .trae/documents/p0-fix-completion-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/scripts-review-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/svg-deep-verification-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/svg-diagrams-review-report.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/short-term-optimization-summary.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
+mv .trae/documents/change-summary.md docs/archive/legacy/trae-reports/2026-09 2>/dev/null || true
 ```
 
 **子步骤 1.2.4: 处理前端临时文件**
 
 ```bash
 # 归档 TypeScript/Vue 代码示例
-mv .trae/documents/frontend-api-extension.ts docs/_archive/frontend-integration/code-samples/ 2>/dev/null || true
-mv .trae/documents/frontend-api-implementation.ts docs/_archive/frontend-integration/code-samples/ 2>/dev/null || true
-mv .trae/documents/frontend-approval-page.vue docs/_archive/frontend-integration/code-samples/ 2>/dev/null || true
-mv .trae/documents/frontend-message-send-page.vue docs/_archive/frontend-integration/code-samples/ 2>/dev/null || true
+mv .trae/documents/frontend-api-extension.ts docs/archive/legacy/frontend-integration/code-samples 2>/dev/null || true
+mv .trae/documents/frontend-api-implementation.ts docs/archive/legacy/frontend-integration/code-samples 2>/dev/null || true
+mv .trae/documents/frontend-approval-page.vue docs/archive/legacy/frontend-integration/code-samples 2>/dev/null || true
+mv .trae/documents/frontend-message-send-page.vue docs/archive/legacy/frontend-integration/code-samples 2>/dev/null || true
 
 # 创建 README 说明这些代码示例的用途
-cat > docs/_archive/frontend-integration/code-samples/README.md << 'EOF'
+cat > docs/archive/legacy/frontend-integration/code-samples/README.md << 'EOF'
 # 前端集成代码示例
 
 本目录包含在前端集成过程中生成的代码示例文件，作为参考保留。
@@ -650,28 +650,28 @@ ls -la .trae/documents/
 
 # 验证 docs/ 目录新增文件
 echo "=== docs/ 新增文件验证 ==="
-ls -la docs/04-development/frontend/ | grep -E "frontend-(enhancement|implementation|api|manual|router)"
-ls -la docs/08-project-management/plans/
+ls -la docs/04-development/frontend | grep -E "frontend-(enhancement|implementation|api|manual|router)"
+ls -la docs/08-project-management/plans
 ls -la docs/08-project-management/quick-guides/
 ls -la docs/08-project-management/checklists/
-ls -la docs/05-operations/ | grep "configuration-inventory"
-ls -la docs/_archive/trae-reports/2026-09/ | wc -l
+ls -la docs/05-operations | grep "configuration-inventory"
+ls -la docs/archive/legacy/trae-reports/2026-09 | wc -l
 ```
 
 #### 步骤 1.3: 清理 .trae/ 其他目录
 ```bash
 # 归档前端集成相关
-mv .trae/frontend-integration docs/_archive/
-mv .trae/frontend-补充 docs/_archive/
-mv .trae/scripts docs/_archive/frontend-integration/scripts
+mv .trae/frontend-integration docs/archive/legacy
+mv .trae/frontend-补充 docs/archive/legacy
+mv .trae/scripts docs/archive/legacy/frontend-integration/scripts
 ```
 
 #### 步骤 1.4: 移动其他文档
 ```bash
 # 移动到正确位置
-mv MAPSTRUCT_MIGRATION_SUMMARY.md docs/_archive/reports/
-mv DATABASE_CONFIG_QUICK_REFERENCE.md docs/04-development/
-mv reports/project-summary-report docs/_archive/reports/
+mv MAPSTRUCT_MIGRATION_SUMMARY.md docs/archive/legacy/reports
+mv DATABASE_CONFIG_QUICK_REFERENCE.md docs/04-development
+mv reports/project-summary-report docs/archive/legacy/reports
 ```
 
 ### Phase 2: 数据库脚本规范化（最高优先级）
@@ -784,17 +784,17 @@ scripts/ci/check-flyway-versions.sh  # 如存在
 cat deploy_monitoring_configs.sh
 
 # 决策并执行
-# 方案 A: 移动到 scripts/deploy/
+# 方案 A: 移动到 scripts/deploy
 mv deploy_monitoring_configs.sh scripts/deploy/deploy-monitoring.sh
 
 # 方案 B: 删除（如已整合）
 rm deploy_monitoring_configs.sh
 ```
 
-#### 步骤 3.2: 评估 scripts/office/ 脚本
+#### 步骤 3.2: 评估 scripts/test/office 脚本
 ```bash
 # 检查每个脚本的最后修改时间和用途
-cd scripts/office
+cd scripts/test/office
 for script in *.sh; do
   echo "=== $script ==="
   ls -lh "$script"
@@ -803,7 +803,7 @@ done
 
 # 决策：
 # - 仍在使用 → 保留
-# - 已废弃 → 移动到 docs/_archive/scripts/office/
+# - 已废弃 → 移动到 docs/archive/legacy/scripts/office
 ```
 
 ### Phase 4: 配置文件优化
@@ -919,15 +919,15 @@ mvnd test -P basic
 - **根目录文件**: 从 21 个减少到 ~12 个（清理 9+ 个临时文件）
 - **.trae/documents/**: 从 56 个减少到 ~4 个（仅保留当前工作计划和必要的 SQL 待处理文件）
   - 有价值文档（10+ 个）整合到 `docs/` 正式目录
-  - 历史报告（35+ 个）归档到 `docs/_archive/trae-reports/2026-09/`
-  - 前端临时文件（4 个）归档到 `docs/_archive/frontend-integration/code-samples/`
+  - 历史报告（35+ 个）归档到 `docs/archive/legacy/trae-reports/2026-09`
+  - 前端临时文件（4 个）归档到 `docs/archive/legacy/frontend-integration/code-samples`
 - **docs/ 新增结构**:
-  - `docs/04-development/frontend/`: +5 个前端开发指南
-  - `docs/08-project-management/plans/`: +3 个实施计划
+  - `docs/04-development/frontend`: +5 个前端开发指南
+  - `docs/08-project-management/plans`: +3 个实施计划
   - `docs/08-project-management/quick-guides/`: +2 个快速指南
   - `docs/08-project-management/checklists/`: +1 个交付清单
-  - `docs/05-operations/`: +1 个配置清单
-  - `docs/_archive/trae-reports/2026-09/`: +35 个历史报告
+  - `docs/05-operations`: +1 个配置清单
+  - `docs/archive/legacy/trae-reports/2026-09`: +35 个历史报告
 - **Flyway 脚本**: 版本号连续无冲突（V1-V39+ MySQL/PostgreSQL 各一套）
 - **非 Flyway SQL**: 从 7 个减少到 2-3 个（仅保留测试和示例数据）
 
@@ -945,7 +945,7 @@ mvnd test -P basic
 
 ### 1. 文档管理
 
-- **临时报告**: 直接创建在 `docs/_archive/trae-reports/YYYY-MM/`
+- **临时报告**: 直接创建在 `docs/archive/legacy/trae-reports/YYYY-MM`
 - **正式文档**: 创建在 `docs/` 的相应分类目录
 - **根目录**: 仅保留顶级 README、LICENSE、CHANGELOG 等必要文件
 
@@ -953,13 +953,13 @@ mvnd test -P basic
 
 - **所有变更**: 必须创建 Flyway 脚本（V{next}__description.sql）
 - **命名规范**: `V{版本号}__{描述}.sql`（描述使用下划线分隔）
-- **测试数据**: 放在 `scripts/data/`，不纳入 Flyway
+- **测试数据**: 放在 `scripts/data`，不纳入 Flyway
 - **示例数据**: 放在对应模块的 resources/db/ 目录
 
 ### 3. 脚本管理
 
 - **新脚本**: 创建在 `scripts/` 对应分类目录
-- **一次性脚本**: 使用后归档到 `docs/_archive/scripts/`
+- **一次性脚本**: 使用后归档到 `docs/archive/legacy/scripts`
 - **脚本命名**: 使用小写和连字符（kebab-case）
 
 ### 4. 配置文件
@@ -974,7 +974,7 @@ mvnd test -P basic
 ## 📚 参考文档
 
 - [AGENTS.md](../../../../AGENTS.md) - 项目开发规范
-- [docs/reports/DOCS_REORGANIZATION_REPORT.md](../../../reports/DOCS_REORGANIZATION_REPORT.md) - 上次文档重组报告
+- [docs/08-project-management/reports/legacy/DOCS_REORGANIZATION_REPORT.md](../../reports/legacy/DOCS_REORGANIZATION_REPORT.md) - 上次文档重组报告
 - [docs/04-development/development-standards.md](../../../04-development/development-standards.md) - 后端开发规范
 - [Flyway Documentation](https://flywaydb.org/documentation/) - Flyway 官方文档
 

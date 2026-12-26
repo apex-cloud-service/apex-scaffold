@@ -2,7 +2,7 @@
 
 > **历史快照**：本文记录某一时点的状态，模块数、端口、路径与类名以当前代码为准，不作为现状依据。
 
-> 本计划文档用于规划方案设计，最终方案文档将保存到 `docs/cache/CACHE_OPTIMIZATION_SOLUTION.md`。
+> 本计划文档用于规划方案设计，最终方案文档将保存到 `docs/02-architecture/cache/CACHE_OPTIMIZATION_SOLUTION.md`。
 
 ## 一、任务目标
 
@@ -338,9 +338,9 @@ public class CachePrewarmService {
 
 | 步骤 | 文件 | 改动 |
 |---|---|---|
-| 7.1 | `docs/cache/CACHE_OPTIMIZATION_SOLUTION.md` | **最终方案文档**（本次任务的核心交付物） |
-| 7.2 | `docs/cache/README.md` | 缓存专题文档索引 |
-| 7.3 | 更新 `docs/architecture/advanced-features/multi-level-cache-complete-guide.md` | 同步新增能力 |
+| 7.1 | `docs/02-architecture/cache/CACHE_OPTIMIZATION_SOLUTION.md` | **最终方案文档**（本次任务的核心交付物） |
+| 7.2 | `docs/02-architecture/cache/README.md` | 缓存专题文档索引 |
+| 7.3 | 更新 `docs/02-architecture/legacy/advanced-features/multi-level-cache-complete-guide.md` | 同步新增能力 |
 
 ## 五、关键设计决策
 
@@ -353,7 +353,7 @@ public class CachePrewarmService {
 | 预热限流 | 复用 `TokenBucket`（项目已有） | 与缓存回源限流统一 |
 | 配置前缀 | `apex.cache.*` 统一 | 与现有 `apex.cache.local/remote/read-degradation` 一致 |
 | 监控指标命名 | `apex_cache_*` 前缀 | 与现有 `apex_cache_read_degradation_total` 一致 |
-| 文档保存位置 | `docs/cache/` 子目录 | 用户确认；建立缓存专题目录 |
+| 文档保存位置 | `docs/02-architecture/cache` 子目录 | 用户确认；建立缓存专题目录 |
 
 ## 六、验证方案
 
@@ -406,7 +406,7 @@ mvnd pmd:check
 
 | 交付物 | 路径 | 说明 |
 |---|---|---|
-| 方案文档 | `docs/cache/CACHE_OPTIMIZATION_SOLUTION.md` | 完整方案设计（本计划的最终版） |
-| 索引文档 | `docs/cache/README.md` | 缓存专题文档索引 |
+| 方案文档 | `docs/02-architecture/cache/CACHE_OPTIMIZATION_SOLUTION.md` | 完整方案设计（本计划的最终版） |
+| 索引文档 | `docs/02-architecture/cache/README.md` | 缓存专题文档索引 |
 | 代码实现 | 见 Phase 1-5 文件列表 | 各类与配置改动 |
 | 测试用例 | 见 Phase 6 文件列表 | 单元测试与集成测试 |

@@ -82,7 +82,7 @@ Apex Scaffold 采用**纵深防御**策略构建安全体系，覆盖认证、�
 | 安全审计 | 操作/登录双审计日志、只读审计查询 |
 | 入侵防范 | 限流/防重放/SQL 注入防护/输入校验 |
 | 数据完整性 | Token 签名、Flyway 迁移校验（checksum） |
-| 数据备份恢复 | `scripts/backup/`（dump+轮转+演练流程） |
+| 数据备份恢复 | `scripts/ops/backup`（dump+轮转+演练流程） |
 | 集中管控 | Prometheus 指标 + 告警规则 + 健康探针 |
 
 ## 11. 已知边界与建议

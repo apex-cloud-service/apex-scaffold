@@ -1,4 +1,8 @@
-# `scripts/deploy/`
+# `scripts/deploy`
+
+## 子目录（2026-12-26 迁入）
+
+- `keycloak/` — Keycloak 初始化（原 `scripts/keycloak/`）
 
 部署编排：Podman Compose 一键启停、单服务启动、监控栈与镜像拉取。
 

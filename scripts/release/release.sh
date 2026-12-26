@@ -15,9 +15,9 @@
 #     1) 客户在目标机器采集指纹（Client 执行）:
 #        java -cp "<apex-license-tools.jar>:<依赖>" \
 #          com.apex.scaffold.license.tools.LicenseGenerator gen-fingerprint
-#     2) 卖方用采集到的指纹签发（Seller 执行，见 scripts/license/generate-license.sh）:
-#        ./scripts/license/generate-license.sh ENTERPRISE "示例公司" 365 --fingerprint <64位SHA-256>
-#   注意: 私钥与 license 发放工具（scripts/license、apex-license-tools）不进发行包，
+#     2) 卖方用采集到的指纹签发（Seller 执行，见 scripts/release/license/generate-license.sh）:
+#        ./scripts/release/license/generate-license.sh ENTERPRISE "示例公司" 365 --fingerprint <64位SHA-256>
+#   注意: 私钥与 license 发放工具（scripts/release/license、apex-license-tools）不进发行包，
 #   随包交付会令买家自签 License。
 #
 # 产出:
@@ -168,7 +168,7 @@ cred_find_expr() {
 }
 
 # 部署文件
-# 注意：scripts/license（发放工具）与 apex-license-tools 模块不进入发行包 ——
+# 注意：scripts/release/license（发放工具）与 apex-license-tools 模块不进入发行包 ——
 # License 发放能力为卖方专属，随包交付会令买家可自签 License。
 cp podman-compose.yml podman-compose.infra.yml Containerfile "${DIST_DIR}/" 2>/dev/null || true
 cp -r k8s "${DIST_DIR}/" 2>/dev/null || true

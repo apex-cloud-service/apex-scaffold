@@ -59,7 +59,7 @@ bash scripts/governance/verify-docs.sh --strict
 - `docs/plans/README.md` 中 BE-044/BE-084/BE-087 状态按实际情况收口或注明剩余项；
 - 后端交付文档基线哈希回填为当前 HEAD（提交后由 R0 回填）。
 
-- 修复 `scripts/ci/check-doc-links.sh` 的 23 条 `docs/_archive/` 断链（历史归档路径已迁入业务库 `interfaces`）：改为行内代码或加注历史归档说明，必要时在脚本中维护精确的归档白名单并说明理由；确保退出码 0。
+- 修复 `scripts/ci/check-doc-links.sh` 的 23 条 `docs/archive/legacy` 断链（历史归档路径已迁入业务库 `interfaces`）：改为行内代码或加注历史归档说明，必要时在脚本中维护精确的归档白名单并说明理由；确保退出码 0。
 
 **验证命令**
 ```bash

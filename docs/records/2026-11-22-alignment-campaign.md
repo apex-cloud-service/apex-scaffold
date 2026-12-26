@@ -71,7 +71,7 @@
 | `scripts/dev/check/scan-javadoc-issues.sh` | 默认 `JAVADOC_SCAN_PATH` 一级通配 → `apex-*/apex-*/src/main/java`（修复两级嵌套布局下匹配 0 目录的假绿）；同步 `scripts/README.md` 与 `docs/04-development/development-standards.md` 用法说明 |
 | `docs/05-operations/github-branch-protection.md` | 「本仓当前没有可靠的 CI 状态检查」段落刷新：已有 6 个 workflow 入仓（2026-11-16 维护），启用 Require status checks 前须先确认 Actions 实际运行通过（尚无运行成功回读证据） |
 | `scripts/dev/check/check_javadoc.sh` | 头部加废弃标注并指向 scan-javadoc-issues.sh（原脚本向 CWD 落 todo 文件、路径口径过期） |
-| `docs/archived/ai-sessions/zcode-plans/`（追加迁入） | 本会话 ZCode 计划缓存 `plan-sess_96a81a21-*.md` 逐字节迁入为第 15 份归档件（SHA-256 比对一致），原私有目录（原文未入库）留短指针并更新 `MIGRATED.md`/README 计数——履行 AGENTS.md 0.4「计划正文须进 docs/archived/ai-sessions/」；治理自检的私有目录 WARN 随之清零（R5 MF-01 补记） |
+| `docs/archive/ai-sessions/zcode-plans`（追加迁入） | 本会话 ZCode 计划缓存 `plan-sess_96a81a21-*.md` 逐字节迁入为第 15 份归档件（SHA-256 比对一致），原私有目录（原文未入库）留短指针并更新 `MIGRATED.md`/README 计数——履行 AGENTS.md 0.4「计划正文须进 docs/archive/ai-sessions」；治理自检的私有目录 WARN 随之清零（R5 MF-01 补记） |
 
 验证：`JAVADOC_SCAN_PATH='apex-*/apex-*/src/main/java'` 扫描四类 **0 问题**；`mvnd -pl :apex-file-service spotless:check` 通过。
 
@@ -81,7 +81,7 @@
 - `mvnd -B -pl :apex-file-service spotless:check`：BUILD SUCCESS（exit 0）。
 - 全量 `mvnd -T4 -B clean verify`：**BUILD SUCCESS，45/45 项目，12:40 min**（完成于 2026-11-22T10:20:27+08:00）；测试聚合（控制台 Results 块，surefire+failsafe）Tests 6716 / Failures 0 / Errors 0 / Skipped 33（环境依赖跳过：seata starter 8、messaging 13、integration 5、system 5、office-service 1、auth-service 1）；原始日志 `/tmp/be045-full-verify.log`（本机证据）。明细见 [2026-11-22 全量验证报告](../06-testing/2026-11-22-full-verify-report.md)。
 - 治理门禁（复跑）：`verify-docs.sh --strict` 0 项；`check-doc-refs.sh --strict` 0 项；`check-memory-sync.sh --strict` 0 项；`audit-backend-rules.sh --strict` 无阻断；`apex-preflight.sh --fast --strict` OK=14 WARN=4 FAIL=0；`check-doc-links.sh` 3945 链接 / 11 断链均为既有归档计划存量（gateway-resilience-enhancement-plan.md，与台账 #78 口径一致，零新增）；`git diff --check` 通过。
-- **独立 R5 复核（2026-11-22，独立子代理实例）**：结论 **APPROVE_WITH_NITS**（证据与逐项核对见 [评审报告](../reviews/2026-11-22-alignment-campaign-r5-review.md)）；必改项 MF-01/02/03（均为文档记账级）已由 R0 追加清零：租约写入范围补登 `docs/specs/project-governance.md` 与 `docs/archived/ai-sessions/zcode-plans/**`、zcode-plans README 计数 14→15、验证报告计数口径指引改指模块架构评审报告溯源段。
+- **独立 R5 复核（2026-11-22，独立子代理实例）**：结论 **APPROVE_WITH_NITS**（证据与逐项核对见 [评审报告](../reviews/2026-11-22-alignment-campaign-r5-review.md)）；必改项 MF-01/02/03（均为文档记账级）已由 R0 追加清零：租约写入范围补登 `docs/specs/project-governance.md` 与 `docs/archive/ai-sessions/zcode-plans**`、zcode-plans README 计数 14→15、验证报告计数口径指引改指模块架构评审报告溯源段。
 
 ## 6. 未验证项与限制
 

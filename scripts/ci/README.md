@@ -1,4 +1,4 @@
-# `scripts/ci/`
+# `scripts/ci`
 
 CI 校验脚本：文档一致性、文档链接、SpringDoc 覆盖率；由 `.github/workflows/` 调用，失败即阻断合并。
 

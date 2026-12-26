@@ -76,3 +76,16 @@
 - [认证中心 JWT/JWKS 测试报告](./auth-center-jwt-jwks-test-report.md)（2026-10-08，Java 17 环境快照）
 - [网关模块测试报告](./gateway-module-test-report.md)（2026-10-08，Java 17 环境快照）
 - [契约模块测试报告](./contract-module-test-report.md)（2026-10-08，Java 17 环境快照）
+
+
+## 同层文档索引（2026-12-26 补登）
+
+- [api-parameter-type-audit.md](./api-parameter-type-audit.md)
+- [api-test-plan.md](./api-test-plan.md)
+- [api-test-report.md](./api-test-report.md)
+- [backend-modules-test-report.md](./backend-modules-test-report.md)
+- [python-to-java-tools-migration-summary-20261021.md](./python-to-java-tools-migration-summary-20261021.md)
+- [seata-integration-summary-report-20261026.md](./seata-integration-summary-report-20261026.md)
+- [seata-real-modes-test-report.md](./seata-real-modes-test-report.md)
+- [test-report-interpretation.md](./test-report-interpretation.md)
+- [workflow-module-test-report.md](./workflow-module-test-report.md)

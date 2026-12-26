@@ -1,5 +1,9 @@
 # `scripts/data/`
 
+## 子目录（2026-12-26 迁入）
+
+- `datasource/` — 数据源初始化（原 `scripts/datasource/`）
+
 本地联调数据：测试数据 SQL 与「拉起 MySQL 并执行 SQL」的一键脚本。
 
 ## 目录清单

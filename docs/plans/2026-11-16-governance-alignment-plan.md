@@ -32,7 +32,7 @@
 
 | 位置 | 现状 | 改为 |
 | --- | --- | --- |
-| 第 175 行（§5.2 末条） | 「本轮改造期间 `MEMORY-CARD.md`、`daily/README.md`、`daily/2026-11-16-…md` 属他人工作，全程未动、也未纳入提交」 | 「他人未提交改动**默认不纳入**；确需纳入时，先经业主授权，再按 §3.3/§3.4 只做指针与索引对齐（正文保留），单独提交并在 `docs/records/` 留痕（示例：BE-019 / `14f6bc2a`）」 |
+| 第 175 行（§5.2 末条） | 「本轮改造期间 `MEMORY-CARD.md`、`daily/README.md`、`daily/2026-11-16-…md` 属他人工作，全程未动、也未纳入提交」 | 「他人未提交改动**默认不纳入**；确需纳入时，先经业主授权，再按 §3.3/§3.4 只做指针与索引对齐（正文保留），单独提交并在 `docs/records` 留痕（示例：BE-019 / `14f6bc2a`）」 |
 | 第 229 行（§9.1 第 2 条） | 「BE-001~007 待规划、BE-010~013 治理完成、BE-014~016 迁移完成、BE-017 技术债」 | 「BE-001~008 待规划、BE-010~013 治理完成、BE-014~016 迁移完成、BE-017 技术债、BE-018 规范正文入仓、BE-019 他人改动纳入」 |
 | 第 251–256 行（§9.3 表） | 4 行，未含 BE-018/019 | 追加 2 行：`BE-018 规范正文入仓 | 已完成`、`BE-019 他人 3 项纳入 | 已完成` |
 
@@ -66,17 +66,17 @@ bash scripts/governance/verify-docs.sh                        # 期望：通过
 
 | # | 旧引用（前缀或整串） | 新引用 | 依据 |
 | --- | --- | --- | --- |
-| M1 | `.workbuddy/knowledge/` | `docs/reference/ai-knowledge/` | 11-16 已迁移（7 份，SHA-256 一致） |
-| M2 | `apex-admin-web/.workbuddy/knowledge/` | `apex-admin-web/docs/reference/ai-knowledge/` | 前端仓已迁移（4 份） |
+| M1 | `.workbuddy/knowledge/` | `docs/reference/ai-knowledge` | 11-16 已迁移（7 份，SHA-256 一致） |
+| M2 | `apex-admin-web/.workbuddy/knowledge` | `apex-admin-web/docs/reference/ai-knowledge` | 前端仓已迁移（4 份） |
 | M3 | `.trae/documents/microservice-migration-execution-plan.md` | `docs/plans/archived-ai-sessions/microservice-migration-execution-plan.md` | 已迁入（文件存在） |
 | M4 | `.trae/documents/phase-2-3-implementation-plan.md` | `docs/08-project-management/plans/phase-2-3-implementation-plan.md` | 文件存在 |
 | M5 | `.trae/documents/phase-2-3-quick-guide.md` | `docs/08-project-management/quick-guides/phase-2-3-quick-guide.md` | 文件存在 |
-| M6 | `.trae/documents/phase-2-3-implementation-summary.md` | `docs/_archive/trae-reports/2026-09/phase-2-3-implementation-summary.md` | 已归档，文件存在 |
-| M7 | `.trae/documents/phase-2-progress-report.md` | `docs/_archive/trae-reports/2026-09/phase-2-progress-report.md` | 已归档，文件存在 |
-| M8 | `.trae/documents/SpringDoc注解完善工作总结.md` | `docs/_archive/trae-documents/SpringDoc注解完善工作总结.md` | 已归档，文件存在 |
+| M6 | `.trae/documents/phase-2-3-implementation-summary.md` | `docs/archive/legacy/trae-reports/2026-09/phase-2-3-implementation-summary.md` | 已归档，文件存在 |
+| M7 | `.trae/documents/phase-2-progress-report.md` | `docs/archive/legacy/trae-reports/2026-09/phase-2-progress-report.md` | 已归档，文件存在 |
+| M8 | `.trae/documents/SpringDoc注解完善工作总结.md` | `docs/archive/legacy/trae-documents/SpringDoc注解完善工作总结.md` | 已归档，文件存在 |
 | M9 | `phase-3-frontend-guide.md`、`前端配置数据库多适配方案`、`商业化脚手架重构方案`、`业务代码删除清单`、`系统架构设计文档`、`数据库设计文档`、`业务流程文档`、`部署运维文档`、`前后端API路由对比清单`、`配置文件完整性检查报告`、`Grafana监控面板增强方案` 等 `.trae/documents/*` | 原文**全仓不存在** → 改写为「（原文未入库，已随私有目录清理丢失）」 | `git ls-files` 全仓检索为空 |
 
-> **M9 的处理原则**：不伪造路径、不指向 gitignore 目录；把「死指针」改成「明确的缺失说明」，让后来者知道去哪找替代材料（`docs/07-commercial/`、`docs/08-project-management/plans/`、`docs/_archive/trae-*`）。
+> **M9 的处理原则**：不伪造路径、不指向 gitignore 目录；把「死指针」改成「明确的缺失说明」，让后来者知道去哪找替代材料（`docs/07-commercial`、`docs/08-project-management/plans`、`docs/archive/legacy/trae-*`）。
 
 ### 2.2 执行脚本（可直接复制，先 `--dry-run` 看差异）
 
@@ -109,16 +109,16 @@ FILES = [
  "docs/reference/ai-knowledge/04-admin-web.md",
  "docs/reference/ai-knowledge/05-cold-chain.md",
  "docs/reference/ai-knowledge/README.md",
- "docs/reports/javadoc-work-summary.md",
- "docs/reports/project-cleanup-execution-report-2026-09-20.md",
- "docs/reports/项目清理执行报告-2026-09-20.md",
+ "docs/08-project-management/reports/legacy/javadoc-work-summary.md",
+ "docs/08-project-management/reports/legacy/project-cleanup-execution-report-2026-09-20.md",
+ "docs/08-project-management/reports/legacy/项目清理执行报告-2026-09-20.md",
  "scripts/dev/check/QUICKREF-springdoc-check.md",
 ]
 
 # 有序替换：先长后短，避免前缀互相吃掉
 MAP = [
- (r"apex-admin-web/\.workbuddy/knowledge/", "apex-admin-web/docs/reference/ai-knowledge/"),
- (r"\.workbuddy/knowledge/",               "docs/reference/ai-knowledge/"),
+ (r"apex-admin-web/\.workbuddy/knowledge/", "apex-admin-web/docs/reference/ai-knowledge"),
+ (r"\.workbuddy/knowledge/",               "docs/reference/ai-knowledge"),
  (r"\.trae/documents/microservice-migration-execution-plan\.md",
   "docs/plans/archived-ai-sessions/microservice-migration-execution-plan.md"),
  (r"\.trae/documents/phase-2-3-implementation-plan\.md",
@@ -126,11 +126,11 @@ MAP = [
  (r"\.trae/documents/phase-2-3-quick-guide\.md",
   "docs/08-project-management/quick-guides/phase-2-3-quick-guide.md"),
  (r"\.trae/documents/phase-2-3-implementation-summary\.md",
-  "docs/_archive/trae-reports/2026-09/phase-2-3-implementation-summary.md"),
+  "docs/archive/legacy/trae-reports/2026-09/phase-2-3-implementation-summary.md"),
  (r"\.trae/documents/phase-2-progress-report\.md",
-  "docs/_archive/trae-reports/2026-09/phase-2-progress-report.md"),
+  "docs/archive/legacy/trae-reports/2026-09/phase-2-progress-report.md"),
  (r"\.trae/documents/SpringDoc注解完善工作总结\.md",
-  "docs/_archive/trae-documents/SpringDoc注解完善工作总结.md"),
+  "docs/archive/legacy/trae-documents/SpringDoc注解完善工作总结.md"),
 ]
 
 # 无宿主文件：保留文件名，追加缺失说明
@@ -176,7 +176,7 @@ python3 /tmp/fix_refs.py            # 先看差异
 cd /Users/work/apex-admin-web
 # docs/features/database-config.md:153
 # 旧：`apex-scaffold` 仓库 `.trae/documents/前端配置数据库多适配方案.md`
-# 新：`apex-scaffold` 仓库 `docs/07-commercial/`（原方案未入库，待后端补建正文）
+# 新：`apex-scaffold` 仓库 `docs/07-commercial`（原方案未入库，待后端补建正文）
 ```
 
 ### 2.3 验收
@@ -187,9 +187,9 @@ python3 - <<'PY'
 import subprocess,re
 raw=subprocess.run(["git","ls-files","-z","*.md"],capture_output=True,text=True).stdout
 files=[f for f in raw.split("\0") if f]
-EXC=("docs/_archive/","docs/reports/LINK_FIX_REPORT","docs/records/","docs/reference/ai-knowledge/PROVENANCE.md",
-"docs/archived/ai-sessions/zcode-plans/README.md","docs/plans/archived-ai-sessions/README.md","MEMORY-CARD.md",
-"docs/08-project-management/plans/database/database-reorganization-plan.md","docs/06-testing/jwt-unification/","CHANGELOG.md",
+EXC=("docs/archive/legacy","docs/08-project-management/reports/legacy/LINK_FIX_REPORT","docs/records","docs/reference/ai-knowledge/PROVENANCE.md",
+"docs/archive/ai-sessions/zcode-plans/README.md","docs/plans/archived-ai-sessions/README.md","MEMORY-CARD.md",
+"docs/08-project-management/plans/database/database-reorganization-plan.md","docs/06-testing/jwt-unification","CHANGELOG.md",
 "docs/08-project-management/periodic-reports/daily/2026-","docs/08-project-management/periodic-reports/monthly/2026-","docs/08-project-management/periodic-reports/weekly/2026-")
 pat=re.compile(r'\.workbuddy/(knowledge|reports)/|\.zcode/plans/|\.trae/documents/')
 left=[(f,len([l for l in open(f,encoding='utf-8',errors='ignore') if pat.search(l)])) for f in files if not any(f.startswith(e) for e in EXC)]
@@ -212,7 +212,7 @@ bash scripts/ci/check-doc-links.sh | tail -4      # 断裂链接不应增加（�
 
 1. **十条红线速查表**（B1–B10，一行一条，含「例外：BE-004 / BE-017」）。
 2. **文档收口**：业务文档只进 `docs/`；六标准目录；图表禁动（SVG 217 / MMD 68）。
-3. **多智能体边界**：`.trae/` 只放规则镜像与缓存，禁止放设计文档正文（正文在 `docs/plans/archived-ai-sessions/`）。
+3. **多智能体边界**：`.trae/` 只放规则镜像与缓存，禁止放设计文档正文（正文在 `docs/plans/archived-ai-sessions`）。
 4. **提交纪律**：一类改动一提交、禁止 `reset --hard` / `push -f`、他人未提交改动默认不纳入。
 
 **验收**：
@@ -284,13 +284,13 @@ exit 0
 CHANGELOG.md
 docs/records/2026-11-16-docs-governance.md
 docs/reference/ai-knowledge/PROVENANCE.md
-docs/archived/ai-sessions/zcode-plans/README.md
+docs/archive/ai-sessions/zcode-plans/README.md
 docs/plans/archived-ai-sessions/README.md
 docs/08-project-management/plans/database/database-reorganization-plan.md
-docs/reports/LINK_FIX_REPORT.md
-docs/reports/LINK_FIX_REPORT_DETAILED.md
-docs/_archive/reports/2026-09-03-documentation-migration.md
-docs/reports/INTERNAL_LINK_FIX_REPORT.md
+docs/08-project-management/reports/legacy/LINK_FIX_REPORT.md
+docs/08-project-management/reports/legacy/LINK_FIX_REPORT_DETAILED.md
+docs/archive/legacy/reports/2026-09-03-documentation-migration.md
+docs/08-project-management/reports/legacy/INTERNAL_LINK_FIX_REPORT.md
 docs/06-testing/jwt-unification/20261031-a1-a2/report.md
 docs/08-project-management/periodic-reports/daily/2026-11-02-apex-scaffold-daily-report.md
 docs/08-project-management/periodic-reports/monthly/2026-10-apex-scaffold-monthly-report.md
@@ -315,7 +315,7 @@ cd /Users/work/apex-admin-web && bash scripts/governance/check-doc-refs.sh
 bash scripts/governance/verify-docs.sh                                          # 第 8 项输出可见
 ```
 
-> 后端断链 15 条中 12 条属 `_archive`、3 条属 `docs/reports/INTERNAL_LINK_FIX_REPORT.md` → 白名单已覆盖；前端 3 条在 `docs/archived/project-reports/` → 由批次 5 修掉，不豁免。
+> 后端断链 15 条中 12 条属 `_archive`、3 条属 `docs/08-project-management/reports/legacy/INTERNAL_LINK_FIX_REPORT.md` → 白名单已覆盖；前端 3 条在 `docs/archive/ai-sessions/project-reports` → 由批次 5 修掉，不豁免。
 
 **回滚**：`git revert <批次4 sha>`，删两仓 `doc-refs-allowlist.txt` 即回到原状。
 
@@ -329,9 +329,9 @@ bash scripts/governance/verify-docs.sh                                          
 cd /Users/work/apex-admin-web
 python3 - <<'PY'
 import pathlib
-for f in pathlib.Path("docs/archived/project-reports").glob("*.md"):
+for f in pathlib.Path("docs/archive/ai-sessions/project-reports").glob("*.md"):
     t=f.read_text(encoding="utf-8")
-    n=t.replace("](../../../../AGENTS.md)", "](../../../AGENTS.md)")
+    n=t.replace("](../../AGENTS.md)", "](../../AGENTS.md)")
     if n!=t: f.write_text(n,encoding="utf-8"); print("fixed:",f)
 PY
 ```
@@ -355,7 +355,7 @@ printf '%s\n' '# 已迁移' '' '本文已迁至 `docs/reviews/architecture-revie
 grep -rIl --exclude-dir=.git "aggregation-optimization-plan.md\|architecture-review-report.md" . | head -20
 ```
 
-**验收**：`grep -rn "aggregation-optimization-plan.md" docs | wc -l` 指向新路径；`verify-docs.sh` 通过；两份文件 SHA-256 与迁移前一致（记录在 `docs/records/`）。
+**验收**：`grep -rn "aggregation-optimization-plan.md" docs | wc -l` 指向新路径；`verify-docs.sh` 通过；两份文件 SHA-256 与迁移前一致（记录在 `docs/records`）。
 
 ---
 
@@ -363,11 +363,11 @@ grep -rIl --exclude-dir=.git "aggregation-optimization-plan.md\|architecture-rev
 
 | 动作 | 文件 | 内容 |
 | --- | --- | --- |
-| 新增 §3.6「历史归档断链豁免」 | 两仓 `docs/specs/project-governance.md` | 历史归档（`docs/_archive/`、`docs/reports/LINK_FIX_REPORT*`、`docs/archived/`）内断链不改正文，登记到 `scripts/governance/doc-refs-allowlist.txt` |
+| 新增 §3.6「历史归档断链豁免」 | 两仓 `docs/specs/project-governance.md` | 历史归档（`docs/archive/legacy`、`docs/08-project-management/reports/legacy/LINK_FIX_REPORT*`、`docs/archive/ai-sessions`）内断链不改正文，登记到 `scripts/governance/doc-refs-allowlist.txt` |
 | §2.5 补记录粒度口径（D5） | 后端规范 §2.5 第 5 条 | 「同批次任务可合并一条记录，但必须列出全部卡号与对应文件」 |
 | §5.1 补远端与备份（D4） | 两仓规范 §5.3 | 「每仓至少 1 个远端；无远端时须每周做一次离线归档（tar + SHA-256）」 |
 | RV-13 私有目标链接 | `docs/reference/ai-knowledge/README.md:19,21,67,68` | 链接改为文字说明「`.workbuddy/rag|ops/` 属私有目录，换机后需重新生成，不入库」 |
-| RV-14 历史脚注 | `CHANGELOG.md:76`、`docs/reports/*` 4 处 | 原句后加「（原文未入库，见 `docs/_archive/trae-*`）」 |
+| RV-14 历史脚注 | `CHANGELOG.md:76`、`docs/08-project-management/reports/legacy*` 4 处 | 原句后加「（原文未入库，见 `docs/archive/legacy/trae-*`）」 |
 | RV-08 评审闭环 | `docs/reviews/README.md` | 登记本评审报告与整改验收记录（第 1、2 篇） |
 | 任务登记 | 两仓 `docs/tasks/project-tasks.md` | 后端 `BE-020`「治理评审整改（批次1–6）」待规划；前端 `FE-015`「治理评审整改（前端项）」待规划 |
 
@@ -410,7 +410,7 @@ git -C /Users/work/apex-admin-web diff --stat HEAD~1 -- 'src/' | wc -l          
 **不做的事（明确边界）**：
 1. 不改任何业务代码、`pom.xml`、`.sdkmanrc`、迁移 SQL。
 2. 不删除/覆盖/移动任何 SVG/MMD 图表。
-3. 不删改 `docs/_archive/` 与历史报告的正文（仅加豁免登记或脚注）。
+3. 不删改 `docs/archive/legacy` 与历史报告的正文（仅加豁免登记或脚注）。
 4. 不 `git add -A`；不 `reset --hard`；不 `push -f`。
 5. 不触碰其他 AI 工具的私有目录内容（除 D6 授权的 `.trae/rules` 镜像）。
 

@@ -146,7 +146,7 @@
 | 状态 | 开放（已接受现状，新增文档按规范归位） |
 | 发现日期 | 2026-10-30 |
 | 现象 | `docs/` 下除 `00`～`08` 编号目录外，另有 `api/`、`architecture/`、`cache/`、`diagrams/`、`fix-reports/`、`migration/`、`reports/` 等专题目录，以及 `tasks/`、`specs/`、`plans/`、`records/`、`reviews/`、`notes/`、`reference/` 六标准目录与延伸、`archived/`、`_archive/`（2026-12-05 实测共 25 个一级目录） |
-| 影响 | 文档检索路径不统一；`docs/architecture/` 与 `docs/02-architecture/` 并存易混淆 |
+| 影响 | 文档检索路径不统一；`docs/02-architecture/legacy` 与 `docs/02-architecture` 并存易混淆 |
 | 现有控制 | [目录规范](../../specs/project-governance.md) §3.2 确认既有目录继续有效、不搬迁；`check-doc-layout.sh` 断言每个一级目录有 README 且被总览表覆盖 |
 | 处置建议 | 保持现状；新增文档一律按规范归位。如需整合，单独评估链接影响 |
 | 责任人 | 文档维护者 |

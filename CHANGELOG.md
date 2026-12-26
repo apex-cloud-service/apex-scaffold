@@ -7,7 +7,7 @@
 
 ## [Unreleased]
 
-> 自 1.3.1（2026-09-04）以来合入 `dev`、尚未发布版本号的改动，按主题归纳，只收录有提交或记录可查的事实。逐笔记录见[变更记忆台账](docs/reference/ai-knowledge/07-change-memory.md)，评审与执行证据见 [docs/records/](docs/records/README.md)。
+> 自 1.3.1（2026-09-04）以来合入 `dev`、尚未发布版本号的改动，按主题归纳，只收录有提交或记录可查的事实。逐笔记录见[变更记忆台账](docs/reference/ai-knowledge/07-change-memory.md)，评审与执行证据见 [docs/records](docs/records/README.md)。
 
 ### Added
 
@@ -50,7 +50,7 @@
   - 修复 docs/standards/backend-development-standards.md（10 处）：开发规范中的所有构建命令
   - 修复 README-WORKFLOW-PROJECT.md（2 处）：工作流项目文档
   - 修复 docs/webflux-handler-summary.md（3 处）：WebFlux 文档
-  - 修复 scripts/init/new-project.sh（1 处）：初始化脚本输出提示
+  - 修复 scripts/dev/init/new-project.sh（1 处）：初始化脚本输出提示
   - 新增环境准备说明：在 README.md 快速开始章节添加 SDKMAN 激活步骤
   - 明确环境差异：本地开发使用 mvnd（性能提升 3 倍），CI/CD 和 Docker 继续使用 mvn
 
@@ -178,13 +178,13 @@
 
 ### Added
 
-- **G05 一键初始化脚本**：`scripts/init/new-project.sh` —— 复制脚手架 → 全局替换项目名/包名/端口/库名 → 包路径迁移 → 旧标识零残留校验 → 启动指引；实测新项目零残留
+- **G05 一键初始化脚本**：`scripts/dev/init/new-project.sh` —— 复制脚手架 → 全局替换项目名/包名/端口/库名 → 包路径迁移 → 旧标识零残留校验 → 启动指引；实测新项目零残留
 
 - **G06 Sentinel 规则 Nacos 动态下发**：新增 `SentinelNacosDataSourceConfig`（`apex.sentinel.nacos.enabled=true` 时启用），限流/熔断规则从 Nacos 热更新（约 30s 生效），静态规则兜底；`config/sentinel/` 规则 JSON 模板 + 发布说明；`SentinelNacosDataSourceConfigTest` 门禁测试（默认关闭零影响）
 
 - **G07 前端代码生成**：generator 新增 4 个 Vue3 模板（frontendApi/frontendList/frontendForm/frontendRouteFragment），CLI/脚本支持 `-f <frontendDir>` 同时生成管理页面（TS 类型映射、列表/表单/路由注册说明）；`CodeGeneratorTest` 前端用例
 
-- **G08 采购材料包**：`docs/sales/` —— 安全白皮书 / API 规范 / 性能测试报告（含 2026-08-28 本机沙箱实测基线：健康检查 c100=292 req/s 零错误，并实证 IP 限流 429 与 Sentinel 系统保护 503 行为）/ 交付清单；`scripts/bench/bench.sh` wrk 压测脚本
+- **G08 采购材料包**：`docs/sales/` —— 安全白皮书 / API 规范 / 性能测试报告（含 2026-08-28 本机沙箱实测基线：健康检查 c100=292 req/s 零错误，并实证 IP 限流 429 与 Sentinel 系统保护 503 行为）/ 交付清单；`scripts/performance/bench/bench.sh` wrk 压测脚本
 
 - **G09 灰度发布资产**：`k8s/canary-deployment.yaml`（金丝雀 Deployment + Service + Nginx Ingress 按权重/请求头导流）+ `k8s/README.md` 演练步骤；DEPLOYMENT.md §12.4；deployment.yaml 版本标签 v1.1.4
 
@@ -206,7 +206,7 @@
 
 - **版本号统一升级 1.1.3 → 1.1.4**：父 POM 与 8 个子模块 + 运行版本号（HealthHandler/SpringDocConfig 默认值）
 
-- **备份/恢复脚本**：`scripts/backup/db-backup.sh`（mysqldump 一致性快照 + gzip + 轮转保留 N 份 + 可选 MinIO/S3 上传；支持宿主机直连与 Docker 容器两种场景）、`db-restore.sh`（交互选择/指定文件恢复，恢复前自动备份当前库）、`README.md`；本机实测备份→恢复全链路通过
+- **备份/恢复脚本**：`scripts/ops/backup/db-backup.sh`（mysqldump 一致性快照 + gzip + 轮转保留 N 份 + 可选 MinIO/S3 上传；支持宿主机直连与 Docker 容器两种场景）、`db-restore.sh`（交互选择/指定文件恢复，恢复前自动备份当前库）、`README.md`；本机实测备份→恢复全链路通过
 
 - **配套前端工程（独立仓库 apex-admin-web）**：Vue3 + Vite + TS + Pinia + Element Plus 管理后台，前后端分离对接（登录/验证码、用户/角色/菜单/部门/字典/参数/任务、登录/审计日志、在线用户、个人中心、动态路由 + 按钮权限）
 
@@ -280,7 +280,7 @@
 
 ### Added
 
-- 代码生成器（模板开发功能）：新增 apex-generator 独立模块，FreeMarker 模板引擎按表结构一键生成 DDD 五层代码（entity/repository/PO/Mapper/Converter/RepositoryImpl/Service/DTO/Handler + 路由片段 + 迁移片段 + 测试骨架），CLI 入口 scripts/codegen/generate.sh
+- 代码生成器（模板开发功能）：新增 apex-generator 独立模块，FreeMarker 模板引擎按表结构一键生成 DDD 五层代码（entity/repository/PO/Mapper/Converter/RepositoryImpl/Service/DTO/Handler + 路由片段 + 迁移片段 + 测试骨架），CLI 入口 scripts/dev/codegen/generate.sh
 
 - 系统管理种子数据：V2 迁移预置 24 个 system:\* 权限码与系统管理菜单树（Flyway 管理）
 
@@ -363,7 +363,7 @@
 
   - **双轨许可证**：LICENSE 限定基础版 MIT + LICENSE-COMMERCIAL.md 商业授权模板
 
-  - **License 发放工具**：scripts/license/generate-license.sh（一键发放），发布脚本 scripts/release/release.sh
+  - **License 发放工具**：scripts/release/license/generate-license.sh（一键发放），发布脚本 scripts/release/release.sh
 
   - **License 管理手册**：docs/LICENSE\_MANAGEMENT.md 重写（购买→发 License→激活全流程）
 

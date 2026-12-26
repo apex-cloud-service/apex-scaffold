@@ -110,7 +110,7 @@ done
 ./scripts/test/chaos-fault-injection.sh --scenario auth-down --yes
 
 # 压测
-./scripts/bench/bench.sh http://127.0.0.1:8080 60s 8 400
+./scripts/performance/bench/bench.sh http://127.0.0.1:8080 60s 8 400
 
 # 监控栈
 podman-compose -f config/monitoring/podman-compose.yml up -d

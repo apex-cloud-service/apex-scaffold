@@ -1,6 +1,9 @@
-# `scripts/archive/`
+# `scripts/archive`
 
 历史一次性工具的归档区：保留可追溯的执行记录，**不再新增、不再修改**；需要重跑请先在 `docs/plans/` 立卡并说明原因。
+
+
+> **历史路径说明（2026-12-26）**：本目录为冻结归档，脚本正文与其中引用的路径保持迁移前原样（如 `docs/diagrams/<编号>_*.svg`、`scripts/<旧分组>/...`）；当前路径请以 `docs/diagrams/README.md` 与 `scripts/README.md` 为准。
 
 ## 目录清单
 

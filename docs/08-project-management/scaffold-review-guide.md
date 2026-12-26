@@ -347,7 +347,7 @@ RBAC 六件套（sys_user/role/permission/user_role/role_permission）、sys_ope
 | # | 能力 | 现状 | 建议方案 | 工作量 |
 |---|---|---|---|---|
 | P2-1 | 灰度发布 | 无 | `k8s/canary-deployment.yaml` + `hpa.yaml`（方案 C7）+ 文档 | S |
-| P2-2 | 备份恢复脚本 | 无 | `scripts/backup/db-backup.sh`/`db-restore.sh`（mysqldump + 保留策略，方案 C6） | S |
+| P2-2 | 备份恢复脚本 | 无 | `scripts/ops/backup/db-backup.sh`/`db-restore.sh`（mysqldump + 保留策略，方案 C6） | S |
 | P2-3 | 性能基准与容量文档 | 有 JMH 基础 | 扩展登录/CRUD/缓存/文件基准，输出容量估算报告（方案 C8） | M |
 | P2-4 | 数据权限 | 仅按钮权限 | 数据范围注解 `@DataScope`（全部/本部门/本人）+ 部门表 | M |
 | P2-5 | 部门/岗位管理 | 无 | `sys_dept`/`sys_post` 表 + 管理 API（配合 P2-4） | M |

@@ -16,7 +16,7 @@ import lombok.extern.slf4j.Slf4j;
  * <p>支持两种输入模式：</p>
  * <ul>
  *   <li>表结构定义模式（{@code -i}）：读取 JSON 表结构定义文件，按指定迁移版本号
- *       生成 DDD 五层代码到输出目录，供 {@code scripts/codegen/generate.sh} 调用；</li>
+ *       生成 DDD 五层代码到输出目录，供 {@code scripts/dev/codegen/generate.sh} 调用；</li>
  *   <li>低代码导出包模式（{@code --from-lowcode}）：读取低代码导出包 JSON，为每个数据模型
  *       在 {@code <outputDir>/<modelCode>/} 下生成双库迁移与 DDD 分层骨架，可选生成前端页面。
  *       当 {@code -i} 文件顶层包含 {@code models} 数组时也会自动识别为低代码导出包。</li>

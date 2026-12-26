@@ -381,8 +381,8 @@ SELECT * FROM sys_role_permission WHERE role_id = 1 AND permission_id = 2042;
 
 ## 相关文档
 
-- [定时任务分页查询接口文档](../api/job-pagination-api.md)
-- [定时任务分页查询测试报告](../_archive/test-reports/job-pagination-test-report.md)
+- [定时任务分页查询接口文档](../03-api/legacy/job-pagination-api.md)
+- [定时任务分页查询测试报告](../archive/legacy/test-reports/job-pagination-test-report.md)
 - [项目编码规范](../../AGENTS.md)
 
 ## 维护记录

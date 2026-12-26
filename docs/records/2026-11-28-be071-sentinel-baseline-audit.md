@@ -24,10 +24,10 @@
    - 类头 Javadoc 分组表重写（auth 5 + user 3），补 BE-071 审计说明。
 2. `config/sentinel/apex-sentinel-flow-rules.json`：42→8；`apex-sentinel-degrade-rules.json`：30→2（保持原紧凑单行格式；初版 json.dump 重排格式已即时还原）。
 3. `SentinelConfigTest`：模板一致性断言 42→8、30→2；删除 `shouldContainFileUploadDegradeRule` 与 `shouldApplyConfiguredAiSlowCallThreshold`（规则已不存在）；构造器调用 6 参→4 参。`normalizePathVariables` 系列用例保留（纯函数测试，fixture 不依赖路由存在性）。
-4. 活文档计数回写（终值 8/2）：`docs/05-operations/configuration.md`、`config/sentinel/README.md`、`docs/architecture/service-governance-solution.md`、`docs/07-commercial/sales/SECURITY_WHITEPAPER.md`、`docs/architecture/advanced-features/sentinel-rate-limit-circuit-breaker.md`（4 处）。
+4. 活文档计数回写（终值 8/2）：`docs/05-operations/configuration.md`、`config/sentinel/README.md`、`docs/02-architecture/legacy/service-governance-solution.md`、`docs/07-commercial/sales/SECURITY_WHITEPAPER.md`、`docs/02-architecture/legacy/advanced-features/sentinel-rate-limit-circuit-breaker.md`（4 处）。
 5. 图表（§0.3 `_v2` 成对）：
-   - `13_docker_compose_local_dev_v2.mmd/.svg`：v1 为单体时代拓扑（8080/8081、apex_data、`./monitoring/` 挂载已随 BE-070 失效），v2 按现行 `podman-compose.yml`/`podman-compose.infra.yml` 实测重绘（主栈默认 Profile 服务/端口、可选 Profile 6 组、infra 栈、security-key-check、apex-observability 网络）；登记于 `docs/diagrams/README.md` 13 行；
-   - `44_security_protection_layers_v2.mmd/.svg`：Sentinel 计数更正 8+2，其余条目逐项核实（GlobalGuardWebFilter/InputValidationFilter/ScanTrafficGuardWebFilter 实测存在；@AntiReplay/@IdempotentApi/@DataScope/@TenantAware/@RequirePermission 注解实测存在；百度审核适配器实测存在）；登记于 `docs/02-architecture/architecture-index.md` 44 行。
+   - `docker-compose-local-dev-v2.mmd/.svg`：v1 为单体时代拓扑（8080/8081、apex_data、`./monitoring/` 挂载已随 BE-070 失效），v2 按现行 `podman-compose.yml`/`podman-compose.infra.yml` 实测重绘（主栈默认 Profile 服务/端口、可选 Profile 6 组、infra 栈、security-key-check、apex-observability 网络）；登记于 `docs/diagrams/README.md` 13 行；
+   - `security-protection-layers-v2.mmd/.svg`：Sentinel 计数更正 8+2，其余条目逐项核实（GlobalGuardWebFilter/InputValidationFilter/ScanTrafficGuardWebFilter 实测存在；@AntiReplay/@IdempotentApi/@DataScope/@TenantAware/@RequirePermission 注解实测存在；百度审核适配器实测存在）；登记于 `docs/02-architecture/architecture-index.md` 44 行。
 
 ## 4. 范围边界
 

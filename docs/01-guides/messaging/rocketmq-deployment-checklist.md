@@ -619,7 +619,7 @@ echo "回滚完成"
 2. [RocketMQ 消息自动处理优化总结](rocketmq-auto-handler-summary.md)
 3. [RocketMQ 配置验证报告](rocketmq-config-verification.md)
 4. [RocketMQ 生产优化报告](rocketmq-production-optimization.md)
-5. [Apex Scaffold 最终优化报告](../../reports/FINAL-OPTIMIZATION-REPORT.md)
+5. [Apex Scaffold 最终优化报告](../../08-project-management/reports/legacy/FINAL-OPTIMIZATION-REPORT.md)
 
 ---
 

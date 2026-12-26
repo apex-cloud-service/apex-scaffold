@@ -81,15 +81,15 @@
 
 #### P1-CI1 `scripts/ci/check-doc-links.sh` 实际失败（23 条断链），且已接入 CI
 
-- **实测**：`bash scripts/ci/check-doc-links.sh` 退出码 **1**，扫描 1010 个 Markdown / 17 个 HTML、4747 条链接，**23 条断裂**，全部位于 `docs/_archive/`：
-  - `docs/_archive/reports/lombok-refactoring-plan.md:49`（2 条）
-  - `docs/_archive/trae-documents/auth-center-stage2-complete.md:60,65`（2 条）
-  - `docs/_archive/trae-documents/comprehensive-frontend-backend-improvement-plan.md:574`（1 条）
-  - `docs/_archive/trae-documents/comprehensive-improvement-final-report.md:42,52,63-69,532,533`（多条）
-  - `docs/_archive/webflux-handler-summary.md:19-25`（7 条）
+- **实测**：`bash scripts/ci/check-doc-links.sh` 退出码 **1**，扫描 1010 个 Markdown / 17 个 HTML、4747 条链接，**23 条断裂**，全部位于 `docs/archive/legacy`：
+  - `docs/archive/legacy/reports/lombok-refactoring-plan.md:49`（2 条）
+  - `docs/archive/legacy/trae-documents/auth-center-stage2-complete.md:60,65`（2 条）
+  - `docs/archive/legacy/trae-documents/comprehensive-frontend-backend-improvement-plan.md:574`（1 条）
+  - `docs/archive/legacy/trae-documents/comprehensive-improvement-final-report.md:42,52,63-69,532,533`（多条）
+  - `docs/archive/legacy/webflux-handler-summary.md:19-25`（7 条）
 - **根因**：归档文档仍指向迁移前路径 `apex-services-bom/apex-*-service/src/main/java/.../interfaces/...`，而协议层已迁入各业务库 `interfaces` 包（ADR-002 方案乙）；`verify-docs.sh`/`check-doc-refs.sh` 未覆盖该检查，故本地治理脚本全绿但独立链接检查失败。
 - **影响**：`.github/workflows/doc-link-check.yml` 在 `dev` push / PR / 每周定时任务执行该脚本，当前状态会**持续红灯**，与「门禁全绿」结论矛盾。
-- **建议**：在 `docs/_archive/` 断链处加注「历史归档，路径已迁移」并改为行内代码（非链接），或将其纳入 `check-doc-links.sh` 的归档白名单并说明原因；修复后 CI 重跑确认。
+- **建议**：在 `docs/archive/legacy` 断链处加注「历史归档，路径已迁移」并改为行内代码（非链接），或将其纳入 `check-doc-links.sh` 的归档白名单并说明原因；修复后 CI 重跑确认。
 
 ### 2.2 P2 — 工程债与时效性
 
@@ -187,8 +187,8 @@
 | P3-B4 | 前端 E2E 仅 Chromium | `playwright.config.ts:33-35` 仅 `chromium` project；最新评审已记录 Safari/Firefox 未纳入 | 至少增加 Firefox/WebKit 冒烟 job 或明确文档声明范围 |
 | P3-F1 | 前端 `v-html` 1 处 | `src/views/knowledge/search/index.vue:50`，`renderHighlight` 先全量转义再仅放行 `<em>` | 当前实现安全，建议补单测锁定转义行为 |
 | P3-F2 | 前端无依赖漏洞扫描产物 | `reports/audit/` 目录不存在；`npm run audit` 产物未落地 | 纳入 CI（`npm audit --omit=dev --audit-level=high`）并归档 |
-| P3-F3 | 双仓工作区未提交改动 | 后端 9 项（`MEMORY-CARD.md`、`docs/08-project-management/periodic-reports/**`、`docs/reference/ai-knowledge/**`）；前端 2 项（`MEMORY-CARD.md`、`docs/reference/ai-knowledge/01-current-state.md`） | 确认为他人/日报改动，不覆盖；按治理流程提交或保留并记录 |
-| P3-B5 | `docs/03-api/openapi/` 归档脚本未纳入定时门禁 | 见 P2-B2 | 在发布/CI 中增加 OpenAPI 快照刷新步骤 |
+| P3-F3 | 双仓工作区未提交改动 | 后端 9 项（`MEMORY-CARD.md`、`docs/08-project-management/periodic-reports/**`、`docs/reference/ai-knowledge**`）；前端 2 项（`MEMORY-CARD.md`、`docs/reference/ai-knowledge/01-current-state.md`） | 确认为他人/日报改动，不覆盖；按治理流程提交或保留并记录 |
+| P3-B5 | `docs/03-api/openapi` 归档脚本未纳入定时门禁 | 见 P2-B2 | 在发布/CI 中增加 OpenAPI 快照刷新步骤 |
 
 ---
 

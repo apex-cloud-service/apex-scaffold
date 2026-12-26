@@ -1,5 +1,7 @@
 # 实施与迁移计划（docs/plans）
 
+- [2026-12-26 双仓「AI 项目目录规范 v2」统一重构计划](./2026-12-26-ai-project-layout-reorg-plan.md) — BE-122 / FE-043：docs/scripts/图表分类重命名、链接改写、门禁同步方案。
+
 存放可执行的拆解计划：重构步骤、分批迁移、版本迭代排期。
 
 与 `specs/` 分工：`specs` 回答「做不做、做成什么样」；`plans` 回答「分几步、每步怎么验、怎么回滚」。
@@ -43,3 +45,8 @@
 | 2026-12-23 | 前后端全量评审整改优化方案（B1–B5 / F1–F4） | **待业主确认**（未执行） | [2026-12-23-full-repo-review-optimization-plan.md](./2026-12-23-full-repo-review-optimization-plan.md) |
 | 2026-12-18 | 低代码平台能力补齐与 DDD 中台收口（BE-114 / FE-038） | 双端已执行并关闭（BE-114 后端记录见 `docs/records/2026-12-18-lowcode-platform-delivery.md`；FE-038 前端见 `apex-admin-web/docs/records/2026-12-18-lowcode-designer-delivery.md`） | [2026-12-18-lowcode-platform-gap-closure.md](./2026-12-18-lowcode-platform-gap-closure.md) |
 - [2026-12-01 office 文档字符串租户隔离实施计划](2026-12-01-office-document-tenant-isolation.md) — BE-077：tenant_code 配对迁移、读写租户边界与升级回退口径。
+
+
+## 同层文档索引（2026-12-26 补登）
+
+- [2026-12-24-architecture-remediation-plan.md](./2026-12-24-architecture-remediation-plan.md)

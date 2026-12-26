@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# quarterly-archive.sh - 季度归档：将 docs/reports 过时报告移入 docs/_archive/reports
+# quarterly-archive.sh - 季度归档：将 docs/08-project-management/reports/legacy 过时报告移入 docs/archive/legacy/reports
 # 用法：./scripts/ops/maintenance/quarterly-archive.sh  无参数；归档 90 天前的报告文件
 # 作者：Apex Team    创建：2026-10-01
 ###############################################################################
@@ -11,7 +11,7 @@ readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 readonly LOG_FILE="$PROJECT_ROOT/logs/quarterly-archive-$(date +%Y%m).log"
 readonly ARCHIVE_DIR="$PROJECT_ROOT/docs/_archive"
-readonly REPORTS_DIR="$PROJECT_ROOT/docs/reports"
+readonly REPORTS_DIR="$PROJECT_ROOT/docs/08-project-management/reports"
 
 mkdir -p "$PROJECT_ROOT/logs"
 mkdir -p "$ARCHIVE_DIR/reports"
@@ -84,7 +84,7 @@ check_archive_size() {
 generate_archive_report() {
     log_info "生成归档报告..."
     
-    local report_file="$PROJECT_ROOT/docs/reports/archive-summary-$(date +%Y%m%d).md"
+    local report_file="$PROJECT_ROOT/docs/08-project-management/reports/archive-summary-$(date +%Y%m%d).md"
     
     cat > "$report_file" << EOF
 # 归档总结报告

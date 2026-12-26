@@ -1,4 +1,4 @@
-# `scripts/build/`
+# `scripts/build`
 
 构建环境初始化与构建入口：固定 JDK 21 与 mvnd，供本地与 CI 复用。
 

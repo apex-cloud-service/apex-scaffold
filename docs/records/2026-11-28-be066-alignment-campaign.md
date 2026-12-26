@@ -83,7 +83,7 @@
 - **漂移处置（§0.3 流程）**：`sequence/90_login_biometric_mfa`、`sequence/91_sso_keycloak_flow` 仍以退役模块名（apex-auth-center/apex-interfaces）为参与者，且 90 含幻影端点 `/auth/v1/register/fido/*`（全仓无注册）与幻影表 `login_history`（auth 迁移链无此表）。实测修订依据：
   - 90：主登录链 = `AuthenticationRouter`(/auth/v1/login、/auth/v1/mfa/verify) + `AuthenticationApplicationService`（apex-auth：UserRepository/PasswordEncoder/TotpService/SessionService/JwtKeyMaterialService/TenantStatusPort）+ `MfaService`（`/api/mfa/**` 由 MfaManagementHandler/MfaHandler 承载）；`BiometricAuthService`/`DeviceTrustService` 仅存在于 apex-auth 领域层且无生产调用方/HTTP 端点——如实标注。
   - 91：OIDC 客户端（`SecurityConfig`·oauth2Login·`OidcAuthenticationSuccessHandler`·`KeycloakConfig`·`KeycloakUserSyncService`）位于 `apex-system` interfaces 包（apex-system-service 装配，`keycloak.enabled` 条件启用）；令牌端点兜底为 auth-service 的 `OauthTokenHandler`/`OauthEndpointRouter`/`OauthMetadataRouter`（网关 `/oauth2/**`→auth-service）。
-- 新增成对文件：`90_login_biometric_mfa_v2.mmd/.svg`、`91_sso_keycloak_flow_v2.mmd/.svg`（mmdc 12.0.0 + 系统 Chrome 渲染，puppeteer 配置 `/tmp/mermaid-puppeteer.json`）；v1 原图保留不改。
+- 新增成对文件：`login-biometric-mfa-v2.mmd/.svg`、`sso-keycloak-v2.mmd/.svg`（mmdc 12.0.0 + 系统 Chrome 渲染，puppeteer 配置 `/tmp/mermaid-puppeteer.json`）；v1 原图保留不改。
 - 索引登记：`docs/diagrams/sequence/README.md` 90/91 两行扩为 v1（标注历史）+ v2 四行；`docs/diagrams/README.md:191` 为历史修复注记不涉及；主库无全局计数声明无需刷新。
 - 受影响引用：全仓检索两张旧图仅 sequence/README.md 与 diagrams/README.md 引用，无其他活文档依赖。
 - 基线变化：svg 263→265、mmd 84→86（`verify-docs.sh` 第 5/6 项基线校验通过）。
@@ -138,7 +138,7 @@
 | --- | --- | --- |
 | MF-01 | 记录/任务卡/台账横幅记账失实（漏列 7 文件、计数 9/3 对不上） | 本记录新增 §2.6 台账（18 文件 + 4 行索引标注，按 diff 精确重算）；任务卡 ④、台账 #129 同步修正（均为未提交状态，原位更正） |
 | N-01 | `docs/README.md:297` 图表计数落后终态 | 改为 265 SVG / 86 MMD |
-| N-02 | `91_sso_keycloak_flow_v2.mmd` UserRepository 误标「共享 domain 端口」（实际在 apex-system 自有 domain） | 参与方标签改「apex-system domain 端口」并重渲染 SVG（mmd↔svg 保持成对） |
+| N-02 | `sso-keycloak-v2.mmd` UserRepository 误标「共享 domain 端口」（实际在 apex-system 自有 domain） | 参与方标签改「apex-system domain 端口」并重渲染 SVG（mmd↔svg 保持成对） |
 | N-03 | `configuration-inventory.md` §5.1 赋值行计数 317 漏数字键名 | 改 335（基线 331 + 本轮 4，正则 `^[A-Z0-9_]+=`，R5 复算一致） |
 
 **MF-01 与 N-01~N-03 已全部清零（2026-11-28）**；清零后复跑门禁见 §4。遗留：任务专属集成提交（待用户授权，分组预案见会话记录）。

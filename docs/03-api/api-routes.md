@@ -17,7 +17,7 @@
 - **响应式模型**：所有接口基于 Spring WebFlux 函数式端点实现
 - **统一响应**：返回 `Result<T>` 结构 `{code, msg, data, traceId}`
 
-![批次4图表](../diagrams/58_api_error_response_flow.svg)
+![批次4图表](../diagrams/flow/api-error-response.svg)
 
 ---
 
@@ -518,5 +518,5 @@ system 中继承 [BaseHandler](../../apex-components-parent/apex-system/src/main
 **文档生成时间**：2026-10-08
 **项目版本**：1.3.1
 **维护团队**：Apex Team
-> 配套图表：[54 API 契约流转](../diagrams/54_api_contract_flow.svg)
+> 配套图表：[54 API 契约流转](../diagrams/flow/api-contract.svg)
 

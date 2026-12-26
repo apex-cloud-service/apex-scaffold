@@ -6,7 +6,7 @@
 
 ## 1. 范围与改动清单
 
-模块：`apex-tools-parent/apex-generator/**`，以及调用脚本 `scripts/codegen/generate.sh` 与使用文档。
+模块：`apex-tools-parent/apex-generator/**`，以及调用脚本 `scripts/dev/codegen/generate.sh` 与使用文档。
 
 | 步骤 | 计划要求 | 实现 | 模板 |
 | --- | --- | --- | --- |
@@ -76,7 +76,7 @@ ADR-002 遗留的唯一未闭环项（前端 ADR-002 与 `docs/records/2026-12-1
 
 - `docs/04-development/codegen.md`：v1.2.0 → v2.0.0（新产物表、默认 dry-run、`basePackage`、19 模板清单、验证边界）。
 - `apex-tools-parent/apex-generator/README.md`：定位/参数/模板计数/用法同步。
-- `scripts/codegen/generate.sh`：支持 `--write`/`--dry-run` 透传，头部注释说明默认 dry-run。
+- `scripts/dev/codegen/generate.sh`：支持 `--write`/`--dry-run` 透传，头部注释说明默认 dry-run。
 
 ## 3.6 独立进程实测：`interfaces-enabled=false`（2026-12-16 补）
 
@@ -149,7 +149,7 @@ Pod、port-forward、临时镜像与本地 registry 进程均已清理（`kubect
 ```markdown
 - 任务号 / 建议状态：BE-112（2026-12-16 业主授权代登，待主控追认）；状态「待复核」（独立 R5 复验 APPROVE_WITH_NITS，无必须修项，待主控确认后流转）
 - 执行基线：apex-scaffold dev @ 1e64c34f + 未提交工作区（W1 178 文件迁移 + W2 生成器重写 + interfaces-enabled 真实化）
-- 写入范围核对：范围内（apex-components-parent/**、apex-business-parent/apex-knowledge/**、apex-services-bom/**、apex-applications-parent/apex-boot-all/**、apex-tools-parent/apex-generator/**、scripts/codegen/**、docs/**）；范围外：无
+- 写入范围核对：范围内（apex-components-parent/**、apex-business-parent/apex-knowledge/**、apex-services-bom/**、apex-applications-parent/apex-boot-all/**、apex-tools-parent/apex-generator/**、scripts/dev/codegen**、docs/**）；范围外：无
 - 改动清单：见 §1（W1 范围）、§3（W2 范围）、§3.5（死开关真实化）；新增测试 4 个业务库 *ComponentAutoConfigurationTest + 4 个服务 *InterfacesSwitchContextTest + boot-all 第二用例
 - 验证证据：全仓 mvnd -T4 -B verify BUILD SUCCESS（45/45，21:43 min，0 FAILURE，台账 #267）；四服务 test 0 失败（auth 150 / workflow 87 / file 36 / office 463）；auth-service 全量 verify SUCCESS（199 项 1 skipped）；apex-boot-all 17/17；独立 fat-jar 进程与 Podman 容器 interfaces-enabled=false 实测（Router Bean 0 vs 7，台账 #268/#269）；verify-docs/check-doc-refs/check-service-data-ownership --strict 0 项；AGENTS.md 附录 A 哈希 2747ea02… 未变
 - 风险与回滚：未验证边界——未跑 K8s/多服务编排拓扑下 interfaces-enabled=false；生成物未编入现有业务库、生成迁移未在真实 MySQL/PG 执行。回滚：逐文件 git revert；开关默认 true 保证默认行为等价；W1 可按域独立 revert

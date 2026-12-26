@@ -8,7 +8,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
-SCRIPT="${ROOT_DIR}/scripts/diagnostics/jvm-diagnostics.sh"
+SCRIPT="${ROOT_DIR}/scripts/ops/diagnostics/jvm-diagnostics.sh"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 

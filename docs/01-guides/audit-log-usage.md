@@ -1,6 +1,6 @@
 # 操作审计日志使用指南
 
-> **配套架构图**: [审计日志时序图](../diagrams/42_audit_log_sequence.svg)
+> **配套架构图**: [审计日志时序图](../diagrams/sequence/audit-log.svg)
 
 ## 功能说明
 

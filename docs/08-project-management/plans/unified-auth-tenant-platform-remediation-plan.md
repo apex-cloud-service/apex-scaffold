@@ -521,7 +521,7 @@ graph TD
 2. **脚本**：新增脚本落 `scripts/` 对应子目录，复用 [公共函数库](../../../scripts/lib/common.sh)（根目录、日志、安全查找），统一 `sdk env` 环境初始化并显式失败，不静默回退；本方案涉及脚本：双库迁移演练与对账脚本（V76/V77）、组件拓扑装配/启动/停止脚本（C9）、MQTT 联调辅助脚本（E3，dev 档）、报告骨架生成脚本（§13.4）；敏感值不写日志。
 3. **测试代码**：按仓库既有约定交付——单元测试、`*IntegrationTest` / `*E2ETest`（默认 Failsafe 门禁）、ArchUnit 守卫、`FlywayMigrationVersionTest` 自动覆盖新迁移；各批次测试清单已写入批次条目，实施时若增删用例须在测试报告中说明。
 4. **前端产物**：§12 所列该批次前端变更（页面、api 模块、路由、store）与 vitest 用例，在 `apex-admin-web` 仓库随批同步实施；前端门禁（vitest / `vue-tsc` 构建 / `check:comments`）与菜单回归清单通过；前端仓库独立分组提交，不混入后端仓库。
-5. **测试报告**：每批次产出 `docs/06-testing/<campaign>/<yyyyMMdd>-<batch>/report.md`（沿用既有 `jdk21-unified-auth/20261016-p0/report.md` 惯例）：实际执行的命令与环境（JDK / mvnd / 数据库 / broker / Node 版本）、结果（`Failures: 0 / Errors: 0` 或如实记录失败与重跑）、覆盖范围与**未验证项声明**（含前端联调依赖项）；静态核对不得写成运行验证；报告数据人工核定后入库，不虚构数量、默认账号或通过状态。
+5. **测试报告**：每批次产出 `docs/06-testing<campaign>/<yyyyMMdd>-<batch>/report.md`（沿用既有 `jdk21-unified-auth/20261016-p0/report.md` 惯例）：实际执行的命令与环境（JDK / mvnd / 数据库 / broker / Node 版本）、结果（`Failures: 0 / Errors: 0` 或如实记录失败与重跑）、覆盖范围与**未验证项声明**（含前端联调依赖项）；静态核对不得写成运行验证；报告数据人工核定后入库，不虚构数量、默认账号或通过状态。
 
 **报告骨架生成脚本**输出目录与章节模板（环境 / 用例清单 / 结果 / 未验证项 / 证据路径），内容人工填写核定——脚本辅助格式，不替代事实。
 

@@ -235,7 +235,7 @@ cat docs/08-project-management/phase-2-3-quick-guide.md
 echo '前端开发指南原文未入库；前端实现参考 docs/08-project-management/quick-guides/phase-2-3-quick-guide.md'
 
 # 实施总结
-cat docs/_archive/trae-reports/2026-09/phase-2-3-implementation-summary.md
+cat docs/archive/legacy/trae-reports/2026-09/phase-2-3-implementation-summary.md
 ```
 
 ### 3. 使用代码生成工具

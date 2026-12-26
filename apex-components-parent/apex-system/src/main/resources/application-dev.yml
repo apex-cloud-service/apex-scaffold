@@ -83,7 +83,7 @@ spring:
         # ✅ 配置与 master 完全一致（仅环境变量前缀 DB_SLAVE_*），本地演示默认指向同一
         #    MySQL 实例（apex_system 库），无需额外部署；真实只读从库通过
         #    DB_SLAVE_URL / DB_SLAVE_USERNAME / DB_SLAVE_PASSWORD 注入；
-        #    初始化脚本见 scripts/datasource/init-slave.sql。
+        #    初始化脚本见 scripts/data/datasource/init-slave.sql。
         slave:
           # 从库 JDBC URL；默认指向本机 MySQL（apex_system 库），可经 DB_SLAVE_URL 覆盖
           url: ${DB_SLAVE_URL:jdbc:mysql://127.0.0.1:3306/apex_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}

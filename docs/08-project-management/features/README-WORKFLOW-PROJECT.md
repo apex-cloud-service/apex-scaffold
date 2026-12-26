@@ -269,18 +269,18 @@ chmod +x scripts/dev/quick-start.sh
 ## 📚 文档导航
 
 ### 快速开始
-- 📖 [最终完成报告](../../_archive/final-completion-report.md) - **推荐阅读**
-- 📖 [后端完成检查清单](../../_archive/backend-completion-checklist.md)
+- 📖 [最终完成报告](../../archive/legacy/final-completion-report.md) - **推荐阅读**
+- 📖 [后端完成检查清单](../../archive/legacy/backend-completion-checklist.md)
 - 前端更新确认文档：已迁移至独立前端仓库 `apex-admin-web` 的 `frontend-docs/`
 
 ### 技术文档
-- 📖 [Redis Watchdog 机制](../../architecture/redis-watchdog-mechanism.md)
+- 📖 [Redis Watchdog 机制](../../02-architecture/legacy/redis-watchdog-mechanism.md)
 - 📖 [工作流引擎使用指南](workflow-engine-guide.md)
-- 📖 [WebFlux Handler 总结](../../_archive/webflux-handler-summary.md)
+- 📖 [WebFlux Handler 总结](../../archive/legacy/webflux-handler-summary.md)
 
 ### 实施文档
-- 📖 [实施总结](../../_archive/implementation-summary.md)
-- 📖 [工作总结](../../_archive/work-summary.md)
+- 📖 [实施总结](../../archive/legacy/implementation-summary.md)
+- 📖 [工作总结](../../archive/legacy/work-summary.md)
 
 ### 前端文档
 - 前端代码更新指南、前端调整指南：已迁移至独立前端仓库 `apex-admin-web` 的 `frontend-docs/` 目录
@@ -381,9 +381,9 @@ chmod +x scripts/dev/quick-start.sh
 ## 📞 后续支持
 
 如有问题或需要补充，请参考以下文档：
-- [最终完成报告](../../_archive/final-completion-report.md)
+- [最终完成报告](../../archive/legacy/final-completion-report.md)
 - [联调测试指南](../../06-testing/integration-test-guide.md)
-- [后端完成检查清单](../../_archive/backend-completion-checklist.md)
+- [后端完成检查清单](../../archive/legacy/backend-completion-checklist.md)
 
 ---
 

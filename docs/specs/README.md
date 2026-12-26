@@ -56,3 +56,9 @@
 | 文档 | 内容 | 状态 |
 | --- | --- | --- |
 | [project-governance.md](project-governance.md) | 项目任务管理规范完整正文（任务租约、并行准入、worktree 隔离、标准交接、独立复核、任务体系、文档收口、后端 10 条红线、验收清单） | v1.2 · 2026-11-18 生效 |
+
+
+## 同层文档索引（2026-12-26 补登）
+
+- [2026-12-08-be090-build-profile-coverage.md](./2026-12-08-be090-build-profile-coverage.md)
+- [2026-12-24-aggregation-boundary-and-runtime-db.md](./2026-12-24-aggregation-boundary-and-runtime-db.md)

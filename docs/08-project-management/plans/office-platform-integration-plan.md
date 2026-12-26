@@ -221,10 +221,10 @@
 - Modify: `apex-components-parent/apex-system/src/main/resources/application.yml`
 - Modify: all existing profile YAML files
 - Create: `config/office-platforms.env.example`
-- Create: `scripts/office/validate-office-config.sh`
-- Create: `scripts/office/register-webhook.sh`
-- Create: `scripts/office/smoke-test.sh`
-- Create: `scripts/office/generate-test-report.sh`
+- Create: `scripts/test/office/validate-office-config.sh`
+- Create: `scripts/test/office/register-webhook.sh`
+- Create: `scripts/test/office/smoke-test.sh`
+- Create: `scripts/test/office/generate-test-report.sh`
 
 - [ ] Document every platform/tenant configuration key, endpoint, timeout, scope, webhook secret, encryption key reference and feature flag with environment-variable defaults that are empty/disabled.
 - [ ] Make validation fail with actionable messages for missing required values, invalid callback URLs, weak secrets, duplicate platform tenant keys and incompatible capability flags.

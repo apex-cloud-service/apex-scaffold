@@ -20,7 +20,7 @@
 
 ### 图34: SSO单点登录架构图 (1400×900)
 
-**文件名**: `34_sso_architecture.svg`
+**文件名**: `sso-architecture.svg`
 
 **核心内容**:
 1. **统一认证中心 (UAC)**
@@ -58,7 +58,7 @@
 
 ### 图35: SSO登录流程时序图 (1400×1000)
 
-**文件名**: `35_sso_login_sequence.svg`
+**文件名**: `sso-login.svg`
 
 **参与者**:
 1. 用户浏览器
@@ -105,7 +105,7 @@
 
 ### 图36: Keycloak集成架构图 (1400×900)
 
-**文件名**: `36_keycloak_integration_architecture.svg`
+**文件名**: `keycloak-integration-architecture.svg`
 
 **核心内容**:
 
@@ -150,7 +150,7 @@
 
 ### 图37: Keycloak OIDC认证流程时序图 (1400×1100)
 
-**文件名**: `37_keycloak_oidc_sequence.svg`
+**文件名**: `keycloak-oidc.svg`
 
 **参与者**:
 1. 用户浏览器
@@ -271,7 +271,7 @@
 
 ### 图38: 统一权限认证整体架构图 (1400×950)
 
-**文件名**: `38_unified_auth_architecture.svg`
+**文件名**: `unified-auth-architecture.svg`
 
 **核心内容**:
 
@@ -379,7 +379,7 @@ keycloak:
 
 ### 图39: Token刷新与续期机制图 (1400×800)
 
-**文件名**: `39_token_refresh_mechanism.svg`
+**文件名**: `token-refresh-mechanism.svg`
 
 **核心内容**:
 

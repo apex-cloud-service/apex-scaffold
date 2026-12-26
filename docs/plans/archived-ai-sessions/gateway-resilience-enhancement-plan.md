@@ -646,7 +646,7 @@ git commit -m "feat(gateway): persist structured gateway access logs"
 **Files:**
 - Modify: `apex-gateway/src/main/resources/application.yml`（metrics tag）
 - Modify: `docs/06-testing/gateway-module-test-report.md`
-- Modify: `docs/architecture/service-governance-solution.md`（补网关韧性现状与本次落地说明，避免与既有评审稿冲突）
+- Modify: `docs/02-architecture/legacy/service-governance-solution.md`（补网关韧性现状与本次落地说明，避免与既有评审稿冲突）
 - Modify: `GatewayArchTest.java`（新增包边界约束）
 
 - [x] **Step 1: 补充指标**：熔断触发计数、限流拒绝计数、灰度命中计数、访问日志落库失败计数（`apex.gateway.*`）。
@@ -961,7 +961,7 @@ flowchart LR
 - [x] **Step 4: 落地 ES/Kibana 编排**：`docker-compose.infra.yml` 增加 `elasticsearch:8.x`（关闭安全或按环境启用）、`kibana:8.x`、`filebeat:8.x`；`ES_JAVA_OPTS` 控制堆内存，卷持久化。
 - [x] **Step 5: 索引模板与 ILM**：`index-template.json` 定义 `tid/traceId/tenantId/serviceName/routeId` 为 `keyword`，`message` 为 `text`；Filebeat 生成日期索引，ILM 按索引创建满 30 天删除，不使用 rollover。
 - [x] **Step 6: Kibana 资产**：Data View `apex-logs-*`；内置检索：按 `traceId` 串联单请求全链路日志；按 `tenantId` 隔离租户；按 `routeId`/`status` 查询网关访问日志。
-- [x] **Step 7: 文档**：在 `docs/05-operations/` 补 ELK 运维说明（端口 9200/5601、健康检查、索引管理），并标注与 Loki/Grafana 的分工。
+- [x] **Step 7: 文档**：在 `docs/05-operations` 补 ELK 运维说明（端口 9200/5601、健康检查、索引管理），并标注与 Loki/Grafana 的分工。
 - [ ] **Step 8: 运行验收**：Filebeat → ES 8.13.4 合成日志投递与检索已通过；真实应用日志及 Kibana Discover 仍待完成，详见 11.1。
 - [x] **Step 9: 提交**：`git commit -m "feat(observability): add elk stack for log query"`
 

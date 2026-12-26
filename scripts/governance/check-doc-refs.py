@@ -5,7 +5,7 @@
 检查 2：Markdown 相对链接可达性（历史归档整体豁免）
 
 豁免规则（按优先级）：
-1. 路径以 docs/_archive/ 开头（历史归档，按规范 §3.6 不改正文）
+1. 路径以 docs/archive/legacy 开头（历史归档，按规范 §3.6 不改正文）
 2. 文件列在 scripts/governance/doc-refs-allowlist.txt 中
 3. 该行显式标注「原文未入库」（已交代缺失，不再算问题）
 
@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ARCHIVE_PREFIX = "docs/_archive/"
+ARCHIVE_PREFIX = "docs/archive/"
 PRIV_PATTERN = re.compile(r"\.workbuddy/(knowledge|reports)/|\.zcode/plans/|\.trae/documents/")
 LINK_PATTERN = re.compile(r"\]\(([^)#]+\.md)(#[^)]*)?\)")
 MISSING_MARK = "原文未入库"

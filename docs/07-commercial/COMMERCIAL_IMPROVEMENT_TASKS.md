@@ -290,9 +290,9 @@
 **状态**: ✅ 已完成（生产级备份/恢复脚本 + 文档）
 
 **相关文件**:
-- `scripts/backup/db-backup.sh`（mysqldump + 加密上传 + 保留策略）
-- `scripts/backup/db-restore.sh`（按时间点恢复 + 环境校验）
-- `scripts/backup/README.md`（备份恢复操作手册）
+- `scripts/ops/backup/db-backup.sh`（mysqldump + 加密上传 + 保留策略）
+- `scripts/ops/backup/db-restore.sh`（按时间点恢复 + 环境校验）
+- `scripts/ops/backup/README.md`（备份恢复操作手册）
 
 ---
 

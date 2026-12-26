@@ -25,7 +25,7 @@
 
 #### 必读图表 (3张)
 
-1. **[01_logical_architecture.svg](../diagrams/01_logical_architecture.svg)** - DDD四层逻辑架构
+1. **[logical-architecture.svg](../diagrams/architecture/logical-architecture.svg)** - DDD四层逻辑架构
    - 📌 **为什么要看**: 这是理解整个项目的基础,展示了接口层、应用层、领域层、基础设施层的职责划分
    - 🔍 **重点关注**: 
      - 各 Handler 在接口层的职责（数量随版本演进，以当前源码统计为准）
@@ -34,7 +34,7 @@
      - 依赖方向:只能从上往下/从外向内
    - 💡 **实践建议**: 打开 `apex-components-parent/apex-system/src/main/java/com/apex/scaffold/interfaces/handler/` 目录,对照图表理解Handler职责
 
-2. **[03_technical_architecture.svg](../diagrams/03_technical_architecture.svg)** - 全栈技术选型全景图
+2. **[technical-architecture.svg](../diagrams/architecture/technical-architecture.svg)** - 全栈技术选型全景图
    - 📌 **为什么要看**: 了解项目使用的60+技术组件及版本号
    - 🔍 **重点关注**:
      - 前端: Vue 3.5.13 + Vite 6 + TypeScript 5
@@ -43,7 +43,7 @@
      - 监控: Prometheus + Grafana + Loki + Zipkin
    - 💡 **实践建议**: 打开 `pom.xml` 和 `package.json`,对照图表确认版本号
 
-3. **[02_physical_architecture.svg](../diagrams/02_physical_architecture.svg)** - 网络物理部署架构
+3. **[physical-architecture.svg](../diagrams/architecture/physical-architecture.svg)** - 网络物理部署架构
    - 📌 **为什么要看**: 理解生产环境的5层网络拓扑
    - 🔍 **重点关注**:
      - 端口分配:gateway 8080、auth 8081、system 8082（管理 8083）、workflow 8093、office 8084、file 8085、integration 8094（管理 8097）、job 8095、masking 8096、aggregation 8098、knowledge 8100（可选）、XXL 控制台宿主 8099
@@ -65,7 +65,7 @@
 
 #### 必读图表 (4张)
 
-4. **[04_login_authentication_flow.svg](../diagrams/04_login_authentication_flow.svg)** - JWT登录认证流程
+4. **[login-authentication.svg](../diagrams/flow/login-authentication.svg)** - JWT登录认证流程
    - 📌 **为什么要看**: 登录是最常用的功能,理解JWT双Token机制
    - 🔍 **重点关注**:
      - Access Token(2小时) + Refresh Token(7天)
@@ -73,7 +73,7 @@
      - 安全防护:IP限流、登录保护、防重放
    - 💡 **实践建议**: 用Postman测试 `POST /auth/v1/login` 接口（经网关 8080 转发 auth-service）,观察Token返回
 
-5. **[05_permission_check_flow.svg](../diagrams/05_permission_check_flow.svg)** - RBAC权限校验流程
+5. **[permission-check.svg](../diagrams/flow/permission-check.svg)** - RBAC权限校验流程
    - 📌 **为什么要看**: 理解三层权限模型(JWT认证→RBAC校验→数据权限)
    - 🔍 **重点关注**:
      - 5张关联表:user/role/menu/user_role/role_menu
@@ -81,7 +81,7 @@
      - Caffeine本地缓存60秒TTL
    - 💡 **实践建议**: 查看 `sys_menu` 表的 `perms` 字段,理解权限点命名规范
 
-6. **[06_workflow_approval_flow.svg](../diagrams/06_workflow_approval_flow.svg)** - 三级审批工作流
+6. **[workflow-approval-2.svg](../diagrams/flow/workflow-approval-2.svg)** - 三级审批工作流
    - 📌 **为什么要看**: 工作流是业务系统的核心,理解DAG引擎设计
    - 🔍 **重点关注**:
      - 三级审批:部门主管→分管领导→总经理
@@ -89,7 +89,7 @@
      - 4张表:flow_definition/instance/task/history
    - 💡 **实践建议**: 在管理后台创建一个请假流程,体验完整审批流程
 
-7. **[07_file_upload_flow.svg](../diagrams/07_file_upload_flow.svg)** - 文件分片上传流程
+7. **[file-upload.svg](../diagrams/flow/file-upload.svg)** - 文件分片上传流程
    - 📌 **为什么要看**: 理解大文件上传的工程实践(秒传、断点续传)
    - 🔍 **重点关注**:
      - 5MB分片策略
@@ -111,7 +111,7 @@
 
 #### 必读图表 (5张)
 
-8. **[08_database_er_diagram.svg](../diagrams/08_database_er_diagram.svg)** - 数据库ER图
+8. **[database-er-diagram.svg](../diagrams/er/database-er-diagram.svg)** - 数据库ER图
    - 📌 **为什么要看**: 理解40+张表的设计及ER关系
    - 🔍 **重点关注**:
      - 核心RBAC表(7张)
@@ -119,7 +119,7 @@
      - 租户隔离字段 `tenant_id`
    - 💡 **实践建议**: 打开MySQL Workbench,对照图表理解表结构
 
-9. **[09_multi_level_cache_architecture.svg](../diagrams/09_multi_level_cache_architecture.svg)** - 多级缓存架构
+9. **[multi-level-cache-architecture-2.svg](../diagrams/architecture/multi-level-cache-architecture-2.svg)** - 多级缓存架构
    - 📌 **为什么要看**: 理解L1 Caffeine + L2 Redis的缓存策略
    - 🔍 **重点关注**:
      - L1缓存:10k条/5分钟TTL/微秒级响应
@@ -127,7 +127,7 @@
      - 防击穿、防穿透、防雪崩机制
    - 💡 **实践建议**: 查看Grafana缓存命中率面板(80-95%是正常值)
 
-10. **[10_rate_limit_circuit_breaker.svg](../diagrams/10_rate_limit_circuit_breaker.svg)** - 限流熔断机制
+10. **[rate-limit-circuit-breaker.svg](../diagrams/architecture/rate-limit-circuit-breaker.svg)** - 限流熔断机制
     - 📌 **为什么要看**: 理解Sentinel+Resilience4j双重保障
     - 🔍 **重点关注**:
       - `@RateLimiter` 通用限流注解
@@ -135,14 +135,14 @@
       - 三档熔断策略:默认/严格/宽松
     - 💡 **实践建议**: 访问 http://localhost:8858 查看Sentinel控制台
 
-11. **[11_data_permission_filter.svg](../diagrams/11_data_permission_filter.svg)** - 数据权限过滤
+11. **[data-permission-filter.svg](../diagrams/architecture/data-permission-filter.svg)** - 数据权限过滤
     - 📌 **为什么要看**: 理解 `@DataScope` 如何实现行级权限控制
     - 🔍 **重点关注**:
       - 5种数据范围:ALL/DEPT/DEPT_AND_CHILD/SELF/CUSTOM
       - AOP拦截 + MyBatis-Plus SQL动态注入
     - 💡 **实践建议**: 用不同角色登录,查看用户列表的数据范围差异
 
-12. **[12_security_protection_system.svg](../diagrams/12_security_protection_system.svg)** - 安全防护体系
+12. **[security-protection-system.svg](../diagrams/architecture/security-protection-system.svg)** - 安全防护体系
     - 📌 **为什么要看**: 理解7层安全防护机制
     - 🔍 **重点关注**:
       - `@AntiReplay` 防重放攻击
@@ -164,11 +164,11 @@
 
 #### 必读图表 (5张)
 
-19. **[19_frontend_vue3_architecture.svg](../diagrams/19_frontend_vue3_architecture.svg)** - 前端Vue3组件架构
-20. **[20_axios_request_interceptor.svg](../diagrams/20_axios_request_interceptor.svg)** - Axios请求拦截与封装
-21. **[21_webflux_reactive_programming.svg](../diagrams/21_webflux_reactive_programming.svg)** - WebFlux响应式编程
-22. **[22_i18n_internationalization.svg](../diagrams/22_i18n_internationalization.svg)** - 国际化i18n多语言
-23. **[23_openapi_documentation.svg](../diagrams/23_openapi_documentation.svg)** - OpenAPI文档生成
+19. **[frontend-vue3-architecture.svg](../diagrams/architecture/frontend-vue3-architecture.svg)** - 前端Vue3组件架构
+20. **[axios-request-interceptor.svg](../diagrams/architecture/axios-request-interceptor.svg)** - Axios请求拦截与封装
+21. **[webflux-reactive-programming.svg](../diagrams/architecture/webflux-reactive-programming.svg)** - WebFlux响应式编程
+22. **[i18n-internationalization.svg](../diagrams/architecture/i18n-internationalization.svg)** - 国际化i18n多语言
+23. **[openapi-documentation.svg](../diagrams/architecture/openapi-documentation.svg)** - OpenAPI文档生成
 
 ---
 
@@ -206,7 +206,7 @@ curl -X POST http://localhost:8080/auth/v1/login \
 
 新业务不放入共享 domain，也不放入仅保留旧坐标兼容的 `apex-infrastructure`。
 
-参考代码生成器: `./scripts/codegen/generate.sh -i examples/product.json`
+参考代码生成器: `./scripts/dev/codegen/generate.sh -i examples/product.json`
 
 ### 任务3: 查看监控大盘 (10分钟)
 
@@ -223,18 +223,18 @@ curl -X POST http://localhost:8080/auth/v1/login \
 
 ### 后端开发
 - [后端开发规范](../04-development/development-standards.md)
-- [WebFlux响应式编程最佳实践](../architecture/reactive-programming-guide.md)
+- [WebFlux响应式编程最佳实践](../02-architecture/legacy/reactive-programming-guide.md)
 - [MyBatis-Plus使用指南](../01-guides/best-practices.md)
 
 ### 前端开发
 - 前端开发规范：已迁移至独立前端仓库 `apex-admin-web` 的 `frontend-docs/frontend-development-standards.md`
-- [Vue 3 Composition API实践](../architecture/frontend-technology-stack.md)
-- [API路由映射](../_archive/api/route-mapping.md)
+- [Vue 3 Composition API实践](../02-architecture/legacy/frontend-technology-stack.md)
+- [API路由映射](../archive/legacy/api/route-mapping.md)
 
 ### 运维部署
 - [部署指南](../05-operations/deployment.md)
-- [Kubernetes生产部署最佳实践](../architecture/deployment-architecture.md)
-- [监控告警配置](../_archive/operations/monitoring-dashboard-configuration.md)
+- [Kubernetes生产部署最佳实践](../02-architecture/legacy/deployment-architecture.md)
+- [监控告警配置](../archive/legacy/operations/monitoring-dashboard-configuration.md)
 
 ---
 

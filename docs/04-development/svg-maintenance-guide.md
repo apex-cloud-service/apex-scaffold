@@ -2,7 +2,7 @@
 
 > 版本: v1.1 | 发布日期: 2026-09-10 | v1.1 更新: 2026-11-14 | 维护团队: 架构团队
 
-本文档规范了 Apex Scaffold 项目 `docs/diagrams/` 目录下全部 SVG 架构图表的维护流程,确保图表与代码实现保持同步。图表总量随演进变化（2026-11-14 共 130 张）,当前清单、编号与图源/导出配对关系以 [图表目录](../diagrams/README.md) 为准;当前 Maven 分组结构入口为 128（聚合）、129（parent 继承）与 95（生产依赖）三张图。
+本文档规范了 Apex Scaffold 项目 `docs/diagrams` 目录下全部 SVG 架构图表的维护流程,确保图表与代码实现保持同步。图表总量随演进变化（2026-11-14 共 130 张）,当前清单、编号与图源/导出配对关系以 [图表目录](../diagrams/README.md) 为准;当前 Maven 分组结构入口为 128（聚合）、129（parent 继承）与 95（生产依赖）三张图。
 
 ---
 
@@ -69,7 +69,7 @@
 变更类型: [ ] 技术栈升级  [ ] 架构调整  [ ] 新增模块  [ ] 业务流程变更
 
 # 2. 识别受影响的图表
-受影响图表: 01_logical_architecture.svg, 03_technical_architecture.svg
+受影响图表: logical-architecture.svg, technical-architecture.svg
 
 # 3. 评估更新工作量
 预计工作量: [ ] 简单(1小时)  [ ] 中等(半天)  [ ] 复杂(1-2天)
@@ -105,7 +105,7 @@ ls -1 config/monitoring/grafana/*.json | wc -l
 
 ```bash
 # 1. 用文本编辑器打开SVG文件
-code docs/diagrams/03_technical_architecture.svg
+code docs/diagrams/architecture/technical-architecture.svg
 
 # 2. 搜索需要修改的文本节点
 # 例如: <text>Spring Boot 3.5.15</text>
@@ -114,7 +114,7 @@ code docs/diagrams/03_technical_architecture.svg
 # 例如: <text>Spring Boot 3.6.0</text>
 
 # 4. 保存并验证
-open docs/diagrams/03_technical_architecture.svg
+open docs/diagrams/architecture/technical-architecture.svg
 ```
 
 **方式B: 重新生成 (推荐复杂更新)**
@@ -141,8 +141,8 @@ open docs/diagrams/03_technical_architecture.svg
 git checkout -b docs/update-svg-diagrams
 
 # 2. 提交变更
-git add docs/diagrams/*.svg
-git add docs/diagrams/*.mmd
+git add docs/diagrams*.svg
+git add docs/diagrams*.mmd
 git add docs/diagrams/README.md
 git commit -m "docs: 更新架构图表-Spring Boot升级至3.6.0"
 
@@ -164,7 +164,7 @@ gh pr merge --squash
 团队通知模板:
 📢 架构图表更新通知
 - 更新日期: 2026-XX-XX
-- 更新图表: 03_technical_architecture.svg, 29_technology_stack_overview.svg
+- 更新图表: technical-architecture.svg, technology-stack-overview.svg
 - 更新内容: Spring Boot 3.5.15 → 3.6.0
 - 查看地址: docs/diagrams/README.md
 ```
@@ -177,7 +177,7 @@ gh pr merge --squash
 
 ```
 格式: {序号}_{名称英文下划线分隔}.svg
-示例: 01_logical_architecture.svg
+示例: logical-architecture.svg
 禁止: 01-logical-architecture.svg (禁用短横线)
 禁止: 01_逻辑架构.svg (禁用中文)
 ```
@@ -263,7 +263,7 @@ gh pr merge --squash
 **解决**:
 ```bash
 # 检查是否使用了CSS变量
-grep "var(--" docs/diagrams/*.svg
+grep "var(--" docs/diagrams*.svg
 
 # 替换为静态颜色值
 sed -i '' 's/var(--primary-color)/#4f46e5/g' xxx.svg
@@ -300,7 +300,7 @@ find apex-components-parent/apex-system/src/main/java/com/apex/scaffold/applicat
 **解决**:
 ```bash
 # 查找所有引用该图表的文档
-grep -r "01_logical_architecture.svg" docs/ --include="*.md"
+grep -r "logical-architecture.svg" docs/ --include="*.md"
 
 # 逐个检查并更新
 ```

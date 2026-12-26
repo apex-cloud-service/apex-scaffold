@@ -43,7 +43,7 @@
 - `doc-search.html` - 可视化文档搜索工具
 
 #### 核心文档分类
-1. **架构文档** (`docs/architecture/`)
+1. **架构文档** (`docs/02-architecture/legacy`)
    - 逻辑/物理/技术架构（3 套 × 4 视角 = 12 篇）
    - 业务流程文档（登录认证、权限校验、工作流等）
    - 高级特性文档（多级缓存、限流熔断、自动重试等）
@@ -54,7 +54,7 @@
    - 前端开发规范（Vue/TypeScript）
    - 构建工具规范（mvnd）
 
-3. **运维部署** (`docs/operations/`)
+3. **运维部署** (`docs/operations`)
    - 部署运维文档
    - 监控配置文档（66 个 Grafana 面板）
    - 问题排查文档
@@ -125,10 +125,10 @@
    - 状态：与 V23 迁移脚本内容重复，包含验证和回滚语句
    - 处理：应删除（已有 V23 迁移）
 
-3. **`scripts/datasource/init-slave.sql`**
+3. **`scripts/data/datasource/init-slave.sql`**
    - 功能：MySQL 主从复制从库初始化
    - 状态：运维专用脚本，不属于应用迁移
-   - 处理：保留在 scripts/datasource/ 目录
+   - 处理：保留在 scripts/data/datasource 目录
 
 ### 3.4 脚本工具现状
 
@@ -178,7 +178,7 @@
 **严重程度**: 中  
 
 #### 问题 2: 架构文档中技术栈版本信息
-**位置**: `docs/architecture/*.md`  
+**位置**: `docs/02-architecture/legacy*.md`
 **问题描述**: 需验证技术栈版本号是否与 `pom.xml` 一致  
 **严重程度**: 低  
 
@@ -245,7 +245,7 @@
 **目标**: 识别所有文档与实现不一致之处
 
 **子任务**:
-1. 评审架构文档（`docs/architecture/`）
+1. 评审架构文档（`docs/02-architecture/legacy`）
    - 验证技术栈版本号
    - 验证架构设计描述
    - 验证流程图与代码逻辑的一致性
@@ -254,7 +254,7 @@
    - 验证代码规范是否与实际代码风格一致
    - 验证构建命令是否准确
 
-3. 评审运维文档（`docs/operations/`）
+3. 评审运维文档（`docs/operations`）
    - 验证部署步骤是否完整
    - 验证监控配置是否与实际配置一致
 
@@ -374,7 +374,7 @@
 **目标**: 指导用户如何管理环境变量
 
 **输出**:
-- `docs/_archive/operations/environment-variables.md`
+- `docs/archive/legacy/operations/environment-variables.md`
 - 包含：设置方式、优先级、最佳实践、故障排查
 
 ### 阶段 3: SQL 脚本 Flyway 迁移（Phase 3）

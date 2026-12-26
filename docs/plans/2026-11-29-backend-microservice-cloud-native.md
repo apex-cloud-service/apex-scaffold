@@ -13,9 +13,9 @@
 5. **默认值不变**：端口/profile 改造只增环境变量覆盖能力。
 6. **构建环境固定**：`source scripts/build/init-build-env.sh`，JDK `21.0.13.0+9-tem` + `mvnd 2.0.0-rc-3`。
 
-![阶段依赖、门禁与前置确认](../diagrams/plans-2026-11-29-backend-microservice-cloud-native-01.svg)
+![阶段依赖、门禁与前置确认](../diagrams/attachments/plans/2026-11-29-backend-microservice-cloud-native-01.svg)
 
-> 图源：[plans-2026-11-29-backend-microservice-cloud-native-01.mmd](../diagrams/plans-2026-11-29-backend-microservice-cloud-native-01.mmd)
+> 图源：[2026-11-29-backend-microservice-cloud-native-01.mmd](../diagrams/attachments/plans/2026-11-29-backend-microservice-cloud-native-01.mmd)
 
 ## 实测基线（2026-11-29）
 

@@ -492,8 +492,8 @@ grep "WorkflowTimeoutHandler" logs/apex-scaffold.log
 ## 🔗 参考资料
 
 ### 项目文档
-- [工作流实现方案](../../_archive/reports/workflow-implementation.md)
-- [工作流进度报告](../../_archive/reports/workflow-progress.md)
+- [工作流实现方案](../../archive/legacy/reports/workflow-implementation.md)
+- [工作流进度报告](../../archive/legacy/reports/workflow-progress.md)
 - [后端开发规范](../../04-development/development-standards.md)
 
 ### 相关代码

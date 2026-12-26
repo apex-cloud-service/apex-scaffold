@@ -1,4 +1,4 @@
-# `scripts/utils/`
+# `scripts/utils`
 
 杂项工具：SVG 校验与渲染、OpenAPI 导出、环境变量提取、离线运维启动器。
 

@@ -123,7 +123,7 @@ for p in 8080 8081 8083 8084 8085 8097; do curl -sf "http://127.0.0.1:${p}/actua
 
 | 场景 | 工具 | 脚本 |
 |---|---|---|
-| 接口级 wrk | [wrk](https://github.com/wg/wrk) | `scripts/bench/bench.sh` |
+| 接口级 wrk | [wrk](https://github.com/wg/wrk) | `scripts/performance/bench/bench.sh` |
 | 全链路 JMeter | JMeter | `scripts/performance/jmeter/api-load-test.jmx` |
 | 压测驱动 | — | `scripts/performance/run-load-test.sh` |
 | 数据基准基线 | 2026-10-05 全量与分模块报告 | `docs/06-testing/` |
@@ -132,9 +132,9 @@ for p in 8080 8081 8083 8084 8085 8097; do curl -sf "http://127.0.0.1:${p}/actua
 
 ```bash
 # 1) 单体基线（改造前记录）→ 微服务终态各自记录，统一口径：
-./scripts/bench/bench.sh http://127.0.0.1:8080 60s 8 400
+./scripts/performance/bench/bench.sh http://127.0.0.1:8080 60s 8 400
 BENCH_SCENARIO=login BENCH_LOGIN_ENABLED=true \
-  BENCH_USERNAME=<account> BENCH_PASSWORD=<pwd> ./scripts/bench/bench.sh http://127.0.0.1:8080 60s 8 400
+  BENCH_USERNAME=<account> BENCH_PASSWORD=<pwd> ./scripts/performance/bench/bench.sh http://127.0.0.1:8080 60s 8 400
 
 # 2) 全链路（gateway 入口 → 六个业务服务 + 聚合服务）：
 ./scripts/performance/run-load-test.sh http://127.0.0.1:8080
@@ -204,7 +204,7 @@ Alertmanager 已由 Compose 启用并加载 `config/monitoring/prometheus/alertm
 1. **第一响应（0–15min）**：确认告警→定位到服务与指标图→判断影响面（网关/DB/Redis/MQ）。
 2. **止血（15–30min）**：按 §5.3 处置；需要降级时优先 K8s 缩副本 / 调整灰度比例回滚。
 3. **根因（30min+）**：抓 `heapdump.hprof`/`gc.log`/Zipkin traceId 现场；进入标准故障排查流程。
-4. **归档**：故障复盘按 `docs/08-project-management/` 规范归档，更新 Runbook 与告警阈值。
+4. **归档**：故障复盘按 `docs/08-project-management` 规范归档，更新 Runbook 与告警阈值。
 
 > 完整交付物：`docs/05-operations/oncall-runbook.md`（§7 值班手册细化版）。
 
@@ -214,7 +214,7 @@ Alertmanager 已由 Compose 启用并加载 `config/monitoring/prometheus/alertm
 
 | 脚本 | 作用 | 依赖 |
 |---|---|---|
-| `scripts/bench/bench.sh` | wrk 压测（health/login） | wrk |
+| `scripts/performance/bench/bench.sh` | wrk 压测（health/login） | wrk |
 | `scripts/performance/run-load-test.sh` | 全链路压测驱动 | jmeter |
 | `scripts/test/chaos-fault-injection.sh` | 混沌场景 A/B 一键演练 + 断言 | bash、curl |
 | `scripts/ops/monitoring/start-monitoring.sh` | 拉起监控栈 | podman-compose |

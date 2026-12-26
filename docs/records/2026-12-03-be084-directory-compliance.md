@@ -27,17 +27,17 @@
 | `docs/specs/README.md` | +1 行（2026-11-28 BE-067~070 联合规格）+ AI 角色卡表 6 项行内代码改相对链接（r0–r5） |
 | `docs/reference/ai-knowledge/README.md` | 文件索引 +2 行：08-agent-tooling.md、PROVENANCE.md |
 | `docs/plans/archived-ai-sessions/README.md` | 文件清单 4 项行内代码改相对链接 |
-| `docs/reports/README.md` | reviews/ 下补 2 个文件链接（security-fixes-summary、QUICK_REFERENCE） |
+| `docs/08-project-management/reports/legacy/README.md` | reviews/ 下补 2 个文件链接（security-fixes-summary、QUICK_REFERENCE） |
 | `docs/diagrams/README.md` | 分类表补 `_icon_sources/` 豁免说明行 |
 
 ### 3.2 豁免桶（479 项，逐桶举证，文件零移动）
 
 | 桶 | 数量 | 豁免依据 |
 | --- | ---: | --- |
-| `docs/_archive/` + `docs/archived/` | 222 + 17 = 239 | §3.6 历史归档不改正文；孤岛工具只盘活文档导航，归档件无导航需求 |
+| `docs/archive/legacy` + `docs/archive/ai-sessions` | 222 + 17 = 239 | §3.6 历史归档不改正文；孤岛工具只盘活文档导航，归档件无导航需求 |
 | `docs/diagrams/_icon_sources/**` | 81 | §3.5 图表资产刚性保护；第三方图标素材库（Kubernetes-Architecture-Icons 等），已在 diagrams/README 登记豁免说明 |
 | `docs/06-testing/` | 33 | 全部为 2026-10-16～11-03 历史报告（jdk21-unified-auth、jwt-unification 16 篇、virtual-thread-bench 3 篇等）；06-testing/README 已有"历史报告导航"节且声明历史快照不作为现状依据 |
-| `docs/08-project-management/` | 55 | 历史周期报告与历史计划（当次口径），§3.6 |
+| `docs/08-project-management` | 55 | 历史周期报告与历史计划（当次口径），§3.6 |
 | 编号/专题历史目录 | 71（03-api 16、architecture 13、05-operations 13、01-guides 9、04-development 9、07-commercial 6、02-architecture 4、cache 1） | §3.2"成体系的历史材料留在原编号目录"；新产出按规范归位并登记，历史正文不批量补索引 |
 | **合计** | **479** | 与 498 − 19（登记）= 479 闭环 |
 

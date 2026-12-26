@@ -2,7 +2,7 @@
 
 > 版本: v1.0 | 最后更新: 2026-09-11 | 适用版本: apex-scaffold v1.2.0+
 >
-> 配套图表: [34_sso_architecture.svg](../diagrams/34_sso_architecture.svg)、[35_sso_login_sequence.svg](../diagrams/35_sso_login_sequence.svg)
+> 配套图表: [sso-architecture.svg](../diagrams/architecture/sso-architecture.svg)、[sso-login.svg](../diagrams/sequence/sso-login.svg)
 
 ---
 
@@ -32,7 +32,7 @@ Apex Scaffold 采用**基于 JWT Token + Redis Session 共享**的 SSO 架构:
 - **Cookie Domain 共享**: 一级域名下所有子应用共享 Cookie
 - **Token 黑名单**: 支持单点登出(SLO)
 
-**架构图参考**: [34_sso_architecture.svg](../diagrams/34_sso_architecture.svg)
+**架构图参考**: [sso-architecture.svg](../diagrams/architecture/sso-architecture.svg)
 
 ### 1.4 SSO 实现方案对比
 
@@ -591,10 +591,10 @@ server:
 
 ## 10. 参考图表
 
-- [SSO 单点登录架构图](../diagrams/34_sso_architecture.svg)
-- [SSO 登录流程时序图](../diagrams/35_sso_login_sequence.svg)
-- [统一权限认证整体架构图](../diagrams/38_unified_auth_architecture.svg)
-- [Token 刷新与续期机制图](../diagrams/39_token_refresh_mechanism.svg)
+- [SSO 单点登录架构图](../diagrams/architecture/sso-architecture.svg)
+- [SSO 登录流程时序图](../diagrams/sequence/sso-login.svg)
+- [统一权限认证整体架构图](../diagrams/architecture/unified-auth-architecture.svg)
+- [Token 刷新与续期机制图](../diagrams/architecture/token-refresh-mechanism.svg)
 
 ---
 

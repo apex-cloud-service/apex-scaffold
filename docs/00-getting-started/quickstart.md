@@ -300,7 +300,7 @@ apex-applications-parent/apex-example/
 2. 🔧 **配置 IDE**: 导入项目，配置 Lombok、MapStruct 插件
 3. 📝 **生成代码**: 使用代码生成器快速创建 CRUD 模块
    ```bash
-   ./scripts/codegen/generate.sh -i scripts/codegen/examples/product.json
+   ./scripts/dev/codegen/generate.sh -i scripts/dev/codegen/examples/product.json
    ```
 4. 💡 **最佳实践**: [best-practices.md](../01-guides/best-practices.md)
 5. 📚 **开发手册**: [developer-handbook.md](../01-guides/developer-handbook.md)
@@ -308,7 +308,7 @@ apex-applications-parent/apex-example/
 ### 运维人员
 
 1. 🚀 **生产部署**: [deployment.md](../05-operations/deployment.md)
-2. 📊 **监控配置**: [monitoring.md](../_archive/operations/monitoring.md)
+2. 📊 **监控配置**: [monitoring.md](../archive/legacy/operations/monitoring.md)
 3. 🔐 **配置管理**: [configuration.md](../05-operations/configuration.md)
 4. 🐛 **故障排查**: [troubleshooting.md](../01-guides/troubleshooting.md)
 
@@ -390,7 +390,7 @@ podman-compose -f podman-compose.yml up -d
 ### 初学者（1-2 天）
 
 1. ✅ 使用 basic 档位启动项目
-2. ✅ 阅读 [DDD 四层架构](../architecture/01-logical-architecture-detail.md)
+2. ✅ 阅读 [DDD 四层架构](../02-architecture/legacy/01-logical-architecture-detail.md)
 3. ✅ 使用代码生成器创建第一个模块
 4. ✅ 运行单元测试
 
@@ -404,8 +404,8 @@ podman-compose -f podman-compose.yml up -d
 ### 高级用户（1-2 周）
 
 1. ✅ 使用 enterprise 档位部署生产环境
-2. ✅ 学习 [微服务治理](../architecture/service-governance-solution.md)
-3. ✅ 学习 [多级缓存架构](../architecture/advanced-features/multi-level-cache-complete-guide.md)
+2. ✅ 学习 [微服务治理](../02-architecture/legacy/service-governance-solution.md)
+3. ✅ 学习 [多级缓存架构](../02-architecture/legacy/advanced-features/multi-level-cache-complete-guide.md)
 4. ✅ 自定义扩展（SPI、插件）
 
 ---

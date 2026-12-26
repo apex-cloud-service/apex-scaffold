@@ -1,6 +1,6 @@
 # 数据源动态切换使用指南(自定义 @DataSource 注解)
 
-> **配套架构图**: [多数据源切换架构图](../diagrams/41_datasource_switch_architecture.svg)
+> **配套架构图**: [多数据源切换架构图](../diagrams/architecture/datasource-switch-architecture-2.svg)
 
 ## 功能说明
 
@@ -86,7 +86,7 @@ public class ReadOnlyQueryService {
 
 1. 观察 debug 日志：`数据源切换: method=xxx, target=slave`；
 2. 查询指标：`apex.datasource.switch.count{target="slave"}`；
-3. 路由探针：执行 `scripts/datasource/setup-slave.sh` 初始化主/从探针表
+3. 路由探针：执行 `scripts/data/datasource/setup-slave.sh` 初始化主/从探针表
    （`routing_probe.source` 分别为 MASTER/SLAVE），切换后查询返回值即当前数据源。
 
 ## 配置项说明（@DataSource 注解）
@@ -102,13 +102,13 @@ public class ReadOnlyQueryService {
 
 ```bash
 # 一键初始化演示从库 + 主/从路由探针表（默认 root/apex-root，可环境变量覆盖）
-./scripts/datasource/setup-slave.sh
+./scripts/data/datasource/setup-slave.sh
 
 # 手动执行 SQL
-mysql -uroot -p < scripts/datasource/init-slave.sql
+mysql -uroot -p < scripts/data/datasource/init-slave.sql
 ```
 
-- `scripts/datasource/init-slave.sql`：创建 `apex_data_slave` 库 + 主/从 `routing_probe` 探针表；
+- `scripts/data/datasource/init-slave.sql`：创建 `apex_data_slave` 库 + 主/从 `routing_probe` 探针表；
 
 - 生产环境无需执行（指向真实只读副本，仅配置 `DB_SLAVE_*` 环境变量即可）。
 
@@ -185,7 +185,7 @@ JDBC 线程执行且未显式装配（见注意事项第 4 条）；③ slave �
 
 - 演示：`apex-example/.../service/ExampleUserService.java#getUserFromSlave`
 
-- 脚本：`scripts/datasource/{setup-slave.sh, init-slave.sql}`
+- 脚本：`scripts/data/datasource{setup-slave.sh, init-slave.sql}`
 
 - 测试：`DataSourceContextTest`（common）、`DataSourceSwitchE2eTest`（infra）、
   `DataSourceSwitchAspectTest`（interfaces）

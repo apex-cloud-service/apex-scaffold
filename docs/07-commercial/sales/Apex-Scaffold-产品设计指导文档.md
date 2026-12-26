@@ -425,7 +425,7 @@ flowchart LR
 | 《Apex Scaffold 产品解决方案文档》V1.1（docs/ 下同名 html/docx/pdf） | 现状基线：架构、角色权限全景、功能清单、关键流程图、平台能力 |
 | `docs/API_ROUTES.md` | 340 条路由全量清单（含一致性检查） |
 | 网关聚合文档 `/doc.html`（运行时） | 接口调试与参数详情（SpringDoc） |
-| `docs/05-operations/` 运维指南系列 | 部署、加固、存储接入等非功能约束 |
+| `docs/05-operations` 运维指南系列 | 部署、加固、存储接入等非功能约束 |
 
 ### 7.4 术语速查
 

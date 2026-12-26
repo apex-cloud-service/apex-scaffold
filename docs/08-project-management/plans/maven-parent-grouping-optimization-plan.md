@@ -636,16 +636,16 @@ system [LogDirectoryConfigurer](../../../apex-components-parent/apex-system/src/
 | 文件 / 材料 | 已确认现状 | 本次处置 |
 | --- | --- | --- |
 | [图表 README](../../diagrams/README.md) | 部分统计仍写 Maven 模块 31 | 更新当前统计为清楚区分七组、第一阶段 42 模块、43 reactor 项目及后续迁入业务的动态数量 |
-| `95_module_dependency_graph.mmd` / `.svg` | 标称 35 模块，相关运行模块清单未包含 aggregation | 核对生产直接依赖，补齐当前应表达的模块；parent 用图例 / 独立继承图表示，不伪造生产依赖边 |
-| [数据流架构说明](../../architecture/data-flow-architecture.md) | 仍有 reactor 共 30 模块的当前说明 | 更新模块数量和归属说明；业务流程本身按实际实现核对 |
+| `dependency-graph.mmd` / `.svg` | 标称 35 模块，相关运行模块清单未包含 aggregation | 核对生产直接依赖，补齐当前应表达的模块；parent 用图例 / 独立继承图表示，不伪造生产依赖边 |
+| [数据流架构说明](../../02-architecture/legacy/data-flow-architecture.md) | 仍有 reactor 共 30 模块的当前说明 | 更新模块数量和归属说明；业务流程本身按实际实现核对 |
 | [产品解决方案 HTML](../../07-commercial/sales/Apex-Scaffold-产品解决方案文档.html) | 仍有 30 模块及未列 integration / aggregation 的现状图 | 同步有效产品说明及独立内嵌 Mermaid，不当作某 SVG 的自动导出源 |
 | [构建使用说明](../../04-development/build-tools-usage.md) | 仍有旧 reactor 数量提示 | 改为有效计数与执行范围，不能据 grep 数量推导测试结果 |
 | [交付交接清单](../delivery/handover-checklist.md) | 仍写六个服务 JAR、五个业务服务、五个库、五个域 | 更新为八个服务集合、六个业务域与实际数据库归属 |
 | [验收方案](../delivery/acceptance-plan.md) | B-01 写六个服务 JAR，D-01 写五个库 | 更新为八个服务 JAR 与各业务域数据库口径 |
-| [部署架构说明](../../architecture/deployment-architecture.md) | 演进说明写五业务服务 | 更新为网关 + 六业务服务 + 聚合服务拓扑 |
+| [部署架构说明](../../02-architecture/legacy/deployment-architecture.md) | 演进说明写五业务服务 | 更新为网关 + 六业务服务 + 聚合服务拓扑 |
 | [部署守护脚本](../../../scripts/deploy/service/app.sh) 与 [start-local.sh](../../../scripts/deploy/service/start-local.sh) | 服务清单注释缺 aggregation | 注释补齐；APEX_SERVICE_MODULE 映射本已支持 8098 |
 | [拓扑装配脚本](../../../scripts/deploy/assemble-topology.sh) | split 拓扑仅构建六个业务服务，缺网关与聚合服务 | 补齐为网关 + 六业务服务 + 聚合服务共 8 个 |
-| [逻辑架构详解](../../architecture/01-logical-architecture-detail.md) | 演进说明写全仓 31 个 Maven 模块 | 更新为七组 / 42 / 43 并指向 128 / 129 图 |
+| [逻辑架构详解](../../02-architecture/legacy/01-logical-architecture-detail.md) | 演进说明写全仓 31 个 Maven 模块 | 更新为七组 / 42 / 43 并指向 128 / 129 图 |
 | `.github/workflows/ci-cd.yml` 的 GitHub Release 产物清单 | 只上传 7 个 JAR（缺 integration-service、aggregation-service） | **既有发布流水线漂移，非本次分组引入**；按方案范围不擅自改发布流水线，单独确认后处理 |
 
 这些漂移属于当前对齐闭环中的既有问题，应与本次新增 parent 导致的变更分开记录；不得利用发现问题的机会改动无关业务代码、追溯重写历史报告或声称全部图已审计通过。
@@ -687,19 +687,19 @@ system [LogDirectoryConfigurer](../../../apex-components-parent/apex-system/src/
 
 现有 [docs/diagrams](../../diagrams/) 与其 [README](../../diagrams/README.md) 已包含模块结构、依赖、UML、ER、流程和时序材料。例如以下文件存在：
 
-- `93_overall_system_architecture.mmd` / `.svg`：整体架构。
-- `94_deployment_topology.mmd` / `.svg`：部署拓扑。
-- `95_module_dependency_graph.mmd` / `.svg`：模块依赖。
-- `96_ddd_layered_dependency.mmd` / `.svg`：DDD 分层。
-- `100_module_infrastructure_structure.mmd` / `.svg`、`123_module_system_structure.mmd` / `.svg`：模块结构。
-- `107_uml_auth_center_domain.mmd` / `.svg`、`110b_uml_system_domain.mmd` / `.svg`：领域 UML。
-- `115_flow_workflow_approval.mmd` / `.svg`、`118_flow_message_outbox.mmd` / `.svg`：业务 / 事件流程。
-- `124_aggregation_todo_architecture.mmd` / `.svg`、`125_unified_todo_sequence.mmd` / `.svg`：聚合架构与统一待办时序。
+- `overall-system-architecture.mmd` / `.svg`：整体架构。
+- `deployment-topology.mmd` / `.svg`：部署拓扑。
+- `dependency-graph.mmd` / `.svg`：模块依赖。
+- `ddd-layered-dependency.mmd` / `.svg`：DDD 分层。
+- `infrastructure-structure.mmd` / `.svg`、`system-structure.mmd` / `.svg`：模块结构。
+- `auth-center-domain.mmd` / `.svg`、`system-domain.mmd` / `.svg`：领域 UML。
+- `workflow-approval.mmd` / `.svg`、`message-outbox.mmd` / `.svg`：业务 / 事件流程。
+- `aggregation-todo-architecture.mmd` / `.svg`、`unified-todo.mmd` / `.svg`：聚合架构与统一待办时序。
 - `sequence/`：其他时序图材料；[SVG 维护指南](../../04-development/svg-maintenance-guide.md) 与 [Mermaid 查看指南](../../04-development/mermaid-viewer-guide.md)：维护与查看入口。
 
-这些是**已定位的盘点候选，不是全部错误清单，也不是已全部审查通过的证明**。其中 `93_overall_system_architecture.mmd` 已显式标为迁移前历史拓扑，保留其历史性质，不因旧模块名追溯重绘；`95_module_dependency_graph` 的当前数量及缺项则按第 7.7 节处理。文件名中可能有历史命名，是否改名依据实际内容与引用兼容性，不按名字批量重命名。
+这些是**已定位的盘点候选，不是全部错误清单，也不是已全部审查通过的证明**。其中 `overall-system-architecture.mmd` 已显式标为迁移前历史拓扑，保留其历史性质，不因旧模块名追溯重绘；`95_module_dependency_graph` 的当前数量及缺项则按第 7.7 节处理。文件名中可能有历史命名，是否改名依据实际内容与引用兼容性，不按名字批量重命名。
 
-[系统架构文档](../../architecture/system-architecture.md) 还包含独立内嵌 Mermaid；产品 HTML 同样有独立图源，不能假定二者是已有 SVG 的生成来源。[batch-verify-svg.sh](../../../scripts/utils/batch-verify-svg.sh) 检查部分 SVG 格式而非模块语义，且会写报告，执行前检查输出范围、将证据留在临时位置，不把脚本“通过”当作源—导出—正文已一致。
+[系统架构文档](../../02-architecture/legacy/system-architecture.md) 还包含独立内嵌 Mermaid；产品 HTML 同样有独立图源，不能假定二者是已有 SVG 的生成来源。[batch-verify-svg.sh](../../../scripts/utils/batch-verify-svg.sh) 检查部分 SVG 格式而非模块语义，且会写报告，执行前检查输出范围、将证据留在临时位置，不把脚本“通过”当作源—导出—正文已一致。
 
 第一阶段应在当前架构文档中补齐准确的目标聚合和继承表达；本方案第 4 节已有聚合图与继承表，可作为语义基准。实施时优先维护相关现有图；若现有生产依赖图不适合表达 Maven 聚合，采用独立清楚标注的图 / 表，不向运行图强塞父 POM 节点。
 

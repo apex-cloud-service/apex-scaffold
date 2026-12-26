@@ -20,7 +20,7 @@ Apex Scaffold v1.2.0 已通过商业化就绪度评审（92/100），具备以�
 | License机制 | ✅ 已实现 | RSA签名 + 机器指纹绑定 + FeatureGate门控 |
 | 商业协议 | ✅ 已就绪 | LICENSE-COMMERCIAL.md 双轨授权 |
 | 发布脚本 | ✅ 已就绪 | scripts/release/release.sh 三档打包 |
-| License发放 | ✅ 已就绪 | scripts/license/generate-license.sh |
+| License发放 | ✅ 已就绪 | scripts/release/license/generate-license.sh |
 | 销售材料 | ✅ 已就绪 | docs/sales/ 4份文档 |
 | 部署工具 | ✅ 已就绪 | Podman Compose + K8s + 备份恢复 |
 | 代码生成器 | ✅ 已就绪 | DDD五层 + Vue3前端模板 |
@@ -130,10 +130,10 @@ cp config/license/private.key ~/secure-vault/apex-private-$(date +%Y%m%d).key
 **执行步骤**:
 ```bash
 # 1. 模拟发放标准版License（30天试用）
-./scripts/license/generate-license.sh STANDARD "测试客户" 30
+./scripts/release/license/generate-license.sh STANDARD "测试客户" 30
 
 # 2. 模拟发放企业版License（带机器指纹绑定）
-./scripts/license/generate-license.sh ENTERPRISE "测试客户" 365 --fingerprint test123
+./scripts/release/license/generate-license.sh ENTERPRISE "测试客户" 365 --fingerprint test123
 
 # 3. 验证License文件格式
 cat dist/license/standard-30d-*.json | python3 -m json.tool
@@ -672,7 +672,7 @@ gh release create v1.2.0 \
 - [ ] `./scripts/release/release.sh standard 1.2.0` 成功
 - [ ] `./scripts/release/release.sh enterprise 1.2.0` 成功
 - [ ] Basic版jar不含高级依赖
-- [ ] `./scripts/license/generate-license.sh STANDARD "测试" 30` 成功
+- [ ] `./scripts/release/license/generate-license.sh STANDARD "测试" 30` 成功
 - [ ] License过期后功能正确降级
 - [ ] 私钥未入库且已备份
 - [ ] 销售材料审核通过
@@ -716,11 +716,11 @@ gh release create v1.2.0 \
 | 资产 | 位置 | 说明 |
 |------|------|------|
 | 三档版本配置 | pom.xml | Maven Profile + Spring条件门控 |
-| License发放 | scripts/license/generate-license.sh | RSA签名 + 机器指纹 |
+| License发放 | scripts/release/license/generate-license.sh | RSA签名 + 机器指纹 |
 | 发布打包 | scripts/release/release.sh | 三档zip打包 |
-| 备份恢复 | scripts/backup/ | MySQL备份恢复 |
-| 代码生成器 | scripts/codegen/ | DDD五层+Vue3模板 |
-| 项目初始化 | scripts/init/new-project.sh | 一键改名 |
+| 备份恢复 | scripts/ops/backup | MySQL备份恢复 |
+| 代码生成器 | scripts/dev/codegen | DDD五层+Vue3模板 |
+| 项目初始化 | scripts/dev/init/new-project.sh | 一键改名 |
 | Podman部署 | podman-compose.yml | 应用栈 |
 | 基础设施 | podman-compose.infra.yml | MySQL/Redis/MQ等 |
 | K8s部署 | k8s/ | 部署+金丝雀 |
@@ -743,21 +743,21 @@ gh release create v1.2.0 \
 ./scripts/release/release.sh enterprise 1.2.0
 
 # License发放
-./scripts/license/generate-license.sh STANDARD "客户名" 365
-./scripts/license/generate-license.sh ENTERPRISE "客户名" 365 --fingerprint <hash>
+./scripts/release/license/generate-license.sh STANDARD "客户名" 365
+./scripts/release/license/generate-license.sh ENTERPRISE "客户名" 365 --fingerprint <hash>
 
 # 商业化检查
 ./scripts/utils/check-commercialization-readiness.sh
 
 # 代码生成
-./scripts/codegen/generate.sh
+./scripts/dev/codegen/generate.sh
 
 # 项目初始化
-./scripts/init/new-project.sh
+./scripts/dev/init/new-project.sh
 
 # 数据库备份
-./scripts/backup/db-backup.sh
-./scripts/backup/db-restore.sh
+./scripts/ops/backup/db-backup.sh
+./scripts/ops/backup/db-restore.sh
 ```
 
 ### C. 联系方式模板

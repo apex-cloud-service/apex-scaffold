@@ -21,12 +21,12 @@
 | # | 文件 | 动作 |
 | --- | --- | --- |
 | 1 | `docs/README.md` | 新增「🗂 目录总览（全部一级目录）」：25 行 × 5 列 + 三条归置规则（新产出只进"收新=是"、一个主题一个权威落点、归档不改正文） |
-| 2 | `docs/_archive/README.md` | 新建：只读归档说明 + 18 个子目录按篇数分组 |
-| 3 | `docs/api/README.md` | 新建：早期单接口文档，新接口进 `03-api/` |
-| 4 | `docs/architecture/README.md` | 新建：分层架构四件套分组 + 29 篇全量清单 + 与 `02-architecture/` 的分工 |
-| 5 | `docs/archived/README.md` | 新建：AI 会话归档（`ai-sessions/`） |
-| 6 | `docs/fix-reports/README.md` | 新建：Bug 修复历史快照，新记录进 `records/` |
-| 7 | `docs/migration/README.md` | 新建：迁移记录，新方案进 `plans/` |
+| 2 | `docs/archive/legacy/README.md` | 新建：只读归档说明 + 18 个子目录按篇数分组 |
+| 3 | `docs/03-api/legacy/README.md` | 新建：早期单接口文档，新接口进 `03-api/` |
+| 4 | `docs/02-architecture/legacy/README.md` | 新建：分层架构四件套分组 + 29 篇全量清单 + 与 `02-architecture/` 的分工 |
+| 5 | `docs/archive/ai-sessions/README.md` | 新建：AI 会话归档（`ai-sessions/`） |
+| 6 | `docs/records/fix-reports/README.md` | 新建：Bug 修复历史快照，新记录进 `records/` |
+| 7 | `docs/records/migration/README.md` | 新建：迁移记录，新方案进 `plans/` |
 | 8 | `docs/reference/README.md` | 新建：受控参考（`ai-knowledge/`），强调台账强制 |
 | 9 | `scripts/governance/check-doc-layout.sh` | 新建：4 条断言（README 齐全 / 白名单一致 / 总览覆盖 / 根目录洁净） |
 | 10 | `scripts/governance/verify-docs.sh` | 新增第 9 项调用上述脚本 |
@@ -54,7 +54,7 @@ bash scripts/governance/check-doc-refs.sh  # 断链 [OK] 无断链，0 项
 
 | 未做 | 原因 |
 | --- | --- |
-| 把 `docs/architecture`（29 篇）/`docs/reports`（39 篇）/`docs/cache`（11 篇）并入编号目录 | 规范 §3.2 明确「既有目录继续有效（不搬迁、不改名、不改内容）」；物理搬迁会产生上百处链接改写，且破坏历史链接的可追溯性。改用「总览表 + 权威落点映射」消除口径冲突 |
+| 把 `docs/02-architecture/legacy`（29 篇）/`docs/08-project-management/reports/legacy`（39 篇）/`docs/02-architecture/cache`（11 篇）并入编号目录 | 规范 §3.2 明确「既有目录继续有效（不搬迁、不改名、不改内容）」；物理搬迁会产生上百处链接改写，且破坏历史链接的可追溯性。改用「总览表 + 权威落点映射」消除口径冲突 |
 | 删除根目录 2 个指针文件 | BE-003 的验收条件就是保留指针；删掉会让外部/历史引用失效 |
 | 删除 `scripts/` 根级 11 个转发壳 | 它们是旧命令的兼容入口，删掉会让历史文档里的命令失效；已在方案中标注"不要按文件名判断是否冗余" |
 | 迁移智能体私有目录 | 未跟踪、已忽略，且规范禁止跨 AI 改他人目录 |

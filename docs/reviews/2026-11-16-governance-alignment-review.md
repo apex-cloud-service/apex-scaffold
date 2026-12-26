@@ -30,7 +30,7 @@
 | §5.1 忽略规则 | `.gitignore` 无忽略 `docs` 规则、私有目录全覆盖、忽略项带注释 |
 | §5.2–5.3 提交纪律 | 钩子启用、工作区干净、一类改动一提交、分支在 `main` |
 | §6 红线 | `audit-*.sh` 阻断项与例外登记一致 |
-| §7 变更纪律 | 每次改造在 `docs/records/` 有留痕、回滚命令可用 |
+| §7 变更纪律 | 每次改造在 `docs/records` 有留痕、回滚命令可用 |
 | §8 工具 | 脚本存在可执行、脚本说明与实现一致 |
 | 交叉项 | 活文档指针可达性、Markdown 链接有效性、规范正文自述与现状一致 |
 
@@ -61,7 +61,7 @@ git status --short ; git remote -v ; git config core.hooksPath
 | Markdown | 73 | 760 |
 | SVG / MMD | 0 / 0（本仓无图表，规范 §9.3 已声明） | **217 / 68**（与基线一致） |
 | 任务大盘条目 | 12（待规划 7 / 已完成 5，最大 FE-014） | 17（待规划 8 / 已完成 9，最大 BE-019） |
-| `docs/records/` 文件 | 2（README + 2026-11-16） | 2（README + 2026-11-16） |
+| `docs/records` 文件 | 2（README + 2026-11-16） | 2（README + 2026-11-16） |
 | `docs/reviews/` 文件 | 1（仅 README） | 1（仅 README，本报告为第 2 篇） |
 | 分支 / 远端 | `main` / **0 个远端** | `main` / **0 个远端** |
 | 工作区 | 干净 | 干净 |
@@ -76,7 +76,7 @@ git status --short ; git remote -v ; git config core.hooksPath
 | 1 | §3.1 六标准目录 | ✅ 两仓 `tasks/specs/plans/records/reviews/notes` 全部存在且各有 `README.md` | 目录遍历 |
 | 2 | §3.1 `docs/README.md` 登记 | ✅ 六目录 + `project-governance.md` 均在索引内 | `grep` 命中 7/7 |
 | 3 | §3.3 私有目录只留指针 | ✅ 后端 `.trae/documents` 4 份 = 3 行指针（各 256–262 字节）+ `MIGRATED.md`；`.workbuddy/knowledge`、`.workbuddy/reports`、`.zcode/plans` 均只剩 `MIGRATED.md` | `wc -c` + `head -1` |
-| 4 | §3.3 迁移正文入库 | ✅ `docs/plans/archived-ai-sessions/` 4 份、`docs/reference/ai-knowledge/` 7 份、`docs/archived/ai-sessions/zcode-plans/` 13 份、周期报告 3 份 | 目录清单 |
+| 4 | §3.3 迁移正文入库 | ✅ `docs/plans/archived-ai-sessions` 4 份、`docs/reference/ai-knowledge` 7 份、`docs/archive/ai-sessions/zcode-plans` 13 份、周期报告 3 份 | 目录清单 |
 | 5 | §3.5 图表保护 | ✅ 后端 SVG **217**、MMD **68**，与规范门槛一致；主库 `docs/diagrams` 未动 | `find` 计数 |
 | 6 | §3.5 源/导出配对 | ⚠️ 已知存量 30 个 `.mmd` 缺同名 `.svg`，已登记 BE-001，未新增缺口 | `verify-docs.sh` 第 6 项 |
 | 7 | §4.1 私有目录禁止业务正文 | ✅ `.trae`（5 md：4 指针 + MIGRATED + 40 行规则镜像）、`.workbuddy`（memory + `MIGRATED.md`）、`.zcode`（`MIGRATED.md`）无正文 | 遍历 + 字节数 |
@@ -107,7 +107,7 @@ git status --short ; git remote -v ; git config core.hooksPath
 | RV-01 | `apex-scaffold/docs/specs/project-governance.md:175` | 仍写「`MEMORY-CARD.md`、`daily/README.md`、`2026-11-16-all-projects-daily-report.md` 属他人工作，**全程未动、也未纳入提交**」；实际已在 `14f6bc2a` 按规范复核后纳入 | `grep -n "全程未动"` | 规范自相矛盾；后续智能体会据此「不敢提交」，或误判版本库状态 |
 | RV-02 | `apex-scaffold/docs/specs/project-governance.md:229,251-256` | §9.1/§9.3 任务范围停在「BE-001~007、BE-010~013」，实际大盘已含 BE-014~019 | 任务盘 `grep` | 规范正文与大盘脱节 |
 | RV-03 | `apex-admin-web/docs/specs/project-governance.md:230,248-252` | §9.1 写「FE-010~013」，实际大盘含 FE-014（规范正文入仓） | 任务盘 `grep` | 同上 |
-| RV-04 | 后端 **25 篇活文档 / 56 行** 指向已迁移或不存在的私有路径（详见 §4.4 清单） | 例：`docs/01-guides/新对话启动文档.md`（5 行）、`docs/reference/ai-knowledge/README.md`（4 行，指向**跨仓** `apex-admin-web/.workbuddy/knowledge/`，该目录已迁）、`docs/08-project-management/periodic-reports/{README,daily,weekly,monthly}/README.md`（共 5 行，指向已迁的 `.workbuddy/knowledge/`） | 正则扫描 + `check-doc-links.sh` | 新会话按图索骥会走进 gitignore 目录或死链；违反 §3.3「其余位置用链接引用」的可达性前提 |
+| RV-04 | 后端 **25 篇活文档 / 56 行** 指向已迁移或不存在的私有路径（详见 §4.4 清单） | 例：`docs/01-guides/新对话启动文档.md`（5 行）、`docs/reference/ai-knowledge/README.md`（4 行，指向**跨仓** `apex-admin-web/.workbuddy/knowledge`，该目录已迁）、`docs/08-project-management/periodic-reports{README,daily,weekly,monthly}/README.md`（共 5 行，指向已迁的 `.workbuddy/knowledge/`） | 正则扫描 + `check-doc-links.sh` | 新会话按图索骥会走进 gitignore 目录或死链；违反 §3.3「其余位置用链接引用」的可达性前提 |
 | RV-05 | `apex-scaffold/.trae/rules/project_rules.md`（40 行） | 规则镜像只覆盖构建环境（JDK/mvnd），**未含** §6 十条红线、§3 文档收口、§4 多智能体边界 | `grep -c '@Autowired\|@Controller'` = 0、`grep -c 'docs/'` = 0 | 违反 §4.2.3「镜像不得与 `AGENTS.md` 冲突」的实质（缺项即失真）；Trae 会话读到的规则比仓库旧 |
 
 ### 4.2 P2 —— 流程与工具缺口（排期修）
@@ -116,34 +116,34 @@ git status --short ; git remote -v ; git config core.hooksPath
 | --- | --- | --- | --- | --- |
 | RV-06 | `scripts/governance/verify-docs.sh`（两仓） | 自检 7 项均不检查**链接可达性**与**私有路径残留**；而后端已有 `scripts/ci/check-doc-links.sh`（可查断链与 gitignore 目标），治理自检未接入 | `grep -c '断链\|check-doc-links'` = 0 | RV-04 这类偏差只能靠人工评审发现，无法在提交时自动拦住 |
 | RV-07 | 后端根目录 `aggregation-optimization-plan.md`、`architecture-review-report.md` | 规范 §9.3 已登记「未擅动，先出方案再迁移」，本轮仍留在根目录 | `ls *.md` | 违反 §3.1「新产出归位六目录」的边界感；根目录散落文档持续被引用会加深耦合 |
-| RV-08 | 两仓 `docs/reviews/` | 只有 `README.md`，**零评审记录**；规范 §3.1 定义该目录承载评审，实际评审从未落盘（本报告为首篇） | `ls docs/reviews` | 违反 §2.5 DoD「复核人给出结论」的留痕要求；无评审历史可追溯 |
-| RV-09 | 两仓 `docs/records/` | 仅 1 篇 2026-11-16 记录；BE-011/012/013/015/016/018 等卡号未逐条出现在记录中（由整体记录覆盖） | `grep -l "BE-01x"` = 0 | §2.5.5「每卡一条记录」与实操「一批一条」口径不一致，需在规范中定口径 |
+| RV-08 | 两仓 `docs/reviews/` | 只有 `README.md`，**零评审记录**；规范 §3.1 定义该目录承载评审，实际评审从未落盘（本报告为首篇） | `ls docs/reviews/` | 违反 §2.5 DoD「复核人给出结论」的留痕要求；无评审历史可追溯 |
+| RV-09 | 两仓 `docs/records` | 仅 1 篇 2026-11-16 记录；BE-011/012/013/015/016/018 等卡号未逐条出现在记录中（由整体记录覆盖） | `grep -l "BE-01x"` = 0 | §2.5.5「每卡一条记录」与实操「一批一条」口径不一致，需在规范中定口径 |
 | RV-10 | 两仓 git 配置 | `git remote` = **0 个** | `git remote -v` | 无异地副本，违反可追溯原则的物理前提；规范 §5.3 只写分支未写远端策略 |
 
 ### 4.3 P3 —— 历史与豁免口径（收尾修）
 
 | 编号 | 位置 | 现象 | 影响 |
 | --- | --- | --- | --- |
-| RV-11 | 后端 15 条断链（`docs/_archive/reports/2026-09-03-documentation-migration.md` 12 条、`docs/reports/INTERNAL_LINK_FIX_REPORT.md` 3 条） | 全部位于历史归档；规范未写「历史归档断链豁免」口径 | 每次自检/评审需人工判断，易被误判为新增违规 |
-| RV-12 | 前端 3 条断链（`docs/archived/project-reports/*.md` → `../../../../AGENTS.md`） | 相对层级多一层（应为 `../../../AGENTS.md`） | 归档报告里的「回 AGENTS.md」链接失效；属易修项 |
+| RV-11 | 后端 15 条断链（`docs/archive/legacy/reports/2026-09-03-documentation-migration.md` 12 条、`docs/08-project-management/reports/legacy/INTERNAL_LINK_FIX_REPORT.md` 3 条） | 全部位于历史归档；规范未写「历史归档断链豁免」口径 | 每次自检/评审需人工判断，易被误判为新增违规 |
+| RV-12 | 前端 3 条断链（`docs/archive/ai-sessions/project-reports*.md` → `../../../../AGENTS.md`） | 相对层级多一层（应为 `../../../AGENTS.md`） | 归档报告里的「回 AGENTS.md」链接失效；属易修项 |
 | RV-13 | `docs/reference/ai-knowledge/README.md:19,21,67,68` | 链接指向 `.workbuddy/rag/`、`.workbuddy/ops/`（gitignore 目标，本地存在但永不入库） | 换机器后必断；应改为「私有目录，见仓库外」的说明而非链接 |
-| RV-14 | `CHANGELOG.md:76`、`docs/reports/javadoc-work-summary.md:1380`、`docs/reports/项目清理执行报告-2026-09-20.md`、`docs/reports/project-cleanup-execution-report-2026-09-20.md` | 历史记录引用已消失的 `.trae/documents/*` 文件 | 历史语义真实，宜保留原文并加「已迁至 docs/…」脚注，不删改正文 |
+| RV-14 | `CHANGELOG.md:76`、`docs/08-project-management/reports/legacy/javadoc-work-summary.md:1380`、`docs/08-project-management/reports/legacy/项目清理执行报告-2026-09-20.md`、`docs/08-project-management/reports/legacy/project-cleanup-execution-report-2026-09-20.md` | 历史记录引用已消失的 `.trae/documents/*` 文件 | 历史语义真实，宜保留原文并加「已迁至 docs/…」脚注，不删改正文 |
 
 ### 4.4 RV-04 明细清单（后端 25 篇活文档，按修正优先级排序）
 
 | 档 | 文件 | 行 | 建议动作 |
 | --- | --- | --- | --- |
 | A（入口/规范类，先修） | `docs/01-guides/新对话启动文档.md` | 84, 94, 211, 235, 242 | 指针改指 `docs/` 实际路径 |
-| A | `docs/reference/ai-knowledge/README.md` | 14, 15, 52, 53 | 跨仓指针改指 `apex-admin-web/docs/reference/ai-knowledge/` |
+| A | `docs/reference/ai-knowledge/README.md` | 14, 15, 52, 53 | 跨仓指针改指 `apex-admin-web/docs/reference/ai-knowledge` |
 | A | `docs/reference/ai-knowledge/04-admin-web.md` | 4 | 同上 |
 | A | `docs/reference/ai-knowledge/05-cold-chain.md` | 4 | 同上（冷链仓另行登记） |
-| A | `docs/08-project-management/periodic-reports/README.md` | 90, 92 | `.workbuddy/knowledge/` → `docs/reference/ai-knowledge/` |
+| A | `docs/08-project-management/periodic-reports/README.md` | 90, 92 | `.workbuddy/knowledge/` → `docs/reference/ai-knowledge` |
 | A | `…/periodic-reports/daily/README.md` | 36 | 同上 |
 | A | `…/periodic-reports/weekly/README.md` | 22 | 同上 |
 | A | `…/periodic-reports/monthly/README.md` | 18 | 同上 |
 | A | `docs/plans/archived-ai-sessions/microservice-phase5-6-extraction-design.md` | 5 | 同目录已有 `microservice-migration-execution-plan.md`，改指同目录文件 |
-| A | `docs/08-project-management/plans/microservice-migration-plan.md` | 9 | 改指 `docs/plans/archived-ai-sessions/` |
-| B（指南/清单类） | `docs/08-project-management/checklists/phase-2-3-delivery-checklist.md` | 229,232,235,238,421,422 | `.trae/documents/phase-2-3-*` 多数已不存在 → 改指 `docs/08-project-management/plans/` 或标「原文件未入库」 |
+| A | `docs/08-project-management/plans/microservice-migration-plan.md` | 9 | 改指 `docs/plans/archived-ai-sessions` |
+| B（指南/清单类） | `docs/08-project-management/checklists/phase-2-3-delivery-checklist.md` | 229,232,235,238,421,422 | `.trae/documents/phase-2-3-*` 多数已不存在 → 改指 `docs/08-project-management/plans` 或标「原文件未入库」 |
 | B | `docs/08-project-management/phase-2-3-delivery-checklist.md` | 229,232,235,238,421,422,423 | 同上（与上表为重复副本，须同时修） |
 | B | `docs/08-project-management/phase-2-3-quick-guide.md` | 437,438,439 | 同上 |
 | B | `docs/08-project-management/quick-guides/phase-2-3-quick-guide.md` | 437,438,439 | 同上（重复副本） |
@@ -154,12 +154,12 @@ git status --short ; git remote -v ; git config core.hooksPath
 | B | `docs/08-project-management/plans/后续实施快速指南.md` | 148,287,293,299,303 | 逐条改指或标注 |
 | B | `docs/08-project-management/plans/MeilisearchAdapter完善实施指南.md` | 71 | 同上 |
 | B | `docs/08-project-management/plans/RAG知识库评审方案.md` | 52 | 同上 |
-| B | `scripts/dev/check/QUICKREF-springdoc-check.md` | 161 | 改指 `docs/_archive/trae-documents/SpringDoc注解完善工作总结.md`（该文已归档） |
-| C（历史报告） | `docs/reports/javadoc-work-summary.md` | 1380 | 加脚注「原文未入库」，不改结论 |
-| C | `docs/reports/project-cleanup-execution-report-2026-09-20.md` | 233 | 同上 |
-| C | `docs/reports/项目清理执行报告-2026-09-20.md` | 106,293,607 | 同上 |
+| B | `scripts/dev/check/QUICKREF-springdoc-check.md` | 161 | 改指 `docs/archive/legacy/trae-documents/SpringDoc注解完善工作总结.md`（该文已归档） |
+| C（历史报告） | `docs/08-project-management/reports/legacy/javadoc-work-summary.md` | 1380 | 加脚注「原文未入库」，不改结论 |
+| C | `docs/08-project-management/reports/legacy/project-cleanup-execution-report-2026-09-20.md` | 233 | 同上 |
+| C | `docs/08-project-management/reports/legacy/项目清理执行报告-2026-09-20.md` | 106,293,607 | 同上 |
 
-> 前端侧仅 1 篇：`docs/features/database-config.md:153` 指向后端 `.trae/documents/前端配置数据库多适配方案.md`（不存在），应改为「方案原文未入库，联系后端负责人」或指向 `apex-scaffold/docs/07-commercial/`。
+> 前端侧仅 1 篇：`docs/features/database-config.md:153` 指向后端 `.trae/documents/前端配置数据库多适配方案.md`（不存在），应改为「方案原文未入库，联系后端负责人」或指向 `apex-scaffold/docs/07-commercial`。
 
 ---
 
@@ -168,7 +168,7 @@ git status --short ; git remote -v ; git config core.hooksPath
 | # | 决策点 | 选项 | 默认建议 |
 | --- | --- | --- | --- |
 | D1 | RV-11/RV-14 历史归档断链 | ①规范登记豁免，不改内容 ②逐条修链接 | **①**（历史真实性优先） |
-| D2 | RV-07 根目录 2 份文档 | ①迁入 `docs/plans/` 留指针 ②继续留在根目录并登记 | **①**（附 SHA 校验） |
+| D2 | RV-07 根目录 2 份文档 | ①迁入 `docs/plans` 留指针 ②继续留在根目录并登记 | **①**（附 SHA 校验） |
 | D3 | RV-06 自检脚本增强 | ①接入断链+私有路径扫描（带白名单） ②只加告警不介入 | **①**（`--strict` 才阻断） |
 | D4 | RV-10 远端 | ①两仓各加一个远端并推送 ②保持本地并做定期离线归档 | 需提供仓库地址后选 **①** |
 | D5 | RV-09 records 粒度 | ①明确「同批次可合并一条，须列全卡号」 ②每卡一条 | **①**（写入规范） |

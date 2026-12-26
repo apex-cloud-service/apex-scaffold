@@ -1,4 +1,4 @@
-> **专题架构图**：[工作流引擎生命周期](../diagrams/60_workflow_engine_lifecycle.svg)
+> **专题架构图**：[工作流引擎生命周期](../diagrams/architecture/workflow-engine-lifecycle.svg)
 
 # 轻量工作流引擎使用指南
 

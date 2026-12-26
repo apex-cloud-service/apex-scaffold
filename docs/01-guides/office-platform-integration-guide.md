@@ -88,7 +88,7 @@
 
 3. 验证配置：
    ```bash
-   ./scripts/office/validate-office-config.sh config/office-platforms.env
+   ./scripts/test/office/validate-office-config.sh config/office-platforms.env
    ```
 
 ### 2.3 执行数据库迁移
@@ -130,7 +130,7 @@ podman run -d \
 
 1. **冒烟测试**：
    ```bash
-   ./scripts/office/smoke-test.sh http://localhost:8080
+   ./scripts/test/office/smoke-test.sh http://localhost:8080
    ```
 
 2. **访问 Swagger 文档**：

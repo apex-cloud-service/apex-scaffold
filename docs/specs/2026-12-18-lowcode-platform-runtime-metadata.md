@@ -236,7 +236,7 @@
   - 同包目标模型的 `many-to-one` 关系生成 `*Ref` 联表展示字段（Entity/DTO/PO `@TableField(exist=false)`）与 Mapper `@Select` 方法 `selectWithRelationsById`（LEFT JOIN 目标表取首个 string 字段/`id`）。
   - `-f` 时为 forms 生成 `src/views/lowcode/generated/<formCode>/Form.vue` 与 `schema.json`。
   - 新增 `LowCodeGeneratedCodeCompileTest`（`apex-system` test 作用域引用 generator）用真实 `javac -proc:full` 编译生成的全部 Java 文件（含联表字段/查询）。
-  - `scripts/codegen/generate.sh` 支持 `--from-lowcode` 并与 `-i` 互斥，参数经数组透传。
+  - `scripts/dev/codegen/generate.sh` 支持 `--from-lowcode` 并与 `-i` 互斥，参数经数组透传。
 - 数据源服务端代理配置 `apex.lowcode.datasource.proxy-base-url` 增加 `APEX_LOWCODE_DATASOURCE_PROXY_BASE_URL` 环境变量占位与配置文档、`.env.example` 条目。
 
 ### 12.5 真实联跑发现并修复的缺陷

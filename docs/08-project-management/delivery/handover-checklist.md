@@ -36,7 +36,7 @@
 - [ ] 八个服务 JAR 齐全且每个模块唯一（网关 + 六个业务服务 + 只读查询聚合服务）
 - [ ] 发布包已生成：`dist/apex-scaffold-<版本>-<档位>.zip`
 - [ ] 包内无 `private.key`、无 `.env` 与 `*.env`（如 `config/office-platforms.env`）、无真实凭据
-- [ ] 包内无 `apex-license-tools`、无 `scripts/license/`
+- [ ] 包内无 `apex-license-tools`、无 `scripts/release/license`
 - [ ] 包内公钥存在
 - [ ] 包内含 `.env.example`、`SECURITY.md`、`NOTICE`、`charts/`
 - [ ] 包内文档按白名单齐全（R-02）

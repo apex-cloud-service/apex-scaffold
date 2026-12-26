@@ -85,7 +85,7 @@ echo "== 9. 目录结构规范化（一级目录 README / 总览覆盖 / 根目�
 if [ -f scripts/governance/check-doc-layout.sh ]; then
   layout=$(bash scripts/governance/check-doc-layout.sh 2>&1)
   if echo "$layout" | grep -q "自检通过"; then
-    pass "目录结构规范（25 个一级目录均有 README 且被总览覆盖）"
+    pass "目录结构规范（$(ls -d docs/*/ 2>/dev/null | wc -l | tr -d ' ') 个一级目录均有 README 且被总览覆盖；diagrams 类型子目录与 scripts 分组合规）"
   else
     warn "目录结构有问题：$(echo "$layout" | grep '\[WARN\]' | tr '\n' ' ')"
   fi

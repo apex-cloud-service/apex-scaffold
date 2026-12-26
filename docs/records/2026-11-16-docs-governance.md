@@ -45,12 +45,12 @@
 | --- | --- | --- | --- |
 | `.trae/documents/` | `docs/plans/archived-ai-sessions/` | 4（206/1022/315/199 行） | SHA-256 全一致 |
 | `.workbuddy/knowledge/` | `docs/reference/ai-knowledge/` | 7 | SHA-256 全一致 |
-| `.zcode/plans/` | `docs/archived/ai-sessions/zcode-plans/` | 13 | SHA-256 全一致 |
-| `.workbuddy/reports/` | `docs/08-project-management/periodic-reports/{daily,weekly,monthly}/` | 3 | SHA-256 全一致，且与既有报告无重名 |
+| `.zcode/plans/` | `docs/archive/ai-sessions/zcode-plans` | 13 | SHA-256 全一致 |
+| `.workbuddy/reports/` | `docs/08-project-management/periodic-reports{daily,weekly,monthly}/` | 3 | SHA-256 全一致，且与既有报告无重名 |
 
 - **只在必要时修链接**：
   - `.workbuddy/knowledge` 迁入后修 `../rag|ops/README.md` → `../../../.workbuddy/rag|ops/README.md`（rag/ops 属工具基础设施，继续留在私有目录）。
-  - `.trae/documents` 因历史引用众多，保留 4 个同名 3 行指针文件 + `MIGRATED.md`，并修正 3 处仍在使用的引用：`apex-shared-parent/apex-common/README.md`、`docs/06-testing/gateway-module-test-report.md`、`docs/architecture/service-governance-solution.md`。
+  - `.trae/documents` 因历史引用众多，保留 4 个同名 3 行指针文件 + `MIGRATED.md`，并修正 3 处仍在使用的引用：`apex-shared-parent/apex-common/README.md`、`docs/06-testing/gateway-module-test-report.md`、`docs/02-architecture/legacy/service-governance-solution.md`。
   - 其余目录删除正文，留 `MIGRATED.md` 指针。
 
 ### 3.4 治理脚本
@@ -98,9 +98,9 @@
 ```bash
 cd /Users/work/apex-scaffold
 git restore AGENTS.md docs/README.md .gitignore apex-shared-parent/apex-common/README.md \
-  docs/06-testing/gateway-module-test-report.md docs/architecture/service-governance-solution.md
-rm -rf docs/tasks docs/specs docs/records docs/reviews docs/notes docs/reference docs/archived \
-  docs/plans/archived-ai-sessions scripts/governance .githooks
+  docs/06-testing/gateway-module-test-report.md docs/02-architecture/legacy/service-governance-solution.md
+rm -rf docs/tasks docs/specs docs/records docs/reviews docs/notes docs/reference docs/archive/ai-sessions \
+  docs/plans/archived-ai-sessions/ scripts/governance .githooks
 git config --unset core.hooksPath
 # 私有目录正文：从 docs 对应目标目录拷回（哈希见 baseline/apex-scaffold-docs-baseline.sha256）
 ```

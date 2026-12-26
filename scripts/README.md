@@ -12,28 +12,21 @@
 ```
 scripts/
 ├── build/            # 构建入口与环境初始化
-├── release/          # 发布打包与交付包完整性校验
-├── dev/              # 开发辅助工具
-├── test/             # 测试相关
-├── deploy/           # 部署相关
-├── ops/              # 运维相关
-├── backup/           # 数据库备份、恢复与演练
-├── data/             # 数据相关
-├── datasource/       # 数据源初始化
-├── codegen/          # DDD 代码生成器
+├── release/          # 发布打包与交付包完整性校验（含 license/ 授权签发工具）
+├── dev/              # 开发辅助工具（含 codegen/ DDD 代码生成器、init/ 初始化）
+├── test/             # 测试相关（含 office/ Office 集成测试与冒烟）
+├── deploy/           # 部署相关（含 keycloak/ Keycloak 初始化）
+├── ops/              # 运维相关（含 backup/ 备份恢复、diagnostics/ JVM 诊断）
+├── data/             # 数据相关（含 datasource/ 数据源初始化）
 ├── ci/               # CI/CD
 ├── governance/       # 文档/仓库治理自检（verify-docs、check-doc-links、audit-backend-rules、check-memory-sync 等）
 ├── utils/            # 通用工具
 ├── lib/              # 脚本公共函数库
-├── diagnostics/      # JVM 与应用诊断
-├── bench/            # 性能测试
-├── init/             # 初始化
-├── keycloak/         # Keycloak
-├── license/          # 授权
-├── office/           # Office 集成
-├── performance/      # 性能测试
-└── archive/          # 历史一次性脚本归档
+├── performance/      # 性能测试（含 bench/ 基准压测）
+└── archive/          # 历史一次性脚本归档（冻结，路径已过时）
 ```
+
+> **2026-12-26 目录规范 v2**：原游离分组 `backup/`→`ops/backup/`、`diagnostics/`→`ops/diagnostics/`、`bench/`→`performance/bench/`、`datasource/`→`data/datasource/`、`keycloak/`→`deploy/keycloak/`、`license/`→`release/license/`、`office/`→`test/office/`、`codegen/`→`dev/codegen/`、`init/`→`dev/init/`；`build/ci/dev/governance/lib/utils/release` 等被 CI、hook、附录 A 引用的路径保持稳定。归档脚本 `archive/` 正文冻结，其内路径为历史路径。
 
 > **兼容入口说明**：以下同名脚本为历史路径兼容转发壳（exec 到分类目录实现，目标均已登记），待调用方全部迁移后可移除——
 > 根级 11 个：`batch-add-javadoc.sh`、`batch-add-lombok.sh`、`batch-verify-svg.sh`、`check-port-conflicts.sh`、`extract-env-vars.sh`、`fix-typescript-errors.sh`、`frontend-add-comments.sh`、`scan-javadoc-issues.sh`、`scan-lombok-issues.sh`、`update-frontend-version.sh`、`vue-components-add-comments.sh`；
@@ -81,7 +74,7 @@ bash scripts/governance/verify-docs.sh --strict # 严格模式（阻断）
 
 **示例**:
 ```bash
-cd scripts/codegen
+cd scripts/dev/codegen
 ./generate.sh examples/product.json
 ```
 
@@ -185,7 +178,7 @@ cd scripts/codegen
 
 ### podman/ - Podman 部署
 
-**用途**: Podman 镜像管理和监控栈部署（实际实现所在，`scripts/deploy/` 下的同名脚本为兼容转发入口）。
+**用途**: Podman 镜像管理和监控栈部署（实际实现所在，`scripts/deploy` 下的同名脚本为兼容转发入口）。
 
 | 脚本 | 功能 | 使用场景 |
 |-----|------|---------|
@@ -275,18 +268,18 @@ sudo systemctl start apex-scaffold
 ```bash
 # MySQL 备份与恢复
 export DB_MASTER_PASSWORD='***'
-./scripts/backup/db-backup.sh --yes
-./scripts/backup/db-restore.sh --file /data/backups/apex_system_20261110_020000.sql.gz --yes
+./scripts/ops/backup/db-backup.sh --yes
+./scripts/ops/backup/db-restore.sh --file /data/backups/apex_system_20261110_020000.sql.gz --yes
 
 # PostgreSQL 备份
 export PGPASSWORD='***'
-./scripts/backup/pg-backup.sh --yes
+./scripts/ops/backup/pg-backup.sh --yes
 
 # 隔离恢复演练
-./scripts/backup/backup-restore-drill.sh   --engine mysql   --file /data/backups/apex_system_20261110_020000.sql.gz   --yes
+./scripts/ops/backup/backup-restore-drill.sh   --engine mysql   --file /data/backups/apex_system_20261110_020000.sql.gz   --yes
 ```
 
-**配置**: 连接参数、密码文件和演练约束见 [backup/README.md](backup/README.md)。
+**配置**: 连接参数、密码文件和演练约束见 [backup/README.md](ops/backup/README.md)。
 
 ---
 
@@ -336,7 +329,7 @@ export PGPASSWORD='***'
 **示例**:
 ```bash
 # 诊断 JVM 问题
-./scripts/diagnostics/jvm-diagnostics.sh <PID>
+./scripts/ops/diagnostics/jvm-diagnostics.sh <PID>
 ```
 
 **输出**: 线程 dump、堆 dump、GC 日志分析
@@ -378,7 +371,7 @@ export PGPASSWORD='***'
 
 数据初始化、数据源配置和测试数据。
 
-### datasource/（`scripts/datasource/`）- 数据源
+### datasource/（`scripts/data/datasource`）- 数据源
 
 | 脚本 | 功能 | 使用场景 |
 |-----|------|---------|
@@ -473,10 +466,10 @@ mysql -u root -p apex_scaffold < scripts/data/init_workflow_test_data_v2.sql
 **示例**:
 ```bash
 # 运行性能测试
-./scripts/bench/bench.sh
+./scripts/performance/bench/bench.sh
 
 # 对比平台线程与虚拟线程模式（自动启停 system-service）
-./scripts/bench/bench-vt.sh
+./scripts/performance/bench/bench-vt.sh
 ```
 
 ---
@@ -492,7 +485,7 @@ mysql -u root -p apex_scaffold < scripts/data/init_workflow_test_data_v2.sql
 **示例**:
 ```bash
 # 创建新项目
-./scripts/init/new-project.sh my-new-project
+./scripts/dev/init/new-project.sh my-new-project
 ```
 
 ---
@@ -508,7 +501,7 @@ Keycloak 认证服务器配置。
 **示例**:
 ```bash
 # 初始化 Keycloak Realm
-./scripts/keycloak/init-realm.sh
+./scripts/deploy/keycloak/init-realm.sh
 ```
 
 ---
@@ -524,7 +517,7 @@ Keycloak 认证服务器配置。
 **示例**:
 ```bash
 # 生成授权文件（位置参数：版本 客户名称 有效天数 [功能列表]）
-./scripts/license/generate-license.sh STANDARD "Acme Inc" 365
+./scripts/release/license/generate-license.sh STANDARD "Acme Inc" 365
 ```
 
 ---
@@ -543,10 +536,10 @@ Office 文档处理相关脚本。
 **示例**:
 ```bash
 # 校验 Office 配置
-./scripts/office/validate-office-config.sh
+./scripts/test/office/validate-office-config.sh
 
 # 冒烟测试
-./scripts/office/smoke-test.sh http://localhost:8080
+./scripts/test/office/smoke-test.sh http://localhost:8080
 ```
 
 ---
@@ -615,7 +608,7 @@ find scripts -name "*.sh" -type f -exec chmod +x {} \;
 
 ```bash
 # 1. 生成新业务模块
-./scripts/codegen/generate.sh scripts/codegen/examples/product.json
+./scripts/dev/codegen/generate.sh scripts/dev/codegen/examples/product.json
 
 # 2. 检查代码规范
 ./scripts/dev/check/scan-javadoc-issues.sh
@@ -657,13 +650,13 @@ tail -f logs/apex-scaffold.log
 
 ```bash
 # 1. 备份数据库
-./scripts/backup/db-backup.sh
+./scripts/ops/backup/db-backup.sh
 
 # 2. 启动监控
 ./scripts/ops/monitoring/start-monitoring.sh
 
 # 3. 诊断问题（如需要）
-./scripts/diagnostics/jvm-diagnostics.sh <PID>
+./scripts/ops/diagnostics/jvm-diagnostics.sh <PID>
 
 # 4. 导出 API 文档
 ./scripts/utils/export-api-docs.sh http://localhost:8080/v3/api-docs > openapi.json
@@ -689,7 +682,7 @@ tail -f logs/apex-scaffold.log
 
 ### 脚本配置方式
 
-脚本通过环境变量和命令行参数接收配置，不依赖仓库内的 `.conf` 文件。数据库备份与恢复的凭据、目录、轮转和演练约束见 [backup/README.md](backup/README.md)；监控配置位于 `config/monitoring/`，部署环境变量模板以 `.env.example` 为准。
+脚本通过环境变量和命令行参数接收配置，不依赖仓库内的 `.conf` 文件。数据库备份与恢复的凭据、目录、轮转和演练约束见 [backup/README.md](ops/backup/README.md)；监控配置位于 `config/monitoring/`，部署环境变量模板以 `.env.example` 为准。
 
 ---
 
@@ -816,9 +809,9 @@ sdk env  # 或手动设置 export JAVA_HOME=...
 ## 📚 相关文档
 
 - [AGENTS.md](../AGENTS.md) - 编码规范和验证约定
-- [docs/04-development/](../docs/04-development/README.md) - 开发规范文档
-- [docs/05-operations/](../docs/05-operations/README.md) - 运维部署文档
-- [docs/06-testing/](../docs/06-testing/README.md) - 测试文档
+- [docs/04-development](../docs/04-development/README.md) - 开发规范文档
+- [docs/05-operations](../docs/05-operations/README.md) - 运维部署文档
+- [docs/06-testing](../docs/06-testing/README.md) - 测试文档
 
 ---
 
@@ -827,10 +820,10 @@ sdk env  # 或手动设置 export JAVA_HOME=...
 ### v2.1 (2026-10-29)
 
 - ✨ SVG 图表工具归位：`verify-svg-quality.sh` 迁入 `utils/`，一次性图表工具归档至 `archive/svg/`
-- ✨ `deploy/podman/` 成为部署脚本正身，`scripts/deploy/` 根级同名脚本转为兼容转发入口
+- ✨ `deploy/podman/` 成为部署脚本正身，`scripts/deploy` 根级同名脚本转为兼容转发入口
 - ✨ 根目录实体脚本归位：`check_javadoc.sh`、`owasp-check.sh` 及 SpringDoc 检查文档迁入 `dev/check/`，`test-sentinel-hot-reload.sh` 迁入 `test/`，`verify-reactor-metrics.sh` 迁入 `ops/monitoring/`，`check-commercialization-readiness.sh` 迁入 `utils/`
 - ✨ `scripts/microservices/` 迁移一次性工具归档至 `archive/microservices/`
-- ✨ `scripts/office/generate-phase2-code.sh` 归档至 `archive/office/`
+- ✨ `scripts/test/office/generate-phase2-code.sh` 归档至 `archive/office/`
 - 📝 更新所有受影响脚本路径引用（文档、POM 注释与检查脚本）
 
 ### v2.0 (2026-09-20)

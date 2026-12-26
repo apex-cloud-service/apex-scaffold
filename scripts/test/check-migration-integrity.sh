@@ -272,8 +272,8 @@ echo ""
 echo -e "${YELLOW}[8/9] 检查文档...${NC}"
 TOTAL_CHECKS=$((TOTAL_CHECKS + 1))
 
-if [ -f "docs/migration/flyway-migration-fix-report-20240922.md" ] && \
-   [ -f "docs/migration/MIGRATION_FIX_SUMMARY.md" ]; then
+if [ -f "docs/records/migration/flyway-migration-fix-report-20240922.md" ] && \
+   [ -f "docs/records/migration/MIGRATION_FIX_SUMMARY.md" ]; then
     check_pass "修复文档完整"
 else
     check_fail "修复文档缺失"

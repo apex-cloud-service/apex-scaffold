@@ -42,4 +42,4 @@ mvnd -T4 -B -pl :apex-infrastructure-messaging -am test
 ## 相关文档
 
 - [根 README](../../README.md)
-- [MQ 架构](../../docs/architecture/mq-architecture.md)
+- [MQ 架构](../../docs/02-architecture/legacy/mq-architecture.md)

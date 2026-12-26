@@ -2,7 +2,7 @@
 
 ###############################################################################
 # weekly-link-check.sh - 周度文档链接检查并生成 Markdown 报告
-# 用法：./scripts/ops/maintenance/weekly-link-check.sh  无参数；报告写 docs/reports/link-check-YYYYMMDD.md
+# 用法：./scripts/ops/maintenance/weekly-link-check.sh  无参数；报告写 docs/08-project-management/reports/legacy/link-check-YYYYMMDD.md
 # 链接校验统一由 scripts/ci/check-doc-links.sh（Java 实现）承担；原内嵌 Python
 # 粗粒度复查为弱断言重复检查，已按"测试与校验代码用 Java"的规范移除。
 # 作者：Apex Team    创建：2026-10-01
@@ -12,10 +12,10 @@ set -euo pipefail
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 readonly LOG_FILE="$PROJECT_ROOT/logs/link-check-$(date +%Y%m%d).log"
-readonly REPORT_FILE="$PROJECT_ROOT/docs/reports/link-check-$(date +%Y%m%d).md"
+readonly REPORT_FILE="$PROJECT_ROOT/docs/08-project-management/reports/link-check-$(date +%Y%m%d).md"
 
 mkdir -p "$PROJECT_ROOT/logs"
-mkdir -p "$PROJECT_ROOT/docs/reports"
+mkdir -p "$PROJECT_ROOT/docs/08-project-management/reports"
 
 log_info() {
     echo "[$(date +'%Y-%m-%d %H:%M:%S')] [INFO] $*" | tee -a "$LOG_FILE"

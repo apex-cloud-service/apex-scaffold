@@ -13,12 +13,12 @@
 
 ## 2. 测试方法
 
-- 工具: [wrk](https://github.com/wg/wrk) 4.2（HTTP 基准工具），脚本 `scripts/bench/bench.sh`
+- 工具: [wrk](https://github.com/wg/wrk) 4.2（HTTP 基准工具），脚本 `scripts/performance/bench/bench.sh`
 - 场景: 固定并发梯度（100/300/500），时长 20s，统计 Requests/sec、延迟分布（Avg/P50/P99）、错误率
 - 指标采集: 服务端 Prometheus `apex_api_*`（QPS/P95/错误率）+ Grafana 大盘
-- 复现健康检查: `BENCH_SCENARIO=health ./scripts/bench/bench.sh <base_url> <duration> <threads> <connections>`
-- 复现登录场景: `BENCH_SCENARIO=login BENCH_LOGIN_ENABLED=true BENCH_USERNAME=<real_user> BENCH_PASSWORD='<real_password>' ./scripts/bench/bench.sh <base_url> <duration> <threads> <connections>`
-- 复现全部场景: `BENCH_SCENARIO=all BENCH_LOGIN_ENABLED=true BENCH_USERNAME=<real_user> BENCH_PASSWORD='<real_password>' ./scripts/bench/bench.sh <base_url> <duration> <threads> <connections>`
+- 复现健康检查: `BENCH_SCENARIO=health ./scripts/performance/bench/bench.sh <base_url> <duration> <threads> <connections>`
+- 复现登录场景: `BENCH_SCENARIO=login BENCH_LOGIN_ENABLED=true BENCH_USERNAME=<real_user> BENCH_PASSWORD='<real_password>' ./scripts/performance/bench/bench.sh <base_url> <duration> <threads> <connections>`
+- 复现全部场景: `BENCH_SCENARIO=all BENCH_LOGIN_ENABLED=true BENCH_USERNAME=<real_user> BENCH_PASSWORD='<real_password>' ./scripts/performance/bench/bench.sh <base_url> <duration> <threads> <connections>`
 - `BENCH_SCENARIO` 默认为 `health`，可选 `health`、`login`、`all`；`BENCH_LOGIN_ENABLED` 默认为 `false`
 - ⚠️ 默认配置下的压测会**先触发安全防护**（见 §4.4），属预期行为；测框架极限需
   `APEX_SECURITY_IP_RATE_LIMIT_DEFAULT_LIMIT` 提限 + `APEX_SENTINEL_SYSTEM_RULES_ENABLED=false`
@@ -56,7 +56,7 @@
 | 100 | 待测 | 待测 | 待测 | 待测 | 待测 |
 | 200 | 待测 | 待测 | 待测 | 待测 | 待测 |
 
-> 需配置真实账号与验证码策略后执行（`scripts/bench/bench.sh` 已含脚本骨架）。
+> 需配置真实账号与验证码策略后执行（`scripts/performance/bench/bench.sh` 已含脚本骨架）。
 
 ### 4.3 列表查询（GET /admin-api/v1/users?page=1&size=20）
 
@@ -77,7 +77,7 @@
 ## 5. 复核指引（正式交付前）
 
 1. 目标环境（生产档，`SPRING_PROFILES_ACTIVE=prod`）独立部署应用 + MySQL + Redis
-2. 关闭安全防护后跑框架基线：`./scripts/bench/bench.sh http://<host>:8080 30s 4 200`
+2. 关闭安全防护后跑框架基线：`./scripts/performance/bench/bench.sh http://<host>:8080 30s 4 200`
 3. 恢复默认防护，验证 429/503 保护行为符合预期（应触发）
 4. 回填 §4.2/§4.3，并更新 §3.1 环境信息
 

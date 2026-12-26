@@ -24,7 +24,7 @@
 
 **输出**:
 - 日志文件: `logs/link-check-YYYYMMDD.log`
-- 检查报告: `docs/reports/link-check-YYYYMMDD.md`
+- 检查报告: `docs/08-project-management/reports/legacy/link-check-YYYYMMDD.md`
 
 **自动检查** (可选):
 ```bash
@@ -59,7 +59,7 @@
 
 ### 3. 季度归档
 
-**用途**: 归档 90 天以上的旧报告到 `docs/_archive/`。
+**用途**: 归档 90 天以上的旧报告到 `docs/archive/legacy`。
 
 ```bash
 ./scripts/ops/maintenance/quarterly-archive.sh
@@ -72,7 +72,7 @@
 
 **输出**:
 - 日志文件: `logs/quarterly-archive-YYYYMM.log`
-- 归档报告: `docs/reports/archive-summary-YYYYMMDD.md`
+- 归档报告: `docs/08-project-management/reports/legacy/archive-summary-YYYYMMDD.md`
 
 ---
 
@@ -171,7 +171,7 @@ find logs/ -name "*.log" -mtime +30 -delete
 
 ```bash
 # 添加执行权限
-chmod +x scripts/ops/maintenance/*.sh
+chmod +x scripts/ops/maintenance*.sh
 ```
 
 ### 2. Java 工具 JAR 缺失

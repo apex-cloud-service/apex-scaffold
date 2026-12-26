@@ -9,6 +9,9 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 DIAGRAM_DIR="${SCRIPT_DIR}/../../docs/diagrams"
 cd "$DIAGRAM_DIR"
+# 2026-12-26 目录规范 v2：图表按类型分子目录，递归收集（排除图标源与模板）
+SVG_FILES=()
+while IFS= read -r f; do SVG_FILES+=("$f"); done < <(find "$DIAGRAM_DIR" -name '*.svg' -not -path '*/_icon_sources/*' -not -path '*/_templates/*' | sort)
 
 echo "======================================"
 echo "  SVG 图表质量验证工具 v2.0"
@@ -31,24 +34,24 @@ echo ""
 
 # 1. 检查 CSS 变量残留
 echo "1️⃣  检查 CSS 变量残留..."
-var_count=$(grep -c "var(--" *.svg 2>/dev/null | awk -F: '{sum+=$2} END {print sum}')
+var_count=$(grep -c "var(--" "${SVG_FILES[@]}" 2>/dev/null | awk -F: '{sum+=$2} END {print sum}')
 if [ "$var_count" -eq 0 ]; then
   echo -e "${GREEN}✅ CSS 变量检查通过${NC} - 所有文件已清除 CSS 变量"
 else
   echo -e "${RED}❌ 发现 $var_count 个 CSS 变量残留${NC}"
-  grep -n "var(--" *.svg 2>/dev/null | head -10
+  grep -n "var(--" "${SVG_FILES[@]}" 2>/dev/null | head -10
   failed_files=$((failed_files + 1))
 fi
 echo ""
 
 # 2. 检查文本标签残留
 echo "2️⃣  检查文本标签残留..."
-label_count=$(grep -c "\[Globe\]|\[Users\]|\[Shield\]|\[Fire\]|\[Balance\]" *.svg 2>/dev/null | awk -F: '{sum+=$2} END {print sum}')
+label_count=$(grep -c "\[Globe\]|\[Users\]|\[Shield\]|\[Fire\]|\[Balance\]" "${SVG_FILES[@]}" 2>/dev/null | awk -F: '{sum+=$2} END {print sum}')
 if [ "$label_count" -eq 0 ]; then
   echo -e "${GREEN}✅ 文本标签检查通过${NC} - 所有临时文本标签已清除"
 else
   echo -e "${YELLOW}⚠️  发现 $label_count 个文本标签残留${NC}"
-  grep -n "\[Globe\]\|\[Users\]\|\[Shield\]" *.svg 2>/dev/null | head -10
+  grep -n "\[Globe\]\|\[Users\]\|\[Shield\]" "${SVG_FILES[@]}" 2>/dev/null | head -10
 fi
 echo ""
 
@@ -56,7 +59,7 @@ echo ""
 echo "3️⃣  XML 格式验证..."
 xml_passed=0
 xml_failed=0
-for file in *.svg; do
+for file in "${SVG_FILES[@]}"; do
   [[ "$file" =~ \.backup$ ]] && continue
   total_files=$((total_files + 1))
   
@@ -79,8 +82,8 @@ echo ""
 
 # 4. 配色检查（深色系）
 echo "4️⃣  配色系统检查..."
-old_color_count=$(grep -c "#6366f1\|#22d3ee\|#10b981\|#f59e0b\|#1a1d29" *.svg 2>/dev/null | awk -F: '{sum+=$2} END {print sum}')
-new_color_count=$(grep -c "#4f46e5\|#0891b2\|#059669\|#d97706\|#0f172a" *.svg 2>/dev/null | awk -F: '{sum+=$2} END {print sum}')
+old_color_count=$(grep -c "#6366f1\|#22d3ee\|#10b981\|#f59e0b\|#1a1d29" "${SVG_FILES[@]}" 2>/dev/null | awk -F: '{sum+=$2} END {print sum}')
+new_color_count=$(grep -c "#4f46e5\|#0891b2\|#059669\|#d97706\|#0f172a" "${SVG_FILES[@]}" 2>/dev/null | awk -F: '{sum+=$2} END {print sum}')
 
 echo "  - 旧配色使用次数: $old_color_count"
 echo "  - 新深色系配色使用次数: $new_color_count"
@@ -94,7 +97,7 @@ echo ""
 
 # 5. 图标定义检查
 echo "5️⃣  图标系统检查..."
-icon_count=$(grep -c "id=\"icon-" 14_network_architecture.svg 2>/dev/null || echo 0)
+icon_count=$(grep -l "id=\"icon-" "${SVG_FILES[@]}" 2>/dev/null | wc -l | tr -d " ")
 if [ "$icon_count" -gt 0 ]; then
   echo -e "${GREEN}✅ 专业图标系统${NC} - 已定义 $icon_count 个专业 SVG 图标"
 else

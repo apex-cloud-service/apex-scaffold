@@ -2,7 +2,7 @@
 
 > 版本: v1.0 | 最后更新: 2026-09-11 | 适用版本: apex-scaffold v1.2.0+
 >
-> 配套图表: [30_oauth2_authorization_server_architecture.svg](../diagrams/30_oauth2_authorization_server_architecture.svg)、[31_oauth2_grant_types_comparison.svg](../diagrams/31_oauth2_grant_types_comparison.svg)、[32_oauth2_authorization_code_sequence_part1.svg](../diagrams/32_oauth2_authorization_code_sequence_part1.svg)、[33_oauth2_token_exchange_sequence.svg](../diagrams/33_oauth2_token_exchange_sequence.svg)
+> 配套图表: [oauth2-authorization-server-architecture.svg](../diagrams/architecture/oauth2-authorization-server-architecture.svg)、[oauth2-grant-types-comparison.svg](../diagrams/architecture/oauth2-grant-types-comparison.svg)、[oauth2-authorization-code-sequence-part1.svg](../diagrams/sequence/oauth2-authorization-code-sequence-part1.svg)、[oauth2-token-exchange.svg](../diagrams/sequence/oauth2-token-exchange.svg)
 
 ---
 
@@ -544,12 +544,12 @@ public class OAuth2ApiRouter {
 
 ## 9. 参考图表
 
-- [OAuth2 授权服务器架构图](../diagrams/30_oauth2_authorization_server_architecture.svg)
-- [OAuth2 四种授权模式对比图](../diagrams/31_oauth2_grant_types_comparison.svg)
-- [OAuth2 授权码流程时序图](../diagrams/32_oauth2_authorization_code_sequence_part1.svg)
-- [OAuth2 Token 交换时序图](../diagrams/33_oauth2_token_exchange_sequence.svg)
-- [统一权限认证整体架构图](../diagrams/38_unified_auth_architecture.svg)
-- [Token 刷新与续期机制图](../diagrams/39_token_refresh_mechanism.svg)
+- [OAuth2 授权服务器架构图](../diagrams/architecture/oauth2-authorization-server-architecture.svg)
+- [OAuth2 四种授权模式对比图](../diagrams/architecture/oauth2-grant-types-comparison.svg)
+- [OAuth2 授权码流程时序图](../diagrams/sequence/oauth2-authorization-code-sequence-part1.svg)
+- [OAuth2 Token 交换时序图](../diagrams/sequence/oauth2-token-exchange.svg)
+- [统一权限认证整体架构图](../diagrams/architecture/unified-auth-architecture.svg)
+- [Token 刷新与续期机制图](../diagrams/architecture/token-refresh-mechanism.svg)
 
 ---
 

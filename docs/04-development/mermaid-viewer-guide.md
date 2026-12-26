@@ -148,10 +148,10 @@ Apex Scaffold 项目文档中包含大量 Mermaid 流程图、时序图、状态
 
 | 文档 | 图表类型 | 图表数量 | 描述 |
 |------|---------|---------|------|
-| [WebFlux 响应式编程指南](../architecture/reactive-programming-guide.md) | 时序图 | 1 | WebFlux 响应式调用链完整流程 |
-| [多租户隔离架构](../architecture/multi-tenant-isolation-architecture.md) | 流程图 | 1 | 租户隔离机制和数据流转 |
-| [服务治理落地方案](../architecture/service-governance-solution.md) | 流程图 | 2+ | 服务治理架构和熔断流程 |
-| [核心技术图表索引](../architecture/core-tech-diagrams-index.md) | 多种 | 10+ | 汇总所有核心技术图表 |
+| [WebFlux 响应式编程指南](../02-architecture/legacy/reactive-programming-guide.md) | 时序图 | 1 | WebFlux 响应式调用链完整流程 |
+| [多租户隔离架构](../02-architecture/legacy/multi-tenant-isolation-architecture.md) | 流程图 | 1 | 租户隔离机制和数据流转 |
+| [服务治理落地方案](../02-architecture/legacy/service-governance-solution.md) | 流程图 | 2+ | 服务治理架构和熔断流程 |
+| [核心技术图表索引](../02-architecture/legacy/core-tech-diagrams-index.md) | 多种 | 10+ | 汇总所有核心技术图表 |
 
 ### 功能指南
 
@@ -165,7 +165,7 @@ Apex Scaffold 项目文档中包含大量 Mermaid 流程图、时序图、状态
 
 | 文档 | 图表类型 | 图表数量 | 描述 |
 |------|---------|---------|------|
-| [多级缓存完整指南](../architecture/advanced-features/multi-level-cache-complete-guide.md) | 流程图 | 2+ | 多级缓存架构和读写流程 |
+| [多级缓存完整指南](../02-architecture/legacy/advanced-features/multi-level-cache-complete-guide.md) | 流程图 | 2+ | 多级缓存架构和读写流程 |
 
 ---
 

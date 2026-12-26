@@ -5,7 +5,7 @@
 set -e
 
 DIAGRAM_DIR="docs/diagrams"
-REPORT_FILE="docs/reports/svg-verification-report.txt"
+REPORT_FILE="docs/08-project-management/reports/legacy/svg-verification-report.txt"
 
 echo "🔍 开始批量验证SVG图表..."
 echo "验证时间: $(date)" > "$REPORT_FILE"
@@ -16,8 +16,8 @@ total=0
 passed=0
 failed=0
 
-# 遍历所有SVG文件
-for svg_file in "$DIAGRAM_DIR"/*.svg; do
+# 遍历所有SVG文件（2026-12-26 目录规范 v2：递归扫描类型子目录，排除图标源与模板）
+while IFS= read -r svg_file; do
     if [[ "$svg_file" == *"demo-cloud-native-icons.svg"* ]]; then
         continue
     fi
@@ -51,7 +51,7 @@ for svg_file in "$DIAGRAM_DIR"/*.svg; do
     
     echo "✅ $filename" >> "$REPORT_FILE"
     echo "OK"
-done
+done < <(find "$DIAGRAM_DIR" -name '*.svg' -not -path '*/_icon_sources/*' -not -path '*/_templates/*' | sort)
 
 echo "" >> "$REPORT_FILE"
 echo "========================================" >> "$REPORT_FILE"

@@ -14,45 +14,45 @@
 
 | 编号 | 文件 | 主题（按文件名） |
 | --- | --- | --- |
-| 30 | [30_user_login_sequence.mmd](30_user_login_sequence.mmd) | user_login_sequence |
-| 31 | [31_permission_check_sequence.mmd](31_permission_check_sequence.mmd) | permission_check_sequence |
-| 32 | [32_workflow_approval_sequence.mmd](32_workflow_approval_sequence.mmd) | workflow_approval_sequence |
-| 33 | [33_file_upload_sequence.mmd](33_file_upload_sequence.mmd) | file_upload_sequence |
-| 70 | [70_workflow_engine_state_machine.mmd](70_workflow_engine_state_machine.mmd) | workflow_engine_state_machine |
-| 71 | [71_graceful_shutdown_state_machine.mmd](71_graceful_shutdown_state_machine.mmd) | graceful_shutdown_state_machine |
-| 72 | [72_multi_tenant_isolation_architecture.mmd](72_multi_tenant_isolation_architecture.mmd) | multi_tenant_isolation_architecture |
-| 73 | [73_event_driven_architecture.mmd](73_event_driven_architecture.mmd) | event_driven_architecture |
-| 74 | [74_webflux_reactive_call_chain.mmd](74_webflux_reactive_call_chain.mmd) | webflux_reactive_call_chain |
-| 75 | [75_message_queue_reliability_architecture.mmd](75_message_queue_reliability_architecture.mmd) | message_queue_reliability_architecture |
-| 76 | [76_data_scope_filter_sequence.mmd](76_data_scope_filter_sequence.mmd) | data_scope_filter_sequence |
-| 77 | [77_multi_level_cache_architecture.mmd](77_multi_level_cache_architecture.mmd) | multi_level_cache_architecture |
-| 78 | [78_auto_retry_mechanism_sequence.mmd](78_auto_retry_mechanism_sequence.mmd) | auto_retry_mechanism_sequence |
-| 79 | [79_datasource_switch_architecture.mmd](79_datasource_switch_architecture.mmd) | datasource_switch_architecture |
-| 80 | [80_audit_log_async_batch_sequence.mmd](80_audit_log_async_batch_sequence.mmd) | audit_log_async_batch_sequence |
-| 81 | [81_api_gateway_request_flow_sequence.mmd](81_api_gateway_request_flow_sequence.mmd) | api_gateway_request_flow_sequence |
-| 82 | [82_sentinel_circuit_breaker_flow.mmd](82_sentinel_circuit_breaker_flow.mmd) | sentinel_circuit_breaker_flow |
-| 83 | [83_resilience4j_state_machine.mmd](83_resilience4j_state_machine.mmd) | resilience4j_state_machine |
-| 84 | [84_rate_limit_hotspot_sequence.mmd](84_rate_limit_hotspot_sequence.mmd) | rate_limit_hotspot_sequence |
-| 85 | [85_auto_retry_architecture.mmd](85_auto_retry_architecture.mmd) | auto_retry_architecture |
-| 86 | [86_audit_log_architecture.mmd](86_audit_log_architecture.mmd) | audit_log_architecture |
-| 87 | [87_api_gateway_architecture.mmd](87_api_gateway_architecture.mmd) | api_gateway_architecture |
-| 88 | [88_webflux_reactive_architecture.mmd](88_webflux_reactive_architecture.mmd) | webflux_reactive_architecture |
-| 89 | [89_multi_tenant_data_isolation_sequence.mmd](89_multi_tenant_data_isolation_sequence.mmd) | multi_tenant_data_isolation_sequence |
-| 90 | [90_login_biometric_mfa.mmd](90_login_biometric_mfa.mmd) | login_biometric_mfa（v1 历史，参与者/端点已退役，保留不改） |
-| 90 | [90_login_biometric_mfa_v2.mmd](90_login_biometric_mfa_v2.mmd) | login_biometric_mfa_v2（2026-11-28 BE-066 修订：对齐 apex-auth-service 主链与 MFA 现行端点） |
-| 91 | [91_sso_keycloak_flow.mmd](91_sso_keycloak_flow.mmd) | sso_keycloak_flow（v1 历史，保留不改） |
-| 91 | [91_sso_keycloak_flow_v2.mmd](91_sso_keycloak_flow_v2.mmd) | sso_keycloak_flow_v2（2026-11-28 BE-066 修订：OIDC 客户端归属 apex-system，令牌端点兜底 auth-service） |
-| 92 | [92_workflow_submit_approve.mmd](92_workflow_submit_approve.mmd) | workflow_submit_approve |
-| 93 | [93_rate_limit_sentinel.mmd](93_rate_limit_sentinel.mmd) | rate_limit_sentinel |
-| 94 | [94_cache_consistency.mmd](94_cache_consistency.mmd) | cache_consistency |
-| 95 | [95_message_mq_publish_consume.mmd](95_message_mq_publish_consume.mmd) | message_mq_publish_consume |
-| 133 | [133_iot_device_telemetry_command_sequence.mmd](133_iot_device_telemetry_command_sequence.mmd) | iot_device_telemetry_command_sequence（2026-11-22 BE-047 新增） |
-| 138 | [138_knowledge_rag_chat_sequence.mmd](138_knowledge_rag_chat_sequence.mmd) | knowledge_rag_chat_sequence（2026-11-22 BE-047 新增） |
-| 145 | [145_office_approval_cancel_sequence.mmd](145_office_approval_cancel_sequence.mmd) | office_approval_cancel_sequence（2026-11-22 BE-047 新增） |
+| 30 | [user-login.mmd](user-login.mmd) | user_login_sequence |
+| 31 | [permission-check.mmd](permission-check.mmd) | permission_check_sequence |
+| 32 | [workflow-approval.mmd](workflow-approval.mmd) | workflow_approval_sequence |
+| 33 | [file-upload.mmd](file-upload.mmd) | file_upload_sequence |
+| 70 | [workflow-engine.mmd](../state/workflow-engine.mmd) | workflow_engine_state_machine |
+| 71 | [graceful-shutdown.mmd](../state/graceful-shutdown.mmd) | graceful_shutdown_state_machine |
+| 72 | [multi-tenant-isolation-architecture.mmd](../architecture/multi-tenant-isolation-architecture.mmd) | multi_tenant_isolation_architecture |
+| 73 | [event-driven-architecture.mmd](../architecture/event-driven-architecture.mmd) | event_driven_architecture |
+| 74 | [webflux-reactive-call-chain.mmd](../architecture/webflux-reactive-call-chain.mmd) | webflux_reactive_call_chain |
+| 75 | [message-queue-reliability-architecture.mmd](../architecture/message-queue-reliability-architecture.mmd) | message_queue_reliability_architecture |
+| 76 | [data-scope-filter.mmd](data-scope-filter.mmd) | data_scope_filter_sequence |
+| 77 | [multi-level-cache-architecture.mmd](../architecture/multi-level-cache-architecture.mmd) | multi_level_cache_architecture |
+| 78 | [auto-retry-mechanism.mmd](auto-retry-mechanism.mmd) | auto_retry_mechanism_sequence |
+| 79 | [datasource-switch-architecture.mmd](../architecture/datasource-switch-architecture.mmd) | datasource_switch_architecture |
+| 80 | [audit-log-async-batch.mmd](audit-log-async-batch.mmd) | audit_log_async_batch_sequence |
+| 81 | [api-gateway-request-flow.mmd](api-gateway-request-flow.mmd) | api_gateway_request_flow_sequence |
+| 82 | [sentinel-circuit-breaker.mmd](../flow/sentinel-circuit-breaker.mmd) | sentinel_circuit_breaker_flow |
+| 83 | [resilience4j.mmd](../state/resilience4j.mmd) | resilience4j_state_machine |
+| 84 | [rate-limit-hotspot.mmd](rate-limit-hotspot.mmd) | rate_limit_hotspot_sequence |
+| 85 | [auto-retry-architecture.mmd](../architecture/auto-retry-architecture.mmd) | auto_retry_architecture |
+| 86 | [audit-log-architecture.mmd](../architecture/audit-log-architecture.mmd) | audit_log_architecture |
+| 87 | [api-gateway-architecture.mmd](../architecture/api-gateway-architecture.mmd) | api_gateway_architecture |
+| 88 | [webflux-reactive-architecture.mmd](../architecture/webflux-reactive-architecture.mmd) | webflux_reactive_architecture |
+| 89 | [multi-tenant-data-isolation.mmd](multi-tenant-data-isolation.mmd) | multi_tenant_data_isolation_sequence |
+| 90 | [login-biometric-mfa.mmd](../architecture/login-biometric-mfa.mmd) | login_biometric_mfa（v1 历史，参与者/端点已退役，保留不改） |
+| 90 | [login-biometric-mfa-v2.mmd](../architecture/login-biometric-mfa-v2.mmd) | login_biometric_mfa_v2（2026-11-28 BE-066 修订：对齐 apex-auth-service 主链与 MFA 现行端点） |
+| 91 | [sso-keycloak.mmd](../flow/sso-keycloak.mmd) | sso_keycloak_flow（v1 历史，保留不改） |
+| 91 | [sso-keycloak-v2.mmd](../flow/sso-keycloak-v2.mmd) | sso_keycloak_flow_v2（2026-11-28 BE-066 修订：OIDC 客户端归属 apex-system，令牌端点兜底 auth-service） |
+| 92 | [workflow-submit-approve.mmd](../architecture/workflow-submit-approve.mmd) | workflow_submit_approve |
+| 93 | [rate-limit-sentinel.mmd](../architecture/rate-limit-sentinel.mmd) | rate_limit_sentinel |
+| 94 | [cache-consistency.mmd](../architecture/cache-consistency.mmd) | cache_consistency |
+| 95 | [message-mq-publish-consume.mmd](../architecture/message-mq-publish-consume.mmd) | message_mq_publish_consume |
+| 133 | [iot-device-telemetry-command.mmd](iot-device-telemetry-command.mmd) | iot_device_telemetry_command_sequence（2026-11-22 BE-047 新增） |
+| 138 | [knowledge-rag-chat.mmd](knowledge-rag-chat.mmd) | knowledge_rag_chat_sequence（2026-11-22 BE-047 新增） |
+| 145 | [office-approval-cancel.mmd](office-approval-cancel.mmd) | office_approval_cancel_sequence（2026-11-22 BE-047 新增） |
 
-当前统一授权时序见 [业务流程文档](../../architecture/business-flows.md)，配置见 [统一授权配置](../../05-operations/configuration.md#认证中心统一授权)。主应用保留 `/api/v1/auth/*`，认证中心使用 `/auth/v1/*`，二者独立启动。
+当前统一授权时序见 [业务流程文档](../../02-architecture/legacy/business-flows.md)，配置见 [统一授权配置](../../05-operations/configuration.md#认证中心统一授权)。主应用保留 `/api/v1/auth/*`，认证中心使用 `/auth/v1/*`，二者独立启动。
 
-认证相关既有 SVG 位于父目录：[安全链](../84_security_filter_chain.svg)、[认证中心](../85_auth_center_architecture.svg)、[Token 生命周期](../86_token_lifecycle_management.svg)。本目录没有它们的同名 `.mmd` 源文件；84–86 的 Mermaid 文件主题分别是限流、重试和审计，不能按编号关联。
+认证相关既有 SVG 位于父目录：[安全链](../architecture/security-filter-chain.svg)、[认证中心](../architecture/auth-center-architecture.svg)、[Token 生命周期](../architecture/token-lifecycle-management.svg)。本目录没有它们的同名 `.mmd` 源文件；84–86 的 Mermaid 文件主题分别是限流、重试和审计，不能按编号关联。
 
 ---
 
@@ -83,7 +83,7 @@ sequenceDiagram
 npm install -g @mermaid-js/mermaid-cli
 
 # 转换单个文件
-mmdc -i 30_user_login_sequence.mmd -o 30_user_login_sequence.svg
+mmdc -i user-login.mmd -o user-login.svg
 
 # 批量转换
 for file in *.mmd; do
@@ -256,7 +256,7 @@ Note over A,B: 跨越注释
 ## 📚 相关文档
 
 - [架构文档索引](../../02-architecture/architecture-index.md) - 既有图表及验证边界
-- [DDD 四层架构](../../architecture/01-logical-architecture-detail.md)
+- [DDD 四层架构](../../02-architecture/legacy/01-logical-architecture-detail.md)
 - [工作流引擎指南](../../01-guides/workflow-guide.md)
 - [存储 SPI 指南](../../01-guides/spi-plugin-guide.md)
 

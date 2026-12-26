@@ -28,7 +28,7 @@
 | `docs/specs/README.md` | `2026-11-28-be067-070-followup-remediation.md`（ai-agents 角色卡已登记于 L31-36，不缺） | 补 1 行索引 |
 | `docs/reference/ai-knowledge/README.md` | 文件索引表缺 `08-agent-tooling.md`、`PROVENANCE.md`（01–06 已登记） | 补 2 行 |
 | `docs/plans/archived-ai-sessions/README.md` | 4 个归档件在表格中以**行内代码**呈现（非 `](...)` 链接），孤儿判定不计 | 表格改为相对链接（文字不变，仅补链接语法） |
-| `docs/reports/README.md` | `reviews/` 目录已登记（L35）但 `reviews/QUICK_REFERENCE.md`、`reviews/security-fixes-summary.md` 两个具体文件未列 | 补 2 个文件链接 |
+| `docs/08-project-management/reports/legacy/README.md` | `reviews/` 目录已登记（L35）但 `reviews/QUICK_REFERENCE.md`、`reviews/security-fixes-summary.md` 两个具体文件未列 | 补 2 个文件链接 |
 | `docs/diagrams/_icon_sources/**` | 第三方图标素材库（Kubernetes-Architecture-Icons-main 等），外部素材不应强行入导航 | **豁免**：不动文件；在 `docs/diagrams/README.md` 补一行豁免说明 |
 
 > 执行时须先重定向保存全量孤岛清单（`> /tmp/orphans-be084.md`），以上为 tail 截取的已确认项；**清单中其余未列出项按同一处置原则逐项落实**（真缺登记→补索引；素材/历史归档→README 或记录中豁免举证）。
@@ -37,7 +37,7 @@
 
 - §3.2：既有 17 个目录**不搬迁、不改名、不改内容**（用户已裁决遵守）。
 - §3.5：图表刚性保护，禁止批量移动（用户已裁决不动图表）。
-- §3.6：历史归档（`docs/_archive/`、`docs/archived/`、`docs/reports/` 2026-09 前报告、CHANGELOG）不改正文。
+- §3.6：历史归档（`docs/archive/legacy`、`docs/archive/ai-sessions`、`docs/08-project-management/reports/legacy` 2026-09 前报告、CHANGELOG）不改正文。
 - §3.3：唯一正文——本轮只登记/修链接语法，不移动、不复制正文，无需走五步迁移流程。
 
 ## Proposed Changes
@@ -53,7 +53,7 @@
 2. `docs/specs/README.md`：补 1 行（2026-11-28 联合规格，摘要引自任务卡 BE-067~070）。
 3. `docs/reference/ai-knowledge/README.md`：文件索引表补 `08-agent-tooling.md`（智能体工具链说明）与 `PROVENANCE.md`（知识库来源证明）两行。
 4. `docs/plans/archived-ai-sessions/README.md`：文件清单表 4 项由行内代码改为带标题的相对链接（正文文字不变）。
-5. `docs/reports/README.md`：`reviews/` 条目下补 2 个具体文件链接。
+5. `docs/08-project-management/reports/legacy/README.md`：`reviews/` 条目下补 2 个具体文件链接。
 6. `docs/diagrams/README.md`：补一行说明"`_icon_sources/` 为第三方图标素材库，不作导航索引（§3.5 资产保护豁免）"。
 7. 全量孤岛清单中其余项：逐项按上述原则处置；确属豁免的（素材库/历史归档）在记录文档中逐项举证。
 

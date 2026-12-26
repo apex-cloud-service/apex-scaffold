@@ -42,4 +42,4 @@ mvnd -T4 -B -pl :apex-infrastructure-persistence -am test
 ## 相关文档
 
 - [根 README](../../README.md)
-- [多租户隔离架构](../../docs/architecture/multi-tenant-isolation-architecture.md)
+- [多租户隔离架构](../../docs/02-architecture/legacy/multi-tenant-isolation-architecture.md)

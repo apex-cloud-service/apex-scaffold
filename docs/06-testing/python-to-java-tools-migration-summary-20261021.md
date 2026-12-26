@@ -23,10 +23,10 @@
 
 ### 2.2 冻结探针集群（归档后删除，共 17 个）
 
-以下文件属于一次性 P0 动态验收探针，证据已冻结、无 CI pytest 运行器、且 `collect_table_facts.py` 依赖的 `collect_migration_tables` 已在更早批次删除导致整组不可运行，故不再迁移，按 `scripts/ci/source-archive/<原相对路径>.source` 模式字节级归档后删除：
+以下文件属于一次性 P0 动态验收探针，证据已冻结、无 CI pytest 运行器、且 `collect_table_facts.py` 依赖的 `collect_migration_tables` 已在更早批次删除导致整组不可运行，故不再迁移，按 `scripts/ci/source-archive<原相对路径>.source` 模式字节级归档后删除：
 
-- `scripts/ci/`：`collect_database_schema.py`、`collect_table_facts.py`、`migration_one_time_acceptance.py`、`mysql_v19_v42_negative_probe.py`、`pg_p0_dynamic_probe.py`、`auth_v45_dynamic_probe_20261018.py`
-- `scripts/test/`：`test_collect_database_schema.py`、`test_collect_table_facts.py`、`test_pg_p0_dynamic_probe.py`、`test_auth_v45_dynamic_probe_20261018.py`、`test_mysql_v19_v42_negative_probe.py`、`test_migration_one_time_acceptance.py`、`verify_auth_postgresql_production.py`、`verify_consent_v40_upgrade.py`、`verify_token_v42_recovery.py`
+- `scripts/ci`：`collect_database_schema.py`、`collect_table_facts.py`、`migration_one_time_acceptance.py`、`mysql_v19_v42_negative_probe.py`、`pg_p0_dynamic_probe.py`、`auth_v45_dynamic_probe_20261018.py`
+- `scripts/test`：`test_collect_database_schema.py`、`test_collect_table_facts.py`、`test_pg_p0_dynamic_probe.py`、`test_auth_v45_dynamic_probe_20261018.py`、`test_mysql_v19_v42_negative_probe.py`、`test_migration_one_time_acceptance.py`、`verify_auth_postgresql_production.py`、`verify_consent_v40_upgrade.py`、`verify_token_v42_recovery.py`
 
 归档完整性由 ArchiveIntegrityTest 递归校验（28 项归档，逐文件字节比对）。`token_v42_recover.py`（含 `target/classes` 构建产物副本）同样已归档后删除。全部 18 个归档经 `cmp` 逐一核验字节一致。
 
@@ -87,7 +87,7 @@
 2. **PostgreSQL 探针路径未重验**：V42 恢复的 31 场景已用真实 MySQL 8.0.46 容器对 Java 实现重跑完毕（见 §3.1）；但 `pg_p0_dynamic_probe.py`、`verify_auth_postgresql_production.py` 等 PostgreSQL 动态探针为冻结的一次性 P0 验收，本次未用 Java 探针在真实 PostgreSQL 上重跑，其真实库路径仍只有原 Python 证据。MySQL V42 场景与 PG 场景的库内语义不同（如 `information_schema` 字段、索引可见性表达），MySQL 通过不构成 PG 已验的证明。
 3. **维护性 Shell 脚本曾一度迁移至 Java，现已回退为仓库内的 Bash/Python 实现**：`check-doc-links.sh`、`weekly-link-check.sh`、`generate-test-report.sh`、`start-doc-search.sh`、`fix-converter-javadoc.sh` 等入口曾改为调用临时工具工程 `scripts/ci/java` 的 `DocLinks`/`TestReport`/`ScriptSupport`（`verify-seata-at.sh` 已于 2026-10-26 删除，其编排职责改由 `apex-seata-spring-boot-starter` 的 JUnit 扩展 `SeataRealCluster` 承担，见 [Seata 四模式测试报告](seata-real-modes-test-report.md)）。该工程从未纳入版本管理、位于 reactor 之外且无 Spotless/PMD/JaCoCo 门禁，使已提交脚本在干净克隆下依赖未入库产物；因此本轮已按仓库规范移除该工程，上述脚本恢复为仓库内的 Python/Bash 实现，不再要求构建 JAR。相关脚本已通过 `bash -n` 与 `git diff --check`，文档链接入口实际执行通过。真实 Seata TC 双库场景未在本批次执行，不能以静态检查代替其验收。
 4. **两个独立数据库迁移脚本已删除**：`scripts/test/test-mysql-migration.sh`、`scripts/test/test-postgresql-migration.sh` 与 JUnit 集成测试 `SystemDualDatabaseMigrationIntegrationTest`（Testcontainers 双库、逐版本 `validate()` 与 schema 断言）职责重复，且断言强度明显低于后者；已按“测试代码用 Java”的要求删除，双库迁移回归统一由 `mvnd -T4 -B clean verify` 的 Failsafe 阶段执行。`scripts/test/check-migration-integrity.sh` 的第 7 项检查已改为校验该 Java 测试存在。
-5. **vendored 依赖未动**：`docs/_archive/ppt/架构图表新人培训/node_modules/katex/` 下 5 个上游构建用 `.py` 属已归档 PPT 的第三方依赖，与项目工具无关，保留原样。
+5. **vendored 依赖未动**：`docs/archive/legacy/ppt/架构图表新人培训/node_modules/katex` 下 5 个上游构建用 `.py` 属已归档 PPT 的第三方依赖，与项目工具无关，保留原样。
 6. **历史文档中的命令记录不改写**：P0 报告与实施方案中记录的 `python3 -B ...` 历史执行命令保留原文（证据属性），仅失效的 Markdown 链接按 §3 重定向。
 
 ### 4.1 Podman 环境恢复与门禁续验（2026-10-21）

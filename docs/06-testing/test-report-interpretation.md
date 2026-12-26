@@ -4,8 +4,8 @@
 
 **文档类型**: 测试报告解读与分析  
 **关联报告**: 
-- [COMPLETE_TEST_REPORT.md](../_archive/root-reports/COMPLETE_TEST_REPORT.md) — 完整功能测试报告
-- [INTEGRATION_TEST_REPORT.md](../_archive/root-reports/INTEGRATION_TEST_REPORT.md) — 前后端对接测试报告
+- [COMPLETE_TEST_REPORT.md](../archive/legacy/root-reports/COMPLETE_TEST_REPORT.md) — 完整功能测试报告
+- [INTEGRATION_TEST_REPORT.md](../archive/legacy/root-reports/INTEGRATION_TEST_REPORT.md) — 前后端对接测试报告
 
 **解读日期**: 2026-09-16  
 **解读人**: TRAE AI Assistant

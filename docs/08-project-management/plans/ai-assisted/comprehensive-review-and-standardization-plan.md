@@ -78,7 +78,7 @@
 
 #### 问题 5：SVG 图表与文档关联
 - **已知状态**：
-  - 主图表：69 个 SVG 文件位于 `docs/diagrams/`
+  - 主图表：69 个 SVG 文件位于 `docs/diagrams`
   - 时序图源码：25 个 Mermaid 文件位于 `docs/diagrams/sequence/`
   - ❌ 发现 3 个 `.svg.broken` 文件（疑似备份或已废弃）
 - **需验证**：
@@ -299,13 +299,13 @@
 
 #### 5.1 核心架构图验证
 - **验证清单**：
-  1. **01_logical_architecture.svg**：四层架构是否与实际模块划分一致
-  2. **02_physical_architecture.svg**：部署架构是否与 Podman Compose 配置一致
-  3. **03_technical_architecture.svg**：技术选型是否与 `pom.xml` 依赖对应
-  4. **09_multi_level_cache_architecture.svg**：缓存实现是否与代码一致（Caffeine L1 + Redis L2）
-  5. **10_rate_limit_circuit_breaker.svg**：限流熔断实现是否与 Sentinel/Resilience4j 配置一致
+  1. **logical-architecture.svg**：四层架构是否与实际模块划分一致
+  2. **physical-architecture.svg**：部署架构是否与 Podman Compose 配置一致
+  3. **technical-architecture.svg**：技术选型是否与 `pom.xml` 依赖对应
+  4. **multi-level-cache-architecture-2.svg**：缓存实现是否与代码一致（Caffeine L1 + Redis L2）
+  5. **rate-limit-circuit-breaker.svg**：限流熔断实现是否与 Sentinel/Resilience4j 配置一致
   6. **30-39 认证授权系列图**：OAuth2、SSO、Keycloak 流程是否与代码实现一致
-  7. **60_workflow_engine_lifecycle.svg**：工作流引擎生命周期是否与 Flyway 表结构一致
+  7. **workflow-engine-lifecycle.svg**：工作流引擎生命周期是否与 Flyway 表结构一致
 
 #### 5.2 时序图源码同步
 - **检查目录**：`docs/diagrams/sequence/`
@@ -321,7 +321,7 @@
 #### 5.4 清理无效图表
 - **检查项**：
   - `*.broken` 文件：确认是否为临时备份或已废弃
-  - 重复图表：如 `19_backend_technology_stack.svg.broken` 与 `19_frontend_vue3_architecture.svg`
+  - 重复图表：如 `19_backend_technology_stack.svg.broken` 与 `frontend-vue3-architecture.svg`
 
 ---
 
@@ -350,8 +350,8 @@
 
 #### 6.3 优化目录结构
 - **调整方案**：
-  - **合并**：`docs/architecture/` 和 `docs/02-architecture/` 内容重复（保留编号版本）
-  - **迁移**：`docs/api/` 迁移到 `docs/03-api/`
+  - **合并**：`docs/02-architecture/legacy` 和 `docs/02-architecture` 内容重复（保留编号版本）
+  - **迁移**：`docs/03-api/legacy` 迁移到 `docs/03-api`
   - **删除**：根目录下的临时文档（如 `DOCS_REORGANIZATION_REPORT.md`）
 
 #### 6.4 补充缺失的 README

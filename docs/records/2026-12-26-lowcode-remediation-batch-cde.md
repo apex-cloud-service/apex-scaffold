@@ -71,7 +71,7 @@
 ## 8. 原边界收口（2026-12-26 续作）
 
 - 浏览器连接真实后端：新增 gated 用例 `apex-admin-web/e2e/lowcode-real-backend.spec.ts`（`REAL_BACKEND_E2E=1` + `REAL_BACKEND_JWT_SECRET`，Vite 经 `VITE_API_PROXY_TARGET` 代理真实 `apex-system-service`），实测 1 passed；覆盖真实身份/菜单加载、运行期表达式、页面批量下线/发布、数据模型列表与双库 DDL 预览。
-- 生成器：`apex-system` 新增 `LowCodeGeneratedCodeCompileTest`，用真实 `javac -proc:full` 编译 `--from-lowcode` 生成的全部 Java 文件；同包目标 `many-to-one` 关系生成 `*Ref` 联表字段与 Mapper `selectWithRelationsById` 联表查询；`-f` 为 forms 生成 `Form.vue` + `schema.json`；`scripts/codegen/generate.sh` 已透传 `--from-lowcode`（与 `-i` 互斥）。
+- 生成器：`apex-system` 新增 `LowCodeGeneratedCodeCompileTest`，用真实 `javac -proc:full` 编译 `--from-lowcode` 生成的全部 Java 文件；同包目标 `many-to-one` 关系生成 `*Ref` 联表字段与 Mapper `selectWithRelationsById` 联表查询；`-f` 为 forms 生成 `Form.vue` + `schema.json`；`scripts/dev/codegen/generate.sh` 已透传 `--from-lowcode`（与 `-i` 互斥）。
 - 数据源服务端代理：`apex.lowcode.datasource.proxy-base-url` 增加 `APEX_LOWCODE_DATASOURCE_PROXY_BASE_URL` 占位（system-service `application.yml`、`.env.example`、`docs/05-operations/configuration.md`）。
 - 应用模板：新增 `POST /admin-api/v1/lowcode/app-templates/{key}/instantiate`（权限 `lowcode:form:create`），按模板创建模型/表单/页面草稿；前端数据模型页新增「应用模板」弹窗；真实全链路 E2E 已覆盖 `approval-app` 实例化。
 - 页面生命周期：新增批量发布/批量下线按钮；批量删除对已发布页面先下线再删除，失败项汇总。

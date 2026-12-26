@@ -259,7 +259,7 @@
 
 - 后端：受影响模块 `mvnd verify`；新增迁移双库；动作/表达式/物料/流程 DAG 校验单测。
 - 前端：新增组件与引擎单测（`expression.spec.ts`、`FormRuntime.spec.ts`、`workflow-designer.spec.ts` 等）；`lint`/`format:check`/`vitest`/`build`。
-- 文档：规格与记录落位 `docs/specs/`、`docs/records/`，索引同步。
+- 文档：规格与记录落位 `docs/specs`、`docs/records/`，索引同步。
 
 ## 6. 批次 D：数据建模与代码生成闭环（中长期）
 

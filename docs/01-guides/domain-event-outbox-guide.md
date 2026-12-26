@@ -13,7 +13,7 @@ Apex Scaffold 采用 **Transactional Outbox 模式** 实现领域事件的可靠
 
 ### 架构图
 
-![领域事件Outbox模式](../diagrams/82_domain_event_outbox_pattern.svg)
+![领域事件Outbox模式](../diagrams/architecture/domain-event-outbox-pattern.svg)
 
 ---
 

@@ -22,10 +22,10 @@
    - 添加Profile分级说明
    - 同步版本号
 
-3. **01_logical_architecture.svg** (5分钟)
+3. **logical-architecture.svg** (5分钟)
    - 标注apex-license-tools"(发布时移除)"
 
-4. **08_database_er_diagram.svg** (检查)
+4. **database-er-diagram.svg** (检查)
    - 验证无需修复
 
 ### Phase 4B: 中低优先级图表（24张）- 2-3小时

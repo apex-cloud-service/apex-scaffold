@@ -14,7 +14,7 @@
 | P0 配置 | `config/monitoring/prometheus/prometheus.yml` | `rule_files` 增加 `capability-slo.rules.yml` |
 | P0 配置 | `config/monitoring/grafana/capability-slo-dashboard.json` | 新增：能力 SLO 可用性看板（6 条表达式覆盖八能力，阈值线 0.999） |
 | P0 配置 | `config/monitoring/podman-compose.yml` | grafana 挂载新增看板文件 |
-| P1 脚本 | `scripts/ci/check-api-contract-gate.sh` | 新增：契约敏感变更门禁（5 类敏感路径，附随 `docs/specs/` 规格判定；默认告警，`--strict` 阻断） |
+| P1 脚本 | `scripts/ci/check-api-contract-gate.sh` | 新增：契约敏感变更门禁（5 类敏感路径，附随 `docs/specs` 规格判定；默认告警，`--strict` 阻断） |
 | P1 CI | `.github/workflows/ci-cd.yml` | code-quality job 新增 `API contract change gate` 步骤（`--strict`，PR/push 基线自动解析） |
 | P1 索引 | `scripts/README.md` | ci 小节登记新脚本 |
 | P2 代码 | `apex-system` `CapabilityCatalog.java` | 八能力目录版本 `1.0.0` → `1.3.1`（与根发布版本对齐；展示值变更，无逻辑变更） |
@@ -51,7 +51,7 @@ APEX_ROOT=/Users/work/apex-scaffold zsh -c 'source scripts/build/init-build-env.
 | T1 | 敏感文件、无规格、默认模式 | WARN，exit 0 |
 | T1s | 同上 `--strict` | exit 1（阻断） |
 | T2 | 仅非敏感文件 | 通过，exit 0 |
-| T3 | 敏感文件 + 同集附随 `docs/specs/*.md` | 通过，exit 0 |
+| T3 | 敏感文件 + 同集附随 `docs/specs*.md` | 通过，exit 0 |
 | T4 | `CONTRACT_GATE_SPEC` 指向存在文件 | 通过，exit 0（修复 bash 3.2 全角字符坑后） |
 | T5 | `CONTRACT_GATE_SPEC` 指向不存在文件 + `--strict` | exit 1 |
 | T6/T7 | `--files` 文件缺失 / 非法参数 | exit 1 / exit 2 |

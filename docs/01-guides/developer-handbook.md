@@ -16,30 +16,30 @@
 
 ### 核心架构
 - [架构文档索引](../02-architecture/architecture-index.md) - 29 张架构图
-- [DDD 四层架构详解](../architecture/01-logical-architecture-detail.md)
-- [系统架构概览](../architecture/system-architecture.md)
+- [DDD 四层架构详解](../02-architecture/legacy/01-logical-architecture-detail.md)
+- [系统架构概览](../02-architecture/legacy/system-architecture.md)
 
 ### 开发指南
-- 📘 [**WebFlux 响应式编程指南**](../architecture/reactive-programming-guide.md) ⭐ 新增
-- 📘 [**策略模式实现指南**](../architecture/strategy-pattern-guide.md) ⭐ 新增
-- [WebFlux Handler 实现总结](../_archive/webflux-handler-summary.md)
+- 📘 [**WebFlux 响应式编程指南**](../02-architecture/legacy/reactive-programming-guide.md) ⭐ 新增
+- 📘 [**策略模式实现指南**](../02-architecture/legacy/strategy-pattern-guide.md) ⭐ 新增
+- [WebFlux Handler 实现总结](../archive/legacy/webflux-handler-summary.md)
 - [后端开发规范](../04-development/development-standards.md)
 - [代码生成器使用](../04-development/codegen.md)
 
 ### 最佳实践
-- [开发最佳实践](../01-guides/best-practices.md)
+- [开发最佳实践](best-practices.md)
 - [统一开发规范](../04-development/development-standards.md)（含 Lombok 与 Javadoc 使用指南）
 
 ### 功能模块
 - [工作流引擎指南](../08-project-management/features/workflow-engine-guide.md)
 - [安全防护机制](../05-operations/security-protections.md)
-- [数据权限使用](../01-guides/data-scope-usage.md)
-- [多数据源切换](../01-guides/data-source-switch-usage.md)
-- [审计日志使用](../01-guides/audit-log-usage.md)
+- [数据权限使用](data-scope-usage.md)
+- [多数据源切换](data-source-switch-usage.md)
+- [审计日志使用](audit-log-usage.md)
 
 ### 运维部署
 - [部署指南](../05-operations/deployment.md)
-- [监控体系](../_archive/operations/monitoring.md)
+- [监控体系](../archive/legacy/operations/monitoring.md)
 - [故障排查](./troubleshooting.md)
 
 ---
@@ -209,7 +209,7 @@ public class UserRouter {
 }
 ```
 
-📖 **详细指南**: [WebFlux 响应式编程指南](../architecture/reactive-programming-guide.md)
+📖 **详细指南**: [WebFlux 响应式编程指南](../02-architecture/legacy/reactive-programming-guide.md)
 
 ### 3.2 策略模式
 
@@ -273,7 +273,7 @@ public class LoginStrategyProvider {
 }
 ```
 
-📖 **详细指南**: [策略模式实现指南](../architecture/strategy-pattern-guide.md)
+📖 **详细指南**: [策略模式实现指南](../02-architecture/legacy/strategy-pattern-guide.md)
 
 ---
 
@@ -497,8 +497,8 @@ mvnd -pl :apex-system-service -am spring-boot:run
 
 ```bash
 # 使用代码生成器快速生成 CRUD 代码
-./scripts/codegen/generate.sh \
-    -i scripts/codegen/examples/product.json \
+./scripts/dev/codegen/generate.sh \
+    -i scripts/dev/codegen/examples/product.json \
     -o ./generated \
     -v 3
 
@@ -752,7 +752,7 @@ public class OrderService {
 | `scripts/ci/check-doc-consistency.sh` | 文档一致性检查 ⭐ 新增 |
 | `scripts/build/build.sh` | 完整构建 |
 | `./apex-tools-build/bin/apex.sh deploy k8s` | K8s 部署（fail-closed 编排） |
-| `scripts/codegen/generate.sh` | 代码生成 |
+| `scripts/dev/codegen/generate.sh` | 代码生成 |
 | `scripts/test/test-workflow-api.sh` | 工作流 API 测试 |
 
 ### 9.2 Maven 命令
@@ -784,14 +784,14 @@ mvnd -pl :apex-system-service -am spring-boot:run
 ### 10.1 新手入门 (1-2 周)
 
 1. ✅ 阅读 [快速上手](../00-getting-started/quickstart.md)
-2. ✅ 阅读 [DDD 四层架构详解](../architecture/01-logical-architecture-detail.md)
-3. ✅ 阅读 [WebFlux 响应式编程指南](../architecture/reactive-programming-guide.md)
+2. ✅ 阅读 [DDD 四层架构详解](../02-architecture/legacy/01-logical-architecture-detail.md)
+3. ✅ 阅读 [WebFlux 响应式编程指南](../02-architecture/legacy/reactive-programming-guide.md)
 4. ✅ 运行示例项目 `apex-example`
 5. ✅ 完成第一个 CRUD 接口开发
 
 ### 10.2 进阶学习 (2-4 周)
 
-1. ✅ 阅读 [策略模式实现指南](../architecture/strategy-pattern-guide.md)
+1. ✅ 阅读 [策略模式实现指南](../02-architecture/legacy/strategy-pattern-guide.md)
 2. ✅ 阅读 [后端开发规范](../04-development/development-standards.md)
 3. ✅ 学习工作流引擎使用
 4. ✅ 掌握 Sentinel 限流熔断
@@ -835,5 +835,5 @@ mvnd -pl :apex-system-service -am spring-boot:run
 **版权声明**: © 2026 Apex Team  
 **许可协议**: 内部文档,仅供团队使用  
 **维护者**: Apex 开发团队
-> 配套图表：[53 质量门禁流水线](../diagrams/53_quality_gate_pipeline.svg)
+> 配套图表：[53 质量门禁流水线](../diagrams/architecture/quality-gate-pipeline.svg)
 

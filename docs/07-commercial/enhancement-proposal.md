@@ -98,7 +98,7 @@ apex_api_* 指标 + Prometheus + 10 条告警 + Grafana 14 面板、Zipkin 链�
 4. **`machineFingerprintSkipAndOverride`**：`skip=true` 时指纹不匹配仍放行；`override` 非空时用 override 值比对（匹配放行、不匹配拒绝）。
 
 ### 3.3 签发端指纹采集脚本
-目标文件：`scripts/license/generate-license.sh` **已支持 `--fingerprint`**（第 6/19/112-114 行已实现）。本轮补充：
+目标文件：`scripts/release/license/generate-license.sh` **已支持 `--fingerprint`**（第 6/19/112-114 行已实现）。本轮补充：
 - 在脚本顶部"用法"注释中补充**客户侧采集指纹**的完整指引（`java -cp ... gen-fingerprint`），并将输出指纹→发给卖方→签发三步流程写为注释示例。
 
 ### 3.4 卖方内手指纹签发演示（release.sh 增强）

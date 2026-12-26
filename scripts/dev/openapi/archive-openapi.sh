@@ -25,7 +25,7 @@ source "${SCRIPT_DIR}/../../lib/common.sh"
 PROJECT_ROOT=$(get_project_root)
 cd -- "$PROJECT_ROOT"
 
-ARCHIVE_DIR="docs/03-api/openapi"
+ARCHIVE_DIR="docs/03-api/openapi/"
 VERSION=""
 GIT_HASH=""
 

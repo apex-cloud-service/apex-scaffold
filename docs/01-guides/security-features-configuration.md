@@ -687,9 +687,9 @@ spring:
 
 ## 相关文档
 
-- [OAuth2集成指南](../01-guides/oauth2-integration-guide.md)
-- [SSO完整配置](../01-guides/sso-oauth2-keycloak-complete.md)
-- [安全评审报告](../reports/reviews/auth-security-review-report.md)
+- [OAuth2集成指南](oauth2-integration-guide.md)
+- [SSO完整配置](sso-oauth2-keycloak-complete.md)
+- [安全评审报告](../08-project-management/reports/legacy/reviews/auth-security-review-report.md)
 
 ---
 

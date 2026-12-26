@@ -498,7 +498,7 @@ src/main/resources/i18n/
 **建议**:
 ```bash
 #!/bin/bash
-# scripts/backup/db-backup.sh
+# scripts/ops/backup/db-backup.sh
 mysqldump -u root -p apex_data > backup_$(date +%Y%m%d_%H%M%S).sql
 ```
 

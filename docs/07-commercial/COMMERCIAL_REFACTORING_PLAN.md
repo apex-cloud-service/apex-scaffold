@@ -483,7 +483,7 @@ apex-components-parent/apex-system/src/main/resources/db/migration/
 #### C6. 备份恢复脚本
 
 - **复杂度**: S　**优先级**: P2
-- **动作**: 新增 `scripts/backup/db-backup.sh`、`db-restore.sh`（mysqldump + 保留策略）+ 文档。
+- **动作**: 新增 `scripts/ops/backup/db-backup.sh`、`db-restore.sh`（mysqldump + 保留策略）+ 文档。
 - **验收**: 脚本可执行并成功备份/恢复。
 
 #### C7. 灰度发布配置

@@ -215,7 +215,7 @@ ls -la /Users/work/apex-scaffold/docs/integration/oauth2/integration-guide.md
 
 如果文档不存在,可能是路径配置错误,请查看完整的文档索引:
 - [ARCHITECTURE_INDEX.md](../02-architecture/architecture-index.md)
-- [INTEGRATION_SUMMARY.md](../_archive/INTEGRATION_SUMMARY.md)
+- [INTEGRATION_SUMMARY.md](../archive/legacy/INTEGRATION_SUMMARY.md)
 
 ### Q5: 如何添加新文档到搜索工具?
 

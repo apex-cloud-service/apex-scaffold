@@ -1,5 +1,6 @@
 # 📚 Apex Scaffold 文档中心
 
+- [2026-12-26 双仓「AI 项目目录规范 v2」统一重构（BE-122 / FE-043）](./records/2026-12-26-ai-project-layout-reorg.md) — docs 一级目录收敛为 18 个、图表按类型分子目录并重命名（SVG 271/MMD 92 计数不变）、scripts 归并为 13 组、全仓与跨仓链接改写、门禁与治理条款同步；含映射清单与验证证据。
 - [2026-12-26 低代码平台评审整改记录（C 边界 + C5/C6 + D + E）](./records/2026-12-26-lowcode-remediation-batch-cde.md) — BE-121：页面批量删除/字段拖拽/数据源服务端代理、结构化表达式与 i18n/响应式、可视化流程设计器、数据模型元数据（V101）与 `apex-generator --from-lowcode` 代码生成闭环、应用模板资产库、低代码指标与安全/性能基线、真实 E2E 扩展。
 - [2026-12-25 低代码平台评审整改记录（批次 C-MVP 与真实 E2E）](./records/2026-12-25-lowcode-remediation-batch-c.md) — BE-120：动作/事件编排、数据源注册与字典/远程选项、物料注册中心、节点表单与运行期只读权限（V99/V100 双库）、设计器增强、页面关联表单字段与真实全链路集成测试；含验证证据、未验证项与回滚方式。
 - [2026-12-25 低代码平台评审整改记录（批次 A + B）](./records/2026-12-25-lowcode-remediation-batch-ab.md) — 业主确认后实施批次 A（逻辑删除/数据源白名单/语义校验/引用与权限校验/设计器物料/工作流 formCode）与批次 B（发布快照与回滚/权限自动登记/ETag 缓存/导出导入克隆模板）；收口补齐 B3 页面菜单整合（V97）、导入导出管理页（V98）、工作流 FormRuntime 表单办理与发起、A2 运行配置，含迁移 V95–V98、契约与验证证据、未验证项与回滚方式。
@@ -111,9 +112,9 @@
 - [架构总览](./02-architecture/architecture-overview.md) - 系统架构概览
 - [架构演进](./02-architecture/architecture-evolution.md) - 架构演进历程
 - [逻辑架构](./02-architecture/architecture-index.md) - DDD 四层架构
-- [物理架构](./architecture/02-physical-architecture-detail.md) - 部署架构
+- [物理架构](02-architecture/legacy/02-physical-architecture-detail.md) - 部署架构
 - [技术架构](./02-architecture/architecture-overview.md) - 技术栈全景
-- [数据库设计](./architecture/database-design.md) - 数据模型设计
+- [数据库设计](02-architecture/legacy/database-design.md) - 数据模型设计
 - [能力目录](./02-architecture/capability-catalog.md) - 八项中台能力、治理字段、计量维度与开放 scope
 - [多级缓存](./05-operations/advanced-features.md) - 缓存架构
 
@@ -211,31 +212,31 @@ API 接口文档、规范和版本管理。
 | `reviews/` | 评审、审计、评估报告 | 规范六目录 | 是 | [README](./reviews/README.md) |
 | `notes/` | 调研备忘、临时纪要（可升格为正式文档） | 规范六目录 | 是 | [README](./notes/README.md) |
 | `reference/` | 受控参考：AI 记忆与知识库 | 受控参考 | 仅 `ai-knowledge/` | [ai-knowledge](./reference/ai-knowledge/README.md) |
-| `diagrams/` | 图表资产：`.mmd` 源 + 同名 `.svg` 成对 | 资产目录 | 是（必须成对） | [README](./diagrams/README.md) |
-| `architecture/` | 分层架构详解（29 篇 + `_templates`、`advanced-features`） | 专题历史（BE-003 后作为细分深度材料） | 否（新内容进 `02-architecture/`） | [README](./architecture/README.md) |
-| `api/` | 早期单接口文档（如定时任务分页） | 专题历史 | 否（新内容进 `03-api/`） | [README](./api/README.md) |
-| `cache/` | 缓存专题（设计、评审、优化记录） | 专题历史 | 否（新评审进 `reviews/`） | [README](./cache/README.md) |
-| `reports/` | 早期实施/优化报告（39 篇） | 专题历史 | 否（新报告进 `records/` 或 `06-testing/`） | [README](./reports/README.md) |
-| `fix-reports/` | Bug 修复报告（历史快照） | 专题历史 | 否（新记录进 `records/`） | [README](./fix-reports/README.md) |
-| `migration/` | 数据/版本迁移记录 | 专题历史 | 否（新方案进 `plans/`） | [README](./migration/README.md) |
-| `archived/` | AI 会话归档（`ai-sessions/`） | 归档 | 否 | [README](./archived/README.md) |
-| `_archive/` | 已下线文档总仓（235 篇，按子目录分组） | 归档（只读） | 否 | [README](./_archive/README.md) |
+| `diagrams/` | 图表资产：按类型分子目录（`architecture/`、`deployment/`、`flow/`、`sequence/`、`er/`、`uml/`、`state/`、`module/`、`attachments/`），`.mmd` 源 + 同名 `.svg` 成对 | 资产目录 | 是（必须成对） | [README](./diagrams/README.md) |
+| `archive/` | 归档总仓：`legacy/`（原 `_archive/`）、`ai-sessions/`（原 `archived/ai-sessions/`） | 归档（只读） | 否（新内容进对应现行目录） | [README](./archive/README.md) |
+
+> 2026-12-26 目录规范 v2：原专题历史目录 `architecture/`、`api/`、`cache/`、`reports/`、`fix-reports/`、`migration/`、`archived/`、`_archive/` 已分别归并至 `02-architecture/legacy/`、`03-api/legacy/`、`02-architecture/cache/`、`08-project-management/reports/legacy/`、`records/fix-reports/`、`records/migration/`、`archive/ai-sessions/`、`archive/legacy/`；旧路径引用已改写。
 
 **三条归置规则**
 
-1. **新产出只进上位「收新内容 = 是」的目录**；专题历史目录只读、不追加（避免同一主题两份口径）。
-2. **同一主题只允许一个权威落点**：架构 → `02-architecture/`；接口 → `03-api/`；测试报告 → `06-testing/`；周期报告 → `08-project-management/periodic-reports/`；评审 → `reviews/`。
-3. **归档不改正文**（规范 §3.6）：`_archive/`、`archived/` 里的旧路径与旧口径保持原样，仅由 README 说明「以当前代码为准」。
+1. **新产出只进上位「收新内容 = 是」的目录**；历史/归档目录只读、不追加（避免同一主题两份口径）。
+2. **同一主题只允许一个权威落点**：架构 → `02-architecture/`；接口 → `03-api/`；测试报告 → `06-testing/`；周期报告 → `08-project-management/periodic-reports/`；评审 → `reviews/`；归档 → `archive/`。
+3. **归档只保留历史语义**（规范 §3.6）：`archive/` 内文档正文口径不重写，但其路径与链接随目录结构同步维护、必须可达。
 
 ## 🎨 架构图表
 
-完整的架构图表位于 [diagrams](./diagrams/README.md) 目录，包含 270+ 张 SVG 图表（含图标源素材）：
+完整的架构图表位于 [diagrams](./diagrams/README.md) 目录，按类型分子目录组织（`.mmd` 源与同名 `.svg` 成对）：
 
-- **系统架构**: 逻辑架构、物理架构、技术架构
-- **业务流程**: 登录认证、权限校验、工作流审批、文件上传
-- **技术架构**: 缓存架构、限流熔断、自动重试、安全防护
-- **部署架构**: Podman Compose、Kubernetes、CI/CD 流水线
-- **监控体系**: Prometheus、Grafana、Zipkin、日志聚合
+- **architecture/** — 系统/逻辑/物理/技术架构、依赖、分层、多租户
+- **deployment/** — 部署拓扑、运行拓扑、容器/Compose
+- **flow/** — 业务流程、数据流、交互流（登录认证、权限校验、工作流审批、文件上传）
+- **sequence/** — 时序图
+- **er/** — ER 图与表结构
+- **uml/** — UML 类图与领域模型
+- **state/** — 状态机
+- **module/** — 模块/包结构
+- **attachments/** — 文档附属图（`plans/`、`specs/`、`reviews/`）
+- `_templates/`、`_icon_sources/` — 模板与图标源（不参与重命名）
 
 详见 [diagrams/README.md](./diagrams/README.md)
 
@@ -326,7 +327,7 @@ API 接口文档、规范和版本管理。
 
 ## 🏛 项目治理与任务管理（2026-11-16 增补）· 2026-11-18 多智能体协作增补
 
-> 本区块为治理规范新增入口。既有编号目录（00–08）与专题目录（`architecture`/`api`/`cache`/`diagrams`/`migration`/`reports`/`_archive`）**全部保持不变**，不搬迁、不改名。
+> 本区块为治理规范新增入口。2026-12-26 起执行「AI 项目目录规范 v2」：`docs/` 一级目录固定为 编号体系 `00–08` + 规范六目录 + `reference/` + `diagrams/`（按类型分子目录）+ `archive/`（归档总仓）；新增一级目录须同步登记本表与 `scripts/governance/check-doc-layout.sh` 白名单。
 
 ### 规范与规则
 
@@ -339,18 +340,18 @@ API 接口文档、规范和版本管理。
 
 | 目录 | 用途 | 入口 |
 | --- | --- | --- |
-| `docs/tasks/` | 任务大盘与迭代任务 | [tasks/README](tasks/README.md) |
-| `docs/specs/` | 需求与技术方案（评审后实施） | [specs/README](specs/README.md) |
-| `docs/plans/` | 实施与迁移计划 | [plans/README](plans/README.md) |
-| `docs/records/` | 变更、改造、缺陷留痕 | [records/README](records/README.md) |
-| `docs/reviews/` | 方案评审、代码评审 | [reviews/README](reviews/README.md) |
-| `docs/notes/` | 调研、对接备忘、风险纪要 | [notes/README](notes/README.md) |
+| `docs/tasks/` | 任务大盘与迭代任务 | [tasks/README](./tasks/README.md) |
+| `docs/specs/` | 需求与技术方案（评审后实施） | [specs/README](./specs/README.md) |
+| `docs/plans/` | 实施与迁移计划 | [plans/README](./plans/README.md) |
+| `docs/records` | 变更、改造、缺陷留痕 | [records/README](./records/README.md) |
+| `docs/reviews/` | 方案评审、代码评审 | [reviews/README](./reviews/README.md) |
+| `docs/notes/` | 调研、对接备忘、风险纪要 | [notes/README](./notes/README.md) |
 
-### 图表资产（271 SVG / 92 MMD，2026-12-03 基线，禁止批量移动与删除）
+### 图表资产（271 SVG / 92 MMD，2026-12-03 基线；2026-12-26 按类型分子目录并重命名，计数不变）
 
-- [图表主库](diagrams/) — 逻辑/物理/技术架构、登录鉴权、权限校验、工作流审批、文件上传、ER 图、多级缓存、限流熔断，以及 100+ 模块结构与 UML 领域模型
-- [架构设计文档](02-architecture/README.md) — DDD 四层架构、部署架构、架构演进
-- 更新规则见 [AGENTS.md 第 0.3 节](../AGENTS.md)：新增版本文件 + 记录差异，不改历史图。
+- [图表主库](diagrams/) — 按类型分子目录：`architecture/`、`deployment/`、`flow/`、`sequence/`、`er/`、`uml/`、`state/`、`module/`、`attachments/`；根目录禁止直接平铺 `*.svg`/`*.mmd`
+- [架构设计文档](./02-architecture/README.md) — DDD 四层架构、部署架构、架构演进（历史专题见 `02-architecture/legacy/`）
+- 更新规则见 [AGENTS.md 第 0.3 节](../AGENTS.md)：新图进对应类型子目录、kebab-case 语义命名、`.mmd` 与 `.svg` 成对；禁止删除既有图表。
 
 ### 规范正文（完整、可独立阅读）
 
@@ -369,7 +370,7 @@ API 接口文档、规范和版本管理。
 ### 迁入的历史资料（自 AI 私有目录迁出，内容零删改）
 
 - [AI 会话设计文档归档](plans/archived-ai-sessions/README.md) — 原 `.trae/documents`：文档对齐计划、网关韧性方案、微服务迁移执行计划、Phase 5/6 抽取设计
-- [ZCode 会话计划归档](archived/ai-sessions/zcode-plans/README.md) — 原会话计划的 17 份历史归档（逐字节一致，私有目录仅保留短指针）
+- [ZCode 会话计划归档](archive/ai-sessions/zcode-plans/README.md) — 原会话计划的 17 份历史归档（逐字节一致，私有目录仅保留短指针）
 
 ### 治理自检
 

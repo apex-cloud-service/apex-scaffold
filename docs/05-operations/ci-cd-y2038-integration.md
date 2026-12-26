@@ -301,14 +301,14 @@ private Long expireAt;       // 会触发 ArchUnit 测试失败
 
 如果需要添加新的时间字段相关检查:
 
-1. 在 `scripts/dev/check/` 目录下创建新的检查脚本
+1. 在 `scripts/dev/check` 目录下创建新的检查脚本
 2. 在 `.github/workflows/ci-cd.yml` 中添加新的检查步骤
 3. 更新本文档
 
 ## 相关文档
 
 - **开发规范**: [AGENTS.md#持久化、迁移与租户隔离](../../AGENTS.md#持久化迁移与租户隔离)
-- **Y2038 分析报告**: [Y2038-timestamp-analysis-report.md](../_archive/trae-documents/Y2038-timestamp-analysis-report.md)
+- **Y2038 分析报告**: [Y2038-timestamp-analysis-report.md](../archive/legacy/trae-documents/Y2038-timestamp-analysis-report.md)
 - **检查脚本**: [check-flyway-timestamp-usage.sh](../../scripts/dev/check/check-flyway-timestamp-usage.sh)
 - **架构测试**: [TimeFieldArchTest.java](../../apex-shared-parent/apex-infrastructure-persistence/src/test/java/com/apex/scaffold/arch/TimeFieldArchTest.java)
 - **CI/CD 配置**: [ci-cd.yml](../../.github/workflows/ci-cd.yml)

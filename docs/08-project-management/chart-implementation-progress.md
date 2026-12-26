@@ -385,7 +385,7 @@ public class DocumentRouter {
 需要创建的文档：
 
 #### 1. API 接口文档
-**文件**：`docs/api/document-chart-api.md`
+**文件**：`docs/03-api/legacy/document-chart-api.md`
 
 **内容**：
 - 接口列表
@@ -426,7 +426,7 @@ public class DocumentRouter {
 需要创建的文档：
 
 #### 1. 测试报告
-**文件**：`docs/reports/document-chart-test-report.md`
+**文件**：`docs/08-project-management/reports/legacy/document-chart-test-report.md`
 
 **内容**：
 - 测试环境说明
@@ -526,8 +526,8 @@ public class DocumentRouter {
 - 集成测试：4-6 个测试类
 
 **文档文件**：
-- `docs/api/document-chart-api.md`
-- `docs/reports/document-chart-test-report.md`
+- `docs/03-api/legacy/document-chart-api.md`
+- `docs/08-project-management/reports/legacy/document-chart-test-report.md`
 
 ---
 

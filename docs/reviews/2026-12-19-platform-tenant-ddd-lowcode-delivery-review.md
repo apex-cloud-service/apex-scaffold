@@ -41,7 +41,7 @@
 ### 2.4 交付治理
 
 - 见 [2026-12-19-full-verify-report.md](../06-testing/2026-12-19-full-verify-report.md) 与前端 `docs/records/2026-12-19-lowcode-visual-designer-delivery.md`；
-- 治理脚本：后端 `verify-docs.sh --strict`、`check-doc-layout.sh --strict`、`check-doc-refs.sh --strict`、`audit-backend-rules.sh --strict`、`check-memory-sync.sh --strict --worktree` 均退出 0；前端 `check-arch-baseline.sh --strict`、`check:registry`、`check:comments` 与 `scripts/governance/*` 全部退出 0（实跑记录见各交付记录）。
+- 治理脚本：后端 `verify-docs.sh --strict`、`check-doc-layout.sh --strict`、`check-doc-refs.sh --strict`、`audit-backend-rules.sh --strict`、`check-memory-sync.sh --strict --worktree` 均退出 0；前端 `check-arch-baseline.sh --strict`、`check:registry`、`check:comments` 与 `scripts/governance*` 全部退出 0（实跑记录见各交付记录）。
 - 后端全量：`mvnd -T1 -B clean verify` 45/45 BUILD SUCCESS（22:00:31，25:19），Surefire 6563 + Failsafe 426 = 6989 用例，0 失败/0 错误/34 跳过（见全量报告；19:23–21:27 的 `-T2/-T4` 复跑出现 daemon 崩溃与 3 条计时 flake——aggregation IT、tools-build 路径守卫、workflow 租户扫描，均单模块复跑通过，见全量报告 §4）。前端：单测 89 文件/794 用例、E2E 10 spec/33 用例、`npm run build` 通过（见前端交付记录）。
 
 ## 3. 实施记录

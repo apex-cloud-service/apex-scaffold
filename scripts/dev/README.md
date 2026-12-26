@@ -1,4 +1,9 @@
-# `scripts/dev/`
+# `scripts/dev`
+
+## 子目录（2026-12-26 迁入）
+
+- `codegen/` — DDD 代码生成器（原 `scripts/codegen/`）
+- `init/` — 项目初始化脚本（原 `scripts/init/`）
 
 开发期工具：开工预检、注解/Javadoc 扫描、格式化批处理、OpenAPI 归档。
 

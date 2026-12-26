@@ -2,14 +2,14 @@
 
 ###############################################################################
 # export-api-docs.sh - 从运行中的应用导出 OpenAPI 文档（JSON/YAML）
-# 用法：./scripts/utils/export-api-docs.sh  可选环境变量 API_BASE_URL（默认 http://localhost:8080）、OUTPUT_DIR（默认 ./docs/api）
+# 用法：./scripts/utils/export-api-docs.sh  可选环境变量 API_BASE_URL（默认 http://localhost:8080）、OUTPUT_DIR（默认 ./docs/03-api/legacy）
 # 作者：Apex Team    创建：2026-10-01
 ###############################################################################
 
 set -e
 
 API_BASE_URL="${API_BASE_URL:-http://localhost:8080}"
-OUTPUT_DIR="${OUTPUT_DIR:-./docs/api}"
+OUTPUT_DIR="${OUTPUT_DIR:-./docs/03-api/legacy}"
 
 mkdir -p "$OUTPUT_DIR"
 

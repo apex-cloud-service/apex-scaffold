@@ -1,6 +1,6 @@
 # SPI插件机制使用指南
 
-> **配套架构图**: [SPI插件架构图](../diagrams/43_spi_plugin_architecture.svg)
+> **配套架构图**: [SPI插件架构图](../diagrams/architecture/spi-plugin-architecture.svg)
 
 ## 概述
 

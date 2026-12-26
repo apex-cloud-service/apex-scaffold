@@ -1,4 +1,8 @@
-# `scripts/performance/`
+# `scripts/performance`
+
+## 子目录（2026-12-26 迁入）
+
+- `bench/` — 基准压测脚本（原 `scripts/bench/`）
 
 负载测试：JMeter 计划、执行入口与结果目录。
 

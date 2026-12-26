@@ -68,7 +68,7 @@ interfaces → application → domain ← infrastructure
 | 口径 | 现状 |
 | --- | --- |
 | 全量构建 | 方案 §42.33 记录 2026-10-31 `mvnd -T4 -B clean verify` 全模块 BUILD SUCCESS；11-01 各批报告另行记录 |
-| 各批测试报告 | A/B/C/D 均有独立报告目录（`docs/06-testing/jwt-unification/`），A1+A2 报告已于 10-31 补交 |
+| 各批测试报告 | A/B/C/D 均有独立报告目录（`docs/06-testing/jwt-unification`），A1+A2 报告已于 10-31 补交 |
 | P0 迁移验证 | **未准出**：`verified_union` 滚动覆盖未达 586/586，Java 21 正式切换结论未收口 |
 | E1（`apex-integration`） | **已提交**（11-02 `b055c55f`），含 connector/device 双子域、`apex-integration-service`（8094）与 V1–V3 迁移 |
 | 真实中间件端到端 | 已补 EMQX/HTTP/MQTT 真实验证（`20261102-live-verification`、`20261102-acl-and-fullstack`）；Seata 四模式在缺 TC/双库时仍跳过，**不能记为通过** |

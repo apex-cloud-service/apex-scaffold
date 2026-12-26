@@ -21,7 +21,7 @@
 | 指标端点 | `http://127.0.0.1:8083/actuator/prometheus` |
 | 压测工具 | wrk 4.2，`-t4 -d30s --latency`，连接数见各轮次 |
 | 依赖 | 容器 `apex-bench-mysql`（mysql:9.0）、`apex-bench-redis`（redis:7-alpine） |
-| 压测脚本 | [scripts/bench/bench-vt.sh](../../../../scripts/bench/bench-vt.sh)，`compare` 模式 |
+| 压测脚本 | [scripts/performance/bench/bench-vt.sh](../../../../scripts/performance/bench/bench-vt.sh)，`compare` 模式 |
 
 ### 两种模式的 JVM 参数差异
 
@@ -55,7 +55,7 @@ BENCH_JAVA_OPTS="-Dspring.flyway.enabled=true -Dspring.datasource.dynamic.p6spy=
 -Dspring.mail.host=localhost" \
 KEYCLOAK_ENABLED=false BENCH_DURATION=30s BENCH_CONNECTIONS=200 BENCH_THREADS=4 \
 BENCH_POOLS="event,cache" BENCH_CONCURRENCY=16 BENCH_STARTUP_TIMEOUT=300 \
-./scripts/bench/bench-vt.sh
+./scripts/performance/bench/bench-vt.sh
 ```
 
 重测轮次仅把 `BENCH_CONNECTIONS` 改为 `32` 或 `64`，其余保持不变。

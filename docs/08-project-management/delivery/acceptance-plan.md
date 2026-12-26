@@ -60,7 +60,7 @@
 | B-01 | 八个服务 JAR | 网关、六个业务服务与只读查询聚合服务的 `target/` 下各恰好一个发布 `*.jar` | 目录清单 |
 | B-02 | 档位标识 | `build.profile.id` 与构建命令一致 | `apex-build.properties` |
 | B-03 | 无敏感文件 | 包内无私钥、`.env`、真实凭据 | `unzip -l` 输出 |
-| B-04 | 无卖方工具 | 包内无 `apex-license-tools`、`scripts/license/` | `unzip -l` 输出 |
+| B-04 | 无卖方工具 | 包内无 `apex-license-tools`、`scripts/release/license` | `unzip -l` 输出 |
 | B-05 | 文档齐全 | 按 [交付物清单](./deliverables.md) §4 白名单核对 | 包内文档清单 |
 | B-06 | 校验和 | 提供 SHA-256 | 校验文件 |
 | B-07 | 构建残渣 | 无 `consumer-*.pom`、`resume.properties`、`failsafe-summary.xml` | 目录扫描 |

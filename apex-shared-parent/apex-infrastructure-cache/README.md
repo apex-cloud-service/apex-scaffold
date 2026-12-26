@@ -42,4 +42,4 @@ mvnd -T4 -B -pl :apex-infrastructure-cache -am test
 ## 相关文档
 
 - [根 README](../../README.md)
-- [Redis Watchdog 机制](../../docs/architecture/redis-watchdog-mechanism.md)
+- [Redis Watchdog 机制](../../docs/02-architecture/legacy/redis-watchdog-mechanism.md)

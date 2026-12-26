@@ -6,7 +6,7 @@
 
 - 任务：BE-042【P1】治理-落地多智能体并行协作与交接规则。
 - 基线：`dev` · `5d17cac276c8fcb4b9855671a7240b14a669d455`。
-- 写入范围：`AGENTS.md`、`docs/README.md`、`docs/specs/README.md`、`docs/specs/project-governance.md`、`docs/specs/ai-agents/**`、`docs/tasks/README.md`、`docs/tasks/project-tasks.md`、`docs/records/**`、`docs/reference/ai-knowledge/07-change-memory.md`。
+- 写入范围：`AGENTS.md`、`docs/README.md`、`docs/specs/README.md`、`docs/specs/project-governance.md`、`docs/specs/ai-agents/**`、`docs/tasks/README.md`、`docs/tasks/project-tasks.md`、`docs/records**`、`docs/reference/ai-knowledge/07-change-memory.md`。
 - 禁止触碰：Java/POM、构建与治理脚本、数据库迁移、接口契约、图表资产、其他智能体私有目录。
 
 ## 2. 改动清单
@@ -64,7 +64,7 @@
 - 首轮必须改：MF-01 统一共享 checkout 串行单写者与并行 worktree 口径；MF-02 将“R2 与 R5 独立”扩展为“R5 与实际执行者独立，代码任务中 R2/R5 也不相同”；MF-03 补齐任务租约、真实 R5 与全局集成租约；MF-04 回填实际中间集成事实且不得把 `90c13b74` 当作最终关闭 SHA；MF-05 以追加条目更正记忆台账 #53 的 append-only 违规。
 - 历史事实：`61a7499f7cf87d52930b0dd3b2de7e69d91fe6d5` 为正文章节内容提交；`90c13b744be84b0bbd9dbab96c9d47fc55cbef22` 为证据回填和中间集成提交。`90c13b74` 时 `dev`/`master`/`test` 与同名远端均为该 SHA，推送范围为 `5d17cac2..90c13b74`；该 SHA **不是最终关闭 SHA**。
 - append-only 纠正：`61a7499f` 首次登记 #53 时提交字段为“本轮 dev 提交（SHA 待回填）”；`90c13b74` 原地改写 #53 填入内容提交 SHA，违反历史条目只追加的硬规则。本轮不再次修改 #53，改在台账追加 #54 说明原状态、违规事实、当前可定位提交与防再犯措施。
-- ZCode 外部阻断处置：用户于本轮明确授权处置 ZCode 私有计划目录。`plan-sess_4299cf14-153e-49cf-9fc2-ef9bbeea0aca.md` 共 51 行、4844 bytes，原文 SHA-256 为 `9e83bc0321bc126f14bdcee640a2a7b0276e560cf15c39b9ee86638519bd6de1`；已逐字节迁入 `docs/archived/ai-sessions/zcode-plans/`，归档副本哈希相同，原位置仅保留 5 行短指针。未修改或放宽 `verify-docs.sh`。
+- ZCode 外部阻断处置：用户于本轮明确授权处置 ZCode 私有计划目录。`plan-sess_4299cf14-153e-49cf-9fc2-ef9bbeea0aca.md` 共 51 行、4844 bytes，原文 SHA-256 为 `9e83bc0321bc126f14bdcee640a2a7b0276e560cf15c39b9ee86638519bd6de1`；已逐字节迁入 `docs/archive/ai-sessions/zcode-plans`，归档副本哈希相同，原位置仅保留 5 行短指针。未修改或放宽 `verify-docs.sh`。
 - 返工提交 `fdc09ec6` 已由独立 R5 增量复审放行（`APPROVE_WITH_NITS`，MF-01–MF-05 清零）；最终关闭与分支同步结果见 §10。
 
 ## 9. 返工验证与复审结果

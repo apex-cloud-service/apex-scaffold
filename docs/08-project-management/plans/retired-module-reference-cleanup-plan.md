@@ -8,7 +8,7 @@
 
 ## 1. 问题与数据
 
-第一阶段模块拆分（`apex-interfaces` / `apex-application` 并入 apex-system、`apex-auth-center` 拆为 apex-auth + apex-auth-service）与管理后台独立成项目后，有效文档区（`docs/_archive` 之外）仍存在大量指向已不存在模块的过期引用：
+第一阶段模块拆分（`apex-interfaces` / `apex-application` 并入 apex-system、`apex-auth-center` 拆为 apex-auth + apex-auth-service）与管理后台独立成项目后，有效文档区（`docs/archive/legacy` 之外）仍存在大量指向已不存在模块的过期引用：
 
 | 退役标识 | 引用处 | 其中 `-pl` 命令 | 现状真实落点 |
 | --- | ---: | ---: | --- |
@@ -29,7 +29,7 @@
 
 1. 时机：第二阶段 B6（文档批次）完成后，作为独立批次立即执行，独立提交承载；不与第二阶段任一批次混改同一提交。
 2. 步骤：rg 全量定位 885 处 → 按上表落点映射逐文件改写（链接改指 / 删除 / 表述化）→ 退役模块名扫描清零（豁免区除外）。
-3. 豁免区：`docs/_archive/**`、`scripts/ci/source-archive/**`、`scripts/archive/**`、`CHANGELOG.md` 等历史记录（与第二阶段豁免清单一致）。
+3. 豁免区：`docs/archive/legacy**`、`scripts/ci/source-archive/**`、`scripts/archive/**`、`CHANGELOG.md` 等历史记录（与第二阶段豁免清单一致）。
 
 ## 4. 验证门禁
 
@@ -45,7 +45,7 @@
 
 | 项 | 结果 |
 | --- | --- |
-| 改写范围 | 有效区 447 处 / 约 90 文件（apex-interfaces 241 → `apex-components-parent/apex-system/`；apex-application 156 → 同左；apex-auth-center 50 → `apex-services-bom/apex-auth-service/`）；原估 885 处中 364 处位于 `docs/_archive`（豁免区，保持原样），74 处 admin-web 豁免（跨仓有效路径） |
+| 改写范围 | 有效区 447 处 / 约 90 文件（apex-interfaces 241 → `apex-components-parent/apex-system/`；apex-application 156 → 同左；apex-auth-center 50 → `apex-services-bom/apex-auth-service/`）；原估 885 处中 364 处位于 `docs/archive/legacy`（豁免区，保持原样），74 处 admin-web 豁免（跨仓有效路径） |
 | 命令改写 | 有效区 -pl 退役命令全部冒号化：`-pl apex-interfaces`/`-pl apex-application` → `-pl :apex-system`；`-pl apex-auth-center` → `-pl :apex-auth-service`；106/85 两张 SVG 图内示意命令同步冒号化 |
 | 门禁 | `check-doc-links.sh` 全绿（758 md + 17 html，3702 链接 0 断裂——含改写产生的 1 条新落点有效链接）；退役模块名清零扫描通过 |
 | 提交 | `9d74067d`（用户在途 weekly 周报改动曾因 `git add docs` 误扫入，已 soft reset 拆出、保留工作区） |

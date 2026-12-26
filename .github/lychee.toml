@@ -42,7 +42,7 @@ exclude = [
 
 # 排除的路径
 exclude_path = [
-    'docs/_archive',
+    'docs/archive/legacy',
     'docs/diagrams/_icon_sources',
     'node_modules',
     '.git',

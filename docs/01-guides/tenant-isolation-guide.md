@@ -21,7 +21,7 @@ Apex Scaffold 采用**共享数据库、共享 Schema、tenant_id 字段隔离**
 
 ### 架构图
 
-![多租户隔离架构](../diagrams/81_tenant_isolation_architecture.svg)
+![多租户隔离架构](../diagrams/architecture/tenant-isolation-architecture.svg)
 
 ---
 
@@ -615,7 +615,7 @@ LIMIT 10
 
 ## 十二、相关文档
 
-- [多租户隔离架构设计](../architecture/multi-tenant-isolation-architecture.md)
+- [多租户隔离架构设计](../02-architecture/legacy/multi-tenant-isolation-architecture.md)
 
 ---
 

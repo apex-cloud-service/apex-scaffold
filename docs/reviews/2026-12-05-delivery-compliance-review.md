@@ -55,7 +55,7 @@
 | # | 严重度 | 文件 | 问题 | 实测依据 |
 | --- | --- | --- | --- | --- |
 | G1 | P1 | [project-governance.md](../specs/project-governance.md) §3.5、§8、§10、§11 | 图表基线 1302 文件 / 247 SVG / 68 MMD，与 `AGENTS.md` §0.3 的 1487 / 271 / 92 不一致；规范声明「两者同步维护，冲突以 AGENTS 为准」，实际未同步 | `verify-docs.sh` 门槛已是 271/92 |
-| G2 | P2 | 同上 §3.7、§5.1、§8 | 根目录门面清单缺 `SECURITY.md`、`NOTICE`；私有目录清单缺 `.freebuff/`；§8 脚本表缺 5 个脚本 | `.gitignore` 私有目录区块；`scripts/governance/` 实有 10 个脚本 |
+| G2 | P2 | 同上 §3.7、§5.1、§8 | 根目录门面清单缺 `SECURITY.md`、`NOTICE`；私有目录清单缺 `.freebuff/`；§8 脚本表缺 5 个脚本 | `.gitignore` 私有目录区块；`scripts/governance` 实有 10 个脚本 |
 | G3 | P2 | [scripts/governance/README.md](../../scripts/governance/README.md) | 门槛仍写 217/68；「存量 30 个缺口」「BE-017 阻断项」已过期；`verify-docs` 实际 9 项只列 7 项 | 与脚本实际逻辑逐项比对 |
 | G4 | P1 | [apex-preflight.sh](../../scripts/dev/apex-preflight.sh):69 | AGENTS 附录 A 哈希仍钉在 2026-11-16 的 `aa0c25fc…`；其后 `3db5a2dc`（2026-12-03，BE-083）在原位同步了附录 A 的事实表述但未重钉，预检自该提交起 FAIL。本条初稿曾写成「五次已授权提交」，逐提交核对后更正：其余提交只动了第 0 章 | 基线实测 `tail -n 306` 哈希为 `2747ea02…`，行数仍为 306 |
 | G5 | P2 | 同上:149-155 | 图表基线 247/68，与 `verify-docs.sh` 的 271/92 不一致 | 同上 |

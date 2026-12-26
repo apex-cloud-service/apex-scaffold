@@ -10,7 +10,7 @@
 **结论:可行**,但需接受一个 Maven 固有限制:reactor 内的模块无法编排"包含它自己的那次构建"(鸡生蛋)。因此"管理"能力拆成两层实现:
 
 1. **reactor 内(受门禁保护)**:模块注册表 + 防漂移一致性测试,进入 `mvnd verify` 常规门禁;
-2. **reactor 外(统一入口)**:`bin/apex.sh` 由人/CI 调用,编排现有 `mvnd`、`scripts/build/build.sh`、`scripts/release/release.sh`、`scripts/deploy/*` 等已验证执行器。
+2. **reactor 外(统一入口)**:`bin/apex.sh` 由人/CI 调用,编排现有 `mvnd`、`scripts/build/build.sh`、`scripts/release/release.sh`、`scripts/deploy*` 等已验证执行器。
 
 与现有 `apex-tools-deployment`(in-reactor 工具模块、reactor 外被脚本调用)完全同构,有先例可循。
 

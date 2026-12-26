@@ -22,7 +22,7 @@
 | 数据库迁移 | MySQL / PostgreSQL 版本集合一致 | `FlywayMigrationVersionTest` |
 | 接口文档一致性 | 路由与 OpenAPI 声明一致 | `RouterOpenApiCoverageTest` |
 | 文档链接 | 零断链 | `scripts/ci/check-doc-links.sh` |
-| 文档与仓库治理 | 自检 0 项 | `scripts/governance/*.sh --strict`（见 §3.3） |
+| 文档与仓库治理 | 自检 0 项 | `scripts/governance*.sh --strict`（见 §3.3） |
 
 > 覆盖率阈值、排除项与模块生效范围以父 POM 的有效配置和实际报告为准，不以文档描述代替。
 

@@ -170,7 +170,7 @@ target/
 dist/            # 前端产物目录，后端仓内不会出现，防误提交
 
 # ---- AI 智能体私有目录（正文一律写 docs/，此处只放工作记录）----
-.workbuddy/      # WorkBuddy 会话/记忆（正文见 docs/reference/ai-knowledge/）
+.workbuddy/      # WorkBuddy 会话/记忆（正文见 docs/reference/ai-knowledge）
 .trae/           # Trae 会话与文档草稿（正文见 docs/）
 .zcode/          # ZCode 计划/会话（正文见 docs/plans/）
 .qoder/          # Qoder 工作区
@@ -428,7 +428,7 @@ git push origin --delete test 2>&1 | tail -2
 # 5) 文档保护清单 8 条逐项打勾并回填
 # 6) 台账登记（类型=治理）
 # 7) AGENTS 0.8 第 5 条指向的文档可达
-# 8) 前端 `docs/guides/` 指针与本条一致
+# 8) 前端 `docs/guides` 指针与本条一致
 ```
 
 ### 7.4 回滚

@@ -18,9 +18,9 @@
 | 端口硬编码是「可移植性隐患」 | **已是实际缺陷**。镜像 EXPOSE 8080，masking 实际监听 8096，K8s 探针必然失败 | 升为 S3 的必修项 |
 | 探针端点健康 | **不成立**。`/actuator/health/liveness|readiness` 返回 401 | 升为 S4 的必修项 |
 
-![实测验证与由之发现的 3 个既有缺陷](../diagrams/specs-2026-11-29-backend-microservice-cloud-native-01.svg)
+![实测验证与由之发现的 3 个既有缺陷](../diagrams/attachments/specs/2026-11-29-backend-microservice-cloud-native-01.svg)
 
-> 图源：[specs-2026-11-29-backend-microservice-cloud-native-01.mmd](../diagrams/specs-2026-11-29-backend-microservice-cloud-native-01.mmd)
+> 图源：[2026-11-29-backend-microservice-cloud-native-01.mmd](../diagrams/attachments/specs/2026-11-29-backend-microservice-cloud-native-01.mmd)
 
 ## 二、实测证据（2026-11-29，本机 Docker 29.8.2 / Compose v5.6.1 / Podman 5.8.9 / podman-compose 1.6.0）
 

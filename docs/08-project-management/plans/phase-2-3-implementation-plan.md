@@ -234,7 +234,7 @@
 
 #### 文件清单
 ```
-apex-admin-web/src/views/office/
+apex-admin-web/src/views/office
 ├── platform-app/
 │   ├── index.vue              # 应用列表页
 │   ├── components/
@@ -244,7 +244,7 @@ apex-admin-web/src/views/office/
 │   │   └── TestConnection.vue # 测试连通性组件
 │   └── types.ts              # 类型定义
 
-apex-admin-web/src/api/office/
+apex-admin-web/src/api/office
 └── platform-app.ts           # API 接口
 ```
 
@@ -279,7 +279,7 @@ apex-admin-web/src/api/office/
 
 #### 文件清单
 ```
-apex-admin-web/src/views/office/
+apex-admin-web/src/views/office
 ├── binding/
 │   ├── index.vue              # 绑定管理页
 │   ├── components/
@@ -288,7 +288,7 @@ apex-admin-web/src/views/office/
 │   │   └── BindingDetail.vue # 绑定详情组件
 │   └── types.ts              # 类型定义
 
-apex-admin-web/src/api/office/
+apex-admin-web/src/api/office
 └── binding.ts                # API 接口
 ```
 
@@ -318,7 +318,7 @@ apex-admin-web/src/api/office/
 
 #### 文件清单
 ```
-apex-admin-web/src/views/office/
+apex-admin-web/src/views/office
 ├── console/
 │   ├── index.vue                    # 控制台主页
 │   ├── message/
@@ -349,7 +349,7 @@ apex-admin-web/src/views/office/
 │           ├── CalendarView.vue    # 日历视图
 │           └── EventEditor.vue     # 事件编辑器
 
-apex-admin-web/src/api/office/
+apex-admin-web/src/api/office
 ├── message.ts                       # 消息 API
 ├── organization.ts                  # 组织 API
 ├── approval.ts                      # 审批 API

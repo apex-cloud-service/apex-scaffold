@@ -4,7 +4,7 @@
 
 ## 当前 Maven 分组（2026-11-13）
 
-根 POM 是总父与总聚合入口，直接声明 shared/components/starters/services/applications/tools/business 七组。递归 44 个模块，含根 reactor 45 个项目（8 个 POM、37 个 JAR）；第二阶段（2026-11-14）起叶子物理嵌套于各分组父目录。完整清单见 [README 分组表](../../README.md#maven-分组与父链)，图见[聚合分组](../diagrams/128_maven_module_groups.svg)与[parent 继承](../diagrams/129_maven_parent_inheritance.svg)。
+根 POM 是总父与总聚合入口，直接声明 shared/components/starters/services/applications/tools/business 七组。递归 44 个模块，含根 reactor 45 个项目（8 个 POM、37 个 JAR）；第二阶段（2026-11-14）起叶子物理嵌套于各分组父目录。完整清单见 [README 分组表](../../README.md#maven-分组与父链)，图见[聚合分组](../diagrams/module/maven-module-groups.svg)与[parent 继承](../diagrams/architecture/maven-parent-inheritance.svg)。
 
 | 聚合组 | 当前范围 | 第一阶段直接 parent |
 | --- | --- | --- |

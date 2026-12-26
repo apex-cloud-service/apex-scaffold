@@ -59,7 +59,7 @@ Maven reactor 内的模块**无法编排包含它自己的那次构建**。因�
 
 ### 1.4 当前分组与递归范围
 
-根 POM 直接声明 shared/components/starters/services/applications/tools/business 七组，递归聚合 44 个模块；含根全量 reactor 为 45 个项目（8 个 POM、37 个 JAR，第二阶段叶子嵌套于分组父目录）。本模块聚合并继承 `apex-tools-parent`。完整映射见 [README 分组表](../../README.md#maven-分组与父链)，图见[聚合分组](../diagrams/128_maven_module_groups.svg)与[parent 继承](../diagrams/129_maven_parent_inheritance.svg)。
+根 POM 直接声明 shared/components/starters/services/applications/tools/business 七组，递归聚合 44 个模块；含根全量 reactor 为 45 个项目（8 个 POM、37 个 JAR，第二阶段叶子嵌套于分组父目录）。本模块聚合并继承 `apex-tools-parent`。完整映射见 [README 分组表](../../README.md#maven-分组与父链)，图见[聚合分组](../diagrams/module/maven-module-groups.svg)与[parent 继承](../diagrams/architecture/maven-parent-inheritance.svg)。
 
 六个新 parent 只承载管理与聚合；第二阶段（2026-11-14）起叶子物理嵌套于分组父目录（两级布局由 MavenModuleInventory 门禁锁定）。22 个既有叶子迁移直接 parent；原有 13 个 services-bom 子继承不变，其中 api-contract / integration / boot-all 分别聚合在 shared / components / applications，另 11 个运行模块聚合在 services。聚合、继承、物理目录和生产依赖不可混用。
 
@@ -98,7 +98,7 @@ Maven reactor 内的模块**无法编排包含它自己的那次构建**。因�
 ✓ JDK/mvnd 已按 .sdkmanrc 校验通过
 ```
 
-若失败，先安装 SDKMAN 候选版本并 `sdk env`（详见 [.sdkmanrc](../../.sdkmanrc) 与 [开发规范](../04-development/development-standards.md)）。此前用过其他 JDK 时，先加载正确环境，再 `mvnd --stop` 清理 daemon 后重试。
+若失败，先安装 SDKMAN 候选版本并 `sdk env`（详见 [.sdkmanrc](../../.sdkmanrc) 与 [开发规范](development-standards.md)）。此前用过其他 JDK 时，先加载正确环境，再 `mvnd --stop` 清理 daemon 后重试。
 
 `apex.sh env` 在子进程内加载环境，不切换调用者 shell。直接执行 mvnd 前仍需在仓库根的当前 shell 激活：
 
@@ -288,7 +288,7 @@ dist/
 
 **包内内容**：8 个服务 JAR、`LICENSE`/`LICENSE-COMMERCIAL.md`、`docs/`（Markdown + 图片）、`config/`（已剔除 `private.key`）、`podman-compose.yml`、`podman-compose.infra.yml`、`Containerfile`、`k8s/`、`scripts/{build,deploy,lib}`、`tools/local-deployment.jar`。
 
-**包内禁止项**（`release.sh` 自检，命中即拒绝打包）：`config/license/private.key`、`scripts/license/`、`apex-license-tools`。
+**包内禁止项**（`release.sh` 自检，命中即拒绝打包）：`config/license/private.key`、`scripts/release/license`、`apex-license-tools`。
 
 **校验和验证**：
 
@@ -726,7 +726,7 @@ apex-tools-parent/apex-tools-build/
 | 方案设计与决策记录 | [build-management-plan.md](../08-project-management/plans/build-management-plan.md) |
 | 部署指南（手工流程、systemd、K8s 细节） | [deployment.md](../05-operations/deployment.md) |
 | 配置项与环境变量 | [configuration.md](../05-operations/configuration.md) |
-| 开发规范（构建、注释、JavaDoc） | [development-standards.md](../04-development/development-standards.md) |
+| 开发规范（构建、注释、JavaDoc） | [development-standards.md](development-standards.md) |
 | 交付物清单与校验 | [deliverables.md](../08-project-management/delivery/deliverables.md) |
 | 交付范围与模块口径 | [delivery-scope.md](../08-project-management/delivery/delivery-scope.md) |
 | K8s 部署资产与灰度流程 | [k8s/README.md](../../k8s/README.md) |

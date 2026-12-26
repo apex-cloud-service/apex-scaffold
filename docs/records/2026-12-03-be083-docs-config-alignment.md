@@ -24,11 +24,11 @@
 | 8 | `README.md` 分组与父链段 | “原有 13 个子项目仍继承” → “14 项（knowledge 落地后）”；“35 个原 JAR” → “37 个 JAR 模块” |
 | 9 | `pom.xml` modules 注释 | “十个运行模块” → “11 个运行模块”（仅注释，无构建语义） |
 | 10 | `docs/04-development/development-standards.md` L112 | 13/10 → 14 项/11（同口径） |
-| 11 | `docs/architecture/system-architecture.md` L69 | “10 个运行模块共 13 个 parent” → “11 个运行模块共 14 个 parent” |
+| 11 | `docs/02-architecture/legacy/system-architecture.md` L69 | “10 个运行模块共 13 个 parent” → “11 个运行模块共 14 个 parent” |
 | 12 | `scripts/governance/verify-docs.sh` | 基线门槛 SVG≥247/MMD≥68 → ≥271/≥92（注释注明采集日期） |
 | 13 | `docs/reference/ai-knowledge/README.md` L15 | 去除字面私有目录路径（消除 `check-doc-refs` 唯一 WARN，保留跨仓导航语义） |
 
-**明确不改**：历史归档（`docs/08-project-management/` 既有计划/交付记录、`CHANGELOG.md`、`docs/archived/`、`docs/reports/`，按治理规范 §3.6 不改正文）；`docs/02-architecture/architecture-overview.md`（已正确）；`docs/diagrams/README.md`（登记型索引，已声明非总数）；测试代码（全仓核查无断言引用过时计数；`@since 1.3.2` 为既定“下一发布版注释口径”）；`build-manifest.yaml`/`release.sh`/`.env.example`/`Containerfile`（与代码一致且有门禁锁定）。
+**明确不改**：历史归档（`docs/08-project-management` 既有计划/交付记录、`CHANGELOG.md`、`docs/archive/ai-sessions`、`docs/08-project-management/reports/legacy`，按治理规范 §3.6 不改正文）；`docs/02-architecture/architecture-overview.md`（已正确）；`docs/diagrams/README.md`（登记型索引，已声明非总数）；测试代码（全仓核查无断言引用过时计数；`@since 1.3.2` 为既定“下一发布版注释口径”）；`build-manifest.yaml`/`release.sh`/`.env.example`/`Containerfile`（与代码一致且有门禁锁定）。
 
 **治理连带**：计划正文按 §0.2/§0.4 迁入 `docs/plans/2026-12-03-docs-config-code-alignment-plan.md` 并登记 `docs/plans/README.md`；`.trae/documents/` 原位留 `MIGRATED.md` 指针（消除“私有目录疑似存放业务正文”告警）。
 

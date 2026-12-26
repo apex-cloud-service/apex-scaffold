@@ -50,7 +50,7 @@ WebFlux 不会使 JDBC、同步 Redis 或文件操作自动变为非阻塞。项
 
 ### Maven 分组与父链
 
-[聚合分组图](docs/diagrams/128_maven_module_groups.svg) · [parent 继承图](docs/diagrams/129_maven_parent_inheritance.svg)
+[聚合分组图](docs/diagrams/module/maven-module-groups.svg) · [parent 继承图](docs/diagrams/architecture/maven-parent-inheritance.svg)
 
 | 根级管理组 | 聚合 JAR 数 | 聚合模块与职责 |
 | --- | ---: | --- |
@@ -287,10 +287,10 @@ mvnd -T4 -B -pl :apex-system-service -am test
 | [Kubernetes 清单说明](k8s/README.md) | 原生清单部署、metrics-server 前置、灰度放量与回滚 |
 | [Helm chart 说明](charts/apex-scaffold/README.md) | 参数化部署的前置条件、values 差异、参数与校验命令 |
 | [集成测试指南](docs/06-testing/integration-test-guide.md) | 集成测试环境与操作 |
-| [系统架构](docs/architecture/system-architecture.md) | 架构说明 |
+| [系统架构](docs/02-architecture/legacy/system-architecture.md) | 架构说明 |
 | [能力目录](docs/02-architecture/capability-catalog.md) | 八项中台能力、治理字段、计量维度与开放 scope 登记 |
 | [中台架构评审报告](docs/08-project-management/reports/middle-platform-architecture-review.md) | 八维度评审结论、已证实差距与整改关闭状态 |
-| [业务流程](docs/architecture/business-flows.md) | 业务流程说明 |
+| [业务流程](docs/02-architecture/legacy/business-flows.md) | 业务流程说明 |
 | [项目交付文档集](docs/08-project-management/delivery/README.md) | 交付范围、交付物、需求追踪、质量、风险、变更、验收与交接 |
 | [微服务验收清单](docs/08-project-management/checklists/microservice-acceptance-checklist.md) | 迁移与验收记录 |
 | [服务增强实施计划](docs/08-project-management/plans/service-enhancement-implementation-plan.md) | 增强范围、依赖边界与验收要求 |

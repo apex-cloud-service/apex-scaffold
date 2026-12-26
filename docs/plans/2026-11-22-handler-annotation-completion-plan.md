@@ -95,7 +95,7 @@ DTO 侧：system / auth / file / office / workflow 的业务 DTO **已 100% 有 
 ### 阶段 8 — 治理留痕
 
 - `docs/tasks/project-tasks.md` 登记任务卡（P1，≤10 字加前缀命名规范），状态流转。
-- `docs/records/` 出改造记录；`docs/reference/ai-knowledge/07-change-memory.md` 追加条目（六字段，`memory:` 标记）。
+- `docs/records` 出改造记录；`docs/reference/ai-knowledge/07-change-memory.md` 追加条目（六字段，`memory:` 标记）。
 - `docs/03-api/springdoc-annotation-templates.md` 补 **`@RouterOperation` 模板**（该文档当前 0 处 `@RouterOperation`，正是本次缺口的成因之一）。
 - `docs/03-api/springdoc-annotation-audit.md` 更新口径（扫描范围已扩到全模块）。
 - 新文档在 `docs/README.md` 登记。

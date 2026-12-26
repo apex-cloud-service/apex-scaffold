@@ -10,7 +10,7 @@
 
 | 批次 | 提交 | 内容 |
 | --- | --- | --- |
-| B2 | `1864d48e` | 新增评审报告与整改方案并登记索引；修复 `check-doc-links.sh` 23 条 `docs/_archive/` 断链（改行内代码保留原路径）；AI 知识快照 `apex.tenant.enabled` 缺省更正为 `true`；plans 索引 BE-044/084/087 收口为已完成；评审报告 R-04 误判按台账更正 |
+| B2 | `1864d48e` | 新增评审报告与整改方案并登记索引；修复 `check-doc-links.sh` 23 条 `docs/archive/legacy` 断链（改行内代码保留原路径）；AI 知识快照 `apex.tenant.enabled` 缺省更正为 `true`；plans 索引 BE-044/084/087 收口为已完成；评审报告 R-04 误判按台账更正 |
 | B1 | `3bcfaec2` | 删除 `SubscriptionService` 无调用的私有事件发布方法（2 处 `.block()` 死代码）；新增 `scripts/governance/block-allowlist.txt` 登记 20 文件 32 处后台/启动/消费/同步边界 `.block()`；`audit-backend-rules.sh` 新增第 1c 项未登记/超量 `.block()` 阻断；`AGENTS.md` 0.5 补充请求链禁 `.block()` 与白名单口径（附录 A 哈希不变） |
 | B4 | `2d7144ac` | `start-local.sh` 凭据改为环境变量/`APEX_ENV_FILE` 显式加载，缺凭据退出，仅 `ALLOW_DEV_DEFAULTS=1` 豁免；Grafana/Kibana 密码改为 compose 强制变量，`.env.example` 补声明；6 篇运维文档去除 admin/admin 默认口令；k8s Secret 占位值经复核为既有 precheck fail-closed 设计无需改动 |
 | B3 | `3d46b02e` | `archive-openapi.sh` 重新归档 `openapi-1.3.1-2d7144ac.*` 与 `openapi-latest.*`、更新 MANIFEST；`verify-docs.sh` 新增第 10 项 OpenAPI 归档版本与根 POM 版本一致性校验；清理工作区 `dist/` |

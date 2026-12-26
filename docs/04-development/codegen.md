@@ -91,15 +91,15 @@
 
 ```bash
 # dry-run（默认）：打印将生成的 14 + 4 个文件，不落盘
-./scripts/codegen/generate.sh -i scripts/codegen/examples/product.json -v 3
+./scripts/dev/codegen/generate.sh -i scripts/dev/codegen/examples/product.json -v 3
 
 # 落盘（后端到 ./generated）
-./scripts/codegen/generate.sh -i scripts/codegen/examples/product.json -o ./generated -v 3 --write
+./scripts/dev/codegen/generate.sh -i scripts/dev/codegen/examples/product.json -o ./generated -v 3 --write
 
 # 同时生成前端 schema 页（-f 指定 apex-admin-web 工程根目录）
-./scripts/codegen/generate.sh -i my-table.json -f /path/to/apex-admin-web --write
+./scripts/dev/codegen/generate.sh -i my-table.json -f /path/to/apex-admin-web --write
 # 低代码导出包（--from-lowcode，与 -i 互斥）
-./scripts/codegen/generate.sh --from-lowcode /path/to/lowcode-export.json -o ./generated -v 2 -f /path/to/apex-admin-web --write
+./scripts/dev/codegen/generate.sh --from-lowcode /path/to/lowcode-export.json -o ./generated -v 2 -f /path/to/apex-admin-web --write
 ```
 
 生成后放置：
@@ -136,4 +136,4 @@
   前端生成物在隔离副本中 `npx vue-tsc --noEmit` exit 0。
 - 未验证：生成物未直接编入现有业务库运行（避免往仓库写示例业务代码），也未在真实 MySQL/PostgreSQL 上执行生成迁移。
 
-> 配套图表：[52 DDD 代码生成流水线](../diagrams/52_codegen_pipeline.svg)
+> 配套图表：[52 DDD 代码生成流水线](../diagrams/architecture/codegen-pipeline.svg)

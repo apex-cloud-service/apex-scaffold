@@ -12,7 +12,7 @@
 
 ## 架构设计
 
-> **配套架构图**: [License 验证流程](../diagrams/65_license_validation_flow.svg)
+> **配套架构图**: [License 验证流程](../diagrams/flow/license-validation.svg)
 
 ```
 ┌─────────────────────┐
@@ -56,13 +56,13 @@ java -cp "apex-license-tools/target/classes:<依赖>" \
 
 ```bash
 # 发放标准版一年授权
-./scripts/license/generate-license.sh STANDARD "示例公司" 365
+./scripts/release/license/generate-license.sh STANDARD "示例公司" 365
 
 # 发放企业版一年授权
-./scripts/license/generate-license.sh ENTERPRISE "示例公司" 365
+./scripts/release/license/generate-license.sh ENTERPRISE "示例公司" 365
 
 # 发放自定义功能集
-./scripts/license/generate-license.sh STANDARD "示例公司" 365 jwt_auth,rbac,redis_cache
+./scripts/release/license/generate-license.sh STANDARD "示例公司" 365 jwt_auth,rbac,redis_cache
 ```
 
 脚本会自动使用各版本默认功能集（与 [LICENSE-COMMERCIAL.md](../../LICENSE-COMMERCIAL.md) 版本对照一致），产物输出到 `dist/license/`。
@@ -99,7 +99,7 @@ java -cp "apex-license-tools/target/classes:<依赖>" \
 
 ```bash
 # 使用官方脚本
-./scripts/license/generate-license.sh ENTERPRISE "示例公司" 365 --fingerprint a1b2c3d4e5f6...
+./scripts/release/license/generate-license.sh ENTERPRISE "示例公司" 365 --fingerprint a1b2c3d4e5f6...
 
 # 或使用 CLI
 java -cp "apex-license-tools/target/classes:<依赖>" \
@@ -362,7 +362,7 @@ generator.saveToFile(renewedLicense, "renewed-license.json");
 | `LicenseGenerator gen-keys`（CLI） | 生成 RSA 密钥对 | 服务商 |
 | `LicenseGenerator gen-fingerprint`（CLI） | 采集当前机器指纹（SHA-256） | 客户 |
 | `LicenseGenerator gen-license`（CLI） | 发放 License（支持 `--fingerprint` 绑定） | 服务商 |
-| `scripts/license/generate-license.sh` | 一键发放 License（支持 `--fingerprint`） | 服务商 |
+| `scripts/release/license/generate-license.sh` | 一键发放 License（支持 `--fingerprint`） | 服务商 |
 | `LicenseValidator`（随包自动装配） | 应用内验证：签名 → 公钥指纹 → 机器指纹 → 有效期 | 客户 |
 | `MachineFingerprintCollector` | 采集 MAC + CPU + 主板序列号并哈希 | 客户（运行时自动调用） |
 | `@FeatureGate` + Aspect | 商业功能门禁 | 开发者 |

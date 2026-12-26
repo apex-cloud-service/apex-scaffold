@@ -18,6 +18,6 @@
 ## 使用约定
 
 1. 归档件是**历史快照**，不作为当前事实依据；与代码冲突时以代码、`pom.xml` 与 `AGENTS.md` 为准。
-2. 其中仍有效的结论，应提炼进 `docs/specs/`（方案）或 `docs/02-architecture/`（架构说明）。
+2. 其中仍有效的结论，应提炼进 `docs/specs/`（方案）或 `docs/02-architecture`（架构说明）。
 3. 归档件只增不改；后续结论用新增文件表达。
-4. 迁移后已修正 3 处活跃引用（`apex-common/README.md`、`docs/06-testing/gateway-module-test-report.md`、`docs/architecture/service-governance-solution.md`）指向本目录；历史归档文档中的旧路径引用保持原样，不做批量改写。
+4. 迁移后已修正 3 处活跃引用（`apex-common/README.md`、`docs/06-testing/gateway-module-test-report.md`、`docs/02-architecture/legacy/service-governance-solution.md`）指向本目录；历史归档文档中的旧路径引用保持原样，不做批量改写。

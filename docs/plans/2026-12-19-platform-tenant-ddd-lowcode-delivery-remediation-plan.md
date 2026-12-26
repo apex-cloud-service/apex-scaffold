@@ -3,7 +3,7 @@
 - 日期：2026-12-19
 - 范围：后端 `apex-scaffold`（`dev`）、前端 `apex-admin-web`（`dev`）
 - 性质：Plan Mode 只读评审结论 + 执行计划；执行前未改动任何业务代码或配置
-- 评审依据：`AGENTS.md` 第 0 章、附录 A、`docs/specs/project-governance.md`、`docs/08-project-management/DOCS_STRUCTURE_STANDARD.md`、`docs/08-project-management/delivery/*`、`apex-admin-web/docs/delivery/*`、`apex-admin-web/reports/README.md`
+- 评审依据：`AGENTS.md` 第 0 章、附录 A、`docs/specs/project-governance.md`、`docs/08-project-management/DOCS_STRUCTURE_STANDARD.md`、`docs/08-project-management/delivery*`、`apex-admin-web/docs/07-commercial/delivery*`、`apex-admin-web/reports/README.md`
 
 ## 1. 评审结论（现状）
 
@@ -12,7 +12,7 @@
 | 多租户中台架构 | **基本实现，需收口默认值与一致性** | `TenantContext` 提供 ThreadLocal + Reactor Context + `Schedulers.onScheduleHook` 传播；`DefaultTenantLineHandler` 缺失租户时 fail-closed；`MybatisPlusConfig` 注册 `TenantLineInnerInterceptor`；`TenantGuard`、租户化缓存键/配额/套餐/RBAC 已落地；`TenantIsolationArchTest` 禁 `@InterceptorIgnore`；`DeviceCommandTimeoutScanner` 按租户逐个扫描并有租户测试；系统/文件/集成/知识库等配置多档启用 | 1）`MybatisPlusConfig` 的 `@Value("${apex.tenant.enabled:false}")` 是字段注入且回落为 `false`，漏配即静默关闭隔离，与 `AGENTS.md` “默认开启，basic 除外”不一致；2）`docs/reference/ai-knowledge/02-*.md` 与 `AGENTS.md`/`application.yml` 对缺省值表述矛盾；3）低代码 `FormSchemaService/PageSchemaService.list` 仍先查后按租户过滤并回算 total，分页总数在同页跨租户时可能错误；4）office 采用仓储显式租户条件而非共享拦截器，但 `application.yml` 与架构文档未清楚标注该例外 |
 | DDD 设计与开发 | **战略/分层基本达标，护栏与局部实现待补** | 七个业务库有明确限界上下文与 `interfaces/application/domain/infrastructure` 四层；ADR-002 方案乙已将协议层迁入业务库；`LayeringArchTest`（system）、`KnowledgeLayeringArchTest`（knowledge）、`ContextBoundaryArchTest`（跨上下文 import）生效；生产代码无 `@Controller`、无真实 `@Autowired`、无 `BeanUtils`、无 `LoggerFactory` | 1）分层 ArchUnit 只覆盖 `apex-system` 与 `apex-knowledge`，auth/workflow/file/office/integration 缺少自身四层依赖守卫；2）`MybatisPlusConfig` 使用全限定 `@org.springframework...Value` 字段注入，绕过了 `NoAutowiredArchTest` 的 `@Value` 检查，违反红线 B3；3）`SystemMessageHandler`（interfaces 层）直接注入 `SystemMessageRepository` 并编排查询/未读处理，协议层越过应用服务；4）战术 DDD 仍以贫血实体/CRUD 服务为主（如 system 的 110 个 `*Entity` 中大量仅 `@Data`），不宣称全仓已达到富领域模型标准；5）`apex-system` 四层合一巨库属已裁决维持现状（C4/D07），本轮不改协议层归属 |
 | 前端低代码能力 | **尚未达到低代码平台交付门槛** | 后端 BE-114 已有表单/页面 Schema 17 个端点、V93/V94、工作流 `formCode`；前端 FE-038 已有 17 个 API 函数、列表页、`SchemaPage`、动态路由注册和发布页面加载；单测 86 文件/776 用例、E2E 10 spec/29 用例 | 1）“设计器”实际是 `schemaJson` 多行文本框 + 预览，无物料面板、字段/列/搜索/操作可视化编排、属性面板与排序删除；2）`SchemaPage` 强制 `api = {}`，`render.vue` 固定 `preview`，运行期只能只读预览，无法加载真实业务数据或执行新增/编辑/删除；3）后端 `SchemaJsonValidator` 白名单不允许 `dataSource`，运行期无数据源契约；4）动态路由把 `perms` 写入 meta，但 `router.beforeEach` 未做路由级权限判定，直达 URL 可绕过菜单可见性；5）E2E 全部 mock，真实后端/租户/权限链路未验证 |
-| 交付文档/脚本/配置/测试/报告 | **治理骨架完整，时效性与一致性不足** | `docs/` 六标准目录、治理脚本、任务盘、记录/评审/台账、交付文档九篇、发布校验脚本、`.env.example` 模板、前端 `reports/` 白名单与归一化脚本均已建立；工作区无真实 `.env`/私钥入库 | 1）后端 `docs/08-project-management/delivery/*.md` 仍标注 2026-12-05、基线 `4469936e`、迁移 V92 等，未反映后续 V94/workflow V7、最新模块/测试数量与低代码能力；2）`docs/06-testing/` 最新完整验证报告仍是 2026-12-03，缺少 2026-12-18/19 BE-114 全量 7049 用例与当前门禁的正式报告；3）前端 `docs/delivery/deliverables.md` 仍写 65 页面、71 测试文件/610 用例、9 spec/21 用例、1.3.0 基线，落后于 FE-038 的 70 页面、86 文件/776 用例、10 spec/29 用例；4）多租户默认值、office 租户例外、DDD 护栏覆盖范围在 AGENTS/配置/运维文档间口径不统一；5）部分治理脚本未覆盖 `@Value` 字段注入旁路；6）工作区已有未提交改动（后端日报/ai-knowledge 快照、前端 MEMORY-CARD/ai-knowledge 快照）不得覆盖或混入本次提交 |
+| 交付文档/脚本/配置/测试/报告 | **治理骨架完整，时效性与一致性不足** | `docs/` 六标准目录、治理脚本、任务盘、记录/评审/台账、交付文档九篇、发布校验脚本、`.env.example` 模板、前端 `reports/` 白名单与归一化脚本均已建立；工作区无真实 `.env`/私钥入库 | 1）后端 `docs/08-project-management/delivery*.md` 仍标注 2026-12-05、基线 `4469936e`、迁移 V92 等，未反映后续 V94/workflow V7、最新模块/测试数量与低代码能力；2）`docs/06-testing` 最新完整验证报告仍是 2026-12-03，缺少 2026-12-18/19 BE-114 全量 7049 用例与当前门禁的正式报告；3）前端 `docs/delivery/deliverables.md` 仍写 65 页面、71 测试文件/610 用例、9 spec/21 用例、1.3.0 基线，落后于 FE-038 的 70 页面、86 文件/776 用例、10 spec/29 用例；4）多租户默认值、office 租户例外、DDD 护栏覆盖范围在 AGENTS/配置/运维文档间口径不统一；5）部分治理脚本未覆盖 `@Value` 字段注入旁路；6）工作区已有未提交改动（后端日报/ai-knowledge 快照、前端 MEMORY-CARD/ai-knowledge 快照）不得覆盖或混入本次提交 |
 
 > 结论口径：多租户与 DDD 属于“骨架已成立、按标准补齐硬约束”；低代码属于“仅完成最小元数据闭环、需补齐平台级能力”；交付属于“规范已建、需按当前基线刷新证据与文档”。
 
@@ -29,7 +29,7 @@
 ### 阶段 0：基线复核与任务登记
 
 - 在 `docs/tasks/project-tasks.md` 登记本次任务（建议拆分为后端 BE-115、前端 FE-039；如编号已被占用则按任务盘实际续号），记录执行者、写入范围、禁止触碰、验收命令与租约。
-- 只读复核当前工作区 diff，确认以下未提交文件保持原样、不纳入本次提交：后端 `MEMORY-CARD.md`、`docs/08-project-management/periodic-reports/daily/README.md`、`docs/reference/ai-knowledge/*`、未跟踪日报；前端 `MEMORY-CARD.md`、`docs/reference/ai-knowledge/01-current-state.md`、`03-contract-map.md`。
+- 只读复核当前工作区 diff，确认以下未提交文件保持原样、不纳入本次提交：后端 `MEMORY-CARD.md`、`docs/08-project-management/periodic-reports/daily/README.md`、`docs/reference/ai-knowledge*`、未跟踪日报；前端 `MEMORY-CARD.md`、`docs/reference/ai-knowledge/01-current-state.md`、`03-contract-map.md`。
 - 新建评审记录：
   - `docs/reviews/2026-12-19-platform-tenant-ddd-lowcode-delivery-review.md`（本文结论 + 实测命令证据 + 不整改项）
   - 前端 `docs/reviews/2026-12-19-delivery-and-lowcode-review.md`
@@ -143,7 +143,7 @@
 
 #### 3.1 后端交付文档与报告
 
-- 刷新 `docs/08-project-management/delivery/` 九篇（统一核对日期为实际完成日，基线提交以执行时 `git rev-parse --short HEAD` 为准）：
+- 刷新 `docs/08-project-management/delivery` 九篇（统一核对日期为实际完成日，基线提交以执行时 `git rev-parse --short HEAD` 为准）：
   - `delivery-scope.md`：迁移基线更新到当前实际版本（system V94、workflow V7 等，按目录实测生成）；模块 44/45 与七组口径复核；补低代码能力与租户隔离例外；
   - `deliverables.md`：核对发布包内容（`release.sh` 实跑）、交付文档与测试报告清单、低代码后端新增类/迁移；
   - `quality-plan.md`：同步最新测试数、最新全量验证报告链接、阶段 1 新增 DDD 守卫与覆盖例外；
@@ -155,7 +155,7 @@
 
 #### 3.2 前端交付文档与报告
 
-- 刷新 `apex-admin-web/docs/delivery/` 八件套与 `README.md`：
+- 刷新 `apex-admin-web/docs/07-commercial/delivery` 八件套与 `README.md`：
   - `deliverables.md`：版本基线、页面数、API 模块数、单测文件/用例、E2E spec/用例、视图注册表/架构基线改为本次实测；补低代码设计器/运行期数据源/权限说明；保留客户包与内部包边界；
   - `delivery-scope.md`、`quality-plan.md`、`requirements-traceability.md`、`acceptance-plan.md`、`handover-checklist.md`、`risk-register.md`、`change-control.md`：同步 FE-038 + 本次低代码增强的证据、未验证项（真实后端联调、浏览器矩阵）与回滚方式；
   - 不擅自升级 `package.json` 版本或改写历史 `release-notes-1.3.0.md`；如业主需要发版，再单独 bump + tag。
@@ -196,7 +196,7 @@
   bash scripts/governance/check-arch-baseline.sh --strict
   git diff --check
   ```
-- 由未参与执行的独立上下文 R5 只读复核，结论写入 `docs/reviews/` 与前端对应评审记录；必须修项清零后由 R0 更新任务盘状态、记录与交付文档，不自行宣布通过。
+- 由未参与执行的独立上下文 R5 只读复核，结论写入 `docs/reviews` 与前端对应评审记录；必须修项清零后由 R0 更新任务盘状态、记录与交付文档，不自行宣布通过。
 - 保留未验证项（不伪造）：真实全栈容器联调（低代码经网关 → 后端 17 端点 + 真实权限种子）、真实 MySQL/PostgreSQL 升级链、Safari/Firefox E2E、真实外部消费者与 SLO 运营（BE-079 口径）等。
 
 ## 4. 假设与决策
@@ -216,9 +216,9 @@
 | 低代码分页租户隔离 | 租户条件下推到 SQL，跨租户记录不影响 total | `FormSchemaServiceTest` / `PageSchemaServiceTest` / 仓储测试 |
 | 编码红线 | `NoAutowiredArchTest` 覆盖全限定 `@Value`，0 违规 | 全量 verify、`audit-backend-rules.sh --strict` |
 | DDD 护栏 | 七个业务库四层依赖检查 0 违规；Handler 只调应用服务 | 新增分层守卫测试、`quality-plan.md` §4 |
-| 低代码平台 | 可视化设计保存/发布/运行期数据加载 CRUD/权限拦截；后端 dataSource 校验拒绝非法 URL | 前端 Vitest + Playwright、后端 `SchemaJsonValidatorTest`、`docs/records/` |
-| 交付文档 | 前后端交付文档与实测一致；新增 2026-12-19 全量验证报告；报告归一化 | `docs/08-project-management/delivery/*`、`docs/06-testing/2026-12-19-full-verify-report.md`、前端 `docs/delivery/*`、`reports/*` |
+| 低代码平台 | 可视化设计保存/发布/运行期数据加载 CRUD/权限拦截；后端 dataSource 校验拒绝非法 URL | 前端 Vitest + Playwright、后端 `SchemaJsonValidatorTest`、`docs/records` |
+| 交付文档 | 前后端交付文档与实测一致；新增 2026-12-19 全量验证报告；报告归一化 | `docs/08-project-management/delivery*`、`docs/06-testing/2026-12-19-full-verify-report.md`、前端 `docs/delivery*`、`reports/*` |
 | 治理门禁 | `verify-docs.sh --strict` 等全部 0 项；`git diff --check` 干净 | 命令原始输出摘要写入记录/报告 |
-| 回滚 | 每批可独立 `git revert`；数据无回滚迁移；文档可回退 | `docs/records/` 与任务卡回滚说明 |
+| 回滚 | 每批可独立 `git revert`；数据无回滚迁移；文档可回退 | `docs/records` 与任务卡回滚说明 |
 
 > 本计划不将“文档复核”写成“运行验证通过”；阶段 0/4 的实际命令结果、失败与跳过项必须在评审记录与交付记录中如实保留。

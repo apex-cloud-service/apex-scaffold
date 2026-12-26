@@ -4,7 +4,7 @@
 #
 # 作用：当变更触碰"契约敏感路径"（跨服务契约模块 apex-api-contract、各域 interfaces
 #       协议层、开放平台 scope 登记、网关路由配置）时，要求同一变更集附随
-#       docs/specs/ 下的规格文档（事后补记改为变更前置评审），防止契约漂移无方案先行动。
+#       docs/specs 下的规格文档（事后补记改为变更前置评审），防止契约漂移无方案先行动。
 #
 # 契约敏感路径：
 #   - apex-shared-parent/apex-api-contract/**          （跨服务内部 API 与 DTO）
@@ -125,7 +125,7 @@ for path in ${CHANGED_FILES[@]+"${CHANGED_FILES[@]}"}; do
             break
         fi
     done
-    if printf '%s' "$path" | grep -qE '^docs/specs/[^/]+\.md$'; then
+    if printf '%s' "$path" | grep -qE '^docs/specs[^/]+\.md$'; then
         SPEC_HITS+=("$path")
     fi
 done
@@ -163,7 +163,7 @@ if [ "${#SPEC_HITS[@]}" -gt 0 ]; then
     exit 0
 fi
 
-MESSAGE="契约敏感变更（apex-api-contract / interfaces 协议层 / openplatform / OpenAppScopes / 网关路由）必须先在 docs/specs/ 出规格并在同一变更集提交（参见 docs/specs/README.md 六节规范）；确属无需评审的机械改动时，可在提交说明注明豁免理由并经业主确认"
+MESSAGE="契约敏感变更（apex-api-contract / interfaces 协议层 / openplatform / OpenAppScopes / 网关路由）必须先在 docs/specs 出规格并在同一变更集提交（参见 docs/specs/README.md 六节规范）；确属无需评审的机械改动时，可在提交说明注明豁免理由并经业主确认"
 if [ "$MODE" = "strict" ]; then
     log_error "$MESSAGE"
     exit 1

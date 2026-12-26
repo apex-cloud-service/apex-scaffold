@@ -17,7 +17,7 @@ bash scripts/governance/verify-docs.sh --strict   # 有问题 exit 1（可接 CI
 | 1 | 六标准目录与索引 | `docs/{tasks,specs,plans,records,reviews,notes}` 及各自 `README.md` 存在 |
 | 2 | 任务大盘口径 | `docs/tasks/project-tasks.md` 含 `P0–P3`、`待规划`、`BE-` |
 | 3 | 治理规范 | `AGENTS.md` 含第 0 章与图表保护条款；`docs/README.md` 含治理索引 |
-| 4 | 私有目录边界 | `.trae/documents`、`.workbuddy/knowledge`、`.zcode/plans`、`.qoder`、`.codex`、`.freebuff`、`.claude`、`.agents`、`.ai` 不得存放 >12 行的业务正文（`MIGRATED.md` 与迁移后留下的短指针除外）。AI 工具自动缓存的会话计划同样适用：正文迁入 `docs/plans/`，原位留带 SHA-256 的短指针 |
+| 4 | 私有目录边界 | `.trae/documents`、`.workbuddy/knowledge`、`.zcode/plans`、`.qoder`、`.codex`、`.freebuff`、`.claude`、`.agents`、`.ai` 不得存放 >12 行的业务正文（`MIGRATED.md` 与迁移后留下的短指针除外）。AI 工具自动缓存的会话计划同样适用：正文迁入 `docs/plans`，原位留带 SHA-256 的短指针 |
 | 5 | 文档与图表规模 | 输出 `docs` 文件数、md/svg/mmd 数量；**门槛 svg ≥ 271、mmd ≥ 92**（基线采集 2026-12-03，低于基线即告警；与 `scripts/dev/apex-preflight.sh` 的门槛同步维护） |
 | 6 | MMD ↔ SVG 配对 | 列出缺同名 `.svg` 的 `.mmd`（存量缺口 0；新增图必须成对提交） |
 | 7 | 迁入索引可达 | `docs/plans/archived-ai-sessions/README.md` 存在 |
@@ -50,7 +50,7 @@ bash scripts/governance/audit-backend-rules.sh --strict    # 有阻断项 exit 1
 
 ## 3. 与 pre-commit 的关系
 
-`.githooks/pre-commit` 在提交涉及 `docs/`、`AGENTS.md`、`scripts/governance/`、`.githooks/` 时自动跑 `verify-docs.sh`，
+`.githooks/pre-commit` 在提交涉及 `docs/`、`AGENTS.md`、`scripts/governance`、`.githooks/` 时自动跑 `verify-docs.sh`，
 另做「图表删除告警」与「>5MB 大文件提醒」。**永不阻断提交**。
 
 ```bash
@@ -69,7 +69,7 @@ git config --unset core.hooksPath     # 临时关闭
 | --- | --- |
 | 检查 1 | 受控 Markdown 中是否仍指向 AI 私有目录（`.workbuddy/knowledge|reports/`、`.zcode/plans/`、`.trae/documents/`） |
 | 检查 2 | Markdown 相对链接是否可达（目标是 `.md` 文件的相对链接） |
-| 豁免 | ① `docs/_archive/` 前缀整体豁免（历史归档不改正文）② `doc-refs-allowlist.txt` 列出的文件 ③ 该行显式标注「原文未入库」 |
+| 豁免 | ① `docs/archive/legacy` 前缀整体豁免（历史归档不改正文）② `doc-refs-allowlist.txt` 列出的文件 ③ 该行显式标注「原文未入库」 |
 | 接入 | `verify-docs.sh` 第 8 项，结果计入 FAIL（默认仍只告警） |
 | 严格模式 | `bash scripts/governance/check-doc-refs.sh --strict` 有问题是退出码 1 |
 
@@ -112,7 +112,7 @@ bash scripts/governance/check-memory-sync.sh --strict            # CI 用，缺�
 | --- | --- |
 | 目的 | 盘点「存在但没有任何索引链接指向」的文档，为后续归位/归档提供依据（对应任务卡 BE-002） |
 | 口径 | **被引用** = 出现在 `docs/README.md` 或任一目录 `README.md` 的相对链接中；其余 md 计为孤岛（README 自身不计入被引用） |
-| 只读 | **不移动、不删除、不改写任何文档**；仅打印 Markdown 清单，重定向到 `docs/notes/` 即为盘点报告 |
+| 只读 | **不移动、不删除、不改写任何文档**；仅打印 Markdown 清单，重定向到 `docs/notes` 即为盘点报告 |
 | 输出 | ① 口径说明 ② 按目录汇总表（含建议归属/处置建议）③ 孤岛明细（按路径字母序） |
 
 ```bash

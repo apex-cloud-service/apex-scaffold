@@ -102,7 +102,7 @@ apex-scaffold/
 | D2 | `-pl` 形式 | **全仓统一改 `:artifactId`**（脚本 21 处可执行调用 + 文档有效区 281 处命令） | Maven `-pl` 的非冒号值按"相对路径"解析，移动后裸路径形式全部失效；`:artifactId` 按坐标匹配、对目录层级免疫。两级路径形式也可行但留下再次移动的隐患 |
 | D3 | 模块物理路径的单一事实来源 | **不加注册表字段**，用"分组约定 + 门禁强制"：更新后的 `MavenModuleInventory` 断言强制"每个模块目录 = 仓库根/分组父目录/artifactId"，脚本侧提供 `apex_module_dir()` 解析函数按约定查找 | `build-manifest.yaml` 保持坐标维度（schema 不动）；约定本身被 verify 门禁锁死。备选：manifest 增 `path` 字段（需 schema 递增 + awk 解析同步，收益边际） |
 | D4 | 测试日志目录锚定 | **根 POM argLine 改 `${project.basedir}/../../logs`** | 所有跑测试的模块统一在两级深度，路径算术零风险；备选 `${maven.multiModuleProjectDirectory}/logs`（深度无关，但依赖属性插值语义，且未注入时退化为字面量） |
-| D5 | 历史文档策略 | **a 类链接必须修**（`DocLinksChecker` 门禁校验链接目标存在，无豁免空间）；b 类反引号叙述路径对历史报告/专项目录**豁免不改写**（沿用 `docs/_archive` 已有先例） | 控制工作量与改写风险；过期叙述不产生构建失败 |
+| D5 | 历史文档策略 | **a 类链接必须修**（`DocLinksChecker` 门禁校验链接目标存在，无豁免空间）；b 类反引号叙述路径对历史报告/专项目录**豁免不改写**（沿用 `docs/archive/legacy` 已有先例） | 控制工作量与改写风险；过期叙述不产生构建失败 |
 | D6 | 提交节奏 | **按批次分组提交（Conventional Commits）**，每批过对应门禁 | 便于回滚与评审；是否 commit 待用户确认（工作纪律：未获明确要求不 commit） |
 
 ---
@@ -158,7 +158,7 @@ apex-scaffold/
 | 主线发布/构建/部署 | `scripts/release/release.sh`、`scripts/build/build.sh`（部分，L29 构建标识）、`scripts/deploy/assemble-topology.sh`、`scripts/deploy/service/app.sh`、`scripts/deploy/service/start-local.sh` | SERVICES 数组保持 artifactId；JAR 查找与 `-pl` 改 `:artifactId`/`apex_module_dir()`；`release.sh:168`、`build.sh:29` 的 `apex-system/target/classes/apex-build.properties` 加前缀 |
 | CI 被调脚本 | `scripts/ci/check-doc-links.sh`、`scripts/ci/check-doc-consistency.sh` | JAR 路径、`find apex-system/src/...` 等 |
 | utils | `local-deployment.sh`、`start-doc-search.sh`、`token-v42-recover.sh`、`check-commercialization-readiness.sh`、`extract-env-vars.sh` | fat jar 统一改为 `apex-tools-parent/apex-tools-deployment/target/local-deployment.jar`（建议抽公共变量）；多个 `safe_find apex-system/src/...` 加前缀 |
-| codegen/license/bench | `scripts/codegen/generate.sh`、`scripts/license/generate-license.sh`、`scripts/bench/bench-vt.sh` | `-pl` + classpath 拼接路径 |
+| codegen/license/bench | `scripts/dev/codegen/generate.sh`、`scripts/release/license/generate-license.sh`、`scripts/performance/bench/bench-vt.sh` | `-pl` + classpath 拼接路径 |
 | test | `run-dual-database-migration.sh`、`verify-middle-platform.sh`、`verify-infrastructure-websocket.sh`、`run-mqtt-integration.sh`、`check-migration-integrity.sh`（约 50 处迁移脚本路径） | `-pl` 加 `:`；迁移资源路径加前缀 |
 | dev/ops | `archive-openapi.sh`（CI release 依赖）、`check_javadoc.sh`、`check-handler-javadoc.sh`、`check-flyway-timestamp-usage.sh`、`scan-lombok-issues.sh`、`check-springdoc-annotations-v2.sh`、`batch-add-javadoc.sh`、`batch-add-lombok.sh` | 扫描路径加前缀；纯 echo 提示文本（`quick-start.sh`、`new-project.sh` 等）顺手更新 |
 | 构建编排入口 | `apex-tools-build/bin/apex.sh`（整体失效） | L24-25 `PROJECT_ROOT=SCRIPT_DIR/../..` 改为向上找根标记（`.mvn/` 或 AGENTS.md）或 `../../..`；manifest 路径、全部 `-pl`、`"${svc}"/target/...` 三处、`cp apex-tools-deployment/target/...`、`--build-arg SERVICE_MODULE` 追加 `MODULE_PATH` |
@@ -192,12 +192,12 @@ apex-scaffold/
 
 | 维度 | 数量与结论 |
 | --- | --- |
-| 有效区（非 `docs/_archive`）含模块路径引用的 md | **191 个文件 / 约 1780 处**；其中 a 类（链接/命令/真实路径，移动后必失效）**71 文件 709 处链接 + 13 处命令 + 6 处模块 README 相对链接 ≈ 728 处**，受 `check-doc-links.sh` 门禁强制 |
+| 有效区（非 `docs/archive/legacy`）含模块路径引用的 md | **191 个文件 / 约 1780 处**；其中 a 类（链接/命令/真实路径，移动后必失效）**71 文件 709 处链接 + 13 处命令 + 6 处模块 README 相对链接 ≈ 728 处**，受 `check-doc-links.sh` 门禁强制 |
 | b 类（反引号/表格叙述路径） | 约 1050 处；非链接、门禁不校验 → 按 D5 豁免历史报告类，仅强制改写"有效指导文档"（见 §3.6） |
 | c 类（仅模块名） | ≈ 6845 处，不用改 |
-| 归档区 | `docs/_archive/` 823 处 / 116 文件，**豁免**（沿用既有"归档不改写"先例） |
+| 归档区 | `docs/archive/legacy` 823 处 / 116 文件，**豁免**（沿用既有"归档不改写"先例） |
 | 需重写（矛盾表述句） | 9 篇：`README.md`（L60"不存在嵌套源码路径"句）、`AGENTS.md`（§模块与物理边界）、`apex-tools-build/README.md`（三处"artifactId 仍对应根级目录"）、`apex-common/README.md`、`docs/04-development/build-tools-usage.md`（74 处路径，最重）、`docs/04-development/development-standards.md`、`docs/02-architecture/architecture-overview.md`、`docs/08-project-management/delivery/delivery-scope.md`、`docs/diagrams/README.md`（维护规则三处）；另有 `MEMORY-CARD.md` |
-| 需重绘图表 | **内联 mermaid 85 块中 0 张需要重绘**（全部为业务流程/时序/状态图，按模块名绘制、模块名不变）。需改的是 2 个双源图：`docs/diagrams/128_maven_module_groups.mmd/.svg` 与 `129_maven_parent_inheritance.mmd/.svg`（NOTE 明文"叶子物理目录仍在仓库根/`../apex-xxx` 聚合"，与新布局直接矛盾；必须 .mmd 与 SVG 双源同改，禁止只改一侧）；`95_module_dependency_graph` 仅副标题口径复核（0-1 处） |
+| 需重绘图表 | **内联 mermaid 85 块中 0 张需要重绘**（全部为业务流程/时序/状态图，按模块名绘制、模块名不变）。需改的是 2 个双源图：`docs/diagrams/128_maven_module_groups.mmd/.svg` 与 `maven-parent-inheritance.mmd/.svg`（NOTE 明文"叶子物理目录仍在仓库根/`../apex-xxx` 聚合"，与新布局直接矛盾；必须 .mmd 与 SVG 双源同改，禁止只改一侧）；`95_module_dependency_graph` 仅副标题口径复核（0-1 处） |
 | 其他资产 | 全仓 0 个 png/puml/drawio；217 个 SVG 中仅上述 2 个刻画 Maven 布局；`97-106/122/123` 等包结构 SVG 刻画 Java 包名（不变），**不受影响** |
 | 模块自带 README | 5 个模块有 README；`apex-tools-build`、`apex-common` 必改；6 处 `../docs/...` 相对链接深度 +1 |
 | 零散 | 已于 2026-11-16 迁入 `docs/plans/aggregation-optimization-plan.md`、`docs/reviews/architecture-review-report.md`（根目录仅留指针）；`scripts/lib/README.md`、`scripts/dev/check/` 2 个 md、`config/monitoring/grafana/README.md` 各 1 处 |
@@ -260,7 +260,7 @@ apex-scaffold/
 
 1. **9+1 篇重写**（§2.7）：README、AGENTS.md（含"不移动源码"表述反转、Flyway 表 6 行、`BlockingIoSchedulers` 链接、`-pl` 命令）、build-tools-usage（74 处）、development-standards、architecture-overview、delivery-scope、diagrams/README、两模块 README、MEMORY-CARD。
 2. **a 类链接批量修（709+ 处 / 71 文件）**：按"模块 → 分组父"映射表脚本化替换（`apex-xxx/` → `<分组父>/apex-xxx/`），相对链接深度 +1；**跳过指向已退役模块的过期引用**（不混改）。
-3. **图表双源**：`128_maven_module_groups.mmd/.svg`、`129_maven_parent_inheritance.mmd/.svg` 重绘（NOTE 文案、层级示意）；`95` 副标题复核。
+3. **图表双源**：`maven-module-groups.mmd/.svg`、`maven-parent-inheritance.mmd/.svg` 重绘（NOTE 文案、层级示意）；`95` 副标题复核。
 4. b 类叙述：仅改有效指导文档（配置/部署/构建/交付），历史报告按 D5 豁免。
 5. 根级两份工作文档轻量同步或移入归档（待确认 §8-Q4）。
 6. 验证：`scripts/ci/check-doc-links.sh` 全绿（3788 扫描基线口径）。
@@ -321,10 +321,10 @@ git diff --check
 
 | 豁免对象 | 理由 |
 | --- | --- |
-| `docs/_archive/**`（116 文件 / 823 处） | 历史快照，沿用既有先例 |
+| `docs/archive/legacy**`（116 文件 / 823 处） | 历史快照，沿用既有先例 |
 | `scripts/ci/source-archive/**`、`scripts/archive/**` | 归档脚本 |
 | `scripts/performance/results/20261113/start-minimal-stack.sh` | 历史压测产物快照（3 处路径；若用户要求可顺手修） |
-| 有效区历史报告/专项测试文档的 b 类叙述（`docs/reports/*` 已完成报告、`docs/06-testing/*` 专项） | 叙述过期不影响链接门禁；a 类链接仍必修 |
+| 有效区历史报告/专项测试文档的 b 类叙述（`docs/08-project-management/reports/legacy*` 已完成报告、`docs/06-testing/*` 专项） | 叙述过期不影响链接门禁；a 类链接仍必修 |
 | 退役模块过期引用（`apex-interfaces` / `apex-application` / `apex-auth-center` / `apex-admin-web` 共约 885 处） | 与本次主题无关，已另立任务：`retired-module-reference-cleanup-plan.md` |
 | `CHANGELOG.md` 等历史记录 | 历史不改写 |
 

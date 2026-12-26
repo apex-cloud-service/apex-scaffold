@@ -27,7 +27,7 @@ bash scripts/utils/token-v42-recover.sh \
 
 文件服务上线前须按[对象存储接入指南](object-storage-integration.md)预创建云桶，配置七牛桶区域/绑定域名及 auth RS256 公钥。可通过 `FILE_JWT_PUBLIC_KEY_BASE64` 配置单公钥，或通过 `FILE_JWT_PUBLIC_KEYS_BASE64` 配置静态多公钥（格式 `kid=Base64PublicKey,kid=Base64PublicKey`，按 Token header 的 `kid` 选择，多公钥优先；缺少或未知 `kid` 拒绝）。file 不自动获取 JWKS，密钥轮换须更新配置并重启；auth 私钥不得进入仓库、镜像或 Compose 模板，真实云凭证只能放在受控部署配置中。Compose 显式注入存储变量，并将主机 `./data/storage` 挂载到容器 `/app/data/storage`；请预先校验目录权限与备份。Java 不会自动加载 `.env`。切换默认存储不迁移历史对象，不得删除旧策略配置或直接回退归属迁移。
 
-[查看部署流程图](../diagrams/45_deployment_flow.svg)
+[查看部署流程图](../diagrams/flow/deployment.svg)
 
 > 版本：1.3.1 ｜ 适用：dev / it / prod 全环境
 > 本文档覆盖微服务架构下的 **java -jar 直接部署**、**Podman 单容器**、**Podman Compose 编排** 三种方式，并给出微服务拓扑、环境变量、健康检查、日志监控、License、升级回滚、安全清单等完整说明。
@@ -723,7 +723,7 @@ podman run ... \
 ```
 
 - 未检测到有效 License 时进入**降级模式**：基础功能放行、商业功能拒绝并输出 WARN
-- 发放工具：`scripts/license/generate-license.sh`；详见 [`docs/LICENSE_MANAGEMENT.md`](../07-commercial/license-management.md)
+- 发放工具：`scripts/release/license/generate-license.sh`；详见 [`docs/LICENSE_MANAGEMENT.md`](../07-commercial/license-management.md)
 
 ---
 

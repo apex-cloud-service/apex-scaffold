@@ -12,10 +12,10 @@
 
 | 资产类型 | 数量 | 位置 | 用途 |
 |---------|------|------|------|
-| **SVG 架构图** | 29 张 | `docs/diagrams/*.svg` | 技术交流、PPT 制作、文档配图 |
-| **核心架构文档** | 12 份 | `docs/architecture/0[1-3]-*.md` | 详细说明、快速参考、决策记录、商业价值 |
+| **SVG 架构图** | 29 张 | `docs/diagrams*.svg` | 技术交流、PPT 制作、文档配图 |
+| **核心架构文档** | 12 份 | `docs/02-architecture/legacy/0[1-3]-*.md` | 详细说明、快速参考、决策记录、商业价值 |
 | **架构决策记录** | 15 个 | ADR-001 ~ ADR-015 | 技术评审、决策追溯 |
-| **高级特性文档** | 4 份 | `docs/architecture/advanced-features/*.md` | 缓存、安全、Sentinel、重试 |
+| **高级特性文档** | 4 份 | `docs/02-architecture/legacy/advanced-features*.md` | 缓存、安全、Sentinel、重试 |
 | **架构索引** | 1 份 | `docs/ARCHITECTURE_INDEX.md` | 快速导航、场景推荐 |
 
 ---
@@ -28,10 +28,10 @@
 
 1. **封面** - 项目名称 + 核心定位
 2. **项目概览** - 四大核心价值（高性能、高可用、低成本、可观测）
-3. **技术架构全景** - 使用 `03_technical_architecture.svg`
-4. **DDD 四层架构** - 使用 `01_logical_architecture.svg`
-5. **部署架构** - 使用 `02_physical_architecture.svg`
-6. **核心特性 1** - 多级缓存架构（`09_multi_level_cache_architecture.svg`）
+3. **技术架构全景** - 使用 `technical-architecture.svg`
+4. **DDD 四层架构** - 使用 `logical-architecture.svg`
+5. **部署架构** - 使用 `physical-architecture.svg`
+6. **核心特性 1** - 多级缓存架构（`multi-level-cache-architecture-2.svg`）
 7. **核心特性 2** - 安全防护体系（`29_security_threat_model.svg`）
 8. **核心特性 3** - 容灾与高可用（`26_disaster_recovery_flow.svg`）
 9. **商业价值 1** - 开发效率提升（来自 `01-logical-architecture-business-value.md`）
@@ -55,10 +55,10 @@
 
 1. **封面 + 议程**
 2. **架构演进历史** - 从单体到 DDD
-3. **DDD 四层架构详解** - 使用 `01_logical_architecture.svg` + detail 文档
+3. **DDD 四层架构详解** - 使用 `logical-architecture.svg` + detail 文档
 4. **技术栈全景** - 使用 `03`, `19`, `22` 号图
 5. **响应式编程** - WebFlux 核心概念
-6. **数据库设计** - 使用 `08_database_er_diagram.svg`
+6. **数据库设计** - 使用 `database-er-diagram.svg`
 7. **多级缓存实现** - 使用 `10` 号图 + 代码示例
 8. **Sentinel 流控熔断** - 使用 `09` 号图 + 配置说明
 9. **安全防护实践** - 使用 `12`, `29` 号图
@@ -121,12 +121,12 @@
 # 方法 1: 直接拖拽 SVG 文件（推荐）
 # 方法 2: 在浏览器中打开 SVG，截图粘贴
 # 方法 3: 使用 rsvg-convert 转换为 PNG
-rsvg-convert -w 1920 docs/diagrams/01_logical_architecture.svg > output.png
+rsvg-convert -w 1920 docs/diagrams/architecture/logical-architecture.svg > output.png
 ```
 
 **嵌入 Markdown / 文档**：
 ```markdown
-![DDD 四层逻辑架构](../diagrams/01_logical_architecture.svg)
+![DDD 四层逻辑架构](../diagrams/architecture/logical-architecture.svg)
 ```
 
 **Web 页面使用**：
@@ -193,28 +193,28 @@ rsvg-convert -w 1920 docs/diagrams/01_logical_architecture.svg > output.png
 ## 📋 素材清单速查
 
 ### 核心架构图（必用）
-- `01_logical_architecture.svg` - DDD 四层逻辑架构 ⭐
-- `02_physical_architecture.svg` - 网络物理部署架构 ⭐
-- `03_technical_architecture.svg` - 技术架构全景图 ⭐
+- `logical-architecture.svg` - DDD 四层逻辑架构 ⭐
+- `physical-architecture.svg` - 网络物理部署架构 ⭐
+- `technical-architecture.svg` - 技术架构全景图 ⭐
 
 ### 高级特性图（推荐）
-- `09_multi_level_cache_architecture.svg` - 多级缓存架构 ⭐
+- `multi-level-cache-architecture-2.svg` - 多级缓存架构 ⭐
 - `26_disaster_recovery_flow.svg` - 容灾切换流程 ⭐
 - `27_cicd_pipeline_detail.svg` - CI/CD 流水线 ⭐
 - `28_api_gateway_detail.svg` - API 网关架构 ⭐
 - `29_security_threat_model.svg` - 安全威胁模型 ⭐
 
 ### 业务流程图（按需）
-- `04_login_authentication_flow.svg` - JWT 登录认证
-- `05_permission_check_flow.svg` - RBAC 权限校验
-- `06_workflow_approval_flow.svg` - 三级审批工作流
-- `07_file_upload_flow.svg` - 文件分片上传
+- `login-authentication.svg` - JWT 登录认证
+- `permission-check.svg` - RBAC 权限校验
+- `workflow-approval-2.svg` - 三级审批工作流
+- `file-upload.svg` - 文件分片上传
 
 ### 基础设施图（按需）
-- `08_database_er_diagram.svg` - 数据库 ER 图
-- `10_rate_limit_circuit_breaker.svg` - Sentinel 流控熔断
-- `11_data_permission_filter.svg` - 自动重试策略
-- `12_security_protection_system.svg` - 安全防护体系
+- `database-er-diagram.svg` - 数据库 ER 图
+- `rate-limit-circuit-breaker.svg` - Sentinel 流控熔断
+- `data-permission-filter.svg` - 自动重试策略
+- `security-protection-system.svg` - 安全防护体系
 
 ### 部署运维图（按需）
 - `13_deployment_architecture.svg` - K8s 部署架构

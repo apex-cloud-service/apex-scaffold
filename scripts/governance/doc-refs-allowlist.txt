@@ -3,18 +3,18 @@
 # 维护：新增豁免必须写理由注释；不得豁免 docs/ 下的现行规范与索引
 
 # —— 历史归档与历史报告（记录当时真实路径） ——
-docs/_archive/reports/2026-09-03-documentation-migration.md
-docs/reports/LINK_FIX_REPORT.md
-docs/reports/LINK_FIX_REPORT_DETAILED.md
-docs/reports/INTERNAL_LINK_FIX_REPORT.md
-docs/reports/project-cleanup-execution-report-2026-09-20.md
-docs/reports/项目清理执行报告-2026-09-20.md
-docs/reports/javadoc-work-summary.md
+docs/archive/legacy/reports/2026-09-03-documentation-migration.md
+docs/08-project-management/reports/legacy/LINK_FIX_REPORT.md
+docs/08-project-management/reports/legacy/LINK_FIX_REPORT_DETAILED.md
+docs/08-project-management/reports/legacy/INTERNAL_LINK_FIX_REPORT.md
+docs/08-project-management/reports/legacy/project-cleanup-execution-report-2026-09-20.md
+docs/08-project-management/reports/legacy/项目清理执行报告-2026-09-20.md
+docs/08-project-management/reports/legacy/javadoc-work-summary.md
 docs/06-testing/jwt-unification/20261031-a1-a2/report.md
 
 # —— 迁移说明与来源证明（本身就描述旧路径） ——
 docs/reference/ai-knowledge/PROVENANCE.md
-docs/archived/ai-sessions/zcode-plans/README.md
+docs/archive/ai-sessions/zcode-plans/README.md
 docs/plans/archived-ai-sessions/README.md
 docs/records/2026-11-16-docs-governance.md
 

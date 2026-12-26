@@ -1,4 +1,8 @@
-# `scripts/test/`
+# `scripts/test`
+
+## 子目录（2026-12-26 迁入）
+
+- `office/` — Office 集成测试、冒烟与配置校验（原 `scripts/office/`）
 
 测试与验证入口：集成测试、迁移完整性、混沌演练、测试报告生成。
 

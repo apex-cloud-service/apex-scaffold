@@ -26,7 +26,7 @@
 | `docs/00-getting-started/quickstart.md`（185/384/387）、`examples-summary.md` | 1.2.0 | 需同步 |
 | `docs/06-testing/TEST_REPORT.md`、`api-test-report.md`、`api-parameter-type-audit.md`、`api-test-plan.md` | 版本:1.2.0 | 需同步 |
 
-> 说明：`docs/08-project-management/plans/*`、`docs/_archive/*` 等历史规划/归档文档中的 1.2.0 属于**当时快照**，不属于「当前文档」，**不改**，避免污染历史记录。
+> 说明：`docs/08-project-management/plans/*`、`docs/archive/legacy*` 等历史规划/归档文档中的 1.2.0 属于**当时快照**，不属于「当前文档」，**不改**，避免污染历史记录。
 
 ### 2.2 脚本质量问题（Task 1）
 
@@ -39,14 +39,14 @@
   - `mysql/`：V1–V58（完整 SQL）
   - `postgresql/`：V1–V50（真实 SQL）+ V51–V58 为 `mysql_alignment_placeholder.sql`（占位）
 - 实际最高版本号 = **58**（存在 V58__add_token_revocation_tracking.sql 等）。
-- `docs/diagrams/README.md` 声称「Flyway V1-V26」——**过期**，需按实际 V58 修正。历史归档（`docs/_archive/reports/flyway-*`）不改。
+- `docs/diagrams/README.md` 声称「Flyway V1-V26」——**过期**，需按实际 V58 修正。历史归档（`docs/archive/legacy/reports/flyway-*`）不改。
 
 ### 2.4 配置 / 环境（已确认）
 
 - `.env.example` 大写环境变量 = **194 个**（满足 check-doc-consistency.sh 的 ≥170 阈值，无需处理）。
 - 构建工具：`mvnd` 可用（`/Users/eric/.sdkman/candidates/mvnd/current/bin/mvnd`）；`.sdkmanrc` 锁定 `java=17.0.12-oracle`。**一切构建用 `mvnd`，绝不用 `mvn`**（`.`mvn/maven.config` 含 `--batch-mode`）。
 - **`mmdc`（Mermaid CLI）未安装** → Task 2 采用「SVG 成品 + .mmd 源文件」双交付。
-- 图表存量：`docs/diagrams/` 92 个 SVG；`docs/diagrams/sequence/` 24 个 `.mmd`。三份索引均标注「部分登记」且有失效/错链（如 architecture-index.md 中 #13→49、#14→45 等对象编号错位）。
+- 图表存量：`docs/diagrams` 92 个 SVG；`docs/diagrams/sequence` 24 个 `.mmd`。三份索引均标注「部分登记」且有失效/错链（如 architecture-index.md 中 #13→49、#14→45 等对象编号错位）。
 
 ---
 
@@ -56,7 +56,7 @@
 - 根 pom 与各子模块版本、README badge、k8s、部署文档等「当前文档」统一到 **1.3.1**。
 - `scripts/ci/check-doc-consistency.sh` 五项检查全部通过（版本匹配 / env≥170 / Handler Javadoc / API_ROUTES.md 存在 / Flyway 命名规范）。
 - `scripts/test/generate-test-report.sh` 修复：动态版本、移除 stale 已知问题、补齐 `apex-infrastructure`+`apex-auth-center`、接入 `lib/common.sh`。
-- 对**核心模块**（见 §7）执行 `mvnd` 定向测试跑通，生成更新版测试报告（`docs/06-testing/` 下）。
+- 对**核心模块**（见 §7）执行 `mvnd` 定向测试跑通，生成更新版测试报告（`docs/06-testing` 下）。
 
 **Task 2 成功标准**
 - 依据最新代码产出专业图表：系统架构图、业务流程图、核心时序图、UML 类图、模块结构图、E-R 图、部署图等，每组「SVG + 对应 .mmd」成对存在。
@@ -94,7 +94,7 @@
 2. 版本号从 `pom.xml` 动态提取（`grep '<version>' pom.xml` 首个非 parent 匹配），回退到 `1.3.1`。
 3. 模块清单补入 `apex-infrastructure`、`apex-auth-center`。
 4. 删除「已知问题」中已修复的 Lombok @Slf4j 报错条目（以 CHANGELOG 1.3.0/1.3.1 为准核实后移除）。
-5. 输出报告写入 `docs/06-testing/`，版本标注为 1.3.1。
+5. 输出报告写入 `docs/06-testing`，版本标注为 1.3.1。
 
 `scripts/ci/check-doc-consistency.sh`：审计后同样接入 `lib/common.sh`（如已有脚本依赖，保守起见保证脚本可执行、无破坏性）。
 
@@ -147,11 +147,11 @@ mvnd -pl apex-workflow,apex-auth-center,apex-infrastructure,apex-application,ape
 - `docs/06-testing/TEST_REPORT.md`、`api-test-report.md`、`api-parameter-type-audit.md`、`api-test-plan.md`、`workflow-module-test-report.md`
 - `apex-auth-center/TESTING.md`、`docs/08-project-management/project-standardization-summary.md`
 - `scripts/test/generate-test-report.sh`、`scripts/ci/check-doc-consistency.sh`
-- 新增/更新测试报告输出（`docs/06-testing/`）
+- 新增/更新测试报告输出（`docs/06-testing`）
 
 **Task 2（图表 + 索引）**
-- `docs/diagrams/*.svg` + `docs/diagrams/*.mmd`（新增与优化）
-- `docs/diagrams/sequence/*.mmd`（新增时序图）
+- `docs/diagrams*.svg` + `docs/diagrams*.mmd`（新增与优化）
+- `docs/diagrams/sequence*.mmd`（新增时序图）
 - `docs/diagrams/README.md`、`docs/diagrams/sequence/README.md`
 - `docs/02-architecture/architecture-index.md`
 
@@ -162,7 +162,7 @@ mvnd -pl apex-workflow,apex-auth-center,apex-infrastructure,apex-application,ape
 - **版本升级**：1.2.0 → 1.3.1 为文档/构建收口，不含数据库 schema 变更，无 Flyway 迁移新增。CHANGELOG 已在 1.3.1 记录本次收口意图，无需新增迁移。
 - **E-R 图数据源**：以 `apex-interfaces/src/main/resources/db/migration/mysql/` 为主（V1–V58），postgresql 分支 V51–V58 为占位不纳入实体表。
 - **测试**：只跑单测（`mvnd ... test`），不跑 `-P integration-test`（用户未选全量/集成）。Testcontainers 相关用例若默认单测触发需留意——默认 profile 不激活集成测试，故安全。
-- **边界**：`docs/_archive/*`、`docs/08-project-management/plans/*`、历史 test-summary-2026xxxx 快照一律不改，避免破坏历史审计轨迹。
+- **边界**：`docs/archive/legacy*`、`docs/08-project-management/plans/*`、历史 test-summary-2026xxxx 快照一律不改，避免破坏历史审计轨迹。
 
 ---
 

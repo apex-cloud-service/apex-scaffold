@@ -1,4 +1,8 @@
-# `scripts/release/`
+# `scripts/release`
+
+## 子目录（2026-12-26 迁入）
+
+- `license/` — 授权签发工具（原 `scripts/license/`，不进发行包）
 
 发版脚本：版本推进、产物归档与发布前检查。
 

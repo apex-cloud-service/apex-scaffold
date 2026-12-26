@@ -37,9 +37,9 @@
 
 | 脚本 | 频率 | 功能 | 位置 |
 |-----|-----|------|------|
-| `weekly-link-check.sh` | 每周 | 文档链接检查 | `scripts/ops/maintenance/` |
-| `monthly-cleanup.sh` | 每月 | 清理临时文件 | `scripts/ops/maintenance/` |
-| `quarterly-archive.sh` | 每季度 | 归档旧报告 | `scripts/ops/maintenance/` |
+| `weekly-link-check.sh` | 每周 | 文档链接检查 | `scripts/ops/maintenance` |
+| `monthly-cleanup.sh` | 每月 | 清理临时文件 | `scripts/ops/maintenance` |
+| `quarterly-archive.sh` | 每季度 | 归档旧报告 | `scripts/ops/maintenance` |
 
 ### 1.3 维护周期建议
 
@@ -75,7 +75,7 @@ cd /path/to/apex-scaffold
 #### 输出文件
 
 - **日志**: `logs/link-check-YYYYMMDD.log`
-- **报告**: `docs/reports/link-check-YYYYMMDD.md`
+- **报告**: `docs/08-project-management/reports/legacy/link-check-YYYYMMDD.md`
 
 #### 检查结果
 
@@ -84,7 +84,7 @@ cd /path/to/apex-scaffold
 tail -50 logs/link-check-*.log | tail -50
 
 # 查看检查报告
-cat docs/reports/link-check-$(date +%Y%m%d).md
+cat docs/08-project-management/reports/legacy/link-check-$(date +%Y%m%d).md
 ```
 
 #### 修复断裂链接
@@ -154,7 +154,7 @@ cd /path/to/apex-scaffold
 
 #### 功能说明
 
-自动归档 90 天以前的报告文件到 `docs/_archive/reports/`。
+自动归档 90 天以前的报告文件到 `docs/archive/legacy/reports`。
 
 #### 使用方法
 
@@ -165,7 +165,7 @@ cd /path/to/apex-scaffold
 
 #### 归档规则
 
-- 扫描 `docs/reports/` 目录
+- 扫描 `docs/08-project-management/reports/legacy` 目录
 - 识别文件名中的日期（格式：`YYYY-MM-DD` 或 `YYYYMMDD`）
 - 归档 90 天前的报告
 - 保留重要报告和总结文档
@@ -173,19 +173,19 @@ cd /path/to/apex-scaffold
 #### 输出文件
 
 - **日志**: `logs/quarterly-archive-YYYYMM.log`
-- **报告**: `docs/reports/archive-summary-YYYYMMDD.md`
+- **报告**: `docs/08-project-management/reports/legacy/archive-summary-YYYYMMDD.md`
 
 #### 归档后操作
 
 ```bash
 # 查看归档目录
-ls -lh docs/_archive/reports/
+ls -lh docs/archive/legacy/reports
 
 # 查看归档总结
-cat docs/reports/archive-summary-$(date +%Y%m%d).md
+cat docs/08-project-management/reports/legacy/archive-summary-$(date +%Y%m%d).md
 
 # 查看归档大小
-du -sh docs/_archive/
+du -sh docs/archive/legacy
 ```
 
 #### 定期清理
@@ -194,10 +194,10 @@ du -sh docs/_archive/
 
 ```bash
 # 查看超过1年的归档
-find docs/_archive/ -type f -mtime +365
+find docs/archive/legacy -type f -mtime +365
 
 # 手动删除（谨慎操作）
-find docs/_archive/ -type f -mtime +365 -delete
+find docs/archive/legacy -type f -mtime +365 -delete
 ```
 
 ---
@@ -218,7 +218,7 @@ bash --version  # 应该是 3.2+
 java -version  # 应该是 21
 
 # 检查脚本权限
-ls -lh scripts/ops/maintenance/*.sh
+ls -lh scripts/ops/maintenance*.sh
 ```
 
 #### 步骤 2: 手动测试
@@ -230,7 +230,7 @@ cd /path/to/apex-scaffold
 ./scripts/ops/maintenance/weekly-link-check.sh
 
 # 查看结果
-cat docs/reports/link-check-$(date +%Y%m%d).md
+cat docs/08-project-management/reports/legacy/link-check-$(date +%Y%m%d).md
 ```
 
 #### 步骤 3: 配置定时任务
@@ -246,13 +246,13 @@ crontab -e
 
 ```bash
 # 每周：检查链接报告
-cat docs/reports/link-check-*.md | tail -50
+cat docs/08-project-management/reports/legacy/link-check-*.md | tail -50
 
 # 每月：查看清理日志
 tail -50 logs/maintenance-*.log
 
 # 每季度：查看归档报告
-cat docs/reports/archive-summary-*.md
+cat docs/08-project-management/reports/legacy/archive-summary-*.md
 ```
 
 ---
@@ -459,7 +459,7 @@ bash: ./weekly-link-check.sh: Permission denied
 
 **解决**:
 ```bash
-chmod +x scripts/ops/maintenance/*.sh
+chmod +x scripts/ops/maintenance*.sh
 ```
 
 #### 问题 2: 离线运维工具 JAR 未构建
@@ -622,13 +622,13 @@ grep "有效率" logs/link-check-*.log | tail -5
 
 ```bash
 # 备份配置
-cp -r scripts/ops/maintenance/ ~/backups/maintenance-$(date +%Y%m%d)
+cp -r scripts/ops/maintenance ~/backups/maintenance-$(date +%Y%m%d)
 
 # 备份日志
 tar -czf ~/backups/logs-$(date +%Y%m%d).tar.gz logs/
 
 # 备份报告
-tar -czf ~/backups/reports-$(date +%Y%m%d).tar.gz docs/reports/
+tar -czf ~/backups/reports-$(date +%Y%m%d).tar.gz docs/08-project-management/reports/legacy
 ```
 
 ### 7.4 定期审查

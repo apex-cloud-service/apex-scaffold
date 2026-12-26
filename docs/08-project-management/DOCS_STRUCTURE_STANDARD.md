@@ -143,7 +143,7 @@ docs/
 │
 ├── diagrams/                        # 架构图表(82张SVG)
 │   ├── README.md                    # 图表索引
-│   ├── 01_logical_architecture.svg  # 01-69号现有图表
+│   ├── logical-architecture.svg  # 01-69号现有图表
 │   ├── ...
 │   ├── 82_domain_event_outbox.svg   # 70-82号新增图表
 │   ├── sequence/                    # Mermaid时序图源文件
@@ -253,7 +253,7 @@ scripts/
 ### 4.3 归档规则
 如果不确定是否删除,考虑归档:
 ```
-docs/_archive/YYYY-MM/
+docs/archive/legacy/YYYY-MM
 └── archived-file.md
 ```
 归档文件保留6个月,之后自动删除。

@@ -39,7 +39,7 @@
 
 | 文件 | 改动 |
 | --- | --- |
-| `docs/plans/2026-12-18-lowcode-platform-gap-closure.md` | 已批准实施方案从工具会话缓存迁入 `docs/plans/`（正文唯一存放位置）；原缓存位置仅留指针 |
+| `docs/plans/2026-12-18-lowcode-platform-gap-closure.md` | 已批准实施方案从工具会话缓存迁入 `docs/plans`（正文唯一存放位置）；原缓存位置仅留指针 |
 | `docs/specs/2026-12-18-lowcode-platform-runtime-metadata.md` | 规格（背景/目标/影响面/兼容性/回滚/验收） |
 | `docs/reviews/2026-12-18-lowcode-platform-r5-review.md` | 执行体自检材料 + 独立 R5 首轮 `REQUEST_CHANGES` 结论与整改表（§5） |
 | `docs/tasks/project-tasks.md` | 登记 BE-114（状态「待复核」；补独立 R5 首轮结论、整改状态与 BE-114 执行租约，全局集成租约 `WAITING`） |
@@ -78,7 +78,7 @@ R5 整改过程真实记录：第一次整改后全量 verify 因 spotless 失�
 | 命令 | 结果 |
 | --- | --- |
 | `bash scripts/governance/audit-backend-rules.sh` / `--strict` | 退出 0，`后端红线扫描无阻断项` |
-| `bash scripts/governance/verify-docs.sh` / `--strict` | 退出 0；`docs/` 文件总数 1538（md=903、svg=271、mmd=92；整改提交时点快照 1536/901，关闭时点复验实测 1538/903，以后者为准），图表配对缺口 0；方案迁入 `docs/plans/` 并创建本记录后，私有目录正文告警与 3 处断链清零（`--strict` 实测 0 项） |
+| `bash scripts/governance/verify-docs.sh` / `--strict` | 退出 0；`docs/` 文件总数 1538（md=903、svg=271、mmd=92；整改提交时点快照 1536/901，关闭时点复验实测 1538/903，以后者为准），图表配对缺口 0；方案迁入 `docs/plans` 并创建本记录后，私有目录正文告警与 3 处断链清零（`--strict` 实测 0 项） |
 | `bash scripts/governance/check-doc-refs.sh` / `--strict` | 退出 0，0 项 |
 | `bash scripts/governance/check-memory-sync.sh --strict` | 暂存区含台账文件且提交信息带 `memory:` 标记，通过 |
 | `git diff --check` | 退出 0，无空白错误 |

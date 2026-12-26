@@ -33,7 +33,7 @@ Plan 模式下不能执行脚本和 git，以下结论全部来自只读核对�
 - R0 / 执行：ZCode（本会话，共享 checkout 串行单写）；复核 R5：独立子代理（只读取证 + 跑治理脚本，不参与执行）。
 - 基线：`dev` 当前 HEAD（快照 `4469936e`，执行时 `git rev-parse --short HEAD` 复核）。
 - 禁止触碰：Java 源码、`pom.xml`、Flyway 迁移、图表（SVG/MMD）、他人私有目录、`target/`、历史归档正文。
-- 写入范围：`docs/08-project-management/delivery/`、`docs/specs/project-governance.md`、`AGENTS.md` 第 0 章（最小同步）、`scripts/governance/`、`scripts/release/`、根级门面文档、`.github/`、`charts/apex-scaffold/`、`k8s/README.md`、`docs/05-operations/` 涉事文档、任务盘/记录/台账。
+- 写入范围：`docs/08-project-management/delivery/`、`docs/specs/project-governance.md`、`AGENTS.md` 第 0 章（最小同步）、`scripts/governance`、`scripts/release`、根级门面文档、`.github/`、`charts/apex-scaffold/`、`k8s/README.md`、`docs/05-operations` 涉事文档、任务盘/记录/台账。
 - 全局集成租约 `NOT_REQUIRED`（串行单任务）。
 
 ## 执行批次（每批一笔提交，均在本地 `dev`，不推送）

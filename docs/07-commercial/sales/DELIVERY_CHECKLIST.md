@@ -17,7 +17,7 @@
 | 3 | 部署资产 | Containerfile / podman-compose.yml / podman-compose.infra.yml / k8s/（含金丝雀）/ scripts/ | ✅ |
 | 4 | 文档集 docs/ | QUICK_START/ARCHITECTURE/CONFIGURATION/DEPLOYMENT/CODEGEN/EXAMPLE_GUIDE 等 27 篇 | ✅ |
 | 5 | 监控资产 config/monitoring/ | Prometheus 抓取 + 10 条告警规则 + Grafana 大盘 | ✅ |
-| 6 | 授权工具 | scripts/license/（私钥 + 发放脚本）+ LICENSE_MANAGEMENT.md | ✅（企业版） |
+| 6 | 授权工具 | scripts/release/license（私钥 + 发放脚本）+ LICENSE_MANAGEMENT.md | ✅（企业版） |
 | 7 | 采购材料 docs/sales/ | 安全白皮书 / API 规范 / 性能报告 / 本清单 | ✅ |
 | 8 | License 授权文件 | 按订单生成（企业版必含） | 按单 |
 
@@ -40,7 +40,7 @@
 - [ ] License 授权文件已部署并验证商业功能可用
 - [ ] 文件上传：默认关闭；开启时已配百度云审核
 - [ ] Nacos 接入：`NACOS_*` 开关按需开启；Sentinel 动态规则按 config/sentinel 发布
-- [ ] 备份策略已配置（scripts/backup + cron + 恢复演练）
+- [ ] 备份策略已配置（scripts/ops/backup + cron + 恢复演练）
 - [ ] 监控接入：Prometheus 抓取 8081 + Grafana 大盘 + 告警通道
 - [ ] 安全：OWASP 扫描报告存档；默认密码/密钥已全部替换
 - [ ] 灰度预案：金丝雀（k8s/）或滚动更新策略就绪

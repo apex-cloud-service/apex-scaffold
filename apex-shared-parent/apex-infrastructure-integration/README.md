@@ -41,4 +41,4 @@ mvnd -T4 -B -pl :apex-infrastructure-integration -am test
 ## 相关文档
 
 - [根 README](../../README.md)
-- [基础设施组件](../../docs/architecture/infrastructure-components.md)
+- [基础设施组件](../../docs/02-architecture/legacy/infrastructure-components.md)

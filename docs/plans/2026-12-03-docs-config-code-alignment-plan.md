@@ -18,11 +18,11 @@
 | 迁移脚本 | MySQL 144 + PostgreSQL 144 = 288 个已跟踪 | `git ls-files` 实测 |
 | 模块注册表 | `build-manifest.yaml` ↔ 根 POM 递归 ↔ `release.sh` SERVICES ↔ Containerfile，由 `BuildManifestSyncTest` 门禁锁定，实测一致 | `apex-tools-build` |
 | 依赖版本 | Spring Boot 3.5.15、MyBatis-Plus 3.5.10.1、Flyway 11.20.3、MapStruct 1.5.5、Lombok 1.18.36、Reactor 3.6.13（根 properties 显式声明）等与 `backend-technology-stack.md` 一致 | 根 `pom.xml` properties |
-| 文档一致性 CI | `check-doc-consistency.sh` 5 项检查全过（337 环境变量 ≥170、API_ROUTES.md 存在、迁移命名规范） | `scripts/ci/` |
+| 文档一致性 CI | `check-doc-consistency.sh` 5 项检查全过（337 环境变量 ≥170、API_ROUTES.md 存在、迁移命名规范） | `scripts/ci` |
 
 ### 已确认的不一致点（本计划修正）
 
-实测权威计数：`docs/` 共 **1487** 文件（md=852 / svg=271 / mmd=92）；`docs/diagrams/` 顶层 **149 SVG + 57 MMD**；全部 MMD 均有同名 SVG（缺口 0）。
+实测权威计数：`docs/` 共 **1487** 文件（md=852 / svg=271 / mmd=92）；`docs/diagrams` 顶层 **149 SVG + 57 MMD**；全部 MMD 均有同名 SVG（缺口 0）。
 
 | # | 文件 | 现状（过时/冲突） | 应改为（以代码/实测为准） |
 | --- | --- | --- | --- |
@@ -36,13 +36,13 @@
 | 8 | `README.md:66` | "35 个原 JAR 的打包形态" | 37 个 JAR 模块（当前实测） |
 | 9 | `pom.xml:161` 注释 | "服务依赖管理及十个运行模块聚合" | "11 个运行模块聚合" |
 | 10 | `docs/04-development/development-standards.md:112` | "13 个 services-bom 子继承……10 个运行模块" | 14 个子继承、11 个运行模块（同上口径） |
-| 11 | `docs/architecture/system-architecture.md:69` | "连同 10 个运行模块共 13 个 parent 不变" | 11 个运行模块共 14 个 parent |
+| 11 | `docs/02-architecture/legacy/system-architecture.md:69` | "连同 10 个运行模块共 13 个 parent 不变" | 11 个运行模块共 14 个 parent |
 | 12 | `scripts/governance/verify-docs.sh:59-60` | 硬编码门槛 SVG≥247 / MMD≥68 | 提升至当前实测基线 271 / 92（注释注明采集日期） |
 | 13 | `docs/reference/ai-knowledge/README.md:15` | 字面私有目录路径 `cold-chain/.workbuddy/knowledge/`，触发 `check-doc-refs` 唯一 WARN | 去除字面私有路径，改为"详见该仓 MEMORY-CARD.md"式指针（保留跨仓导航语义） |
 
 ### 明确不改动的部分（含理由）
 
-- **历史归档**：`docs/08-project-management/plans/maven-parent-grouping-optimization-plan.md`（多处"10 个运行模块/35 个 JAR"）、`delivery/delivery-scope.md:167`（"42/43、35 个 JAR"）、`CHANGELOG.md`、`docs/archived/`、`docs/reports/`——按治理规范 §3.6"历史归档不改正文"，保留当时事实。
+- **历史归档**：`docs/08-project-management/plans/maven-parent-grouping-optimization-plan.md`（多处"10 个运行模块/35 个 JAR"）、`delivery/delivery-scope.md:167`（"42/43、35 个 JAR"）、`CHANGELOG.md`、`docs/archive/ai-sessions`、`docs/08-project-management/reports/legacy`——按治理规范 §3.6"历史归档不改正文"，保留当时事实。
 - **`docs/02-architecture/architecture-overview.md:19`**：已正确写明"knowledge 落地后 services-bom 直接子继承为 14 项"，作为修正 #2/#7/#10/#11 的措辞基准。
 - **`docs/diagrams/README.md`**：登记型索引，已声明"登记不代表总数"，编号口径无需跟随总数。
 - **测试代码中的 `@since/@version 1.3.2`**（380 个文件）：既定的"下一发布版注释口径"，`docs/reviews/2026-11-22-alignment-campaign-r5-review.md` 已确认为有意为之，非不一致。
@@ -59,7 +59,7 @@
 4. **`README.md`**：改 L64（13 → 14，措辞含三个例外说明）、L66（35 个原 JAR → 37 个 JAR 模块）。
 5. **`pom.xml`**：仅改 L161 XML 注释文字（十 → 11），不动任何构建语义。
 6. **`docs/04-development/development-standards.md`**：改 L112（13→14、10→11）。
-7. **`docs/architecture/system-architecture.md`**：改 L69（10→11、13→14）。
+7. **`docs/02-architecture/legacy/system-architecture.md`**：改 L69（10→11、13→14）。
 8. **`scripts/governance/verify-docs.sh`**：L59-60 门槛 247/68 → 271/92，注释补"基线采集 2026-12-03"。
 9. **`docs/reference/ai-knowledge/README.md`**：改 L15 去除字面私有路径，保持表格导航语义，消除唯一 WARN。
 
@@ -88,7 +88,7 @@ bash scripts/test/generate-test-report.sh      # 输出 target/reports/summary/t
 ### 阶段 4：报告归档与治理登记
 
 1. 新建 `docs/06-testing/2026-12-03-full-verify-report.md`（快照报告，含环境、计数、跳过项披露），登记进 `docs/06-testing/README.md`。
-2. `docs/records/` 新增本轮变更记录并登记 `docs/records/README.md`。
+2. `docs/records` 新增本轮变更记录并登记 `docs/records/README.md`。
 3. `docs/README.md` 索引登记新增文件。
 4. `docs/reference/ai-knowledge/07-change-memory.md` 追加台账条目（六字段）。
 

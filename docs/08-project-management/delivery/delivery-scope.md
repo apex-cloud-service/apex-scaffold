@@ -136,7 +136,7 @@
 以下内容在仓库中**不存在实现**或**不作为交付物**，对外承诺时不得列入：
 
 1. **管理后台前端源码**。仓库不包含 `apex-admin-web`；Compose 中的前端是独立镜像。
-2. **License 发放能力**。`scripts/license/`、`apex-license-tools` 为卖方专属，不进入发行包。
+2. **License 发放能力**。`scripts/release/license`、`apex-license-tools` 为卖方专属，不进入发行包。
 3. **管理 parent 的可执行服务产物**。七个管理组只提供 POM，既有部署工具仍以 `tools/local-deployment.jar` 随包交付，不是新增业务服务。
 4. **私钥与真实凭据**。`config/license/private.key` 被 `.gitignore` 排除；交付包只允许出现公钥。
 5. **未提交的本地改动**。工作区中未提交的代码、迁移与配置不属于任何交付基线。

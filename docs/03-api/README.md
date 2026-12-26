@@ -2,6 +2,8 @@
 
 本目录包含 API 接口文档、规范和版本管理相关内容。
 
+> 子目录：`legacy/` — 原 `docs/api/` 早期单接口文档（如定时任务分页），只读；新接口文档进本目录。
+
 ---
 
 ## 📚 文档列表
@@ -30,7 +32,7 @@
 
 早期接口快照（**非权威清单**，仅供考古对照；以 [API_ROUTES.md](./API_ROUTES.md) 为准）
 
-### [路由映射](../_archive/api/route-mapping.md)
+### [路由映射](../archive/legacy/api/route-mapping.md)
 
 前后端路由对应关系和接口对齐验证
 
@@ -67,7 +69,7 @@ SpringDoc 注解完整性审计报告
 - 缺失注解列表
 - 改进建议
 
-### [数据管理 API](../_archive/api/data-management-api.md)
+### [数据管理 API](../archive/legacy/api/data-management-api.md)
 
 数据管理相关 API 接口文档
 
@@ -156,3 +158,22 @@ http://localhost:8080/v3/api-docs
 ---
 
 **最后更新**: 2026-11-28
+
+
+## 同层文档索引（2026-12-26 补登）
+
+- [admin-apis-implementation-report.md](./admin-apis-implementation-report.md)
+- [api-documentation-preview.md](./api-documentation-preview.md)
+- [comprehensive-project-status-report.md](./comprehensive-project-status-report.md)
+- [final-implementation-summary.md](./final-implementation-summary.md)
+- [final-project-completion-report.md](./final-project-completion-report.md)
+- [mid-term-tasks-implementation-guide.md](./mid-term-tasks-implementation-guide.md)
+- [next-steps-guide.md](./next-steps-guide.md)
+- [office-platform-enhancement-plan.md](./office-platform-enhancement-plan.md)
+- [office-platform-summary.md](./office-platform-summary.md)
+- [project-delivery-checklist.md](./project-delivery-checklist.md)
+- [springdoc-audit-report.md](./springdoc-audit-report.md)
+- [sso-module-summary.md](./sso-module-summary.md)
+- [sso-protocol-implementation.md](./sso-protocol-implementation.md)
+- [test-implementation-report.md](./test-implementation-report.md)
+- [work-completion-report.md](./work-completion-report.md)

@@ -90,7 +90,7 @@ jobs:
           args: |
             --verbose
             --no-progress
-            --exclude-path=docs/_archive
+            --exclude-path=docs/archive/legacy
             --exclude-path=docs/diagrams/_icon_sources
             --max-redirects=5
             --timeout=20

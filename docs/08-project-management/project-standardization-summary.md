@@ -106,7 +106,7 @@
 
 ### 6. 完整执行报告生成 ✅
 
-**报告文件**：`docs/reports/code_review_and_standardization_report_2026-09-17.md`
+**报告文件**：`docs/08-project-management/reports/legacy/code_review_and_standardization_report_2026-09-17.md`
 
 **报告内容**：
 - 数据库字段一致性验证详情（10 个核心表对比分析）
@@ -141,7 +141,7 @@
 2. `apex-components-parent/apex-system/src/main/resources/db/migration/mysql/V40__fix_schema_inconsistencies_based_on_po.sql`
 3. `apex-components-parent/apex-system/src/main/resources/db/migration/postgresql/V40__fix_schema_inconsistencies_based_on_po.sql`
 4. `scripts/update-frontend-version.sh`
-5. `docs/reports/code_review_and_standardization_report_2026-09-17.md`
+5. `docs/08-project-management/reports/legacy/code_review_and_standardization_report_2026-09-17.md`
 
 ### 修改文件（2 个）
 1. `Containerfile`（原 Dockerfile）：BUILD_VERSION v1.1.3 → v1.2.0（后续随版本收口升级至 v1.3.1）

@@ -93,3 +93,16 @@
 ---
 
 **最后更新**: 2026-09-12
+
+
+## 同层文档索引（2026-12-26 补登）
+
+- [doc-search-changelog.md](./doc-search-changelog.md)
+- [doc-search-fix.md](./doc-search-fix.md)
+- [doc-search-readme.md](./doc-search-readme.md)
+- [domain-event-outbox-guide.md](./domain-event-outbox-guide.md)
+- [office-platform-integration-guide.md](./office-platform-integration-guide.md)
+- [office-platform-phase2-guide.md](./office-platform-phase2-guide.md)
+- [tenant-isolation-guide.md](./tenant-isolation-guide.md)
+- [实施策略建议.md](./实施策略建议.md)
+- [新对话启动文档.md](./新对话启动文档.md)

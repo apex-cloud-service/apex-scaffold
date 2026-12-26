@@ -44,7 +44,7 @@
 - 新增 `DocLinksChecker`、`DocSearchServer`、`HtmlEntities` 与 `html5-entities.txt` 资源，逐行对齐原 `check-doc-links.sh` 内嵌 Python 实现，契约保持不变：文件清单以 NUL 分隔、字节排序后作为第一参数传入，输出「坏链接（原因）: 文件:行号: 目标 -> 绝对路径」，存在断链时退出码 1。
 - 校验项覆盖路径存在、大小写精确匹配、目标被 `.gitignore` 排除、Markdown 标题与 HTML 显式锚点，目录链接以其下 `README.md` 为锚点文档；配套 `DocLinksCheckerTest`、`DocSearchServerTest`、`HtmlEntitiesTest`。
 - 周度运维脚本 `scripts/ops/maintenance/weekly-link-check.sh` 改为调用 Java 实现，移除原内嵌 Python 粗粒度复查；新增 GitHub Actions 工作流 `doc-link-check.yml`，并更新 `scripts/ci/check-doc-links.sh` 与 `start-doc-search.sh`。
-- 今日实跑结果：679 个 Markdown 文件、3125 条链接、断裂链接 0，报告写入 `docs/reports/link-check-20261028.md`。
+- 今日实跑结果：679 个 Markdown 文件、3125 条链接、断裂链接 0，报告写入 `docs/08-project-management/reports/legacy/link-check-20261028.md`。
 
 ### 6. 完成运维文档补齐与架构图刷新
 

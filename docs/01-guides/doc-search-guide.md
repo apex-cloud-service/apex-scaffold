@@ -171,7 +171,7 @@
 
 A: 文档搜索工具目前包含 80+ 个核心文档索引。如果需要搜索其他文档,可以:
 1. 查看完整的文档索引: [ARCHITECTURE_INDEX.md](../02-architecture/architecture-index.md)
-2. 查看文档整合摘要: [INTEGRATION_SUMMARY.md](../_archive/INTEGRATION_SUMMARY.md)
+2. 查看文档整合摘要: [INTEGRATION_SUMMARY.md](../archive/legacy/INTEGRATION_SUMMARY.md)
 
 ### Q: 如何添加新文档到搜索工具?
 
@@ -205,8 +205,8 @@ A: 不需要。文档搜索工具是纯客户端实现,所有数据和逻辑都�
 ## 🔗 相关资源
 
 - [架构文档总索引](../02-architecture/architecture-index.md)
-- [文档整合摘要](../_archive/INTEGRATION_SUMMARY.md)
-- [集成文档索引](../_archive/integration/README.md)
+- [文档整合摘要](../archive/legacy/INTEGRATION_SUMMARY.md)
+- [集成文档索引](../archive/legacy/integration/README.md)
 - [快速开始](../00-getting-started/quickstart.md)
 
 ---

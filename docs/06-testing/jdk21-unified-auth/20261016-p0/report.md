@@ -1639,7 +1639,7 @@ source scripts/build/init-build-env.sh && mvnd -T4 -B -pl :apex-system -am test-
 
 ## 2026-10-20 按项目目录约定定位历史升级材料
 
-用户授权根据项目实际情况选择目录。本轮选择仓库根目录作为有界查找范围，并根据 `scripts/backup/db-backup.sh` 第34行与 `scripts/release/release.sh` 第39行，确认数据库备份约定为根目录 `backups/`，发行产物约定为根目录 `dist/`。两目录经直接检查均不存在；候选 `release/` 也不存在。目录选择已完成，未为制造材料齐备的表象新建空目录。
+用户授权根据项目实际情况选择目录。本轮选择仓库根目录作为有界查找范围，并根据 `scripts/ops/backup/db-backup.sh` 第34行与 `scripts/release/release.sh` 第39行，确认数据库备份约定为根目录 `backups/`，发行产物约定为根目录 `dist/`。两目录经直接检查均不存在；候选 `release/` 也不存在。目录选择已完成，未为制造材料齐备的表象新建空目录。
 
 只读检索包含被Git忽略的文件，覆盖 SQL gzip、dump、backup、tar、tgz、zip、其他压缩后缀及大小写变体，并补查 manifest、checksum、provenance、SHA256SUMS 与 Flyway history 文件名。未找到数据库快照或独立原始 `flyway_schema_history` 导出。命中的六份归档按路径/文件名分别属于 Karabiner 配置备份、系统诊断日志、三份HTML分享包及 k8s 图标资源；未展开其内容。日志压缩包、源码迁移及 target 中迁移副本均不作为快照。
 
@@ -2080,7 +2080,7 @@ GREEN：每次先`source scripts/build/init-build-env.sh`，使用Oracle17.0.12-
 - 业务消息Outbox（`sys_message_outbox`）：面向RocketMQ真实发送；消费失败重试耗尽后由Broker按`%DLQ%+消费组名`原生死信Topic转发，`DeadLetterQueueProcessor`监听该Topic并路由给已注册的`UserMessageDlqHandler`，后者按租户写回Outbox重试。此线的"死信"是RocketMQ协议层概念。
 - 领域事件Outbox（`sys_domain_event_outbox`）：`DomainEventPublisherImpl.publish()`只负责持久化到Outbox；`DomainEventOutboxDispatcher.deliver()`通过本地Spring`ApplicationEventPublisher.publishEvent()`投递，完全不经过RocketMQ，不产生任何MQ消息，因此不可能触发RocketMQ的死信转发机制。失败按指数退避重试，达到`apex.events.outbox.max-attempts`（默认8）后由`DomainEventOutboxStore.markFailed`落`DEAD`，这是该线JDBC状态机自身的终态，不是"MQ死信未被捡回"的缺口。
 
-结论：之前拟定的"为领域事件Outbox线接入`DeadLetterQueueProcessor`/实现类似`UserMessageDlqHandler`的处理器"方案在架构上不成立，两者不是同类机制，强行对接属于概念混淆，不予实施。核查`OutboxMetricsReporter.java`确认该线的DEAD状态已有可观测出口：每`apex.events.outbox.metrics-interval-ms`（默认10s）统计`sys_domain_event_outbox`各状态数，刷新为Micrometer Gauge `apex.outbox.records{status=...}`供Prometheus抓取，查询异常时显式置NaN并联动`apex.outbox.metrics.up=0`避免误报陈旧快照；该指标已见于`docs/architecture/advanced-features/auto-retry-strategy.md`及P0阶段既有`declarations*.json`记录，非本轮新增。当前架构下DEAD状态的处置路径是"监控可见+人工/运维介入"，不是"自动重新入队"，与业务消息线的设计差异是故意的，非实现缺口。
+结论：之前拟定的"为领域事件Outbox线接入`DeadLetterQueueProcessor`/实现类似`UserMessageDlqHandler`的处理器"方案在架构上不成立，两者不是同类机制，强行对接属于概念混淆，不予实施。核查`OutboxMetricsReporter.java`确认该线的DEAD状态已有可观测出口：每`apex.events.outbox.metrics-interval-ms`（默认10s）统计`sys_domain_event_outbox`各状态数，刷新为Micrometer Gauge `apex.outbox.records{status=...}`供Prometheus抓取，查询异常时显式置NaN并联动`apex.outbox.metrics.up=0`避免误报陈旧快照；该指标已见于`docs/02-architecture/legacy/advanced-features/auto-retry-strategy.md`及P0阶段既有`declarations*.json`记录，非本轮新增。当前架构下DEAD状态的处置路径是"监控可见+人工/运维介入"，不是"自动重新入队"，与业务消息线的设计差异是故意的，非实现缺口。
 
 边界：本次是纯代码阅读与方案审查，未修改任何源码。未重新评估`MessageOutboxServiceImpl.markAsFailed`查询+更新缺乏乐观锁保护的并发竞态风险（此前会话已识别，未展开处理）。未执行真实Broker端到端验证（42.19节已记录的边界：未证明tenantId及原Topic属性在Broker转投过程中保留，可信生产者身份、头体租户一致性、重复重放及可靠消息闭环不据此关闭）。P0未准出，Java21未切换，D01–D07不代定。
 

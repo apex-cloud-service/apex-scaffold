@@ -65,11 +65,11 @@
 
 ### 4.1 现状与证据
 
-根级 `monitoring/`（alert-rules.yml、alertmanager.yml、podman-compose.yml、prometheus.yml、grafana/）与权威目录 `config/monitoring/` 内容重复且结构不一致（后者含 README、alertmanager/、alloy、elk 等完整栈）。全仓引用扫描（含 scripts/、.github、Containerfile、全部活文档）**零处指向根级目录**（命中均为 `config/monitoring/…` 与 `scripts/ops/monitoring/…` 自身路径）；归档区（docs/archived、docs/_archive）豁免不计。
+根级 `monitoring/`（alert-rules.yml、alertmanager.yml、podman-compose.yml、prometheus.yml、grafana/）与权威目录 `config/monitoring/` 内容重复且结构不一致（后者含 README、alertmanager/、alloy、elk 等完整栈）。全仓引用扫描（含 scripts/、.github、Containerfile、全部活文档）**零处指向根级目录**（命中均为 `config/monitoring/…` 与 `scripts/ops/monitoring/…` 自身路径）；归档区（docs/archive/ai-sessions、docs/archive/legacy）豁免不计。
 
 ### 4.2 改动清单
 
-`git rm -r monitoring/`（**7 个已跟踪文件**，规格初稿误计 6 个——勘误见 R5 N-02），`docs/records/` 留痕。删除已由用户 2026-11-28 指令确认（本卡破坏性操作确认条件满足）。**引用面修正（R5 MF-01）**：`docs/diagrams/13_docker_compose_local_dev.svg:54-55` 存在 1 处对根级目录的**惰性文本引用**（活图，登记于主索引；脚本/CI/运行时零引用已实证，删除安全）；该图随 BE-071 范围按 §0.3 出 `_v2` 修订。
+`git rm -r monitoring/`（**7 个已跟踪文件**，规格初稿误计 6 个——勘误见 R5 N-02），`docs/records` 留痕。删除已由用户 2026-11-28 指令确认（本卡破坏性操作确认条件满足）。**引用面修正（R5 MF-01）**：`docs/diagrams/deployment/docker-compose-local-dev.svg:54-55` 存在 1 处对根级目录的**惰性文本引用**（活图，登记于主索引；脚本/CI/运行时零引用已实证，删除安全）；该图随 BE-071 范围按 §0.3 出 `_v2` 修订。
 
 ### 4.3 影响与回滚
 

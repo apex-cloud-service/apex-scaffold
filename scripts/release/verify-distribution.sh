@@ -10,7 +10,7 @@
 #    1  八个标准服务 JAR 存在且唯一
 #    2  构建档位标识（apex-build.properties 的 build.profile.id）与预期档位一致
 #    3  未打入 License 私钥
-#    4  未打入卖方授权工具（apex-license-tools、scripts/license/）
+#    4  未打入卖方授权工具（apex-license-tools、scripts/release/license）
 #    5  公钥存在（config/license/public.key）
 #    6  各业务域 MySQL / PostgreSQL 迁移版本集合一致（以仓库迁移目录为准）
 #    7  关键文档与门面文件存在

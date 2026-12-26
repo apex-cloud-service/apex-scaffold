@@ -614,7 +614,7 @@ mvnd clean test -P basic
 - [batch-add-javadoc.sh](../../../../scripts/batch-add-javadoc.sh)
 
 **文档**:
-- [PHASE2_FIX_EXAMPLES.md](../../../_archive/PHASE2_FIX_EXAMPLES.md)
+- [PHASE2_FIX_EXAMPLES.md](../../../archive/legacy/PHASE2_FIX_EXAMPLES.md)
 - [统一开发规范](../../../04-development/development-standards.md)
 
 ---

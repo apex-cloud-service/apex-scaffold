@@ -82,7 +82,7 @@ open http://localhost:8080/doc.html
 ## 📖 文档
 
 - [快速开始](../00-getting-started/quickstart.md) - 5分钟上手教程
-- [架构设计](../architecture/01-logical-architecture-detail.md) - DDD架构详解
+- [架构设计](../02-architecture/legacy/01-logical-architecture-detail.md) - DDD架构详解
 - [配置说明](../05-operations/configuration.md) - 120+配置项说明
 - [最佳实践](../01-guides/best-practices.md) - 编码规范与安全实践
 - [问题排查](../01-guides/troubleshooting.md) - 常见问题解决方案

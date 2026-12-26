@@ -1,6 +1,6 @@
 # 配置项详解
 
-[查看配置层级图](../diagrams/46_configuration_hierarchy.svg)
+[查看配置层级图](../diagrams/architecture/configuration-hierarchy.svg)
 
 本文档详细说明了 Apex Scaffold 的所有可配置项,帮助你根据实际需求定制系统行为。
 
@@ -217,7 +217,7 @@ apex:
 
 授权读取请求为 `GET {base-url}/auth/v1/authorization/users/{centerUserId}`，使用配置的 Bearer ACCESS Token。成功响应是 `Result`，`data` 包含中心租户/用户身份、权限编码和角色数据范围；客户端校验成功码与映射身份后转换为主应用身份。客户端超时为 3 秒，使用名为 `auth-center-permission` 的 Resilience4j 默认熔断器；当前没有为该熔断器提供独立配置项。
 
-中心默认监听 8081，HTTPS 入口须由实际部署提供；示例本地 HTTP 地址不能直接用于主应用远程授权配置。参见[认证接口路由契约](../../apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/interfaces/router/AuthenticationRouter.java)、[认证接口集成测试源码](../../apex-services-bom/apex-auth-service/src/test/java/com/apex/scaffold/authservice/interfaces/handler/AuthenticationHandlerIntegrationTest.java)和[业务时序](../architecture/business-flows.md)。
+中心默认监听 8081，HTTPS 入口须由实际部署提供；示例本地 HTTP 地址不能直接用于主应用远程授权配置。参见[认证接口路由契约](../../apex-components-parent/apex-auth/src/main/java/com/apex/scaffold/auth/interfaces/router/AuthenticationRouter.java)、[认证接口集成测试源码](../../apex-services-bom/apex-auth-service/src/test/java/com/apex/scaffold/authservice/interfaces/handler/AuthenticationHandlerIntegrationTest.java)和[业务时序](../02-architecture/legacy/business-flows.md)。
 
 ### RBAC权限配置
 
@@ -1145,10 +1145,10 @@ apex:
 
 ## 📈 性能压测脚本
 
-脚本位置为 `scripts/bench/bench.sh`，依赖 `wrk`。基础用法如下：
+脚本位置为 `scripts/performance/bench/bench.sh`，依赖 `wrk`。基础用法如下：
 
 ```bash
-./scripts/bench/bench.sh [base_url] [duration] [threads] [connections]
+./scripts/performance/bench/bench.sh [base_url] [duration] [threads] [connections]
 ```
 
 脚本支持以下环境变量：
@@ -1163,27 +1163,27 @@ apex:
 示例：
 
 ```bash
-BENCH_SCENARIO=health ./scripts/bench/bench.sh http://127.0.0.1:8080 30s 4 200
-BENCH_SCENARIO=login BENCH_LOGIN_ENABLED=true BENCH_USERNAME=real-user BENCH_PASSWORD='real-password' ./scripts/bench/bench.sh
-BENCH_SCENARIO=all BENCH_LOGIN_ENABLED=true BENCH_USERNAME=real-user BENCH_PASSWORD='real-password' ./scripts/bench/bench.sh
+BENCH_SCENARIO=health ./scripts/performance/bench/bench.sh http://127.0.0.1:8080 30s 4 200
+BENCH_SCENARIO=login BENCH_LOGIN_ENABLED=true BENCH_USERNAME=real-user BENCH_PASSWORD='real-password' ./scripts/performance/bench/bench.sh
+BENCH_SCENARIO=all BENCH_LOGIN_ENABLED=true BENCH_USERNAME=real-user BENCH_PASSWORD='real-password' ./scripts/performance/bench/bench.sh
 ```
 
 安全要求：默认只执行健康检查，不会使用占位密码执行登录压测。登录场景必须显式设置 `BENCH_LOGIN_ENABLED=true`，并通过环境变量提供真实账号和密码；不要把密码写入脚本、文档、命令历史或提交到版本库。完整脚本说明和失败排查见 `docs/sales/PERFORMANCE_REPORT.md`。
 
 ### 虚拟线程压测脚本
 
-`scripts/bench/bench-vt.sh` 用于验证 [阻塞 I/O 调度器与虚拟线程](#-阻塞-io-调度器与虚拟线程)的开关效果：同一接口分别以平台线程与虚拟线程模式压测，输出吞吐/延迟对比，并采集池指标与 JFR `jdk.VirtualThreadStart` 事件证明开关确实生效。脚本只通过 JVM 参数开关，不修改任何配置文件。
+`scripts/performance/bench/bench-vt.sh` 用于验证 [阻塞 I/O 调度器与虚拟线程](#-阻塞-io-调度器与虚拟线程)的开关效果：同一接口分别以平台线程与虚拟线程模式压测，输出吞吐/延迟对比，并采集池指标与 JFR `jdk.VirtualThreadStart` 事件证明开关确实生效。脚本只通过 JVM 参数开关，不修改任何配置文件。
 
 ```bash
 # 对比模式（默认）：依次启动两个进程，先平台线程后虚拟线程
-./scripts/bench/bench-vt.sh
+./scripts/performance/bench/bench-vt.sh
 
 # 只检查已在运行的服务，不启停进程
-BENCH_MODE=report BENCH_PID=<pid> ./scripts/bench/bench-vt.sh
+BENCH_MODE=report BENCH_PID=<pid> ./scripts/performance/bench/bench-vt.sh
 
 # 只跑其中一轮
-BENCH_MODE=baseline ./scripts/bench/bench-vt.sh
-BENCH_MODE=virtual  ./scripts/bench/bench-vt.sh
+BENCH_MODE=baseline ./scripts/performance/bench/bench-vt.sh
+BENCH_MODE=virtual  ./scripts/performance/bench/bench-vt.sh
 ```
 
 脚本对每个池注入的参数如下，两轮使用相同并发上限，只有线程模型不同：
@@ -1250,7 +1250,7 @@ BENCH_JAVA_OPTS="-Dspring.flyway.enabled=true -Dspring.datasource.dynamic.p6spy=
   -Dsecurity.config.encryption.key=0123456789abcdef0123456789abcdef \
   -Dsecurity.encryption.key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
   -Dspring.mail.host=localhost" \
-./scripts/bench/bench-vt.sh
+./scripts/performance/bench/bench-vt.sh
 ```
 
 上述密钥只用于本地压测进程，不要在共享或生产环境复用。
@@ -1285,7 +1285,7 @@ security:
 
 密文格式为裸 `Base64(12 字节 IV + AES-256-GCM 密文 + 16 字节标签)`，不是 Jasypt 的 `ENC(...)` 包装。已用于持久数据的密钥必须稳定保存，轮换需配合迁移（参见 `apex-tools-deployment` 的 TOTP 敏感字段迁移能力）。
 
-数据库口令、JWT 密钥、外部凭据等仍应优先通过部署环境变量注入（见 [配置文档 §密钥与环境变量](../05-operations/configuration.md) 与 `.env.example`），配置加密仅用于确需落库的字段。
+数据库口令、JWT 密钥、外部凭据等仍应优先通过部署环境变量注入（见 [配置文档 §密钥与环境变量](configuration.md) 与 `.env.example`），配置加密仅用于确需落库的字段。
 
 ---
 

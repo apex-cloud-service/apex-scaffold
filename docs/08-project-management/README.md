@@ -14,4 +14,14 @@
 - [中台架构评审报告](./reports/middle-platform-architecture-review.md) - 按八维度评审中台能力，保留原始证据并追加 G1–G8 整改关闭说明
 - [中台架构整改方案](./plans/middle-platform-remediation-plan.md) - G1–G8 分级整改方案；2026-11-10 已实施并完成代码/静态契约关闭
 - [中台整改测试报告](../06-testing/middle-platform/20261110-completion/report.md) - 本轮真实测试命令、结果、跳过项与生产环境未验证边界
-- [技术报告](./reports/) - 交付、审计与专项技术报告
+- [技术报告](./reports/) - 交付、审计与专项技术报告；[reports/legacy/](./reports/legacy/README.md) 为原 `docs/reports/` 早期实施/优化报告（39 篇，只读）
+
+
+## 同层文档索引（2026-12-26 补登）
+
+- [chart-implementation-progress.md](./chart-implementation-progress.md)
+- [function-enhancement-requirements.md](./function-enhancement-requirements.md)
+- [p0-system-management.md](./p0-system-management.md)
+- [phase-2-3-quick-guide.md](./phase-2-3-quick-guide.md)
+- [scaffold-enhancement-review.md](./scaffold-enhancement-review.md)
+- [scaffold-review-guide.md](./scaffold-review-guide.md)

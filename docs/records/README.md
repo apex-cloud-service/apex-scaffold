@@ -1,5 +1,6 @@
 # 变更与改造记录（docs/records）
 
+- [2026-12-26 双仓「AI 项目目录规范 v2」统一重构（BE-122 / FE-043）](./2026-12-26-ai-project-layout-reorg.md) — docs 一级目录收敛为 18 个、图表按类型分子目录并重命名（SVG 271/MMD 92 计数不变）、scripts 归并为 13 组、全仓与跨仓链接改写、门禁与治理条款同步；含映射清单与验证证据。
 - [2026-12-26 低代码平台评审整改记录（C 边界 + C5/C6 + D + E）](./2026-12-26-lowcode-remediation-batch-cde.md) — BE-121：C 边界（页面批量删除、字段拖拽、数据源服务端代理、Playwright 用例）、C5 表达式/i18n/响应式、C6 可视化流程设计器、D 数据模型元数据（V101）与 `apex-generator --from-lowcode`、应用模板资产包、E 指标与安全/性能基线。
 - [2026-12-25 低代码平台评审整改记录（批次 C-MVP 与真实 E2E）](./2026-12-25-lowcode-remediation-batch-c.md) — BE-120：C1 动作/事件编排、C2 数据源注册/字典/远程选项、C3 节点表单与运行期只读权限、C4 物料注册中心与设计器增强、页面关联表单字段与真实全链路 E2E；含 V99/V100 双库迁移、验证结果、未验证项与回滚方式。
 - [2026-12-25 低代码平台评审整改记录（批次 A + B）](./2026-12-25-lowcode-remediation-batch-ab.md) — BE-119：LC-01/02/03/04/06/07/08/10/17 与生命周期治理（发布快照/历史/差异/回滚、权限自动登记、ETag 缓存、导出导入克隆模板）；收口补齐 B3 页面菜单整合（V97）、导入导出管理页（V98）、工作流 FormRuntime 表单办理/发起、A2 运行配置；含新增接口、V95–V98 双库迁移、验证结果、未验证项与回滚方式。
@@ -18,6 +19,11 @@
 - [十卡关闭前独立复核与整改（2026-12-13）](./2026-12-13-close-review-ten-cards.md) — 补 R5 缺口，修复幂等键跨流程越权重放，采纳两条建议。
 - [BE-098 未完成项验收复核（2026-12-11）](./2026-12-11-be098-acceptance-review.md) — 本地补测、独立复核与外部依赖的边界。
 - [BE-078 日期时间改造记录](2026-12-01-be078-datetime-migration.md) — 变更、验证与发布边界。
+
+## 子目录（历史归并）
+
+- [fix-reports/](./fix-reports/README.md) — 原 `docs/fix-reports/`：Bug 修复报告（历史快照，只读）
+- [migration/](./migration/README.md) — 原 `docs/migration/`：数据/版本迁移记录（历史归并，只读；新方案进 `docs/plans/`）
 
 每次任务关闭、重构、缺陷修复都要留痕，供追溯与复盘。
 
@@ -77,3 +83,8 @@
 | 2026-12-16 | [2026-12-16-fullstack-compose-verification.md](./2026-12-16-fullstack-compose-verification.md) | 全栈编排实跑验证（BE-113）：17 容器（16 个带 healthcheck 的容器 healthy + alloy Up）、Nacos 8 服务、7 库 Flyway 成功；端到端登录/菜单/工作流/待办/总览/通知/job 经网关 200；修复 9 项启动缺陷（system apex 缩进错位与 jwks、integration 动态数据源、job 健康探针、compose nacos healthy 依赖与 job 200 探针、网关 TimeLimiter 默认 30s、JWKS 初始退避重试、aggregation jwks、backfill COLLATE/库限定） |
 | 2026-12-19 | [2026-12-19-be115-platform-remediation.md](./2026-12-19-be115-platform-remediation.md) | BE-115 多租户默认值与构造器注入、低代码分页租户下推、字段级 @Value 红线与 DDD 七业务库守卫（子域感知）、低代码 dataSource 白名单、交付文档/评审/全量验证报告同步（R5 首轮 REQUEST_CHANGES → 整改 → 复验 APPROVE_WITH_NITS，必须修 0） |
 | 2026-12-24 | [2026-12-24-be116-split-large-classes.md](./2026-12-24-be116-split-large-classes.md) | BE-116 后端 8 个千行大类拆分（OpenAPI 配置/文档定制、GeneratorWizardService、AuthService、SamlProtocolAdapter、MonitorMetricsCollector、RemoteApiClient、TokenV42Recover）逐文件提交，公开签名与契约不变，单测/spotless/OpenAPI 语义核对通过 |
+
+
+## 同层文档索引（2026-12-26 补登）
+
+- [2026-12-24-architecture-remediation.md](./2026-12-24-architecture-remediation.md)

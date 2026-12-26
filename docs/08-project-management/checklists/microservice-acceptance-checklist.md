@@ -49,7 +49,7 @@
 |---|---|---|---|
 | 17.3.1 | 故障注入：杀 auth-service → 已登录用户读操作不受影响、新登录降级 503 且熔断告警触发；杀任一业务服务 → 其余域正常 | `[~]` | 脚本 `scripts/test/chaos-fault-injection.sh`（`--scenario auth-down|workflow-down`，bash 3.2 兼容）；需在线环境执行取证。SOP 见 `docs/05-operations/oncall-runbook.md`。 |
 | 17.3.2 | 网关单点故障时 Ingress 健康检查自动摘除 | `[~]` | `k8s/deployment.yaml` / `canary-deployment.yaml` / `pod-disruption-budget.yaml` 已就绪；需集群演练。 |
-| 17.3.3 | 全链路 P95 ≤ 单体基线 × 1.3；压测覆盖网关 2 副本 | `[~]` | 压测脚本 `scripts/bench/bench.sh` + `scripts/performance/jmeter/api-load-test.jmx`；方法见 `docs/05-operations/microservice-hardening-guide.md` §4。需在线压测。 |
+| 17.3.3 | 全链路 P95 ≤ 单体基线 × 1.3；压测覆盖网关 2 副本 | `[~]` | 压测脚本 `scripts/performance/bench/bench.sh` + `scripts/performance/jmeter/api-load-test.jmx`；方法见 `docs/05-operations/microservice-hardening-guide.md` §4。需在线压测。 |
 | 17.3.4 | MQ 堆积、Outbox 积压、DLQ 均有告警且演练过消费追赶 | `[~]` | 告警规则 `config/monitoring/prometheus/alert-rules.yml`（12 条 / 5 组）；Outbox/DLQ 消费追赶 SOP 见 runbook。 |
 
 ## 17.4 可观测与运维
@@ -103,7 +103,7 @@
 - **值班 runbook**：`docs/05-operations/oncall-runbook.md`
 - **混沌脚本**：`scripts/test/chaos-fault-injection.sh`
 - **迁移完整性校验**：`scripts/test/check-migration-integrity.sh`
-- **压测脚本**：`scripts/bench/bench.sh`、`scripts/performance/jmeter/api-load-test.jmx`
+- **压测脚本**：`scripts/performance/bench/bench.sh`、`scripts/performance/jmeter/api-load-test.jmx`
 - **监控配置**：`config/monitoring/`（prometheus/grafana/alertmanager）
 - **K8s 清单**：`k8s/deployment.yaml`、`k8s/canary-deployment.yaml`、`k8s/pod-disruption-budget.yaml`
 - **测试报告**：`docs/06-testing/`（gateway/contract/workflow/auth-center 等）
