@@ -76,7 +76,7 @@
         <dependency>
             <groupId>io.asyncer</groupId>
             <artifactId>r2dbc-mysql</artifactId>
-            <version>1.0.5</version>
+            <version>1.4.3</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
@@ -87,7 +87,7 @@
         <dependency>
             <groupId>com.auth0</groupId>
             <artifactId>java-jwt</artifactId>
-            <version>4.4.0</version>
+            <version>4.6.2</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -597,7 +597,7 @@
             <plugin>
               <groupId>org.apache.maven.plugins</groupId>
               <artifactId>maven-jar-plugin</artifactId>
-              <version>3.4.2</version>
+              <version>3.5.1</version>
               <configuration>
                 <!-- basic 无 Sentinel 运行依赖；编译与测试仍使用原来的 provided 依赖。 -->
                 <excludes>
