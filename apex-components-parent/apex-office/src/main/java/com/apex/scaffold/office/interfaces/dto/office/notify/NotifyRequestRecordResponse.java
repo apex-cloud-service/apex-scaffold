@@ -1,5 +1,7 @@
 package com.apex.scaffold.office.interfaces.dto.office.notify;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -24,6 +26,7 @@ import lombok.NoArgsConstructor;
 public class NotifyRequestRecordResponse {
 
     @Schema(description = "留痕ID", example = "1853274912345678902")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "租户ID", example = "41")
@@ -48,6 +51,7 @@ public class NotifyRequestRecordResponse {
     private String errorMessage;
 
     @Schema(description = "关联的 Outbox 事件 ID（可空）", example = "1853274912345678903")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long outboxEventId;
 
     @Schema(description = "创建时间", example = "2026-11-01T10:00:00")

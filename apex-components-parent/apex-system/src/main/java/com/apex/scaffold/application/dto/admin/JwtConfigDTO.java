@@ -26,8 +26,8 @@ public class JwtConfigDTO {
     @Schema(description = "配置 ID", example = "1")
     private Long id;
 
-    @Schema(description = "租户 ID", example = "1")
-    private Long tenantId;
+    @Schema(description = "租户 ID", example = "default")
+    private String tenantId;
 
     @Schema(description = "JWT 签名密钥（脱敏显示）", example = "your-secret-***")
     private String secret;

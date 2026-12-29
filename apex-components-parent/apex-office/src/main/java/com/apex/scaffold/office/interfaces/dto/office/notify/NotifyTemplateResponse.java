@@ -1,5 +1,7 @@
 package com.apex.scaffold.office.interfaces.dto.office.notify;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -23,6 +25,7 @@ import lombok.NoArgsConstructor;
 public class NotifyTemplateResponse {
 
     @Schema(description = "模板ID", example = "1853274912345678901")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "租户ID", example = "41")

@@ -1,5 +1,7 @@
 package com.apex.scaffold.office.interfaces.dto.office.message;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,6 +27,7 @@ public class SendMessageResponse {
      * 消息ID
      */
     @Schema(description = "消息ID", example = "123456")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long messageId;
 
     /**

@@ -1,5 +1,7 @@
 package com.apex.scaffold.workflow.application.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,6 +29,7 @@ public class WorkflowDefinitionDTO {
 
     /** 流程定义 ID */
     @Schema(description = "流程定义ID", example = "1001")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     /** 流程编码 */

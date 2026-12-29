@@ -3,6 +3,8 @@ package com.apex.scaffold.office.interfaces.dto.office.message;
 import com.apex.scaffold.office.domain.message.MessageStatus;
 import com.apex.scaffold.office.domain.message.MessageType;
 import com.apex.scaffold.office.domain.message.RecipientType;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,9 +29,11 @@ import lombok.NoArgsConstructor;
 public class MessageResponse {
 
     @Schema(description = "消息ID", example = "1")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "兼容数值租户标识，不用于授权", example = "1", nullable = true)
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long tenantId;
 
     @Schema(description = "消息所属租户编码", example = "default")
@@ -39,6 +43,7 @@ public class MessageResponse {
     private String platform;
 
     @Schema(description = "应用ID", example = "1")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long appId;
 
     @Schema(description = "消息类型", example = "TEXT")

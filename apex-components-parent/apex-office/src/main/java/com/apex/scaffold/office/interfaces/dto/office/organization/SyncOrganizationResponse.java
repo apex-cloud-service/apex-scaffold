@@ -1,5 +1,7 @@
 package com.apex.scaffold.office.interfaces.dto.office.organization;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,6 +22,7 @@ import lombok.NoArgsConstructor;
 public class SyncOrganizationResponse {
 
     @Schema(description = "同步任务ID", example = "12345")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long taskId;
 
     @Schema(description = "同步数量", example = "150")

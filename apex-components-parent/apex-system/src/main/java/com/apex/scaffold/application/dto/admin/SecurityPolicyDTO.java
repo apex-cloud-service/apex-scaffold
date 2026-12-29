@@ -26,8 +26,8 @@ public class SecurityPolicyDTO {
     @Schema(description = "配置 ID", example = "1")
     private Long id;
 
-    @Schema(description = "租户 ID", example = "1")
-    private Long tenantId;
+    @Schema(description = "租户 ID", example = "default")
+    private String tenantId;
 
     @Schema(description = "密码最小长度", example = "8")
     private Integer passwordMinLength;

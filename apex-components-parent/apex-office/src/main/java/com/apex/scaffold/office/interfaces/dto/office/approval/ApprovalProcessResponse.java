@@ -3,6 +3,8 @@ package com.apex.scaffold.office.interfaces.dto.office.approval;
 import com.apex.scaffold.office.domain.OfficePlatform;
 import com.apex.scaffold.office.domain.approval.ApprovalRecord;
 import com.apex.scaffold.office.domain.approval.ApprovalStatus;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,6 +32,7 @@ public class ApprovalProcessResponse {
      * 流程ID
      */
     @Schema(description = "流程ID", example = "1")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     /**

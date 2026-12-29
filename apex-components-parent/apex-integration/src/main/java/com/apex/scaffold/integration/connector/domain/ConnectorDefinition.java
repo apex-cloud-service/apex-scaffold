@@ -14,6 +14,8 @@ import java.time.LocalDateTime;
  */
 public class ConnectorDefinition {
 
+    @com.fasterxml.jackson.databind.annotation.JsonSerialize(
+            using = com.fasterxml.jackson.databind.ser.std.ToStringSerializer.class)
     private Long id;
 
     private String tenantId;

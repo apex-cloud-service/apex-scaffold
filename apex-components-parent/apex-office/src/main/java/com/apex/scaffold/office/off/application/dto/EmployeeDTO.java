@@ -1,5 +1,7 @@
 package com.apex.scaffold.office.off.application.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import lombok.AllArgsConstructor;
@@ -85,6 +87,7 @@ import lombok.NoArgsConstructor;
 public class EmployeeDTO {
 
     @Schema(description = "员工ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "员工编号", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -94,6 +97,7 @@ public class EmployeeDTO {
     private String employeeName;
 
     @Schema(description = "部门ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long deptId;
 
     @Schema(description = "部门名称")
@@ -124,6 +128,7 @@ public class EmployeeDTO {
     private String status;
 
     @Schema(description = "用户ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long userId;
 
     @Schema(description = "同步来源")

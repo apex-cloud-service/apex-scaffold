@@ -58,7 +58,7 @@ public class ChartServiceImpl implements ChartService {
      */
     @Override
     public Mono<ChartResponse> create(ChartRequest request) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId())
+        return TenantContext.currentTenantIdReactive()
                 .map(tenantId -> ChartEntity.create(
                         request.getChartName(),
                         request.getChartType(),
@@ -91,7 +91,7 @@ public class ChartServiceImpl implements ChartService {
      */
     @Override
     public Mono<ChartResponse> update(Long id, ChartRequest request) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId())
+        return TenantContext.currentTenantIdReactive()
                 .flatMap(tenantId -> chartRepository
                         .findById(id)
                         .switchIfEmpty(Mono.error(new BusinessException("图表不存在")))
@@ -123,8 +123,7 @@ public class ChartServiceImpl implements ChartService {
      */
     @Override
     public Mono<Void> delete(Long id) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId())
-                .flatMap(tenantId -> chartRepository.deleteById(id, tenantId));
+        return TenantContext.currentTenantIdReactive().flatMap(tenantId -> chartRepository.deleteById(id, tenantId));
     }
 
     /**
@@ -151,7 +150,7 @@ public class ChartServiceImpl implements ChartService {
      */
     @Override
     public Mono<PageResponse<ChartResponse>> query(ChartQueryRequest request) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId())
+        return TenantContext.currentTenantIdReactive()
                 .flatMap(tenantId -> chartRepository
                         .findAll(tenantId)
                         .filter(entity -> matchesFilter(entity, request))
@@ -177,7 +176,7 @@ public class ChartServiceImpl implements ChartService {
      */
     @Override
     public Mono<Void> updateStatus(Long id, Integer status) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId())
+        return TenantContext.currentTenantIdReactive()
                 .flatMap(tenantId -> chartRepository
                         .findById(id)
                         .switchIfEmpty(Mono.error(new BusinessException("图表不存在")))

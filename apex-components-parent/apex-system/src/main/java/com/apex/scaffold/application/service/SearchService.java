@@ -42,8 +42,7 @@ public class SearchService {
     public Mono<PageResponse<SearchResultDTO>> search(
             String keyword, Set<String> resourceTypes, int pageNum, int pageSize) {
 
-        String tenantIdStr = TenantContext.currentTenantId().orElse(null);
-        Long tenantId = tenantIdStr != null ? Long.parseLong(tenantIdStr) : null;
+        String tenantId = TenantContext.currentTenantId().orElse(null);
 
         log.debug(
                 "Executing search: keyword={}, types={}, tenant={}, page={}, size={}",

@@ -1,5 +1,7 @@
 package com.apex.scaffold.office.off.application.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -22,9 +24,11 @@ import lombok.NoArgsConstructor;
 public class InboxCursorItemDTO {
 
     @Schema(description = "接收记录ID，作为增量游标")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long recipientRecordId;
 
     @Schema(description = "消息ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long messageId;
 
     @Schema(description = "消息编码")
@@ -43,6 +47,7 @@ public class InboxCursorItemDTO {
     private String priority;
 
     @Schema(description = "发送人ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long senderId;
 
     @Schema(description = "发送人姓名")

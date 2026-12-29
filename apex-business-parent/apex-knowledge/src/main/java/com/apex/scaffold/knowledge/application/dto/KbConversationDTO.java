@@ -1,5 +1,7 @@
 package com.apex.scaffold.knowledge.application.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 
@@ -16,6 +18,7 @@ import java.time.LocalDateTime;
 @Schema(name = "KbConversation", description = "知识问答会话")
 public record KbConversationDTO(
         @Schema(description = "会话 ID", example = "1", type = "integer", format = "int64")
+        @JsonSerialize(using = ToStringSerializer.class)
         Long id,
 
         @Schema(description = "会话标题，通常取自首个提问", example = "退款流程咨询")

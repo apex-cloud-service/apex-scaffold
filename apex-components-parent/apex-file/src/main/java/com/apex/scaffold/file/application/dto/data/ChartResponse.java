@@ -1,5 +1,7 @@
 package com.apex.scaffold.file.application.dto.data;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -40,6 +42,7 @@ import lombok.NoArgsConstructor;
 public class ChartResponse {
 
     @Schema(description = "图表ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "图表名称")

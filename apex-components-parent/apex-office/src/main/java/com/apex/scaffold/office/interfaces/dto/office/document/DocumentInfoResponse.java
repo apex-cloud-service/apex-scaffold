@@ -1,5 +1,7 @@
 package com.apex.scaffold.office.interfaces.dto.office.document;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -24,9 +26,11 @@ import lombok.NoArgsConstructor;
 public class DocumentInfoResponse {
 
     @Schema(description = "文档ID", example = "1001")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "兼容数值租户标识，不用于授权", example = "1", nullable = true)
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long tenantId;
 
     @Schema(description = "文档所属租户编码", example = "default")

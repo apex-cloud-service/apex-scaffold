@@ -3,6 +3,8 @@ package com.apex.scaffold.integration.device.interfaces.dto;
 import com.apex.scaffold.integration.device.domain.DeviceShadow;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Data;
@@ -23,6 +25,7 @@ import lombok.Data;
 public class DeviceShadowResponse {
 
     @Schema(description = "影子主键 ID", example = "1", type = "integer", format = "int64")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "所属租户 ID", example = "default")

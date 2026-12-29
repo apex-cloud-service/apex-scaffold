@@ -670,6 +670,12 @@ public class JwtAuthenticationFilter implements WebFilter {
                 return true;
             }
         }
+        // 内部权限校验接口供聚合/辅助服务直连，身份与租户由内部签名过滤器校验，不携带最终用户 JWT
+        for (String internalPath : SystemConstants.INTERNAL_PERMISSION_PATHS) {
+            if (PATH_MATCHER.match(internalPath, path)) {
+                return true;
+            }
+        }
         return false;
     }
 

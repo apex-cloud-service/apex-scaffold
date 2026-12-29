@@ -89,13 +89,13 @@ public class MeilisearchAdapter implements SearchRepository, IndexSyncPort {
      */
     @Override
     public Mono<PageResponse<SearchResultEntity>> search(
-            String keyword, Set<String> resourceTypes, Long tenantId, Long userId, int pageNum, int pageSize) {
+            String keyword, Set<String> resourceTypes, String tenantId, Long userId, int pageNum, int pageSize) {
 
         return Mono.fromCallable(() -> {
                     Index index = meilisearchClient.index(properties.getIndexPrefix() + INDEX_NAME);
 
                     List<String> filters = new ArrayList<>();
-                    if (tenantId != null) {
+                    if (tenantId != null && !tenantId.isBlank()) {
                         filters.add("tenantId = '" + tenantId + "'");
                     }
                     if (resourceTypes != null && !resourceTypes.isEmpty()) {

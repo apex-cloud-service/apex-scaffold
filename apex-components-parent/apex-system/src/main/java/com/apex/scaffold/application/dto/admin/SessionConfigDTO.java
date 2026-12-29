@@ -26,8 +26,8 @@ public class SessionConfigDTO {
     @Schema(description = "配置 ID", example = "1")
     private Long id;
 
-    @Schema(description = "租户 ID", example = "1")
-    private Long tenantId;
+    @Schema(description = "租户 ID", example = "default")
+    private String tenantId;
 
     @Schema(description = "会话超时时间（秒）", example = "1800")
     private Integer sessionTimeout;

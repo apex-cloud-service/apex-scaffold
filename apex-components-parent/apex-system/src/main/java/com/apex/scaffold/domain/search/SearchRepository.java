@@ -170,5 +170,5 @@ public interface SearchRepository {
      * @throws IllegalArgumentException 当 {@code keyword} 为空、{@code tenantId} 或 {@code userId} 为负数时抛出
      */
     Mono<PageResponse<SearchResultEntity>> search(
-            String keyword, Set<String> resourceTypes, Long tenantId, Long userId, int pageNum, int pageSize);
+            String keyword, Set<String> resourceTypes, String tenantId, Long userId, int pageNum, int pageSize);
 }

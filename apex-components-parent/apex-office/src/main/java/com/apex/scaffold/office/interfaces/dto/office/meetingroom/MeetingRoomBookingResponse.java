@@ -1,5 +1,7 @@
 package com.apex.scaffold.office.interfaces.dto.office.meetingroom;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -23,9 +25,11 @@ import lombok.NoArgsConstructor;
 public class MeetingRoomBookingResponse {
 
     @Schema(description = "预订事件ID", example = "1853274912345678901")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long eventId;
 
     @Schema(description = "会议室ID", example = "1853274912345678999")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long meetingRoomId;
 
     @Schema(description = "会议室编码", example = "A301")

@@ -1,6 +1,8 @@
 package com.apex.scaffold.integration.device.interfaces.dto;
 
 import com.apex.scaffold.integration.device.domain.DeviceRule;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -16,6 +18,7 @@ import lombok.Data;
 public class RuleResponse {
 
     @Schema(description = "规则主键 ID", example = "1", type = "integer", format = "int64")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "所属租户 ID", example = "default")

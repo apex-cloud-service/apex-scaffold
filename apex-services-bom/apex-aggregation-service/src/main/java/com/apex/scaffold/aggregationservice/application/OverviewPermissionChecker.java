@@ -104,6 +104,7 @@ public class OverviewPermissionChecker {
         return webClient
                 .get()
                 .uri(url)
+                .header(InternalServiceSigner.HEADER_TENANT, user.tenantId())
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<Result<Boolean>>() {})
                 .map(result -> Integer.valueOf(ResultCode.SUCCESS.getCode()).equals(result.getCode())

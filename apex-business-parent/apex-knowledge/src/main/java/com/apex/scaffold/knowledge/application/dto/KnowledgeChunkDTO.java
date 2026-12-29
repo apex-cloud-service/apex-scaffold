@@ -1,5 +1,7 @@
 package com.apex.scaffold.knowledge.application.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -15,6 +17,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(name = "KbChunk", description = "知识分块预览（管理端诊断用，不含向量）")
 public record KnowledgeChunkDTO(
         @Schema(description = "分块 ID", example = "1", type = "integer", format = "int64")
+        @JsonSerialize(using = ToStringSerializer.class)
         Long id,
 
         @Schema(description = "分块序号，按升序排列", example = "1", type = "integer", format = "int32")

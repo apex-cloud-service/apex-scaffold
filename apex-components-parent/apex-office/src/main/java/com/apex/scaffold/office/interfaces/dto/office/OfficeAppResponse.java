@@ -1,5 +1,7 @@
 package com.apex.scaffold.office.interfaces.dto.office;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,6 +21,7 @@ import lombok.NoArgsConstructor;
 @Schema(description = "办公平台应用配置响应")
 public class OfficeAppResponse {
     @Schema(description = "主键", example = "1001")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "租户标识", example = "tenant-a")

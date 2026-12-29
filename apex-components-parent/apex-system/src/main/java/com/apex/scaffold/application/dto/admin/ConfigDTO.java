@@ -1,5 +1,7 @@
 package com.apex.scaffold.application.dto.admin;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -28,6 +30,7 @@ public class ConfigDTO {
      * 参数配置 ID。
      */
     @Schema(description = "参数配置ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     /**

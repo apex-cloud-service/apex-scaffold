@@ -1,5 +1,7 @@
 package com.apex.scaffold.file.application.dto.data;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -41,6 +43,7 @@ import lombok.NoArgsConstructor;
 public class DocumentResponse {
 
     @Schema(description = "文档ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "文档标题")

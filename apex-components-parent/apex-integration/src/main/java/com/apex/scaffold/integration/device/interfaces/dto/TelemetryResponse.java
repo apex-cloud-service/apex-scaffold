@@ -1,6 +1,8 @@
 package com.apex.scaffold.integration.device.interfaces.dto;
 
 import com.apex.scaffold.integration.device.domain.DeviceTelemetry;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Data;
@@ -17,6 +19,7 @@ import lombok.Data;
 public class TelemetryResponse {
 
     @Schema(description = "遥测主键 ID", example = "1", type = "integer", format = "int64")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "设备标识", example = "dev-0001")

@@ -157,7 +157,10 @@ public class IdentityRelayAuthenticationFilter implements WebFilter {
             if (!ACCESS_TOKEN_TYPE.equals(claims.get(TOKEN_TYPE_CLAIM, String.class))) {
                 return chain.filter(exchange);
             }
-            Object rawUser = claims.get("userId");
+            Object rawUser = claims.get("accountId");
+            if (rawUser == null) {
+                rawUser = claims.get("userId");
+            }
             userId = rawUser == null ? null : Long.valueOf(rawUser.toString());
             tenant = claims.get("tenantId", String.class);
         } catch (RuntimeException error) {

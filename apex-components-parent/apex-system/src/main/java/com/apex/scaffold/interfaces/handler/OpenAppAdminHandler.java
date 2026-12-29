@@ -5,7 +5,9 @@ import com.apex.scaffold.application.dto.OpenAppResponse;
 import com.apex.scaffold.application.openplatform.OpenAppAdminService;
 import com.apex.scaffold.common.annotation.OperationLog;
 import com.apex.scaffold.common.annotation.RequirePermission;
+import com.apex.scaffold.common.context.TenantContext;
 import com.apex.scaffold.common.result.Result;
+import com.apex.scaffold.interfaces.security.AuthenticatedUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -138,7 +140,14 @@ public class OpenAppAdminHandler {
     public Mono<ServerResponse> listApps(ServerRequest request) {
         int page = intParam(request, "page", 0);
         int size = intParam(request, "size", 20);
-        return openAppAdminService.listApps(page, size).collectList().flatMap(list -> ok(Result.success(list)));
+        Object attribute = request.exchange().getAttributes().get("apex.authenticatedUser");
+        String tenantId = attribute instanceof AuthenticatedUser user ? user.tenantId() : null;
+        Mono<ServerResponse> response = TenantContext.withTenant(openAppAdminService.listApps(page, size))
+                .collectList()
+                .flatMap(list -> ok(Result.success(list)));
+        return tenantId == null || tenantId.isBlank()
+                ? response
+                : response.contextWrite(TenantContext.withTenant(tenantId));
     }
 
     /**

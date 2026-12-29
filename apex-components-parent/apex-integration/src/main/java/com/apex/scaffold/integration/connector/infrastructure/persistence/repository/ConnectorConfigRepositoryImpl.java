@@ -35,17 +35,19 @@ public class ConnectorConfigRepositoryImpl implements ConnectorConfigRepository 
 
     @Override
     public Mono<ConnectorDefinition> findActive(String tenantId, String configKey) {
-        return Mono.fromCallable(() -> mapper.selectOne(ConditionUtil.lambda(ConnectorConfigPO.class)
-                        .eq(ConnectorConfigPO::getTenantId, tenantId)
-                        .eq(ConnectorConfigPO::getConfigKey, configKey)
-                        .eq(ConnectorConfigPO::getStatus, 1)))
+        return Mono.fromCallable(() -> TenantContext.callWithTenant(
+                        tenantId,
+                        () -> mapper.selectOne(ConditionUtil.lambda(ConnectorConfigPO.class)
+                                .eq(ConnectorConfigPO::getTenantId, tenantId)
+                                .eq(ConnectorConfigPO::getConfigKey, configKey)
+                                .eq(ConnectorConfigPO::getStatus, 1))))
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .map(this::toEntity);
     }
 
     @Override
     public Mono<ConnectorDefinition> findById(String tenantId, Long id) {
-        return Mono.fromCallable(() -> mapper.selectById(id))
+        return Mono.fromCallable(() -> TenantContext.callWithTenant(tenantId, () -> mapper.selectById(id)))
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .filter(po -> po != null && tenantId != null && tenantId.equals(po.getTenantId()))
                 .map(this::toEntity);
@@ -73,7 +75,7 @@ public class ConnectorConfigRepositoryImpl implements ConnectorConfigRepository 
 
     @Override
     public Mono<ConnectorDefinition> insert(ConnectorDefinition definition) {
-        return Mono.fromCallable(() -> {
+        return Mono.fromCallable(() -> TenantContext.callWithTenant(definition.getTenantId(), () -> {
                     ConnectorConfigPO po = toPo(definition);
                     if (po.getStatus() == null) {
                         po.setStatus(1);
@@ -90,30 +92,32 @@ public class ConnectorConfigRepositoryImpl implements ConnectorConfigRepository 
                         throw new BusinessException(ResultCode.BUSINESS_ERROR, "配置标识已存在: " + po.getConfigKey());
                     }
                     return po;
-                })
+                }))
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .map(this::toEntity);
     }
 
     @Override
     public Mono<ConnectorDefinition> update(ConnectorDefinition definition) {
-        return Mono.fromCallable(() -> {
+        return Mono.fromCallable(() -> TenantContext.callWithTenant(definition.getTenantId(), () -> {
                     ConnectorConfigPO po = toPo(definition);
                     int rows = mapper.updateById(po);
                     if (rows == 0) {
                         throw new BusinessException(ResultCode.BUSINESS_ERROR, "配置不存在或版本冲突，请刷新后重试");
                     }
                     return mapper.selectById(po.getId());
-                })
+                }))
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .map(this::toEntity);
     }
 
     @Override
     public Mono<Void> delete(String tenantId, Long id) {
-        return Mono.fromCallable(() -> mapper.delete(ConditionUtil.lambda(ConnectorConfigPO.class)
-                        .eq(ConnectorConfigPO::getTenantId, tenantId)
-                        .eq(ConnectorConfigPO::getId, id)))
+        return Mono.fromCallable(() -> TenantContext.callWithTenant(
+                        tenantId,
+                        () -> mapper.delete(ConditionUtil.lambda(ConnectorConfigPO.class)
+                                .eq(ConnectorConfigPO::getTenantId, tenantId)
+                                .eq(ConnectorConfigPO::getId, id))))
                 .subscribeOn(BlockingIoSchedulers.jdbc())
                 .flatMap(rows ->
                         rows > 0 ? Mono.empty() : Mono.error(new BusinessException(ResultCode.NOT_FOUND, "配置不存在")));

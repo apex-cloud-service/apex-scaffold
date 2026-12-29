@@ -19,6 +19,7 @@ import com.apex.scaffold.common.result.ResultCode;
 import com.apex.scaffold.common.util.TraceIdUtil;
 import com.apex.scaffold.interfaces.monitor.BusinessMetricsRecorder;
 import com.apex.scaffold.interfaces.monitor.SecurityMetricsRecorder;
+import com.apex.scaffold.interfaces.security.TokenVerifier;
 import com.apex.scaffold.interfaces.util.MessageUtils;
 import com.apex.scaffold.interfaces.util.RequestHandlerUtil;
 import io.swagger.v3.oas.annotations.Operation;
@@ -87,6 +88,8 @@ public class AuthHandler extends BaseHandler {
     /** 微信网关，提供公众号网页授权跳转与 OAuth state 签发能力。 */
     private final com.apex.scaffold.domain.gateway.WeChatGateway weChatGateway;
 
+    private final TokenVerifier tokenVerifier;
+
     /**
      * 构造方法，通过 super(messageUtils) 传递 MessageUtils 给 BaseHandler
      *
@@ -105,7 +108,8 @@ public class AuthHandler extends BaseHandler {
             MessageUtils messageUtils,
             SecurityMetricsRecorder securityMetricsRecorder,
             BusinessMetricsRecorder businessMetricsRecorder,
-            com.apex.scaffold.domain.gateway.WeChatGateway weChatGateway) {
+            com.apex.scaffold.domain.gateway.WeChatGateway weChatGateway,
+            TokenVerifier tokenVerifier) {
         super(messageUtils);
         this.authService = authService;
         this.authRegistrationService = authRegistrationService;
@@ -113,6 +117,7 @@ public class AuthHandler extends BaseHandler {
         this.securityMetricsRecorder = securityMetricsRecorder;
         this.businessMetricsRecorder = businessMetricsRecorder;
         this.weChatGateway = weChatGateway;
+        this.tokenVerifier = tokenVerifier;
     }
 
     /**
@@ -276,8 +281,16 @@ public class AuthHandler extends BaseHandler {
                 "all".equalsIgnoreCase(request.queryParam("scope").orElse("").trim());
         return request.principal()
                 .switchIfEmpty(Mono.error(new IllegalStateException("未登录")))
-                .map(Principal::getName)
-                .flatMap(openId -> authService.logout(token, openId, allSessions))
+                .flatMap(principal -> Mono.defer(() -> {
+                    try {
+                        io.jsonwebtoken.Claims claims = tokenVerifier.parse(token);
+                        String subject = claims.getSubject();
+                        String sid = claims.get("sid", String.class);
+                        return authService.logout(token, subject, sid, allSessions);
+                    } catch (RuntimeException e) {
+                        return Mono.error(new IllegalStateException("Token 无效", e));
+                    }
+                }))
                 .then(requestHandlerUtil.buildSuccessResponse(null))
                 .onErrorResume(
                         IllegalStateException.class,

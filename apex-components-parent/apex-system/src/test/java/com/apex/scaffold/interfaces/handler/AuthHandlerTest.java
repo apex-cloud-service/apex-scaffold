@@ -70,6 +70,9 @@ class AuthHandlerTest {
     @Mock
     private com.apex.scaffold.domain.gateway.WeChatGateway weChatGateway;
 
+    @Mock
+    private com.apex.scaffold.interfaces.security.TokenVerifier tokenVerifier;
+
     private static final String TEST_OPEN_ID = "test-open-id-123";
 
     private AuthHandler handler;
@@ -86,7 +89,8 @@ class AuthHandlerTest {
                 messageUtils,
                 securityMetricsRecorder,
                 businessMetricsRecorder,
-                weChatGateway);
+                weChatGateway,
+                tokenVerifier);
     }
 
     @Nested
@@ -279,7 +283,10 @@ class AuthHandlerTest {
         void shouldLogoutSuccessfully() {
             when(requestHandlerUtil.extractToken(any(ServerRequest.class)))
                     .thenReturn(java.util.Optional.of("test-token"));
-            when(authService.logout(eq("test-token"), eq(TEST_OPEN_ID), eq(false)))
+            io.jsonwebtoken.Claims claims = org.mockito.Mockito.mock(io.jsonwebtoken.Claims.class);
+            when(claims.getSubject()).thenReturn(TEST_OPEN_ID);
+            when(tokenVerifier.parse("test-token")).thenReturn(claims);
+            when(authService.logout(eq("test-token"), eq(TEST_OPEN_ID), eq(null), eq(false)))
                     .thenReturn(Mono.empty());
             when(requestHandlerUtil.buildSuccessResponse(any()))
                     .thenReturn(org.springframework.web.reactive.function.server.ServerResponse.ok()
@@ -293,7 +300,7 @@ class AuthHandlerTest {
                     })
                     .verifyComplete();
 
-            verify(authService).logout(eq("test-token"), eq(TEST_OPEN_ID), eq(false));
+            verify(authService).logout(eq("test-token"), eq(TEST_OPEN_ID), eq(null), eq(false));
         }
     }
 

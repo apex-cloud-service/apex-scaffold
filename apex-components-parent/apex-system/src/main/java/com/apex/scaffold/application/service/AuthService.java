@@ -588,47 +588,66 @@ public class AuthService {
                 .subscribeOn(Schedulers.fromExecutor(ioTaskExecutor))
                 .flatMap(claims -> {
                     String tokenOpenId = (String) claims.get("sub");
-                    if (tokenOpenId == null || !tokenOpenId.equals(openId)) {
+                    if (tokenOpenId == null || (openId != null && !openId.isBlank() && !tokenOpenId.equals(openId))) {
                         return Mono.error(new BusinessException(ResultCode.TOKEN_USER_MISMATCH));
                     }
                     String sid = (String) claims.get("sid");
-                    // 1. 当前 AccessToken 加入黑名单（jti 校验拦截），所有 scope 均执行
-                    Mono<Void> blacklistCurrentToken = tokenBlacklistService.add(token, TOKEN_BLACKLIST_TTL_MS);
-                    if (allSessions) {
-                        // 2. 全端登出：拉黑 legacy 槽与各会话槽的 RefreshToken
-                        Mono<Void> blacklistStoredRefreshTokens = tokenService
-                                .findRefreshToken(tokenOpenId)
-                                .mergeWith(tokenService
-                                        .findSessions(tokenOpenId)
-                                        .flatMap(sessionId ->
-                                                tokenService.findSessionRefreshToken(tokenOpenId, sessionId)))
-                                .flatMap(storedRefreshToken ->
-                                        tokenBlacklistService.add(storedRefreshToken, TOKEN_BLACKLIST_TTL_MS))
-                                .then();
-                        // 3. 清空全部会话槽与索引（含 legacy 槽）
-                        return blacklistCurrentToken
-                                .then(blacklistStoredRefreshTokens)
-                                .then(Mono.defer(() -> tokenService.deleteAllSessions(tokenOpenId)))
-                                .then();
-                    }
-                    if (sid != null && !sid.isBlank()) {
-                        // 2. 会话级登出：仅拉黑当前会话的 RefreshToken
-                        // 3. 仅清除当前会话槽，其他端会话不受影响
-                        return blacklistCurrentToken
-                                .then(Mono.defer(() -> tokenService.findSessionRefreshToken(tokenOpenId, sid)))
-                                .flatMap(storedRefreshToken ->
-                                        tokenBlacklistService.add(storedRefreshToken, TOKEN_BLACKLIST_TTL_MS))
-                                .then(Mono.defer(() -> tokenService.deleteSessionToken(tokenOpenId, sid)))
-                                .then();
-                    }
-                    // legacy 单会话（存量令牌无 sid）：保持旧版行为
-                    return blacklistCurrentToken
-                            .then(tokenService.findRefreshToken(tokenOpenId))
-                            .flatMap(storedRefreshToken ->
-                                    tokenBlacklistService.add(storedRefreshToken, TOKEN_BLACKLIST_TTL_MS))
-                            .then(tokenService.deleteToken(tokenOpenId))
-                            .then();
+                    return logout(token, tokenOpenId, sid, allSessions);
                 });
+    }
+
+    /**
+     * 使用已验签的令牌主体与会话标识执行退出登录。
+     *
+     * <p>
+     * 适用于认证中心 RS256 令牌由统一验签器解析后的登出路径，避免再次用主应用旧密钥解析。
+     *
+     * @param token 当前访问令牌（用于加入黑名单）
+     * @param tokenSubject 已验签令牌的主体标识
+     * @param sessionId 当前令牌的会话标识（可为空）
+     * @param allSessions 是否全端登出
+     * @return 登出完成信号
+     */
+    public Mono<Void> logout(String token, String tokenSubject, String sessionId, boolean allSessions) {
+        log.info("用户退出登录, subject: {}, allSessions: {}", tokenSubject, allSessions);
+        if (tokenSubject == null || tokenSubject.isBlank()) {
+            return Mono.error(new BusinessException(ResultCode.TOKEN_USER_MISMATCH));
+        }
+        String sid = sessionId;
+        // 1. 当前 AccessToken 加入黑名单（jti 校验拦截），所有 scope 均执行
+        Mono<Void> blacklistCurrentToken = tokenBlacklistService.add(token, TOKEN_BLACKLIST_TTL_MS);
+        if (allSessions) {
+            // 2. 全端登出：拉黑 legacy 槽与各会话槽的 RefreshToken
+            Mono<Void> blacklistStoredRefreshTokens = tokenService
+                    .findRefreshToken(tokenSubject)
+                    .mergeWith(tokenService
+                            .findSessions(tokenSubject)
+                            .flatMap(s -> tokenService.findSessionRefreshToken(tokenSubject, s)))
+                    .flatMap(
+                            storedRefreshToken -> tokenBlacklistService.add(storedRefreshToken, TOKEN_BLACKLIST_TTL_MS))
+                    .then();
+            // 3. 清空全部会话槽与索引（含 legacy 槽）
+            return blacklistCurrentToken
+                    .then(blacklistStoredRefreshTokens)
+                    .then(Mono.defer(() -> tokenService.deleteAllSessions(tokenSubject)))
+                    .then();
+        }
+        if (sid != null && !sid.isBlank()) {
+            // 2. 会话级登出：仅拉黑当前会话的 RefreshToken
+            // 3. 仅清除当前会话槽，其他端会话不受影响
+            return blacklistCurrentToken
+                    .then(Mono.defer(() -> tokenService.findSessionRefreshToken(tokenSubject, sid)))
+                    .flatMap(
+                            storedRefreshToken -> tokenBlacklistService.add(storedRefreshToken, TOKEN_BLACKLIST_TTL_MS))
+                    .then(Mono.defer(() -> tokenService.deleteSessionToken(tokenSubject, sid)))
+                    .then();
+        }
+        // legacy 单会话（存量令牌无 sid）：保持旧版行为
+        return blacklistCurrentToken
+                .then(tokenService.findRefreshToken(tokenSubject))
+                .flatMap(storedRefreshToken -> tokenBlacklistService.add(storedRefreshToken, TOKEN_BLACKLIST_TTL_MS))
+                .then(tokenService.deleteToken(tokenSubject))
+                .then();
     }
 
     /**

@@ -1,5 +1,7 @@
 package com.apex.scaffold.workflow.application.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -51,6 +53,7 @@ public class WorkflowTaskDTO {
      * <p>任务的唯一标识。
      */
     @Schema(description = "任务ID", example = "5001")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     /**
@@ -59,6 +62,7 @@ public class WorkflowTaskDTO {
      * <p>任务所属的流程实例标识，用于关联整个流程的上下文。
      */
     @Schema(description = "所属流程实例ID", example = "3001")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long instanceId;
 
     /**
@@ -108,6 +112,7 @@ public class WorkflowTaskDTO {
      * 对于待办任务，此字段为分配到的处理人；对于已完成任务，此字段为实际办理人。
      */
     @Schema(description = "办理人用户ID，待办任务为被分配人，已完成任务为实际办理人", example = "2001")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long assigneeId;
 
     /**

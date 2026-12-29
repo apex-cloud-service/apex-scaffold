@@ -1,5 +1,7 @@
 package com.apex.scaffold.office.off.application.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -22,12 +24,15 @@ import lombok.NoArgsConstructor;
 public class MessageDeliveryDTO {
 
     @Schema(description = "投递记录ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "消息ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long messageId;
 
     @Schema(description = "接收人ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long recipientId;
 
     @Schema(description = "投递渠道：INBOX/FEISHU/DINGTALK/WECOM")

@@ -1,5 +1,7 @@
 package com.apex.scaffold.office.off.application.dto;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -71,6 +73,7 @@ import lombok.NoArgsConstructor;
 public class DepartmentDTO {
 
     @Schema(description = "部门ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Schema(description = "部门编码", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -80,6 +83,7 @@ public class DepartmentDTO {
     private String deptName;
 
     @Schema(description = "上级部门ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long parentId;
 
     @Schema(description = "部门路径")
@@ -92,6 +96,7 @@ public class DepartmentDTO {
     private Integer sortOrder;
 
     @Schema(description = "负责人ID")
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long leaderId;
 
     @Schema(description = "负责人姓名")

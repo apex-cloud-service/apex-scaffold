@@ -52,7 +52,7 @@ public class DocumentServiceImpl implements DocumentService {
      */
     @Override
     public Mono<DocumentResponse> create(DocumentRequest request) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId())
+        return TenantContext.currentTenantIdReactive()
                 .map(tenantId -> DocumentEntity.create(
                         request.getTitle(),
                         request.getDocType(),
@@ -87,7 +87,7 @@ public class DocumentServiceImpl implements DocumentService {
      */
     @Override
     public Mono<DocumentResponse> update(Long id, DocumentRequest request) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId())
+        return TenantContext.currentTenantIdReactive()
                 .flatMap(tenantId -> documentRepository
                         .findById(id)
                         .switchIfEmpty(Mono.error(new BusinessException("文档不存在")))
@@ -121,8 +121,7 @@ public class DocumentServiceImpl implements DocumentService {
      */
     @Override
     public Mono<Void> delete(Long id) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId())
-                .flatMap(tenantId -> documentRepository.deleteById(id, tenantId));
+        return TenantContext.currentTenantIdReactive().flatMap(tenantId -> documentRepository.deleteById(id, tenantId));
     }
 
     /**
@@ -149,7 +148,7 @@ public class DocumentServiceImpl implements DocumentService {
      */
     @Override
     public Mono<PageResponse<DocumentResponse>> query(DocumentQueryRequest request) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId())
+        return TenantContext.currentTenantIdReactive()
                 .flatMap(tenantId -> documentRepository
                         .findAll(tenantId)
                         .filter(entity -> matchesFilter(entity, request))
@@ -175,7 +174,7 @@ public class DocumentServiceImpl implements DocumentService {
      */
     @Override
     public Mono<Void> updateStatus(Long id, Integer status) {
-        return Mono.justOrEmpty(TenantContext.currentTenantId())
+        return TenantContext.currentTenantIdReactive()
                 .flatMap(tenantId -> documentRepository
                         .findById(id)
                         .switchIfEmpty(Mono.error(new BusinessException("文档不存在")))
