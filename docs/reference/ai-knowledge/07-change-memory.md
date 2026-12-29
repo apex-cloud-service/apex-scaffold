@@ -569,3 +569,6 @@ memory: 07-change-memory.md#326
 memory: 07-change-memory.md#327
 | 328 | 2026-12-26 | 验证/脚本 | **BE-122 补验**：后端全量 `mvnd -T4 -B clean verify`（JDK 21.0.13.0+9-tem + mvnd 2.0.0-rc-3）全模块 BUILD SUCCESS（36:22，Failures 0 / Errors 0）；修复迁入脚本内部相对根路径（ops/backup、performance/bench、release/license、test/office、dev/codegen、dev/init 上移一级）；`verify-svg-quality.sh` 184/184 通过、271 个 SVG XML 全有效；迁移记录「未验证项」清零 | 工作区未提交 | `mvnd -T4 -B clean verify` BUILD SUCCESS（45/45 模块，36:22）；`verify-svg-quality.sh` 184/184；SVG XML 271/271 有效；`bash -n` 全部通过 | 记录 `docs/records/2026-12-26-ai-project-layout-reorg.md`；任务盘 BE-122 |
 memory: 07-change-memory.md#328
+
+| 329 | 2026-12-29 | 联调/修复 | **BE-123 / FE-044 全功能前后端真实联调**：新增隔离全栈编排（聚合/任务/脱敏/知识库/Meilisearch）与真实后端 Playwright 13 spec/29 用例（24 通过/5 外部 BLOCKED）；修复文件租户上下文、Long ID 序列化、开放应用/连接器租户上下文、聚合概览权限主体、搜索租户编码、JWT/安全/会话配置 DTO 租户类型、认证中心令牌登出与前端 `/profile`/旧菜单组件映射/登出导航 | - | 未触历史迁移；权限与配置默认行仅隔离栈 fixture；未提交未推送 | `docs/records/2026-12-29-fullstack-e2e.md`；前端 `docs/records/2026-12-29-fullstack-e2e.md`；`reports/e2e-real/coverage-matrix.md` |
+memory: 07-change-memory.md#329

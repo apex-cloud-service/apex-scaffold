@@ -83,6 +83,7 @@
 | 2026-12-16 | [2026-12-16-fullstack-compose-verification.md](./2026-12-16-fullstack-compose-verification.md) | 全栈编排实跑验证（BE-113）：17 容器（16 个带 healthcheck 的容器 healthy + alloy Up）、Nacos 8 服务、7 库 Flyway 成功；端到端登录/菜单/工作流/待办/总览/通知/job 经网关 200；修复 9 项启动缺陷（system apex 缩进错位与 jwks、integration 动态数据源、job 健康探针、compose nacos healthy 依赖与 job 200 探针、网关 TimeLimiter 默认 30s、JWKS 初始退避重试、aggregation jwks、backfill COLLATE/库限定） |
 | 2026-12-19 | [2026-12-19-be115-platform-remediation.md](./2026-12-19-be115-platform-remediation.md) | BE-115 多租户默认值与构造器注入、低代码分页租户下推、字段级 @Value 红线与 DDD 七业务库守卫（子域感知）、低代码 dataSource 白名单、交付文档/评审/全量验证报告同步（R5 首轮 REQUEST_CHANGES → 整改 → 复验 APPROVE_WITH_NITS，必须修 0） |
 | 2026-12-24 | [2026-12-24-be116-split-large-classes.md](./2026-12-24-be116-split-large-classes.md) | BE-116 后端 8 个千行大类拆分（OpenAPI 配置/文档定制、GeneratorWizardService、AuthService、SamlProtocolAdapter、MonitorMetricsCollector、RemoteApiClient、TokenV42Recover）逐文件提交，公开签名与契约不变，单测/spotless/OpenAPI 语义核对通过 |
+| 2026-12-29 | [2026-12-29-fullstack-e2e.md](./2026-12-29-fullstack-e2e.md) | BE-123/FE-044 全功能前后端真实联调：修复文件租户上下文、Long ID 序列化、开放应用/连接器租户、聚合权限主体、搜索租户编码、JWT/安全/会话配置 DTO 租户类型及认证中心令牌登出；隔离全栈 24 通过 / 5 外部 BLOCKED |
 
 
 ## 同层文档索引（2026-12-26 补登）
