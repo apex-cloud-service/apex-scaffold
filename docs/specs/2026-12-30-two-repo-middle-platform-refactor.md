@@ -1,7 +1,7 @@
 # 双仓中台化零风险重构方案（BE-124 / FE-045）
 
-> 状态：业主 2026-12-30 已确认「按此方案执行」；W0–W4/W6 已实施并待复核，W5 按需未触发，W7 不执行。
-> 方案原文：`.trae/documents/apex-two-repo-middle-platform-zero-risk-refactor-plan.md`（本文件为仓库正式归档正文）。
+> 状态：业主 2026-12-30 已确认「按此方案执行」；W0–W4/W6 已完成并经独立 R5 复验通过、R0 已分批集成到 `dev`（未推送），W5 按需未触发，W7 不执行。
+> 方案原文：已归档至本文件（工具私有目录仅保留迁移指针）。
 > 范围：`/Users/work/apex-scaffold`（后端）与 `/Users/work/apex-admin-web`（前端）。
 
 ## 1. 背景

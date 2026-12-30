@@ -86,7 +86,7 @@
 | 2026-12-29 | [2026-12-29-fullstack-e2e.md](./2026-12-29-fullstack-e2e.md) | BE-123/FE-044 全功能前后端真实联调：修复文件租户上下文、Long ID 序列化、开放应用/连接器租户、聚合权限主体、搜索租户编码、JWT/安全/会话配置 DTO 租户类型及认证中心令牌登出；隔离全栈 24 通过 / 5 外部 BLOCKED |
 
 
-| 2026-12-30 | [2026-12-30-two-repo-middle-platform-refactor.md](./2026-12-30-two-repo-middle-platform-refactor.md) | BE-124 / FE-045 双仓中台化零风险重构：契约/路由快照、低代码包边界、fail-closed 回归、前端平台内核/域路由注册表/边界与契约门禁；含验证证据、未验证项与回滚（待复核） |
+| 2026-12-30 | [2026-12-30-two-repo-middle-platform-refactor.md](./2026-12-30-two-repo-middle-platform-refactor.md) | BE-124 / FE-045 双仓中台化零风险重构：契约/路由快照、低代码四层边界、fail-closed 回归、前端平台内核/域路由注册表/边界与契约门禁；独立 R5 复验通过，R0 已分批集成（全仓 clean verify 45/45 通过）；含验证证据与回滚 |
 
 ## 同层文档索引（2026-12-26 补登）
 

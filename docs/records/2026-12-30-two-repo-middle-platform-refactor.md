@@ -1,6 +1,6 @@
 # 2026-12-30 双仓中台化零风险重构执行记录（BE-124 / FE-045）
 
-> 状态：**独立 R5 复验 APPROVE_WITH_NITS（必须修 0）；全仓 clean verify 通过；待提交与 R0 集成**（业主 2026-12-30 已确认方案；尚未提交、尚未推送）
+> 状态：**已完成 R0 集成（`dev`，未推送）**：独立 R5 复验 `APPROVE_WITH_NITS`（必须修 0）；全仓 `clean verify` 通过（45/45）；集成提交 `4c4948de`、`33b2ecb9`、`6f82914e`，收尾文档随本次提交。
 > 方案：[2026-12-30 双仓中台化零风险重构方案](../specs/2026-12-30-two-repo-middle-platform-refactor.md)
 > 计划：[2026-12-30 双仓中台化零风险重构执行计划](../plans/2026-12-30-two-repo-middle-platform-refactor-plan.md)
 > 联动：前端 `apex-admin-web`（FE-045）；前端记录见 `apex-admin-web/docs/records/2026-12-30-two-repo-middle-platform-refactor.md`。
@@ -16,7 +16,7 @@
 
 | 类别 | 文件 | 说明 |
 | --- | --- | --- |
-| W0 文档 | `docs/specs/2026-12-30-two-repo-middle-platform-refactor.md`、`docs/plans/2026-12-30-two-repo-middle-platform-refactor-plan.md` | 方案正式归档与分波执行计划（含回滚/验收）；`.trae/documents/` 原稿改为 3 行指针 |
+| W0 文档 | `docs/specs/2026-12-30-two-repo-middle-platform-refactor.md`、`docs/plans/2026-12-30-two-repo-middle-platform-refactor-plan.md` | 方案正式归档与分波执行计划（含回滚/验收）；工具私有目录原稿已迁移并改为指针 |
 | W0 测试 | `apex-services-bom/apex-gateway/src/test/java/com/apex/scaffold/gateway/GatewayRouteSnapshotTest.java`、`apex-services-bom/apex-gateway/src/test/resources/gateway-route-snapshots.json` | 用 Spring Boot Binder 绑定 `application.yml`、`application-prod.yml`、`config/nacos/apex-gateway.yaml` 三份路由，按 id/uri/order/predicates/filters/metadata 归一化快照 |
 | W1 文档 | `docs/specs/2026-12-30-cross-domain-contract-matrix.md` | 25 条 `/internal/v1/**` 路径、提供方/消费方、租户与签名语义、共享 DTO 字段基线 |
 | W1 测试 | `apex-shared-parent/apex-api-contract/src/test/java/com/apex/scaffold/contract/dto/internal/InternalContractSerializationTest.java` | 锁定 `UserSnapshotDTO`、`TokenValidationRequest/DTO`、`UnifiedTodoResponse`、`OpenAppRegistrationResponse` 的 JSON 字段集合、时间格式与空值语义 |
