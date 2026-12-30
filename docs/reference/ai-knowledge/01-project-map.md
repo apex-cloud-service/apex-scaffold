@@ -1,6 +1,6 @@
 # 01 · 项目地图
 
-> 采集：**2026-12-29**（源码 + `pom.xml` + `git log` 实测）。回答「有几个项目、怎么连、东西在哪」。
+> 采集：**2026-12-30**（源码 + `pom.xml` + `git log` 实测）。回答「有几个项目、怎么连、东西在哪」。
 
 ## 1. 三个活跃仓库
 
@@ -82,7 +82,7 @@ Maven 结构：根 POM 直接聚合 `apex-shared-parent`(9) / `apex-components-p
 
 ## 5. 文档入口（按用途）
 
-2026-12-29 实测（末次提交 `c2866433`）：`docs/` 下有 **930** 个已跟踪的 Markdown 文件。按 Git 树的 NUL 分隔路径计数，包含非 ASCII 文件名；`git ls-files` 默认引号转义口径会漏计 58 个中文名，得 **872**（`maintain.py status` 取后者；与 930 的 58 篇差为口径差而非缺文件）。2026-12-26 BE-122（AI 项目目录规范 v2）后 `docs/` 一级目录收敛为 18 个（编号体系 `00-getting-started`～`08-project-management` + 规范六目录 `tasks`/`specs`/`plans`/`records`/`reviews`/`notes` + `reference`/`diagrams`/`archive`），图表按类型分子目录（SVG 271 / MMD 92 未变）。
+2026-12-30 实测（末次提交 `930530df`）：`docs/` 下有 **939** 个已跟踪的 Markdown 文件。按 Git 树的 NUL 分隔路径计数，包含非 ASCII 文件名；`git ls-files` 默认引号转义口径会漏计 58 个中文名，得 **881**（`maintain.py status` 取后者；与 939 的 58 篇差为口径差而非缺文件）。2026-12-26 BE-122（AI 项目目录规范 v2）后 `docs/` 一级目录收敛为 18 个（编号体系 `00-getting-started`～`08-project-management` + 规范六目录 `tasks`/`specs`/`plans`/`records`/`reviews`/`notes` + `reference`/`diagrams`/`archive`），图表按类型分子目录（SVG 271 / MMD 92 未变）。
 
 | 想知道 | 去哪 |
 | --- | --- |
