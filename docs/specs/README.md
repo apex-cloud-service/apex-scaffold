@@ -6,6 +6,8 @@
 
 > 规则：涉及模块坐标、parent 继承、运行模块清单、数据库迁移、网关路由的改动，必须先在此出方案，评审通过后再动代码。
 >
+- [2026-12-30 跨域内部契约矩阵](2026-12-30-cross-domain-contract-matrix.md) — BE-124 W1：25 条内部路径、消费者、租户/签名语义与共享 DTO 字段基线。
+- [2026-12-30 双仓中台化零风险重构方案](2026-12-30-two-repo-middle-platform-refactor.md) — BE-124 / FE-045：逻辑中台化、契约与边界门禁、W0–W6 分波回滚；不改 URL/端口/数据库/部署拓扑。
 - [2026-12-18 低代码平台运行期元数据（表单/页面 Schema + workflow 关联表单）](2026-12-18-lowcode-platform-runtime-metadata.md) — BE-114：system 四层低代码 Schema 元数据与 17 端点、V93/V94 配对迁移、workflow `form_code` 可空列与弱校验；影响面/兼容性/回滚/验收见正文。
 - [2026-12-01 BE-078 日期时间接口与 MySQL 列迁移](2026-12-01-be078-datetime-migration.md) — auth 正向迁移、API 兼容和双库演练。
 - [2026-12-02 BE-081 SpringDoc 覆盖率整改规格](2026-12-02-be081-springdoc-coverage-repair.md) — ConfigHandler 错误映射提取为独立组件，零语义变更。

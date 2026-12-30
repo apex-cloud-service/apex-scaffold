@@ -1,5 +1,6 @@
 # 实施与迁移计划（docs/plans）
 
+- [2026-12-30 双仓中台化零风险重构执行计划](./2026-12-30-two-repo-middle-platform-refactor-plan.md) — BE-124 / FE-045：W0–W6 分波步骤、验证命令与独立回滚。
 - [2026-12-26 双仓「AI 项目目录规范 v2」统一重构计划](./2026-12-26-ai-project-layout-reorg-plan.md) — BE-122 / FE-043：docs/scripts/图表分类重命名、链接改写、门禁同步方案。
 
 存放可执行的拆解计划：重构步骤、分批迁移、版本迭代排期。

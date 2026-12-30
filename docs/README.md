@@ -1,5 +1,8 @@
 # 📚 Apex Scaffold 文档中心
 
+- [2026-12-30 双仓中台化零风险重构执行记录（BE-124 / FE-045）](./records/2026-12-30-two-repo-middle-platform-refactor.md) — W0–W4/W6 改动清单、验证证据、未验证项与回滚（待独立复核）。
+- [2026-12-30 跨域内部契约矩阵（BE-124 W1）](./specs/2026-12-30-cross-domain-contract-matrix.md) — 25 条 `/internal/v1/**` 路径与共享 DTO 字段基线，测试机器守护。
+- [2026-12-30 双仓中台化零风险重构方案（BE-124 / FE-045）](./specs/2026-12-30-two-repo-middle-platform-refactor.md) — 逻辑中台化、零运行契约破坏、W0–W6 分波实施与独立回滚；[执行计划](./plans/2026-12-30-two-repo-middle-platform-refactor-plan.md)。
 - [2026-12-26 双仓「AI 项目目录规范 v2」统一重构（BE-122 / FE-043）](./records/2026-12-26-ai-project-layout-reorg.md) — docs 一级目录收敛为 18 个、图表按类型分子目录并重命名（SVG 271/MMD 92 计数不变）、scripts 归并为 13 组、全仓与跨仓链接改写、门禁与治理条款同步；含映射清单与验证证据。
 - [2026-12-26 低代码平台评审整改记录（C 边界 + C5/C6 + D + E）](./records/2026-12-26-lowcode-remediation-batch-cde.md) — BE-121：页面批量删除/字段拖拽/数据源服务端代理、结构化表达式与 i18n/响应式、可视化流程设计器、数据模型元数据（V101）与 `apex-generator --from-lowcode` 代码生成闭环、应用模板资产库、低代码指标与安全/性能基线、真实 E2E 扩展。
 - [2026-12-25 低代码平台评审整改记录（批次 C-MVP 与真实 E2E）](./records/2026-12-25-lowcode-remediation-batch-c.md) — BE-120：动作/事件编排、数据源注册与字典/远程选项、物料注册中心、节点表单与运行期只读权限（V99/V100 双库）、设计器增强、页面关联表单字段与真实全链路集成测试；含验证证据、未验证项与回滚方式。
