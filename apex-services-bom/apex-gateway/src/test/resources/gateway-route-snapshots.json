@@ -1,0 +1,1096 @@
+{
+  "application-prod.yml" : [ {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "authService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "auth-service",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/auth/v1/**",
+        "_genkey_1" : "/auth/v2/**",
+        "_genkey_2" : "/oauth2/**",
+        "_genkey_3" : "/.well-known/**",
+        "_genkey_4" : "/api/v1/mfa/**",
+        "_genkey_5" : "/api/mfa/**",
+        "_genkey_6" : "/api/ip-access-control/**",
+        "_genkey_7" : "/api/v1/auth/configs/**",
+        "_genkey_8" : "/api/v1/auth/audit-logs/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-auth-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "workflowService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "workflow-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/workflows/**",
+        "_genkey_1" : "/api/v2/workflow-definitions/**",
+        "_genkey_2" : "/api/workflow/**",
+        "_genkey_3" : "/admin-api/v1/workflows/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-workflow-service"
+  }, {
+    "filters" : [ ],
+    "id" : "office-message-websocket",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/messages/ws"
+      },
+      "name" : "Path"
+    }, {
+      "args" : {
+        "_genkey_0" : "Upgrade",
+        "_genkey_1" : "(?i)websocket"
+      },
+      "name" : "Header"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "officeService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "office-message-http",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/messages",
+        "_genkey_1" : "/api/v1/messages/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ ],
+    "id" : "office-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/office/**",
+        "_genkey_1" : "/api/v2/office/**",
+        "_genkey_2" : "/api/office/**",
+        "_genkey_3" : "/api/v1/messages/**",
+        "_genkey_4" : "/admin-api/v1/office/**",
+        "_genkey_5" : "/admin-api/v1/org/**",
+        "_genkey_6" : "/admin-api/v1/message-templates",
+        "_genkey_7" : "/admin-api/v1/message-templates/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "aggregationService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "aggregation-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v2/todo",
+        "_genkey_1" : "/api/v2/overview"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-aggregation-service"
+  }, {
+    "filters" : [ ],
+    "id" : "file-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/file/**",
+        "_genkey_1" : "/api/v1/files/**",
+        "_genkey_2" : "/api/v1/documents/**",
+        "_genkey_3" : "/admin-api/v1/documents/**",
+        "_genkey_4" : "/admin-api/v1/charts/**",
+        "_genkey_5" : "/api/v2/files/**",
+        "_genkey_6" : "/api/v2/file-shares/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-file-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "jobService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "job-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/admin-api/v1/jobs",
+        "_genkey_1" : "/admin-api/v1/jobs/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8095"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "maskingService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "masking-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/masking/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8096"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "knowledgeService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "knowledge-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/kb/**",
+        "_genkey_1" : "/admin-api/v1/kb/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8100"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "fileService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-file",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "file-storage",
+        "read-scopes" : {
+          "0" : "open:file:read"
+        },
+        "write-scopes" : {
+          "0" : "open:file:write"
+        }
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/file/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-file-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "workflowService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-workflow",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "workflow",
+        "read-scopes" : {
+          "0" : "open:workflow:read"
+        },
+        "write-scopes" : {
+          "0" : "open:workflow:write"
+        }
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/workflow/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-workflow-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "systemService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-system",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "user-org",
+        "read-scopes" : {
+          "0" : "open:user:read"
+        },
+        "write-scopes" : ""
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/users",
+        "_genkey_1" : "/open-api/users/**",
+        "_genkey_2" : "/open-api/user/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-system-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "officeService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-office",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "office-message",
+        "read-scopes" : "",
+        "write-scopes" : {
+          "0" : "open:message:send"
+        }
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/messages/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "integrationService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "integration-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/integration/v1/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-integration-service"
+  }, {
+    "filters" : [ ],
+    "id" : "notification-stream",
+    "metadata" : {
+      "response-timeout" : 3600000
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/notifications/stream"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-system-service"
+  }, {
+    "filters" : [ ],
+    "id" : "system-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/**",
+        "_genkey_1" : "/api/v2/operations/**",
+        "_genkey_2" : "/api/v2/platform/**",
+        "_genkey_3" : "/api/v2/tenant-packages/**",
+        "_genkey_4" : "/api/v2/capabilities/**",
+        "_genkey_5" : "/api/v2/capability-usage/**",
+        "_genkey_6" : "/admin-api/v1/**",
+        "_genkey_7" : "/health",
+        "_genkey_8" : "/actuator/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-system-service"
+  } ],
+  "application.yml" : [ {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "authService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "auth-service",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/auth/v1/**",
+        "_genkey_1" : "/auth/v2/**",
+        "_genkey_2" : "/oauth2/**",
+        "_genkey_3" : "/.well-known/**",
+        "_genkey_4" : "/api/v1/mfa/**",
+        "_genkey_5" : "/api/mfa/**",
+        "_genkey_6" : "/api/ip-access-control/**",
+        "_genkey_7" : "/api/v1/auth/configs/**",
+        "_genkey_8" : "/api/v1/auth/audit-logs/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-auth-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "workflowService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "workflow-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/workflows/**",
+        "_genkey_1" : "/api/v2/workflow-definitions/**",
+        "_genkey_2" : "/api/workflow/**",
+        "_genkey_3" : "/admin-api/v1/workflows/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-workflow-service"
+  }, {
+    "filters" : [ ],
+    "id" : "office-message-websocket",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/messages/ws"
+      },
+      "name" : "Path"
+    }, {
+      "args" : {
+        "_genkey_0" : "Upgrade",
+        "_genkey_1" : "(?i)websocket"
+      },
+      "name" : "Header"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "officeService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "office-message-http",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/messages",
+        "_genkey_1" : "/api/v1/messages/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "officeService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "office-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/office/**",
+        "_genkey_1" : "/api/v2/office/**",
+        "_genkey_2" : "/api/office/**",
+        "_genkey_3" : "/api/v1/messages/**",
+        "_genkey_4" : "/admin-api/v1/office/**",
+        "_genkey_5" : "/admin-api/v1/org/**",
+        "_genkey_6" : "/admin-api/v1/message-templates",
+        "_genkey_7" : "/admin-api/v1/message-templates/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "aggregationService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "aggregation-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v2/todo",
+        "_genkey_1" : "/api/v2/overview"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-aggregation-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "fileService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "file-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/file/**",
+        "_genkey_1" : "/api/v1/files/**",
+        "_genkey_2" : "/api/v1/documents/**",
+        "_genkey_3" : "/admin-api/v1/documents/**",
+        "_genkey_4" : "/admin-api/v1/charts/**",
+        "_genkey_5" : "/api/v2/files/**",
+        "_genkey_6" : "/api/v2/file-shares/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-file-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "jobService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "job-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/admin-api/v1/jobs",
+        "_genkey_1" : "/admin-api/v1/jobs/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8095"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "maskingService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "masking-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/masking/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8096"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "knowledgeService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "knowledge-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/kb/**",
+        "_genkey_1" : "/admin-api/v1/kb/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8100"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "fileService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-file",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "file-storage",
+        "read-scopes" : {
+          "0" : "open:file:read"
+        },
+        "write-scopes" : {
+          "0" : "open:file:write"
+        }
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/file/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-file-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "workflowService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-workflow",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "workflow",
+        "read-scopes" : {
+          "0" : "open:workflow:read"
+        },
+        "write-scopes" : {
+          "0" : "open:workflow:write"
+        }
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/workflow/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-workflow-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "systemService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-system",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "user-org",
+        "read-scopes" : {
+          "0" : "open:user:read"
+        },
+        "write-scopes" : ""
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/users",
+        "_genkey_1" : "/open-api/users/**",
+        "_genkey_2" : "/open-api/user/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-system-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "officeService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-office",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "office-message",
+        "read-scopes" : "",
+        "write-scopes" : {
+          "0" : "open:message:send"
+        }
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/messages/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "integrationService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "integration-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/integration/v1/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-integration-service"
+  }, {
+    "filters" : [ ],
+    "id" : "notification-stream",
+    "metadata" : {
+      "response-timeout" : 3600000
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/notifications/stream"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-system-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "systemService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "system-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/**",
+        "_genkey_1" : "/api/v2/operations/**",
+        "_genkey_2" : "/api/v2/platform/**",
+        "_genkey_3" : "/api/v2/tenant-packages/**",
+        "_genkey_4" : "/api/v2/capabilities/**",
+        "_genkey_5" : "/api/v2/capability-usage/**",
+        "_genkey_6" : "/admin-api/v1/**",
+        "_genkey_7" : "/health",
+        "_genkey_8" : "/actuator/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-system-service"
+  } ],
+  "nacos/apex-gateway.yaml" : [ {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "authService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "auth-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/auth/v1/**",
+        "_genkey_1" : "/auth/v2/**",
+        "_genkey_2" : "/oauth2/**",
+        "_genkey_3" : "/.well-known/**",
+        "_genkey_4" : "/api/v1/mfa/**",
+        "_genkey_5" : "/api/mfa/**",
+        "_genkey_6" : "/api/ip-access-control/**",
+        "_genkey_7" : "/api/v1/auth/configs/**",
+        "_genkey_8" : "/api/v1/auth/audit-logs/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8080"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "workflowService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "workflow-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/workflows/**",
+        "_genkey_1" : "/api/v2/workflow-definitions/**",
+        "_genkey_2" : "/api/workflow/**",
+        "_genkey_3" : "/admin-api/v1/workflows/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8080"
+  }, {
+    "filters" : [ ],
+    "id" : "office-message-websocket",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/messages/ws"
+      },
+      "name" : "Path"
+    }, {
+      "args" : {
+        "_genkey_0" : "Upgrade",
+        "_genkey_1" : "(?i)websocket"
+      },
+      "name" : "Header"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "officeService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "office-message-http",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/messages",
+        "_genkey_1" : "/api/v1/messages/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "officeService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "office-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/office/**",
+        "_genkey_1" : "/api/v2/office/**",
+        "_genkey_2" : "/api/office/**",
+        "_genkey_3" : "/api/v1/messages/**",
+        "_genkey_4" : "/admin-api/v1/office/**",
+        "_genkey_5" : "/admin-api/v1/org/**",
+        "_genkey_6" : "/admin-api/v1/message-templates",
+        "_genkey_7" : "/admin-api/v1/message-templates/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "fileService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "file-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/file/**",
+        "_genkey_1" : "/api/v1/files/**",
+        "_genkey_2" : "/api/v1/documents/**",
+        "_genkey_3" : "/admin-api/v1/documents/**",
+        "_genkey_4" : "/admin-api/v1/charts/**",
+        "_genkey_5" : "/api/v2/files/**",
+        "_genkey_6" : "/api/v2/file-shares/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-file-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "jobService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "job-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/admin-api/v1/jobs",
+        "_genkey_1" : "/admin-api/v1/jobs/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8095"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "maskingService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "masking-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/masking/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8096"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "fileService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-file",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "file-storage",
+        "read-scopes" : {
+          "0" : "open:file:read"
+        },
+        "write-scopes" : {
+          "0" : "open:file:write"
+        }
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/file/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-file-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "workflowService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-workflow",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "workflow",
+        "read-scopes" : {
+          "0" : "open:workflow:read"
+        },
+        "write-scopes" : {
+          "0" : "open:workflow:write"
+        }
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/workflow/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8080"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "systemService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-system",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "user-org",
+        "read-scopes" : {
+          "0" : "open:user:read"
+        },
+        "write-scopes" : ""
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/users",
+        "_genkey_1" : "/open-api/users/**",
+        "_genkey_2" : "/open-api/user/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8082"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "officeService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "open-api-office",
+    "metadata" : {
+      "open-api" : {
+        "capability" : "office-message",
+        "read-scopes" : "",
+        "write-scopes" : {
+          "0" : "open:message:send"
+        }
+      }
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/open-api/messages/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-office-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "integrationService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "integration-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/integration/v1/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8094"
+  }, {
+    "filters" : [ ],
+    "id" : "notification-stream",
+    "metadata" : {
+      "response-timeout" : 3600000
+    },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/notifications/stream"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8082"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "aggregationService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "aggregation-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v2/todo",
+        "_genkey_1" : "/api/v2/overview"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "lb://apex-aggregation-service"
+  }, {
+    "filters" : [ {
+      "args" : {
+        "fallbackUri" : "forward:/__gateway/fallback",
+        "name" : "systemService"
+      },
+      "name" : "CircuitBreaker"
+    } ],
+    "id" : "system-domain",
+    "metadata" : { },
+    "order" : 0,
+    "predicates" : [ {
+      "args" : {
+        "_genkey_0" : "/api/v1/**",
+        "_genkey_1" : "/api/v2/operations/**",
+        "_genkey_2" : "/api/v2/platform/**",
+        "_genkey_3" : "/api/v2/tenant-packages/**",
+        "_genkey_4" : "/api/v2/capabilities/**",
+        "_genkey_5" : "/api/v2/capability-usage/**",
+        "_genkey_6" : "/admin-api/v1/**",
+        "_genkey_7" : "/health",
+        "_genkey_8" : "/actuator/**"
+      },
+      "name" : "Path"
+    } ],
+    "uri" : "http://127.0.0.1:8082"
+  } ]
+}
