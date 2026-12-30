@@ -588,12 +588,29 @@ public class AuthService {
                 .subscribeOn(Schedulers.fromExecutor(ioTaskExecutor))
                 .flatMap(claims -> {
                     String tokenOpenId = (String) claims.get("sub");
-                    if (tokenOpenId == null || (openId != null && !openId.isBlank() && !tokenOpenId.equals(openId))) {
+                    if (isTokenSubjectMismatch(tokenOpenId, openId)) {
                         return Mono.error(new BusinessException(ResultCode.TOKEN_USER_MISMATCH));
                     }
                     String sid = (String) claims.get("sid");
                     return logout(token, tokenOpenId, sid, allSessions);
                 });
+    }
+
+    /**
+     * 判断令牌主体与当前用户是否不匹配。
+     *
+     * <p>令牌缺少主体一律视为不匹配；当前用户为空或空白时仅校验令牌主体存在，
+     * 当前用户有效时必须与令牌主体一致。
+     *
+     * @param tokenOpenId 令牌主体（sub）
+     * @param openId 当前用户 OpenID
+     * @return true=不匹配，需要拒绝登出
+     */
+    private static boolean isTokenSubjectMismatch(String tokenOpenId, String openId) {
+        if (tokenOpenId == null) {
+            return true;
+        }
+        return openId != null && !openId.isBlank() && !tokenOpenId.equals(openId);
     }
 
     /**
