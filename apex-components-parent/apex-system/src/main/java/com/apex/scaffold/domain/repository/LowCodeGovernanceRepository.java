@@ -73,7 +73,7 @@ public interface LowCodeGovernanceRepository {
      * 停用并隐藏低代码页面关联菜单。
      *
      * @param menuId 菜单主键 ID
-     * @return 完成信号
+     * @return 完成信号。
      */
     Mono<Void> disableMenu(Long menuId);
 
@@ -81,7 +81,7 @@ public interface LowCodeGovernanceRepository {
      * 逻辑删除低代码页面关联菜单。
      *
      * @param menuId 菜单主键 ID
-     * @return 完成信号
+     * @return 完成信号。
      */
     Mono<Void> deleteMenu(Long menuId);
 }

@@ -43,7 +43,7 @@ class LoggingFilterTest {
         filter = new LoggingFilter();
     }
 
-    // ==================== filter_NormalRequest ====================
+    /* ==================== filter_NormalRequest ==================== */
     @Test
     @DisplayName("filter_NormalRequest: verify chain.filter called for normal request")
     void filter_NormalRequest() {
@@ -58,7 +58,7 @@ class LoggingFilterTest {
         verify(chain).filter(any(ServerWebExchange.class));
     }
 
-    // ==================== filter_ShouldSkipHealthCheck ====================
+    /* ==================== filter_ShouldSkipHealthCheck ==================== */
     @Test
     @DisplayName("filter_ShouldSkipHealthCheck: verify health check paths skipped")
     void filter_ShouldSkipHealthCheck() {
@@ -72,7 +72,7 @@ class LoggingFilterTest {
         verify(chain).filter(any(ServerWebExchange.class));
     }
 
-    // ==================== filter_ShouldSkipActuator ====================
+    /* ==================== filter_ShouldSkipActuator ==================== */
     @Test
     @DisplayName("filter_ShouldSkipActuator: verify actuator paths skipped")
     void filter_ShouldSkipActuator() {
@@ -87,7 +87,7 @@ class LoggingFilterTest {
         verify(chain).filter(any(ServerWebExchange.class));
     }
 
-    // ==================== filter_ShouldSkipSwagger ====================
+    /* ==================== filter_ShouldSkipSwagger ==================== */
     @Test
     @DisplayName("filter_ShouldSkipSwagger: verify swagger paths skipped")
     void filter_ShouldSkipSwagger() {

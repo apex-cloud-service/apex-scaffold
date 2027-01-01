@@ -14,7 +14,11 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @SpringBootApplication
 @EnableConfigurationProperties(MaskingProperties.class)
 public class MaskingServiceApplication {
-    /** 启动服务。 @param args 启动参数 */
+    /**
+     * 启动服务。
+     *
+     * @param args 启动参数
+     */
     public static void main(String[] args) {
         SpringApplication.run(MaskingServiceApplication.class, args);
     }

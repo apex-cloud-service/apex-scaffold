@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：基础设施拆分与 office 站内信的固定环境验证入口。
+# 作者：Apex Team
 # 基础设施拆分与 office 站内信的固定环境验证入口。
 # 该脚本只调用 mvnd：--infrastructure 验证五能力及消费者，--websocket
 # 验证 office/gateway 相关模块，--full 执行完整 clean verify 门禁。

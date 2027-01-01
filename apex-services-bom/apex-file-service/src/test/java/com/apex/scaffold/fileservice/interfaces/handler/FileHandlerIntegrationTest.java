@@ -268,7 +268,7 @@ class FileHandlerIntegrationTest {
         org.mockito.Mockito.verifyNoInteractions(chunkUploadService, fileService);
     }
 
-    // ===================== 文件元数据 =====================
+    /* ===================== 文件元数据 ===================== */
 
     @Test
     @DisplayName("获取文件URL - 成功")
@@ -695,7 +695,7 @@ class FileHandlerIntegrationTest {
                 .isEqualTo("old.png");
     }
 
-    // ===================== 分片上传 =====================
+    /* ===================== 分片上传 ===================== */
 
     @Test
     @DisplayName("初始化分片上传 - 成功")
@@ -805,7 +805,7 @@ class FileHandlerIntegrationTest {
                 .isEqualTo(3);
     }
 
-    // ===================== 图表管理 =====================
+    /* ===================== 图表管理 ===================== */
 
     @Test
     @DisplayName("创建图表 - 成功")
@@ -958,7 +958,7 @@ class FileHandlerIntegrationTest {
                 .isEqualTo(0);
     }
 
-    // ===================== 文档管理 =====================
+    /* ===================== 文档管理 ===================== */
 
     @Test
     @DisplayName("创建文档 - 成功")
@@ -1124,7 +1124,7 @@ class FileHandlerIntegrationTest {
                 .isEqualTo("文档无附件");
     }
 
-    // ===================== 认证与异常 =====================
+    /* ===================== 认证与异常 ===================== */
 
     @Test
     @DisplayName("未认证访问受保护接口 - 返回401")

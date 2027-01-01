@@ -28,42 +28,42 @@ class BloomFilterServiceTest {
     @Test
     @DisplayName("应正确判断已添加的 key 可能存在")
     void shouldReturnTrueForAddedKeys() {
-        // Given
+        // 前置条件
         String namespace = "user";
         String key = "user:123";
 
-        // When
+        // 触发操作
         bloomFilterService.put(namespace, key);
 
-        // Then
+        // 断言结果
         assertThat(bloomFilterService.mightContain(namespace, key)).isTrue();
     }
 
     @Test
     @DisplayName("应正确判断未添加的 key 一定不存在")
     void shouldReturnFalseForNonExistentKeys() {
-        // Given
+        // 前置条件
         String namespace = "user";
         bloomFilterService.createOrRebuild(namespace, 1000, 0.01);
 
-        // When
+        // 触发操作
         boolean result = bloomFilterService.mightContain(namespace, "nonexistent:999");
 
-        // Then
+        // 断言结果
         assertThat(result).isFalse();
     }
 
     @Test
     @DisplayName("应支持批量添加 key")
     void shouldSupportBatchPut() {
-        // Given
+        // 前置条件
         String namespace = "order";
         List<String> keys = Arrays.asList("order:1", "order:2", "order:3", "order:4", "order:5");
 
-        // When
+        // 触发操作
         bloomFilterService.putAll(namespace, keys);
 
-        // Then
+        // 断言结果
         for (String key : keys) {
             assertThat(bloomFilterService.mightContain(namespace, key))
                     .as("Key %s should be present", key)
@@ -74,11 +74,11 @@ class BloomFilterServiceTest {
     @Test
     @DisplayName("应支持多个独立的命名空间")
     void shouldSupportMultipleNamespaces() {
-        // Given
+        // 前置条件
         bloomFilterService.put("user", "user:1");
         bloomFilterService.put("order", "order:1");
 
-        // When & Then
+        // 触发并断言
         assertThat(bloomFilterService.mightContain("user", "user:1")).isTrue();
         assertThat(bloomFilterService.mightContain("order", "order:1")).isTrue();
         assertThat(bloomFilterService.mightContain("user", "order:1")).isFalse();
@@ -88,7 +88,7 @@ class BloomFilterServiceTest {
     @Test
     @DisplayName("应正确重建 BloomFilter")
     void shouldRebuildFilter() {
-        // Given
+        // 前置条件
         String namespace = "product";
         bloomFilterService.put(namespace, "product:1");
         assertThat(bloomFilterService.mightContain(namespace, "product:1")).isTrue();
@@ -107,15 +107,15 @@ class BloomFilterServiceTest {
     @Test
     @DisplayName("应正确移除命名空间")
     void shouldRemoveNamespace() {
-        // Given
+        // 前置条件
         String namespace = "temp";
         bloomFilterService.put(namespace, "temp:1");
         assertThat(bloomFilterService.getNamespaceCount()).isGreaterThan(0);
 
-        // When
+        // 触发操作
         bloomFilterService.remove(namespace);
 
-        // Then
+        // 断言结果
         assertThat(bloomFilterService.mightContain(namespace, "temp:1"))
                 .as("After removal, uninitialized namespace should return true (conservative)")
                 .isTrue();
@@ -124,7 +124,7 @@ class BloomFilterServiceTest {
     @Test
     @DisplayName("大规模数据测试：验证误判率在可接受范围内")
     void shouldMaintainAcceptableFalsePositiveRate() {
-        // Given
+        // 前置条件
         String namespace = "large";
         int expectedSize = 10000;
         double targetFpp = 0.01; // 1% 误判率

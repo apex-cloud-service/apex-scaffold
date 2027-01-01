@@ -20,6 +20,7 @@ public interface WorkflowEventOutbox {
      *
      * @param connection 调用方事务内的 JDBC 连接
      * @param event 待投递事件（含完整信封与租户）
+     * @return 完成信号
      * @throws java.sql.SQLException 写入失败时抛出，由事务回滚
      */
     void appendSync(java.sql.Connection connection, AbstractDomainEvent event) throws java.sql.SQLException;

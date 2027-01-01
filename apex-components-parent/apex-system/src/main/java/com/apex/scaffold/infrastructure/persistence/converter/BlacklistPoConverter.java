@@ -34,6 +34,7 @@ public interface BlacklistPoConverter {
      *
      * @param entity 黑名单实体
      * @param po 黑名单PO
+     * @return 完成信号
      */
     void updatePo(BlacklistEntity entity, @MappingTarget BlacklistPO po);
 

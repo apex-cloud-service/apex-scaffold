@@ -123,7 +123,19 @@ public final class InternalServiceSigner {
         return verify(service, timestamp, nonce, signature, method, path, tenant, new byte[0]);
     }
 
-    /** 对原始查询串和请求正文做验签，重复请求不得重新消费 nonce。 */
+    /**
+     * 对原始查询串和请求正文做验签，重复请求不得重新消费 nonce。
+     *
+     * @param service 服务名
+     * @param timestamp 请求时间戳
+     * @param nonce 请求随机串
+     * @param signature 请求签名
+     * @param method HTTP 方法
+     * @param path 请求路径
+     * @param tenant 租户标识
+     * @param body 请求体
+     * @return 签名是否校验通过
+     */
     public boolean verify(
             String service,
             String timestamp,

@@ -109,7 +109,7 @@ public class RedisBenchmark {
         this.hashValue = "value_" + System.nanoTime();
         this.listElement = "list-element-" + System.nanoTime();
 
-        // TODO(Apex Team): 实际项目中需要初始化Redis连接
+        // TODO(Apex Team / BE-125): 接入 Spring 上下文并初始化 RedisTemplate 后执行基准测试。
         // 示例: redisTemplate = applicationContext.getBean(RedisTemplate.class);
     }
 
@@ -120,7 +120,7 @@ public class RedisBenchmark {
      */
     @TearDown(Level.Iteration)
     public void tearDown() throws Exception {
-        // TODO(Apex Team): 实际项目中需要清理测试数据
+        // TODO(Apex Team / BE-125): 删除 KEY_PREFIX 下的基准测试数据。
         // 示例: redisTemplate.delete(KEY_PREFIX + "*");
     }
 
@@ -133,7 +133,7 @@ public class RedisBenchmark {
      */
     @Benchmark
     public boolean testStringSet() {
-        // TODO(Apex Team): 实际实现
+        // TODO(Apex Team / BE-125): 注入 RedisTemplate 并替换占位实现，执行真实 Redis 压测。
         // String key = KEY_PREFIX + "string:" + System.nanoTime();
         // redisTemplate.opsForValue().set(key, stringValue, 60, TimeUnit.SECONDS);
         // return true;
@@ -149,7 +149,7 @@ public class RedisBenchmark {
      */
     @Benchmark
     public String testStringGet() {
-        // TODO(Apex Team): 实际实现
+        // TODO(Apex Team / BE-125): 注入 RedisTemplate 并替换占位实现，执行真实 Redis 压测。
         // String key = KEY_PREFIX + "string:test";
         // redisTemplate.opsForValue().set(key, stringValue, 60, TimeUnit.SECONDS);
         // return redisTemplate.opsForValue().get(key);
@@ -165,7 +165,7 @@ public class RedisBenchmark {
      */
     @Benchmark
     public boolean testHashPut() {
-        // TODO(Apex Team): 实际实现
+        // TODO(Apex Team / BE-125): 注入 RedisTemplate 并替换占位实现，执行真实 Redis 压测。
         // String key = KEY_PREFIX + "hash:" + System.nanoTime();
         // redisTemplate.opsForHash().put(key, hashField, hashValue);
         // return true;
@@ -181,7 +181,7 @@ public class RedisBenchmark {
      */
     @Benchmark
     public String testHashGet() {
-        // TODO(Apex Team): 实际实现
+        // TODO(Apex Team / BE-125): 注入 RedisTemplate 并替换占位实现，执行真实 Redis 压测。
         // String key = KEY_PREFIX + "hash:test";
         // redisTemplate.opsForHash().put(key, hashField, hashValue);
         // return (String) redisTemplate.opsForHash().get(key, hashField);
@@ -197,7 +197,7 @@ public class RedisBenchmark {
      */
     @Benchmark
     public boolean testListPush() {
-        // TODO(Apex Team): 实际实现
+        // TODO(Apex Team / BE-125): 注入 RedisTemplate 并替换占位实现，执行真实 Redis 压测。
         // String key = KEY_PREFIX + "list:" + System.nanoTime();
         // redisTemplate.opsForList().leftPush(key, listElement);
         // return true;
@@ -213,7 +213,7 @@ public class RedisBenchmark {
      */
     @Benchmark
     public long testListRange() {
-        // TODO(Apex Team): 实际实现
+        // TODO(Apex Team / BE-125): 注入 RedisTemplate 并替换占位实现，执行真实 Redis 压测。
         // String key = KEY_PREFIX + "list:test";
         // for (int i = 0; i < 10; i++) {
         //     redisTemplate.opsForList().leftPush(key, listElement + i);
@@ -231,7 +231,7 @@ public class RedisBenchmark {
      */
     @Benchmark
     public long testDelete() {
-        // TODO(Apex Team): 实际实现
+        // TODO(Apex Team / BE-125): 注入 RedisTemplate 并替换占位实现，执行真实 Redis 压测。
         // String key = KEY_PREFIX + "del:" + System.nanoTime();
         // redisTemplate.opsForValue().set(key, stringValue, 60, TimeUnit.SECONDS);
         // return redisTemplate.delete(key);

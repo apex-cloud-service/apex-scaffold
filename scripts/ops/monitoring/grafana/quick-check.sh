@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：简化版环境检查脚本（无需认证）。
+# 用法：bash scripts/ops/monitoring/grafana/quick-check.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 # 简化版环境检查脚本（无需认证）
 

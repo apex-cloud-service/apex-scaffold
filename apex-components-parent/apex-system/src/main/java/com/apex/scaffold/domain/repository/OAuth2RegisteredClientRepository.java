@@ -43,6 +43,7 @@ public interface OAuth2RegisteredClientRepository {
      * 删除客户端
      *
      * @param id 主键ID
+     * @return 完成信号
      */
     Mono<Void> deleteById(String id);
 

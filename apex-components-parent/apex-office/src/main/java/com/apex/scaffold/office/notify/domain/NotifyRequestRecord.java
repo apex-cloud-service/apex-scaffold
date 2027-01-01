@@ -32,7 +32,12 @@ public class NotifyRequestRecord extends BaseEntity {
     /** 投递失败。 */
     public static final String STATUS_FAILED = "FAILED";
 
-    /** 判断投递状态是否受支持。 */
+    /**
+     * 判断投递状态是否受支持。
+     *
+     * @param status 请求状态
+     * @return 状态是否受支持
+     */
     public static boolean isSupportedStatus(String status) {
         return STATUS_PENDING.equals(status) || STATUS_SUCCESS.equals(status) || STATUS_FAILED.equals(status);
     }

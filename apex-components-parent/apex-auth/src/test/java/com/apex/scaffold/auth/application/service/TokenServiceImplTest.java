@@ -124,7 +124,7 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("成功签发 Token 对")
         void testIssueTokenSuccess() {
-            // Given
+            // 前置条件
             when(userRepository.findById(100L)).thenReturn(Mono.just(mockUser));
             when(tokenRepository.savePair(any(TokenEntityPair.class)))
                     .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
@@ -137,10 +137,10 @@ class TokenServiceImplTest {
             when(jwtKeyMaterialService.sign(anyString(), anyMap(), anyLong()))
                     .thenReturn(Mono.just("mocked-jwt-token"));
 
-            // When
+            // 触发操作
             Mono<TokenPair> result = tokenService.issueToken(100L, "test-tenant", "device-001", "192.168.1.100");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .assertNext(pair -> {
                         assertThat(pair.getAccessToken()).isEqualTo("mocked-jwt-token");
@@ -158,13 +158,13 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("用户不存在时抛出异常")
         void testIssueTokenUserNotFound() {
-            // Given
+            // 前置条件
             when(userRepository.findById(999L)).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<TokenPair> result = tokenService.issueToken(999L, "test-tenant", "device-001", "192.168.1.100");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("用户不存在"))
@@ -176,13 +176,13 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("租户不匹配时抛出异常")
         void testIssueTokenTenantMismatch() {
-            // Given
+            // 前置条件
             when(userRepository.findById(100L)).thenReturn(Mono.just(mockUser));
 
-            // When
+            // 触发操作
             Mono<TokenPair> result = tokenService.issueToken(100L, "different-tenant", "device-001", "192.168.1.100");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("租户不匹配"))
@@ -206,10 +206,10 @@ class TokenServiceImplTest {
 
             when(userRepository.findById(100L)).thenReturn(Mono.just(disabledUser));
 
-            // When
+            // 触发操作
             Mono<TokenPair> result = tokenService.issueToken(100L, "test-tenant", "device-001", "192.168.1.100");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("账户已禁用"))
@@ -234,10 +234,10 @@ class TokenServiceImplTest {
 
             when(userRepository.findById(100L)).thenReturn(Mono.just(lockedUser));
 
-            // When
+            // 触发操作
             Mono<TokenPair> result = tokenService.issueToken(100L, "test-tenant", "device-001", "192.168.1.100");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("账户已锁定"))
@@ -249,7 +249,7 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("保存的 Token 实体包含正确的字段")
         void testIssueTokenSavesCorrectEntities() {
-            // Given
+            // 前置条件
             ArgumentCaptor<TokenEntityPair> entityCaptor = ArgumentCaptor.forClass(TokenEntityPair.class);
             when(userRepository.findById(100L)).thenReturn(Mono.just(mockUser));
             when(tokenRepository.savePair(entityCaptor.capture()))
@@ -262,12 +262,12 @@ class TokenServiceImplTest {
             when(jwtKeyMaterialService.sign(anyString(), anyMap(), anyLong()))
                     .thenReturn(Mono.just("mocked-jwt-token"));
 
-            // When
+            // 触发操作
             tokenService
                     .issueToken(100L, "test-tenant", "device-001", "192.168.1.100")
                     .block();
 
-            // Then
+            // 断言结果
             TokenEntity accessToken = entityCaptor.getValue().accessToken();
             assertThat(accessToken.getTokenType()).isEqualTo("ACCESS");
             assertThat(accessToken.getUserId()).isEqualTo(100L);
@@ -320,7 +320,7 @@ class TokenServiceImplTest {
             Mono<TokenPair> result =
                     tokenService.issueToken(100L, "test-tenant", "device-001", "192.168.1.100", "PC_ADMIN");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .assertNext(pair -> assertThat(pair.getAccessToken()).isEqualTo("mocked-jwt-token"))
                     .verifyComplete();
@@ -376,7 +376,7 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("有效 Token 验证通过")
         void testValidateTokenSuccess() {
-            // Given
+            // 前置条件
             Map<String, Object> claims = new HashMap<>();
             claims.put("jti", "access-jti-123");
             claims.put("userId", 100L);
@@ -386,10 +386,10 @@ class TokenServiceImplTest {
             when(jwtKeyMaterialService.parse("valid-token")).thenReturn(Mono.just(new DefaultClaims(claims)));
             when(tokenRepository.findByJti("access-jti-123")).thenReturn(Mono.just(mockAccessToken));
 
-            // When
+            // 触发操作
             Mono<TokenEntity> result = tokenService.validateToken("valid-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .assertNext(token -> {
                         assertThat(token.getJti()).isEqualTo("access-jti-123");
@@ -409,10 +409,10 @@ class TokenServiceImplTest {
 
             when(jwtKeyMaterialService.parse("incomplete-token")).thenReturn(Mono.just(new DefaultClaims(claims)));
 
-            // When
+            // 触发操作
             Mono<TokenEntity> result = tokenService.validateToken("incomplete-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token声明不完整"))
@@ -424,7 +424,7 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("Token 不存在时抛出异常")
         void testValidateTokenNotFound() {
-            // Given
+            // 前置条件
             Map<String, Object> claims = new HashMap<>();
             claims.put("jti", "non-existent-jti");
             claims.put("userId", 100L);
@@ -434,10 +434,10 @@ class TokenServiceImplTest {
             when(jwtKeyMaterialService.parse("non-existent-token")).thenReturn(Mono.just(new DefaultClaims(claims)));
             when(tokenRepository.findByJti("non-existent-jti")).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<TokenEntity> result = tokenService.validateToken("non-existent-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token不存在"))
@@ -447,7 +447,7 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("Token 已撤销时抛出异常")
         void testValidateTokenRevoked() {
-            // Given
+            // 前置条件
             mockAccessToken.revoke();
             Map<String, Object> claims = new HashMap<>();
             claims.put("jti", "access-jti-123");
@@ -458,10 +458,10 @@ class TokenServiceImplTest {
             when(jwtKeyMaterialService.parse("revoked-token")).thenReturn(Mono.just(new DefaultClaims(claims)));
             when(tokenRepository.findByJti("access-jti-123")).thenReturn(Mono.just(mockAccessToken));
 
-            // When
+            // 触发操作
             Mono<TokenEntity> result = tokenService.validateToken("revoked-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token已撤销"))
@@ -471,7 +471,7 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("Token 已过期时抛出异常（数据库检查）")
         void testValidateTokenExpiredInDb() {
-            // Given
+            // 前置条件
             mockAccessToken.setExpiresAt(LocalDateTime.now().minusHours(1));
             Map<String, Object> claims = new HashMap<>();
             claims.put("jti", "access-jti-123");
@@ -482,10 +482,10 @@ class TokenServiceImplTest {
             when(jwtKeyMaterialService.parse("expired-token")).thenReturn(Mono.just(new DefaultClaims(claims)));
             when(tokenRepository.findByJti("access-jti-123")).thenReturn(Mono.just(mockAccessToken));
 
-            // When
+            // 触发操作
             Mono<TokenEntity> result = tokenService.validateToken("expired-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token已过期"))
@@ -499,10 +499,10 @@ class TokenServiceImplTest {
             when(jwtKeyMaterialService.parse("malformed-token"))
                     .thenReturn(Mono.error(new JwtException("Malformed JWT")));
 
-            // When
+            // 触发操作
             Mono<TokenEntity> result = tokenService.validateToken("malformed-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token无效"))
@@ -514,14 +514,14 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("JWT 过期异常时抛出特定错误")
         void testValidateTokenExpiredJwtException() {
-            // Given
+            // 前置条件
             when(jwtKeyMaterialService.parse("expired-jwt-token"))
                     .thenReturn(Mono.error(new ExpiredJwtException(null, null, "JWT expired")));
 
-            // When
+            // 触发操作
             Mono<TokenEntity> result = tokenService.validateToken("expired-jwt-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token已过期"))
@@ -536,7 +536,7 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("使用有效刷新令牌成功刷新")
         void testRefreshTokenSuccess() {
-            // Given
+            // 前置条件
             Map<String, Object> refreshClaims = new HashMap<>();
             refreshClaims.put("jti", "refresh-jti-456");
             refreshClaims.put("userId", 100L);
@@ -558,10 +558,10 @@ class TokenServiceImplTest {
             when(auditService.logTokenRefreshed(anyLong(), anyString(), anyString(), anyString()))
                     .thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<TokenPair> result = tokenService.refreshToken("valid-refresh-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .assertNext(pair -> {
                         assertThat(pair.getAccessToken()).isNotNull();
@@ -579,7 +579,7 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("使用访问令牌刷新时抛出异常")
         void testRefreshTokenWithAccessToken() {
-            // Given
+            // 前置条件
             Map<String, Object> accessClaims = new HashMap<>();
             accessClaims.put("jti", "access-jti-123");
             accessClaims.put("userId", 100L);
@@ -589,10 +589,10 @@ class TokenServiceImplTest {
             when(jwtKeyMaterialService.parse("access-token")).thenReturn(Mono.just(new DefaultClaims(accessClaims)));
             when(tokenRepository.findByJti("access-jti-123")).thenReturn(Mono.just(mockAccessToken));
 
-            // When
+            // 触发操作
             Mono<TokenPair> result = tokenService.refreshToken("access-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("必须使用刷新令牌"))
@@ -604,14 +604,14 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("刷新令牌无效时抛出异常")
         void testRefreshTokenInvalid() {
-            // Given
+            // 前置条件
             when(jwtKeyMaterialService.parse("invalid-refresh-token"))
                     .thenReturn(Mono.error(new JwtException("Invalid token")));
 
-            // When
+            // 触发操作
             Mono<TokenPair> result = tokenService.refreshToken("invalid-refresh-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token无效"))
@@ -629,7 +629,7 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("成功撤销 Token")
         void testRevokeTokenSuccess() {
-            // Given
+            // 前置条件
             Map<String, Object> claims = new HashMap<>();
             claims.put("jti", "access-jti-123");
 
@@ -640,10 +640,10 @@ class TokenServiceImplTest {
             when(auditService.logTokenRevoked(anyLong(), isNull(), anyString(), anyString(), anyString(), anyString()))
                     .thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<Void> result = tokenService.revokeToken("token-to-revoke");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).verifyComplete();
 
             verify(tokenRepository).findByJti("access-jti-123");
@@ -653,17 +653,17 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("Token 不存在时抛出异常")
         void testRevokeTokenNotFound() {
-            // Given
+            // 前置条件
             Map<String, Object> claims = new HashMap<>();
             claims.put("jti", "non-existent-jti");
 
             when(jwtKeyMaterialService.parse("non-existent-token")).thenReturn(Mono.just(new DefaultClaims(claims)));
             when(tokenRepository.findByJti("non-existent-jti")).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<Void> result = tokenService.revokeToken("non-existent-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token不存在"))
@@ -675,7 +675,7 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("撤销 Token 使用仓储 CAS，不覆盖已有实体状态")
         void testRevokeTokenUsesCasWithoutEntityRewrite() {
-            // Given
+            // 前置条件
             Map<String, Object> claims = new HashMap<>();
             claims.put("jti", "access-jti-123");
 
@@ -686,10 +686,10 @@ class TokenServiceImplTest {
             when(auditService.logTokenRevoked(anyLong(), isNull(), anyString(), anyString(), anyString(), anyString()))
                     .thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             tokenService.revokeToken("token-to-revoke").block();
 
-            // Then
+            // 断言结果
             verify(tokenRepository).revokeByJti("access-jti-123", "user:100", "manual");
             verify(tokenRepository, never()).update(any());
         }
@@ -702,13 +702,13 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("成功撤销用户的所有 Token")
         void testRevokeAllUserTokensSuccess() {
-            // Given
+            // 前置条件
             when(tokenRepository.revokeByUserId(100L, "test-tenant")).thenReturn(Mono.just(true));
 
-            // When
+            // 触发操作
             Mono<Void> result = tokenService.revokeAllUserTokens(100L, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).verifyComplete();
 
             verify(tokenRepository).revokeByUserId(100L, "test-tenant");
@@ -717,13 +717,13 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("用户无 Token 时也能正常执行")
         void testRevokeAllUserTokensNoTokens() {
-            // Given
+            // 前置条件
             when(tokenRepository.revokeByUserId(100L, "test-tenant")).thenReturn(Mono.just(false));
 
-            // When
+            // 触发操作
             Mono<Void> result = tokenService.revokeAllUserTokens(100L, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).verifyComplete();
 
             verify(tokenRepository).revokeByUserId(100L, "test-tenant");
@@ -968,7 +968,7 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("成功从 Token 中提取用户 ID")
         void testExtractUserIdSuccess() {
-            // Given
+            // 前置条件
             Map<String, Object> claims = new HashMap<>();
             claims.put("userId", 100L);
             claims.put("jti", "access-jti-123");
@@ -978,27 +978,27 @@ class TokenServiceImplTest {
             when(jwtKeyMaterialService.parse("valid-token")).thenReturn(Mono.just(new DefaultClaims(claims)));
             when(tokenRepository.findByJti("access-jti-123")).thenReturn(Mono.just(mockAccessToken));
 
-            // When
+            // 触发操作
             Mono<Long> result = tokenService.extractUserId("valid-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(100L).verifyComplete();
         }
 
         @Test
         @DisplayName("Token 中缺少用户 ID 时抛出异常")
         void testExtractUserIdMissing() {
-            // Given
+            // 前置条件
             Map<String, Object> claims = new HashMap<>();
             claims.put("tenantId", "test-tenant");
             claims.put("tokenType", "ACCESS");
 
             when(jwtKeyMaterialService.parse("token-without-userId")).thenReturn(Mono.just(new DefaultClaims(claims)));
 
-            // When
+            // 触发操作
             Mono<Long> result = tokenService.extractUserId("token-without-userId");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token声明不完整"))
@@ -1008,14 +1008,14 @@ class TokenServiceImplTest {
         @Test
         @DisplayName("Token 解析失败时抛出异常")
         void testExtractUserIdParseFailed() {
-            // Given
+            // 前置条件
             when(jwtKeyMaterialService.parse("malformed-token"))
                     .thenReturn(Mono.error(new JwtException("Malformed JWT")));
 
-            // When
+            // 触发操作
             Mono<Long> result = tokenService.extractUserId("malformed-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token无效"))

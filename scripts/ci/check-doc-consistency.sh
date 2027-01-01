@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：文档一致性检查脚本。
+# 用法：bash scripts/ci/check-doc-consistency.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 # 文档一致性检查脚本
 # 用于 CI 流程,验证文档与代码的一致性

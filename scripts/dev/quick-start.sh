@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# 用途：基于脚本位置解析项目目录，避免依赖开发机绝对路径。
+# 用法：bash scripts/dev/quick-start.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 # 基于脚本位置解析项目目录，避免依赖开发机绝对路径
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"

@@ -19,7 +19,9 @@ public class ObjectStorageServiceAdapter implements StorageService {
     private static final String MINIO_TYPE = "minio";
     private final ObjectStorage storage;
 
-    /** @param storage 独立对象存储策略 */
+    /**
+     * @param storage 独立对象存储策略
+     */
     public ObjectStorageServiceAdapter(ObjectStorage storage) {
         this.storage = storage;
     }

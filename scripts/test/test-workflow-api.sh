@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：测试 1: 流程回退。
+# 用法：bash scripts/test/test-workflow-api.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 BASE_URL="http://localhost:8080/api/workflow"
 USER_ID="1"

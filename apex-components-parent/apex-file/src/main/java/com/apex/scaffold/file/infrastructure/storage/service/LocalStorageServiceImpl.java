@@ -15,7 +15,10 @@ import reactor.core.publisher.Mono;
  */
 public class LocalStorageServiceImpl extends ObjectStorageServiceAdapter {
     private final Path root;
-    /** @param basePath 本地根目录 @param publicBaseUrl 历史访问前缀 */
+    /**
+     * @param basePath 本地根目录
+     * @param publicBaseUrl 历史访问前缀
+     */
     public LocalStorageServiceImpl(String basePath, String publicBaseUrl) {
         super(new LocalStorage(basePath));
         root = Path.of(basePath).toAbsolutePath().normalize();

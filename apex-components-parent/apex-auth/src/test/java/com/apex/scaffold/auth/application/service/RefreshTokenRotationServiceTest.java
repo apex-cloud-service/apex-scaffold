@@ -55,7 +55,7 @@ class RefreshTokenRotationServiceTest {
 
     // 说明（2026-10-08）：微服务迁移 Phase 2.1 后，Refresh Token 的验签/签发算法由对称 HS256
     // （{@code JwtUtil}）升级为非对称 RS256（{@link JwtKeyMaterialService}），其方法均为响应式：
-    // {@code parse(String)} → {@code Mono<Claims>}、{@code sign(String, Map, long)} → {@code Mono<String>}。
+    // 覆盖 parse(String) → Mono<Claims> 与 sign(String, Map, long) → Mono<String>。
     // 因此本测试移除 {@code MockedStatic<JwtUtil>} 静态打桩，改为对 {@link JwtKeyMaterialService} 做响应式 Mock。
     @Mock
     private JwtKeyMaterialService jwtKeyMaterialService;

@@ -21,24 +21,28 @@ public @interface ApiVersion {
     /**
      * 版本号
      * <p>例如: "v1", "v2", "v3"
+     * @return 配置值
      */
     String value() default "v1";
 
     /**
      * 是否废弃
      * <p>标记为废弃的版本将在文档中标注,但仍可访问
+     * @return 是否已废弃
      */
     boolean deprecated() default false;
 
     /**
      * 废弃说明
      * <p>当deprecated=true时,提供迁移建议
+     * @return 废弃说明
      */
     String deprecationNote() default "";
 
     /**
      * 最低支持版本
      * <p>用于向后兼容检查
+     * @return 最低支持版本
      */
     String minVersion() default "v1";
 }

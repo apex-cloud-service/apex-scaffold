@@ -40,8 +40,8 @@ class AccountDeletionCleanupSqlContractTest {
         assertThat(deleteSql)
                 .doesNotContain("biz_chat")
                 .doesNotContain("biz_message")
-                // The cleanup deliberately reads biz_report_ticket to avoid deleting
-                // evidence files; only the report fact table itself must be protected.
+                // 清理逻辑刻意读取 biz_report_ticket，避免误删
+                // 证据文件；只保护报表事实表本身。
                 .doesNotContain("delete from biz_report ")
                 .doesNotContain("biz_subscription")
                 .doesNotContain("biz_elo_rating")

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：用法: check-port-conflicts.sh [compose.yml ...]，默认检查主服务栈。
+# 作者：Apex Team
 # 用法: check-port-conflicts.sh [compose.yml ...]，默认检查主服务栈。
 # 只读取配置及本机监听状态，不加载 .env，不启停服务。
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)" || exit

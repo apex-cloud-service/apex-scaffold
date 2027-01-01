@@ -31,6 +31,8 @@ public class OpenApiGuardAutoConfiguration {
      * 创建租户能力校验客户端。
      *
      * @param properties 守卫配置
+     * @param internalAuthProperties 内部认证配置
+     * @param internalServiceSigner 内部服务签名器
      * @return 校验客户端
      */
     @Bean

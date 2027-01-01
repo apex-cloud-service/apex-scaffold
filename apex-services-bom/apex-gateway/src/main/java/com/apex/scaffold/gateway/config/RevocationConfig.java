@@ -22,6 +22,8 @@ public class RevocationConfig {
      * 创建撤销缓存服务（{@code apex.gateway.revocation.enabled=false} 时处于禁用态，不发起拉取）。
      *
      * @param properties 撤销流配置
+     * @param internalAuthProperties 内部认证配置
+     * @param signer 内部服务签名器
      * @return 撤销缓存服务
      */
     @Bean

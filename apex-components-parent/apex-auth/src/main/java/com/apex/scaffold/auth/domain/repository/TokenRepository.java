@@ -11,8 +11,8 @@ import reactor.core.publisher.Mono;
  * 提供Token实体的响应式数据访问操作
  *
  * @author Apex Scaffold
- * @version 1.0
- * @since 1.0
+ * @version 1.0.0
+ * @since 1.0.0
  */
 public interface TokenRepository {
 

@@ -23,7 +23,14 @@ import org.springframework.context.annotation.Bean;
 public class JobExecutorAutoConfiguration {
     private static final String ADDRESS_SEPARATOR = ",";
     private static final int MAX_PORT = 65535;
-    /** 可选固定任务桥接；业务端口按固定类型获取，不开放 bean 名称配置。 */
+    /**
+     * 可选固定任务桥接；业务端口按固定类型获取，不开放 bean 名称配置。
+     *
+     * @param port 任务代理端口
+     * @param tenant 租户标识
+     * @param jobId 任务 ID
+     * @return 系统任务桥接器
+     */
     @Bean
     @ConditionalOnProperty(prefix = "apex.job.system", name = "job-id")
     public SystemJobBridge systemJobBridge(

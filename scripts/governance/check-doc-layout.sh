@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# 用途：目录规范化自检（2026-11-16 新增；2026-12-26 升级为 AI 项目目录规范 v2）。
+# 用法：bash scripts/governance/check-doc-layout.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # 目录规范化自检（2026-11-16 新增；2026-12-26 升级为 AI 项目目录规范 v2）
 # 断言：
 #   1) docs/ 下每个一级目录都有 README.md，且 README 登记同层全部 .md

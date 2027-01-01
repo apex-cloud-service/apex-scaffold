@@ -88,6 +88,7 @@ public interface OAuth2AuthorizationService {
      *
      * @param token 令牌值
      * @param clientId 客户端ID
+     * @return 完成信号
      */
     Mono<Void> revokeToken(String token, String clientId);
 
@@ -124,6 +125,7 @@ public interface OAuth2AuthorizationService {
      *
      * @param clientId 客户端ID
      * @param userId 用户ID(OpenID)
+     * @return 完成信号
      */
     Mono<Void> revokeConsent(String clientId, String userId);
 }

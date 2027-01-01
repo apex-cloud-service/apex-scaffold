@@ -453,12 +453,12 @@ public class WorkflowService {
     /**
      * 完成任务并提交表单数据，同时在同一事务内追加待投递事件。
      *
+     * <p>完成语义：完成信号。
      * @param taskId 任务ID
      * @param approverId 审批人ID
      * @param comment 审批意见
      * @param formData 低代码表单数据 JSON（可空；非空时更新流程实例 form_data）
      * @param eventFactory 由已完成任务与实例构造事件；可空
-     * @return 完成信号
      */
     public Mono<Void> completeTask(
             Long taskId,

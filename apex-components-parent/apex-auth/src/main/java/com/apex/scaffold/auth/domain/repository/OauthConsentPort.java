@@ -26,7 +26,7 @@ public interface OauthConsentPort {
      * @param principal 已认证主体
      * @param clientId 客户端 ID
      * @param scope 授权范围
-     * @return 写入完成信号
+     * @return 写入完成信号。
      */
     Mono<Void> save(String tenant, String principal, String clientId, String scope);
 
@@ -36,7 +36,7 @@ public interface OauthConsentPort {
      * @param tenant 租户
      * @param principal 已认证主体
      * @param clientId 客户端 ID
-     * @return 撤销完成信号
+     * @return 撤销完成信号。
      */
     Mono<Void> revoke(String tenant, String principal, String clientId);
 }

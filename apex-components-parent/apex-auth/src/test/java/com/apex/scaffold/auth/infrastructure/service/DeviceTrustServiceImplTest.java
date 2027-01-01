@@ -32,7 +32,7 @@ class DeviceTrustServiceImplTest {
     @BeforeEach
     void setUp() {
         deviceTrustService = new DeviceTrustServiceImpl(deviceTrustRepository, auditLogService);
-        // Mock auditLogService for all possible method signatures
+        // 为所有可能的方法签名模拟 auditLogService
         when(auditLogService.log(anyString(), anyString(), anyString(), anyString(), anyString(), any()))
                 .thenReturn(Mono.empty());
         when(auditLogService.log(anyString(), anyString(), anyString(), anyString(), anyString(), isNull()))

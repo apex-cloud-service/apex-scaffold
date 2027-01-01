@@ -13,7 +13,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Import;
 
 /**
- * Registers notification consumers after the RocketMQ template and Redisson client are available.
+ * 在 RocketMQ 模板与 Redisson 客户端就绪后注册通知消费者。
  *
  * @author Apex Team
  * @since 1.3.1

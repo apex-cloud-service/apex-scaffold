@@ -190,6 +190,9 @@ public final class DataScopeContext {
 
     /**
      * 在订阅 {@link Mono} 时从 Reactor Context 读取 Scope 并安装到当前线程。
+     *
+     * @param publisher 待包装的响应式发布者
+     * @return 安装数据范围上下文后的响应式结果
      */
     public static <T> Mono<T> withDataScope(Mono<T> publisher) {
         return Mono.deferContextual(context -> {
@@ -211,6 +214,9 @@ public final class DataScopeContext {
 
     /**
      * 在订阅 {@link Flux} 时从 Reactor Context 读取 Scope 并安装到当前线程。
+     *
+     * @param publisher 待包装的响应式发布者
+     * @return 安装数据范围上下文后的响应式结果
      */
     public static <T> Flux<T> withDataScope(Flux<T> publisher) {
         return Flux.deferContextual(context -> {

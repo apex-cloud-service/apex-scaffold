@@ -45,7 +45,7 @@ class SentinelDynamicRulesLoaderTest {
     @Test
     @DisplayName("应成功加载完整的规则配置文件")
     void shouldLoadCompleteRulesFile() throws IOException {
-        // Given
+        // 前置条件
         String jsonContent = """
                 {
                   "flowRules": [
@@ -87,10 +87,10 @@ class SentinelDynamicRulesLoaderTest {
         // 通过构造器设置文件路径
         loader = newLoader("file:" + rulesFile.toAbsolutePath());
 
-        // When
+        // 触发操作
         loader.loadRules();
 
-        // Then
+        // 断言结果
         assertThat(FlowRuleManager.getRules()).hasSize(1);
         assertThat(DegradeRuleManager.getRules()).hasSize(1);
         // SystemRuleManager 会按启用属性重建规则：fixture 启用 highestCpuUsage 与 qps
@@ -101,7 +101,7 @@ class SentinelDynamicRulesLoaderTest {
     @Test
     @DisplayName("文件不存在时应优雅降级，不影响启动")
     void shouldGracefullyHandleMissingFile() {
-        // Given
+        // 前置条件
         loader = newLoader("file:/nonexistent/path/rules.json");
 
         // When & Then: 不应抛出异常
@@ -111,7 +111,7 @@ class SentinelDynamicRulesLoaderTest {
     @Test
     @DisplayName("应正确解析流控规则的所有字段")
     void shouldParseAllFlowRuleFields() throws IOException {
-        // Given
+        // 前置条件
         String jsonContent = """
                 {
                   "flowRules": [
@@ -131,10 +131,10 @@ class SentinelDynamicRulesLoaderTest {
         Files.writeString(rulesFile, jsonContent);
         loader = newLoader("file:" + rulesFile.toAbsolutePath());
 
-        // When
+        // 触发操作
         loader.loadRules();
 
-        // Then
+        // 断言结果
         var rules = FlowRuleManager.getRules();
         assertThat(rules).hasSize(1);
         var rule = rules.get(0);

@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：最小压测栈（复现用：需先完成 mvnd package；Redis 由 podman run -p 6379:6379 redis:7-alpine 提供）：workflow/office（H2 basic，HMAC JWT）+ aggregation（直连），无 MySQL/auth/system/网关。
+# 用法：bash scripts/performance/results/20261113/start-minimal-stack.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # 最小压测栈（复现用：需先完成 mvnd package；Redis 由 podman run -p 6379:6379 redis:7-alpine 提供）：workflow/office（H2 basic，HMAC JWT）+ aggregation（直连），无 MySQL/auth/system/网关
 set -u
 SECRET="test-secret-0123456789abcdef0123456789abcdef"

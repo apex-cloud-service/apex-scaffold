@@ -100,17 +100,23 @@ public final class RemoteRequest<T> {
         return new Builder<>(responseType, responseSpec -> responseSpec.bodyToMono(responseType));
     }
 
-    /** @return 目标服务配置名称 */
+    /**
+     * @return 目标服务配置名称
+     */
     public String serviceName() {
         return serviceName;
     }
 
-    /** @return 请求路径 */
+    /**
+     * @return 请求路径
+     */
     public String path() {
         return path;
     }
 
-    /** @return HTTP 方法 */
+    /**
+     * @return HTTP 方法
+     */
     public HttpMethod method() {
         return method;
     }
@@ -125,22 +131,30 @@ public final class RemoteRequest<T> {
         return headers;
     }
 
-    /** @return 请求体编码方式 */
+    /**
+     * @return 请求体编码方式
+     */
     public BodyKind bodyKind() {
         return bodyKind;
     }
 
-    /** @return 请求体数据；无请求体时为 {@code null} */
+    /**
+     * @return 请求体数据；无请求体时为 {@code null}
+     */
     public Object body() {
         return body;
     }
 
-    /** @return 响应泛型类型引用 */
+    /**
+     * @return 响应泛型类型引用
+     */
     public ParameterizedTypeReference<T> responseType() {
         return responseType;
     }
 
-    /** @return 是否记录 JSON 请求体；图片 Data URI 请求应关闭。 */
+    /**
+     * @return 是否记录 JSON 请求体；图片 Data URI 请求应关闭。
+     */
     public boolean logRequestBody() {
         return logRequestBody;
     }

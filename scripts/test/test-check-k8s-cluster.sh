@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# 用途：离线验证集群门禁按退出码判定，不读取 kubeconfig，也不联系集群。
+# 用法：bash scripts/test/test-check-k8s-cluster.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # 离线验证集群门禁按退出码判定，不读取 kubeconfig，也不联系集群。
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"

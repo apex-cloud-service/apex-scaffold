@@ -75,6 +75,7 @@ public interface FormSchemaAssembler {
      *
      * @param request 表单更新请求
      * @param entity 待更新的表单领域实体
+     * @return 完成信号
      */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "tenantId", ignore = true)

@@ -117,7 +117,7 @@ class ChuanglanApiServiceTest {
         when(responseSpec.bodyToMono(any(ParameterizedTypeReference.class))).thenReturn(Mono.just(responseBody));
     }
 
-    // ==================== sendSms 测试 ====================
+    /* ==================== sendSms 测试 ==================== */
 
     @Nested
     @DisplayName("sendSms - 发送短信")
@@ -167,7 +167,7 @@ class ChuanglanApiServiceTest {
         }
     }
 
-    // ==================== exchangeTokenForPhone 测试 ====================
+    /* ==================== exchangeTokenForPhone 测试 ==================== */
 
     @Nested
     @DisplayName("exchangeTokenForPhone - 闪验token置换手机号")
@@ -285,7 +285,7 @@ class ChuanglanApiServiceTest {
         }
     }
 
-    // ==================== validateMobile 测试 ====================
+    /* ==================== validateMobile 测试 ==================== */
 
     @Nested
     @DisplayName("validateMobile - 本机号校验")
@@ -341,7 +341,7 @@ class ChuanglanApiServiceTest {
         }
     }
 
-    // ==================== queryBalance 测试 ====================
+    /* ==================== queryBalance 测试 ==================== */
 
     @Nested
     @DisplayName("queryBalance - 查询余额")

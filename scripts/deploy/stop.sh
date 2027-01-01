@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：Apex Scaffold - Podman Compose 停止。
+# 作者：Apex Team
 # ============================================================
 # Apex Scaffold - Podman Compose 停止
 # 用法: ./scripts/deploy/stop.sh [-v]

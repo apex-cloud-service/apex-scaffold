@@ -356,7 +356,7 @@ public class DeadLetterQueueProcessor {
      * 记录告警并请求稍后重投，不将未完成的补偿确认为成功。
      *
      * @param messageExt RocketMQ 消息体
-     * @return 处理结果
+     * @return RocketMQ 消费状态（成功、稍后重投或丢弃）
      */
     ConsumeConcurrentlyStatus processDeadLetter(MessageExt messageExt) {
         if (!accepting.get()) {

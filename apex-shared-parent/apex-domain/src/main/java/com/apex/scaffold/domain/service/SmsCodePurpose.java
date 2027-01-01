@@ -19,7 +19,9 @@ public enum SmsCodePurpose {
 
     private final String key;
 
-    /** @return 用于缓存键的稳定值 */
+    /**
+     * @return 用于缓存键的稳定值
+     */
     public String key() {
         return key;
     }

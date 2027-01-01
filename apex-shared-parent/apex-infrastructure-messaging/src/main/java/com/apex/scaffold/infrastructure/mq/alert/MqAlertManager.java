@@ -365,13 +365,13 @@ public class MqAlertManager {
      * 告警级别
      */
     public enum AlertLevel {
-        // 信息
+        /** 信息。 */
         INFO,
-        // 警告
+        /** 警告。 */
         WARNING,
-        // 错误
+        /** 错误。 */
         ERROR,
-        // 严重
+        /** 严重。 */
         CRITICAL
     }
 }

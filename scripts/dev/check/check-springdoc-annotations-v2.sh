@@ -1,4 +1,5 @@
 #!/bin/bash
+# 用法：bash scripts/dev/check/check-springdoc-annotations-v2.sh [参数]；退出码：0 成功，非 0 失败。
 
 set -u
 

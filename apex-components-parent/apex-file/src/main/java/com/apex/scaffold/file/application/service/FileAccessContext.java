@@ -17,7 +17,9 @@ import reactor.core.publisher.Mono;
 public record FileAccessContext(String tenantId, Long userId) {
     public static final String KEY = FileAccessContext.class.getName();
 
-    /** @return 当前订阅中的可信身份，缺失身份时拒绝文件操作 */
+    /**
+     * @return 当前订阅中的可信身份，缺失身份时拒绝文件操作
+     */
     public static Mono<FileAccessContext> current() {
         return Mono.deferContextual(context -> {
             FileAccessContext identity = context.getOrDefault(KEY, null);

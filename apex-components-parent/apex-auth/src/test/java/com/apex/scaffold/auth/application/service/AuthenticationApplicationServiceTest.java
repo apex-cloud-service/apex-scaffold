@@ -134,7 +134,7 @@ class AuthenticationApplicationServiceTest {
         @Test
         @DisplayName("用户名密码正确时登录成功")
         void testLoginSuccess() {
-            // Given
+            // 前置条件
             LoginRequest request = new LoginRequest();
             request.setUsername("testuser");
             request.setPassword("correct-password");
@@ -149,10 +149,10 @@ class AuthenticationApplicationServiceTest {
             when(tokenService.issueToken(eq(100L), eq("test-tenant"), eq("device-001"), eq("192.168.1.1")))
                     .thenReturn(Mono.just(mockTokenPair));
 
-            // When
+            // 触发操作
             Mono<LoginResponse> result = authenticationService.login(request, "192.168.1.1");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .assertNext(response -> {
                         assertThat(response.getUserId()).isEqualTo(100L);
@@ -172,7 +172,7 @@ class AuthenticationApplicationServiceTest {
         @Test
         @DisplayName("密码错误时返回错误")
         void testLoginWrongPassword() {
-            // Given
+            // 前置条件
             LoginRequest request = new LoginRequest();
             request.setUsername("testuser");
             request.setPassword("wrong-password");
@@ -184,10 +184,10 @@ class AuthenticationApplicationServiceTest {
             when(userRepository.update(any(UserEntity.class)))
                     .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
-            // When
+            // 触发操作
             Mono<LoginResponse> result = authenticationService.login(request, "192.168.1.1");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("用户名或密码错误"))
@@ -202,7 +202,7 @@ class AuthenticationApplicationServiceTest {
         @Test
         @DisplayName("用户不存在时返回错误")
         void testLoginUserNotFound() {
-            // Given
+            // 前置条件
             LoginRequest request = new LoginRequest();
             request.setUsername("nonexistent");
             request.setPassword("password");
@@ -210,10 +210,10 @@ class AuthenticationApplicationServiceTest {
 
             when(userRepository.findByUsername("nonexistent", "test-tenant")).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<LoginResponse> result = authenticationService.login(request, "192.168.1.1");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("用户名或密码错误"))
@@ -226,7 +226,7 @@ class AuthenticationApplicationServiceTest {
         @Test
         @DisplayName("租户不匹配时返回错误")
         void testLoginTenantMismatch() {
-            // Given
+            // 前置条件
             LoginRequest request = new LoginRequest();
             request.setUsername("testuser");
             request.setPassword("password");
@@ -234,10 +234,10 @@ class AuthenticationApplicationServiceTest {
 
             when(userRepository.findByUsername("testuser", "wrong-tenant")).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<LoginResponse> result = authenticationService.login(request, "192.168.1.1");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("用户名或密码错误"))
@@ -250,7 +250,7 @@ class AuthenticationApplicationServiceTest {
         @Test
         @DisplayName("账户被禁用时返回错误")
         void testLoginUserDisabled() {
-            // Given
+            // 前置条件
             UserEntity disabledUser = UserEntity.builder()
                     .id(100L)
                     .username("testuser")
@@ -266,10 +266,10 @@ class AuthenticationApplicationServiceTest {
 
             when(userRepository.findByUsername("testuser", "test-tenant")).thenReturn(Mono.just(disabledUser));
 
-            // When
+            // 触发操作
             Mono<LoginResponse> result = authenticationService.login(request, "192.168.1.1");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("账户已禁用"))
@@ -282,7 +282,7 @@ class AuthenticationApplicationServiceTest {
         @Test
         @DisplayName("账户被锁定时返回错误")
         void testLoginUserLocked() {
-            // Given
+            // 前置条件
             UserEntity lockedUser = UserEntity.builder()
                     .id(100L)
                     .username("testuser")
@@ -300,10 +300,10 @@ class AuthenticationApplicationServiceTest {
 
             when(userRepository.findByUsername("testuser", "test-tenant")).thenReturn(Mono.just(lockedUser));
 
-            // When
+            // 触发操作
             Mono<LoginResponse> result = authenticationService.login(request, "192.168.1.1");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("账户已锁定"))
@@ -321,14 +321,14 @@ class AuthenticationApplicationServiceTest {
         @Test
         @DisplayName("成功撤销用户所有 Token 并发布令牌撤销事件")
         void testLogoutSuccess() {
-            // Given
+            // 前置条件
             when(tokenService.revokeAllUserTokens(100L, "test-tenant")).thenReturn(Mono.empty());
             when(domainEventPublisher.publish(any(TokenRevokedEvent.class))).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<Void> result = authenticationService.logout(100L, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).verifyComplete();
 
             verify(tokenService).revokeAllUserTokens(100L, "test-tenant");
@@ -344,14 +344,14 @@ class AuthenticationApplicationServiceTest {
         @Test
         @DisplayName("Token 撤销失败时传播错误且不发布事件")
         void testLogoutTokenRevokeFailure() {
-            // Given
+            // 前置条件
             when(tokenService.revokeAllUserTokens(100L, "test-tenant"))
                     .thenReturn(Mono.error(new RuntimeException("撤销失败")));
 
-            // When
+            // 触发操作
             Mono<Void> result = authenticationService.logout(100L, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectErrorMessage("撤销失败").verify();
 
             verify(tokenService).revokeAllUserTokens(100L, "test-tenant");
@@ -367,13 +367,13 @@ class AuthenticationApplicationServiceTest {
         @Test
         @DisplayName("使用有效刷新令牌成功刷新")
         void testRefreshTokenSuccess() {
-            // Given
+            // 前置条件
             when(tokenService.refreshToken("valid-refresh-token")).thenReturn(Mono.just(mockTokenPair));
 
-            // When
+            // 触发操作
             Mono<TokenPair> result = authenticationService.refreshToken("valid-refresh-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .assertNext(pair -> {
                         assertThat(pair.getAccessToken()).isEqualTo("access-token");
@@ -389,14 +389,14 @@ class AuthenticationApplicationServiceTest {
         @Test
         @DisplayName("使用无效刷新令牌时返回错误")
         void testRefreshTokenInvalid() {
-            // Given
+            // 前置条件
             when(tokenService.refreshToken("invalid-refresh-token"))
                     .thenReturn(Mono.error(new BusinessException(ResultCode.UNAUTHORIZED, "Token无效")));
 
-            // When
+            // 触发操作
             Mono<TokenPair> result = authenticationService.refreshToken("invalid-refresh-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token无效"))
@@ -408,14 +408,14 @@ class AuthenticationApplicationServiceTest {
         @Test
         @DisplayName("使用过期刷新令牌时返回错误")
         void testRefreshTokenExpired() {
-            // Given
+            // 前置条件
             when(tokenService.refreshToken("expired-refresh-token"))
                     .thenReturn(Mono.error(new BusinessException(ResultCode.UNAUTHORIZED, "Token已过期")));
 
-            // When
+            // 触发操作
             Mono<TokenPair> result = authenticationService.refreshToken("expired-refresh-token");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .expectErrorMatches(e ->
                             e instanceof BusinessException && e.getMessage().contains("Token已过期"))

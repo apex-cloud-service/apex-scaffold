@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：文档治理自检（apex-scaffold）。
+# 作者：Apex Team
 # 文档治理自检（apex-scaffold）
 # 用法：bash scripts/governance/verify-docs.sh [--strict]
 # 默认：发现问题仅警告，退出码 0；--strict：发现问题退出码 1（可用于 pre-commit）

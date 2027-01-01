@@ -216,19 +216,19 @@ class UserAssemblerTest {
         UserEntity result = assembler.mergeUpdate(target, source);
 
         assertNotNull(result);
-        // id should be preserved
+        // 保留 id
         assertEquals(100L, result.getId());
-        // createTime should be preserved
+        // 保留 createTime
         assertEquals(originalCreateTime, result.getCreateTime());
-        // openId/unionId should be preserved
+        // 保留 openId/unionId
         assertEquals("target_openId", result.getOpenId());
         assertEquals("target_unionId", result.getUnionId());
-        // deleted should be preserved
+        // 保留 deleted
         assertEquals(0, result.getDeleted());
-        // non-null fields from source should overwrite
+        // 源对象非空字段应覆盖目标字段
         assertEquals("NewName", result.getNickName());
         assertEquals("https://example.com/new-avatar.png", result.getAvatarUrl());
-        // null fields from source should not overwrite target
+        // 源对象空字段不应覆盖目标字段
         assertEquals(1, result.getGender());
         assertEquals("13500135000", result.getPhone());
     }

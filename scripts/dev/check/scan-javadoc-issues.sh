@@ -1,4 +1,5 @@
 #!/bin/bash
+# 用途：扫描项目中 JavaDoc 注释缺失或不完整的文件。
 # scan-javadoc-issues.sh
 # 扫描项目中 JavaDoc 注释缺失或不完整的文件
 # 用法：JAVADOC_OUTPUT_DIR=/tmp/javadoc-scan bash scripts/dev/check/scan-javadoc-issues.sh

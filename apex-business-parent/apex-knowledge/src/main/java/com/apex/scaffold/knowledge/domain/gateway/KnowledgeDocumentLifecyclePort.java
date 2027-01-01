@@ -37,7 +37,7 @@ public interface KnowledgeDocumentLifecyclePort {
      *
      * @param lease 上传工作租约
      * @param actualKey 供应商实际返回的对象键
-     * @return 绑定完成信号；键不一致时发出错误
+     * @return 绑定完成信号；键不一致时发出错误。
      */
     Mono<Void> bindUploadedKey(KnowledgeDocumentLease lease, String actualKey);
 
@@ -64,7 +64,7 @@ public interface KnowledgeDocumentLifecyclePort {
      * @param lease 上传工作租约
      * @param errorMessage 安全错误摘要
      * @param objectRemoved 对象是否已删除或明确不存在
-     * @return 失败状态持久化完成信号
+     * @return 失败状态持久化完成信号。
      */
     Mono<Void> failUpload(KnowledgeDocumentLease lease, String errorMessage, boolean objectRemoved);
 
@@ -118,7 +118,7 @@ public interface KnowledgeDocumentLifecyclePort {
      * @param lease 当前工作租约
      * @param endpoint 实际索引端点
      * @param indexName 实际索引名
-     * @return 快照持久化完成信号
+     * @return 快照持久化完成信号。
      */
     Mono<Void> recordIndexTarget(KnowledgeDocumentLease lease, String endpoint, String indexName);
 
@@ -134,7 +134,7 @@ public interface KnowledgeDocumentLifecyclePort {
      * 释放当前持有者租约；不匹配 owner/generation 时不得影响新持有者。
      *
      * @param lease 当前工作租约
-     * @return 释放完成信号
+     * @return 释放完成信号。
      */
     Mono<Void> release(KnowledgeDocumentLease lease);
 
@@ -204,7 +204,7 @@ public interface KnowledgeDocumentLifecyclePort {
      * 仅清除该租户该文档的派生分块，主档 tombstone 不物理删除。
      *
      * @param lease 当前清理工作租约
-     * @return 分块删除完成信号
+     * @return 分块删除完成信号。
      */
     Mono<Void> deleteChunks(KnowledgeDocumentLease lease);
 
@@ -212,7 +212,7 @@ public interface KnowledgeDocumentLifecyclePort {
      * 确认索引清理成功；失败时保留摘要、次数与下次重试，tombstone 永不删除。
      *
      * @param lease 当前清理工作租约
-     * @return 索引阶段确认完成信号
+     * @return 索引阶段确认完成信号。
      */
     Mono<Void> confirmIndex(KnowledgeDocumentLease lease);
 
@@ -220,7 +220,7 @@ public interface KnowledgeDocumentLifecyclePort {
      * 成功删除或明确对象不存在后单独持久确认，索引失败不回滚此阶段。
      *
      * @param lease 当前清理工作租约
-     * @return 对象阶段确认完成信号
+     * @return 对象阶段确认完成信号。
      */
     Mono<Void> confirmObject(KnowledgeDocumentLease lease);
 
@@ -229,7 +229,7 @@ public interface KnowledgeDocumentLifecyclePort {
      *
      * @param lease 当前工作租约
      * @param errorMessage 安全错误摘要；为空表示本轮全部确认成功
-     * @return 结果与租约释放持久化完成信号
+     * @return 结果与租约释放持久化完成信号。
      */
     Mono<Void> finishCleanup(KnowledgeDocumentLease lease, String errorMessage);
 

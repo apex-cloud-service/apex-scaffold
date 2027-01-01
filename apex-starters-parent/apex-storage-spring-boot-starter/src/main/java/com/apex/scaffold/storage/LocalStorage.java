@@ -19,7 +19,9 @@ import reactor.core.publisher.Mono;
 public final class LocalStorage extends BlockingObjectStorage {
     private final Path root;
 
-    /** @param basePath 本地存储根目录 */
+    /**
+     * @param basePath 本地存储根目录
+     */
     public LocalStorage(String basePath) {
         if (basePath == null || basePath.isBlank()) {
             throw new IllegalArgumentException("本地存储根目录不能为空");

@@ -142,10 +142,10 @@ public class PasswordPolicyService {
     /**
      * 验证新密码与旧密码不同
      *
+     * <p>完成语义：校验通过时为空完成。
      * @param newPassword 新密码（明文）
      * @param oldPasswordHash 旧密码哈希
      * @param passwordEncoder 密码编码器（用于比对）
-     * @return 校验通过时为空完成
      */
     public Mono<Void> validatePasswordNotReused(
             String newPassword,

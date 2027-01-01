@@ -17,6 +17,7 @@ interface OpenApiOperationContributor {
      * 增强单个 OpenAPI 操作。
      *
      * @param context 当前操作的完整文档上下文
+     * @return 完成信号
      */
     void contribute(OpenApiOperationContext context);
 }

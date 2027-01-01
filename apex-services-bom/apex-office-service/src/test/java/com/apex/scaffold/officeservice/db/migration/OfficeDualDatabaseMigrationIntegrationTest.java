@@ -137,7 +137,7 @@ class OfficeDualDatabaseMigrationIntegrationTest {
                 }
                 assertThat(scopedCount(connection, "41", "legacy-doc")).isZero();
                 assertThat(scopedCount(connection, "041", "legacy-doc")).isZero();
-                // Synthetic fixture with a known owner; no equivalent data repair is part of V11.
+                // 使用已知归属的合成夹具；V11 不包含等价的数据修复。
                 assertThat(statement.executeUpdate("UPDATE office_document_info SET tenant_code = '041' "
                                 + "WHERE platform_document_id = 'legacy-doc' AND tenant_code IS NULL"))
                         .isEqualTo(1);

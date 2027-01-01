@@ -73,6 +73,10 @@ public class LowCodeRouter {
      *
      * @param formSchemaHandler 表单 Schema 处理器
      * @param pageSchemaHandler 页面 Schema 处理器
+     * @param lowCodePackageHandler 低代码发布包处理器
+     * @param lowCodeDataSourceHandler 低代码数据源处理器
+     * @param lowCodeMaterialHandler 低代码物料处理器
+     * @param lowCodeDataModelHandler 低代码数据模型处理器
      * @return 路由函数
      */
     @RouterOperations({

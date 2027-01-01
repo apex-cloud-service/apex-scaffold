@@ -619,11 +619,11 @@ public class AuthService {
      * <p>
      * 适用于认证中心 RS256 令牌由统一验签器解析后的登出路径，避免再次用主应用旧密钥解析。
      *
+     * <p>完成语义：登出完成信号。
      * @param token 当前访问令牌（用于加入黑名单）
      * @param tokenSubject 已验签令牌的主体标识
      * @param sessionId 当前令牌的会话标识（可为空）
      * @param allSessions 是否全端登出
-     * @return 登出完成信号
      */
     public Mono<Void> logout(String token, String tokenSubject, String sessionId, boolean allSessions) {
         log.info("用户退出登录, subject: {}, allSessions: {}", tokenSubject, allSessions);

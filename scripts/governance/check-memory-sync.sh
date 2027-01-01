@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：记忆文档同步校验（警告模式，永不阻断提交）。
+# 作者：Apex Team
 # 记忆文档同步校验（警告模式，永不阻断提交）
 # 规则来源：docs/specs/project-governance.md §5.4「记忆文档同步（强制）」
 # 用法：

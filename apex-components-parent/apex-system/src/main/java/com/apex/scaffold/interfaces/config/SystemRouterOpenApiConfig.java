@@ -29,7 +29,6 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 @Configuration
 public class SystemRouterOpenApiConfig {
 
-    /** 站内通知 SSE 在线接口文档。 */
     @RouterOperations({
         @RouterOperation(
                 path = "/api/v1/notifications/stream",
@@ -51,7 +50,11 @@ public class SystemRouterOpenApiConfig {
     public RouterFunction<ServerResponse> notificationSseRoutesDocs() {
         return RouterOpenApiPlaceholder.route("/__openapi_notification_sse_placeholder");
     }
-    /** 站内信模块在线接口文档。 */
+    /**
+     * 站内信模块在线接口文档。
+     *
+     * @return 站内信路由的 OpenAPI 文档路由函数
+     */
     @RouterOperations({
         @RouterOperation(
                 path = "/api/v1/notifications/inbox",
@@ -103,7 +106,7 @@ public class SystemRouterOpenApiConfig {
     public RouterFunction<ServerResponse> systemMessageRoutesDocs() {
         return RouterOpenApiPlaceholder.route("/__openapi_system_message_placeholder");
     }
-    /** 系统管理-在线用户模块在线接口文档。 */
+
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/online-users",
@@ -128,7 +131,11 @@ public class SystemRouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_admin_online_user_placeholder");
     }
 
-    /** 监控大盘模块在线接口文档。 */
+    /**
+     * 监控大盘模块在线接口文档。
+     *
+     * @return 监控概览路由的 OpenAPI 文档路由函数
+     */
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/monitor/overview",
@@ -198,7 +205,6 @@ public class SystemRouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_admin_monitor_placeholder");
     }
 
-    /** 图形验证码模块在线接口文档。 */
     @RouterOperations({
         @RouterOperation(
                 path = "/api/v1/auth/captcha",
@@ -231,7 +237,6 @@ public class SystemRouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_captcha_placeholder");
     }
 
-    /** 统一搜索模块在线接口文档。 */
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/search",

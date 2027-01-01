@@ -43,7 +43,7 @@ class CreditServiceConcurrencyTest {
     @InjectMocks
     private CreditService creditService;
 
-    // ==================== 场景1：乐观锁重试 ====================
+    /* ==================== 场景1：乐观锁重试 ==================== */
     @Test
     @DisplayName("乐观锁重试：incrementBalance 第一次抛出 OptimisticLockingFailureException，第二次成功")
     void optimisticLockRetry() {
@@ -75,7 +75,7 @@ class CreditServiceConcurrencyTest {
                 .verifyComplete();
     }
 
-    // ==================== 场景2：并发 addCredit ====================
+    /* ==================== 场景2：并发 addCredit ==================== */
     @Test
     @DisplayName("并发 addCredit：5 个线程各加 10，初始余额 0，最终余额应为 50")
     void concurrentAddCredit() throws Exception {
@@ -130,7 +130,7 @@ class CreditServiceConcurrencyTest {
         assertThat(sharedVersion.get()).isEqualTo(5L);
     }
 
-    // ==================== 场景3：并发 consumeCredit ====================
+    /* ==================== 场景3：并发 consumeCredit ==================== */
     @Test
     @DisplayName("并发 consumeCredit：5 个线程各消费 5，初始余额 100，最终余额应为 75")
     void concurrentConsumeCredit() throws Exception {
@@ -185,7 +185,7 @@ class CreditServiceConcurrencyTest {
         assertThat(sharedVersion.get()).isEqualTo(5L);
     }
 
-    // ==================== 场景4：混合操作 ====================
+    /* ==================== 场景4：混合操作 ==================== */
     @Test
     @DisplayName("混合操作：3 个线程各加 10 + 3 个线程各消费 5，初始 50，最终应为 65")
     void mixedOperations() throws Exception {
@@ -269,12 +269,12 @@ class CreditServiceConcurrencyTest {
             future.get(30, TimeUnit.SECONDS);
         }
 
-        // 3*10 - 3*5 = 15, initial 50 → 65
+        // 计算：3*10 - 3*5 = 15，初始 50 → 65
         assertThat(sharedBalance.get()).isEqualTo(65L);
         assertThat(sharedVersion.get()).isEqualTo((long) totalThreads);
     }
 
-    // ==================== 场景5：重试耗尽 ====================
+    /* ==================== 场景5：重试耗尽 ==================== */
     @Test
     @DisplayName("重试耗尽：save 始终抛出 OptimisticLockingFailureException，重试耗尽后返回 false")
     void retryExhaustion() {
@@ -298,7 +298,7 @@ class CreditServiceConcurrencyTest {
                 .as(StepVerifier::create)
                 .assertNext(result -> {
                     assertThat(result).isFalse();
-                    // Retry.backoff(5) = 1 initial + 5 retries = 6 total attempts
+                    // Retry.backoff(5) 共 1 次初始调用 + 5 次重试 = 6 次尝试
                     assertThat(saveCallCount.get()).isEqualTo(6);
                 })
                 .verifyComplete();

@@ -39,7 +39,7 @@ class MessageDeliveryTransactionTest {
         // LambdaQueryWrapper 依赖 MyBatis-Plus 的实体元数据缓存（TableInfoHelper）。
         // 生产环境由 @MapperScan 在装配 Mapper 时自动初始化；本测试 mock 了 Mapper，
         // 绕过装配，故须显式预热，否则单跑时报
-        // `can not find lambda cache for this entity [OffEmployeePO]`
+        // 触发错误信息：can not find lambda cache for this entity [OffEmployeePO]
         // （全量跑时会被同模块其他测试的初始化掩盖，形成执行顺序依赖）。
         initOffEmployeeTableInfo();
         var source = new DriverManagerDataSource("jdbc:h2:mem:messageRollback;DB_CLOSE_DELAY=-1", "sa", "");

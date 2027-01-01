@@ -99,7 +99,7 @@ class WeChatWebClientConfigTest {
         };
     }
 
-    // ==================== Bean 创建测试 ====================
+    /* ==================== Bean 创建测试 ==================== */
 
     @Nested
     @DisplayName("Bean 创建")
@@ -143,7 +143,7 @@ class WeChatWebClientConfigTest {
         }
     }
 
-    // ==================== 重试配置测试 ====================
+    /* ==================== 重试配置测试 ==================== */
 
     @Nested
     @DisplayName("createRetry 重试配置")

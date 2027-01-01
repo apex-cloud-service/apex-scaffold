@@ -1,4 +1,6 @@
 #!/bin/bash
+# 用法：bash scripts/ops/monitoring/grafana/configure-datasource.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 ################################################################################
 # Grafana Prometheus 数据源自动配置脚本

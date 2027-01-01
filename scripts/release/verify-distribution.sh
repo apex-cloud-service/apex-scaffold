@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# 作者：Apex Team
 # 交付包完整性校验（apex-scaffold）
 # 用法：bash scripts/release/verify-distribution.sh <包目录或 .zip> [basic|standard|enterprise] [--strict]
 #

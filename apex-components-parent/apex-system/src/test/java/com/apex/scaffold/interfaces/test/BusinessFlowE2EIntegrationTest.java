@@ -103,7 +103,7 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
                 "X-Nonce", UUID.randomUUID().toString().replace("-", ""));
     }
 
-    // ==================== 1. 认证鉴权流程测试 ====================
+    /* ==================== 1. 认证鉴权流程测试 ==================== */
 
     /**
      * 认证鉴权流程集成测试。
@@ -202,7 +202,7 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
         }
     }
 
-    // ==================== 2. 新手引导流程测试 ====================
+    /* ==================== 2. 新手引导流程测试 ==================== */
 
     /**
      * 新手引导流程集成测试。
@@ -350,7 +350,7 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
         }
     }
 
-    // ==================== 3. 探索投票流程测试 ====================
+    /* ==================== 3. 探索投票流程测试 ==================== */
 
     /**
      * 探索投票流程集成测试。
@@ -488,7 +488,7 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
         }
     }
 
-    // ==================== 4. 报告查询流程测试 ====================
+    /* ==================== 4. 报告查询流程测试 ==================== */
 
     /**
      * 报告查询流程集成测试。
@@ -583,7 +583,7 @@ class BusinessFlowE2ERemoteIT extends BaseLocalIntegrationTest {
         }
     }
 
-    // ==================== 5. 完整业务链路串联测试 ====================
+    /* ==================== 5. 完整业务链路串联测试 ==================== */
 
     /**
      * 完整业务链路端到端串联测试。

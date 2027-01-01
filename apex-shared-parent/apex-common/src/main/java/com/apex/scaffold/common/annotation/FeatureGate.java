@@ -20,12 +20,14 @@ public @interface FeatureGate {
     /**
      * 功能标识
      * <p>例如: "audit_log", "api_version", "monitoring"
+     * @return 配置值
      */
     String value();
 
     /**
      * 错误消息
      * <p>当功能未授权时返回的错误提示
+     * @return 未授权时的提示信息
      */
     String message() default "当前License未授权此功能,请升级版本";
 }

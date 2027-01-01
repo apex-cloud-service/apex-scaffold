@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：提取所有 application*.yml 中的环境变量引用。
+# 用法：bash scripts/utils/extract-env-vars.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # 提取所有 application*.yml 中的环境变量引用
 
 set -euo pipefail

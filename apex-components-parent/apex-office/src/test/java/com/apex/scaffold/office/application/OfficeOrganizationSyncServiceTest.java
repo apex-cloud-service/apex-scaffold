@@ -488,7 +488,7 @@ class OfficeOrganizationSyncServiceTest {
         assertThat(mappingCaptor.getValue().getApexDeptId()).isEqualTo("21");
     }
 
-    // ========== 测试辅助 ==========
+    /* ========== 测试辅助 ========== */
 
     private OfficeDepartment department(String externalDeptId, String name) {
         return department(externalDeptId, name, null);

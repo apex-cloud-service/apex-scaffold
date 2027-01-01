@@ -43,7 +43,6 @@ public class LowCodeDataModelService {
     private static final Set<String> FIELD_TYPES =
             Set.of("string", "text", "number", "decimal", "boolean", "date", "datetime", "json", "enum");
 
-    /** 关系类型白名单。 */
     /** 关系类型：多对一。 */
     private static final String RELATION_TYPE_MANY_TO_ONE = "many-to-one";
 

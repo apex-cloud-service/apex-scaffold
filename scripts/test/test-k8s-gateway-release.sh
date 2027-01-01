@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# 用途：验证 K8s 网关发布流程。
+# 用法：bash scripts/test/test-k8s-gateway-release.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 set -euo pipefail
 

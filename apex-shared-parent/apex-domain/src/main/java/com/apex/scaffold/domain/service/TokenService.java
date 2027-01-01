@@ -119,7 +119,7 @@ public interface TokenService {
      * @param subject      用户唯一标识
      * @param accessToken  AccessToken字符串
      * @param refreshToken RefreshToken字符串
-     * @return Token 存储完成信号
+     * @return Token 存储完成信号。
      */
     Mono<Void> storeToken(String subject, String accessToken, String refreshToken);
 
@@ -138,8 +138,8 @@ public interface TokenService {
      * @param refreshToken  RefreshToken 字符串
      * @param accessEntry   AccessToken 对应的用户信息条目
      * @param refreshEntry  RefreshToken 对应的用户信息条目
-     * @return Token 存储完成信号
      * @since 2.2.0
+     * @return Token 存储完成信号。
      */
     Mono<Void> storeToken(
             String subject,
@@ -161,8 +161,8 @@ public interface TokenService {
      * @param refreshToken  RefreshToken 字符串
      * @param accessEntry   AccessToken 对应的用户信息条目，可为 null（退化为纯字符串存储）
      * @param refreshEntry  RefreshToken 对应的用户信息条目，可为 null
-     * @return 会话 Token 存储完成信号
      * @since 3.3.0
+     * @return 会话 Token 存储完成信号。
      */
     Mono<Void> storeSessionToken(
             String subject,
@@ -230,7 +230,7 @@ public interface TokenService {
      * @param subject      用户唯一标识（新用户为手机号）
      * @param accessToken  AccessToken字符串
      * @param ttlSeconds   Redis键过期时间（秒）
-     * @return AccessToken 存储完成信号
+     * @return AccessToken 存储完成信号。
      */
     Mono<Void> storeAccessToken(String subject, String accessToken, int ttlSeconds);
 
@@ -245,8 +245,8 @@ public interface TokenService {
      * @param sid         会话ID（UUID）
      * @param accessToken 新 AccessToken 字符串
      * @param ttlSeconds  Redis键过期时间（秒）
-     * @return 会话 AccessToken 存储完成信号
      * @since 3.3.0
+     * @return 会话 AccessToken 存储完成信号。
      */
     Mono<Void> storeSessionAccessToken(String subject, String sid, String accessToken, int ttlSeconds);
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：apex 一键开工/提交前预检（前后端双仓通用）。
+# 作者：Apex Team
 # apex 一键开工/提交前预检（前后端双仓通用）
 # 用法：
 #   bash scripts/dev/apex-preflight.sh             # 全量预检（含治理脚本）

@@ -14,13 +14,19 @@ public class StorageServiceProvider {
     private final Map<StorageType, StorageService> services;
     private final StorageService defaultService;
 
-    /** @param services 已启用的策略 @param defaultType 显式默认类型 */
+    /**
+     * @param services 已启用的策略
+     * @param defaultType 显式默认类型
+     */
     public StorageServiceProvider(Map<StorageType, StorageService> services, StorageType defaultType) {
         this.services = Map.copyOf(services);
         defaultService = getStorageService(defaultType);
     }
 
-    /** @param type 请求策略 @return 对应门面，缺失时抛出异常 */
+    /**
+     * @param type 请求策略
+     * @return 对应门面，缺失时抛出异常
+     */
     public StorageService getStorageService(StorageType type) {
         StorageService service = services.get(Objects.requireNonNull(type, "存储类型不能为空"));
         if (service == null) {
@@ -29,7 +35,10 @@ public class StorageServiceProvider {
         return service;
     }
 
-    /** @param type 策略名称，兼容枚举及 SPI 标识 @return 对应门面 */
+    /**
+     * @param type 策略名称，兼容枚举及 SPI 标识
+     * @return 对应门面
+     */
     public StorageService getStorageService(String type) {
         return getStorageService(StorageType.valueOf(Objects.requireNonNull(type, "存储类型不能为空")
                 .toUpperCase(java.util.Locale.ROOT)

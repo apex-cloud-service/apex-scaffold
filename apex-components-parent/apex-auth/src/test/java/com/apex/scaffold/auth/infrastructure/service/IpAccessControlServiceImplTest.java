@@ -85,13 +85,13 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("检查IP访问权限 - 在黑名单中被拒绝")
     void isAccessAllowed_InBlacklist_Denied() {
-        // Given
+        // 前置条件
         when(repository.findByTenantIdAndType(tenantId, IpAccessControl.AccessControlType.BLACKLIST))
                 .thenReturn(Flux.just(blacklistRule));
         when(repository.findByTenantIdAndType(tenantId, IpAccessControl.AccessControlType.WHITELIST))
                 .thenReturn(Flux.empty());
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.isAccessAllowed("10.0.0.100", tenantId))
                 .expectNext(false)
                 .verifyComplete();
@@ -100,13 +100,13 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("检查IP访问权限 - 在白名单中允许")
     void isAccessAllowed_InWhitelist_Allowed() {
-        // Given
+        // 前置条件
         when(repository.findByTenantIdAndType(tenantId, IpAccessControl.AccessControlType.BLACKLIST))
                 .thenReturn(Flux.empty());
         when(repository.findByTenantIdAndType(tenantId, IpAccessControl.AccessControlType.WHITELIST))
                 .thenReturn(Flux.just(whitelistRule));
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.isAccessAllowed(testIp, tenantId))
                 .expectNext(true)
                 .verifyComplete();
@@ -115,13 +115,13 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("检查IP访问权限 - 不在白名单中被拒绝")
     void isAccessAllowed_NotInWhitelist_Denied() {
-        // Given
+        // 前置条件
         when(repository.findByTenantIdAndType(tenantId, IpAccessControl.AccessControlType.BLACKLIST))
                 .thenReturn(Flux.empty());
         when(repository.findByTenantIdAndType(tenantId, IpAccessControl.AccessControlType.WHITELIST))
                 .thenReturn(Flux.just(whitelistRule));
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.isAccessAllowed("10.0.0.100", tenantId))
                 .expectNext(false)
                 .verifyComplete();
@@ -130,12 +130,12 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("添加IP到白名单 - 成功")
     void addToWhitelist_Success() {
-        // Given
+        // 前置条件
         when(repository.save(any(IpAccessControl.class))).thenReturn(Mono.just(whitelistRule));
         when(auditLogService.log(anyString(), anyString(), anyString(), anyString(), anyString(), any()))
                 .thenReturn(Mono.empty());
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.addToWhitelist(testIp, tenantId, "测试白名单", operator))
                 .expectNextMatches(rule -> rule.getType() == IpAccessControl.AccessControlType.WHITELIST
                         && rule.getTenantId().equals(tenantId))
@@ -164,12 +164,12 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("添加IP到黑名单 - 永久封禁")
     void addToBlacklist_Permanent() {
-        // Given
+        // 前置条件
         when(repository.save(any(IpAccessControl.class))).thenReturn(Mono.just(blacklistRule));
         when(auditLogService.log(anyString(), anyString(), anyString(), anyString(), anyString(), any()))
                 .thenReturn(Mono.empty());
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.addToBlacklist(testIp, tenantId, "恶意IP", null, operator))
                 .expectNextMatches(rule -> rule.getType() == IpAccessControl.AccessControlType.BLACKLIST
                         && rule.getTenantId().equals(tenantId))
@@ -183,12 +183,12 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("添加IP到黑名单 - 临时封禁")
     void addToBlacklist_Temporary() {
-        // Given
+        // 前置条件
         when(repository.save(any(IpAccessControl.class))).thenReturn(Mono.just(blacklistRule));
         when(auditLogService.log(anyString(), anyString(), anyString(), anyString(), anyString(), any()))
                 .thenReturn(Mono.empty());
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.addToBlacklist(testIp, tenantId, "临时封禁", 60, operator))
                 .expectNextCount(1)
                 .verifyComplete();
@@ -201,12 +201,12 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("从白名单移除IP - 成功")
     void removeFromWhitelist_Success() {
-        // Given
+        // 前置条件
         when(repository.deleteByIpAddressAndTenantIdAndType(
                         testIp, tenantId, IpAccessControl.AccessControlType.WHITELIST))
                 .thenReturn(Mono.just(1L));
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.removeFromWhitelist(testIp, tenantId))
                 .verifyComplete();
 
@@ -217,12 +217,12 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("从黑名单移除IP - 成功")
     void removeFromBlacklist_Success() {
-        // Given
+        // 前置条件
         when(repository.deleteByIpAddressAndTenantIdAndType(
                         testIp, tenantId, IpAccessControl.AccessControlType.BLACKLIST))
                 .thenReturn(Mono.just(1L));
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.removeFromBlacklist(testIp, tenantId))
                 .verifyComplete();
 
@@ -233,14 +233,14 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("查询白名单 - 成功")
     void getWhitelist_Success() {
-        // Given
+        // 前置条件
         IpAccessControl rule1 = IpAccessControl.builder().priority(10).build();
         IpAccessControl rule2 = IpAccessControl.builder().priority(20).build();
 
         when(repository.findByTenantIdAndType(tenantId, IpAccessControl.AccessControlType.WHITELIST))
                 .thenReturn(Flux.just(rule1, rule2));
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.getWhitelist(tenantId))
                 .expectNextCount(2)
                 .verifyComplete();
@@ -249,11 +249,11 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("查询黑名单 - 成功")
     void getBlacklist_Success() {
-        // Given
+        // 前置条件
         when(repository.findByTenantIdAndType(tenantId, IpAccessControl.AccessControlType.BLACKLIST))
                 .thenReturn(Flux.just(blacklistRule));
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.getBlacklist(tenantId))
                 .expectNext(blacklistRule)
                 .verifyComplete();
@@ -262,10 +262,10 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("清理过期规则 - 成功")
     void cleanupExpiredRules_Success() {
-        // Given
+        // 前置条件
         when(repository.deleteExpired(any(LocalDateTime.class))).thenReturn(Mono.just(3L));
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.cleanupExpiredRules())
                 .expectNext(3L)
                 .verifyComplete();
@@ -274,14 +274,14 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("启用规则 - 成功")
     void enableRule_Success() {
-        // Given
+        // 前置条件
         IpAccessControl disabledRule =
                 IpAccessControl.builder().id(1L).enabled(false).build();
 
         when(repository.findByIdAndTenantId(1L, tenantId)).thenReturn(Mono.just(disabledRule));
         when(repository.save(any(IpAccessControl.class))).thenReturn(Mono.just(whitelistRule));
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.enableRule(1L, tenantId, operator))
                 .verifyComplete();
 
@@ -304,11 +304,11 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("禁用规则 - 成功")
     void disableRule_Success() {
-        // Given
+        // 前置条件
         when(repository.findByIdAndTenantId(1L, tenantId)).thenReturn(Mono.just(whitelistRule));
         when(repository.save(any(IpAccessControl.class))).thenReturn(Mono.just(whitelistRule));
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.disableRule(1L, tenantId, operator))
                 .verifyComplete();
 
@@ -332,13 +332,13 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("删除规则 - 成功")
     void deleteRule_Success() {
-        // Given
+        // 前置条件
         when(repository.findByIdAndTenantId(1L, tenantId)).thenReturn(Mono.just(whitelistRule));
         when(repository.deleteByIdAndTenantId(1L, tenantId)).thenReturn(Mono.just(1L));
         when(auditLogService.log(anyString(), anyString(), anyString(), anyString(), anyString(), any()))
                 .thenReturn(Mono.empty());
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.deleteRule(1L, tenantId, operator))
                 .verifyComplete();
 
@@ -348,7 +348,7 @@ class IpAccessControlServiceImplTest {
     @Test
     @DisplayName("批量导入规则 - 成功")
     void batchImportRules_Success() {
-        // Given
+        // 前置条件
         IpAccessControl rule1 =
                 IpAccessControl.builder().ipAddress("192.168.1.1").build();
         IpAccessControl rule2 =
@@ -358,7 +358,7 @@ class IpAccessControlServiceImplTest {
                 .thenReturn(Mono.just(rule1))
                 .thenReturn(Mono.just(rule2));
 
-        // When & Then
+        // 触发并断言
         StepVerifier.create(ipAccessControlService.batchImportRules(Flux.just(rule1, rule2), operator))
                 .expectNext(2L)
                 .verifyComplete();

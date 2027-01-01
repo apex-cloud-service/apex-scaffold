@@ -27,7 +27,7 @@ public interface DomainEventBus {
      * 发布领域事件（异步）。
      *
      * @param event 领域事件
-     * @return 发布完成后结束的信号；订阅或处理失败时以错误信号终止
+     * @return 发布完成后结束的信号；订阅或处理失败时以错误信号终止。
      */
     Mono<Void> publish(BaseDomainEvent event);
 
@@ -35,7 +35,7 @@ public interface DomainEventBus {
      * 批量发布领域事件（异步），不保证各事件按列表顺序完成处理。
      *
      * @param events 领域事件列表
-     * @return 全部事件发布完成后结束的信号；任一事件失败时以错误信号终止
+     * @return 全部事件发布完成后结束的信号；任一事件失败时以错误信号终止。
      */
     Mono<Void> publishAll(List<BaseDomainEvent> events);
 
@@ -45,7 +45,7 @@ public interface DomainEventBus {
      * <p>调用方订阅后在同一调用链上等待处理器执行完毕，适用于要求发布即生效的场景。</p>
      *
      * @param event 领域事件
-     * @return 处理器执行完成后结束的信号；处理失败时以错误信号终止
+     * @return 处理器执行完成后结束的信号；处理失败时以错误信号终止。
      */
     Mono<Void> publishSync(BaseDomainEvent event);
 
@@ -55,6 +55,7 @@ public interface DomainEventBus {
      * @param eventType 事件类型
      * @param handler   事件处理器
      * @param <T>       事件类型泛型
+     * @return 完成信号
      */
     <T extends BaseDomainEvent> void subscribe(Class<T> eventType, DomainEventHandler<T> handler);
 
@@ -64,6 +65,7 @@ public interface DomainEventBus {
      * @param eventType 事件类型
      * @param handler   事件处理器
      * @param <T>       事件类型泛型
+     * @return 完成信号
      */
     <T extends BaseDomainEvent> void unsubscribe(Class<T> eventType, DomainEventHandler<T> handler);
 
@@ -93,6 +95,7 @@ public interface DomainEventBus {
 
     /**
      * 关闭事件总线，释放资源。
+     * @return 完成信号
      */
     void shutdown();
 }

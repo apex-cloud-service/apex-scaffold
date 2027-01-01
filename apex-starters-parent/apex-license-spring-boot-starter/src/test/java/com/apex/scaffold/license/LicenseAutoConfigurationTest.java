@@ -92,7 +92,7 @@ class LicenseAutoConfigurationTest {
                 .run(context -> assertThat(context).hasSingleBean(LicenseRevalidationScheduler.class));
     }
 
-    // ==================== @ConditionalOnLicenseFeature 条件装配 ====================
+    /* ==================== @ConditionalOnLicenseFeature 条件装配 ==================== */
 
     /** 测试用条件装配目标：仅当 License 授权 rbac 时装配。 */
     @Configuration(proxyBeanMethods = false)

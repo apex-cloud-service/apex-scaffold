@@ -25,7 +25,7 @@ import reactor.core.publisher.Mono;
  *
  * @author Apex Team
  * @version 1.0
- * @since 1.0
+ * @since 1.0.0
  */
 @Component
 public class SecurityContextDataScopeProvider implements ReactiveDataScopeProvider {

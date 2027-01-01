@@ -18,7 +18,10 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration(proxyBeanMethods = false)
 public class DefaultStorageConfiguration {
-    /** @param registry 独立注册表 @return 文件策略选择器 */
+    /**
+     * @param registry 独立注册表
+     * @return 文件策略选择器
+     */
     @Bean
     public StorageServiceProvider storageServiceProvider(StorageRegistry registry) {
         EnumMap<StorageType, StorageService> services = new EnumMap<>(StorageType.class);
@@ -32,7 +35,10 @@ public class DefaultStorageConfiguration {
                 registry.defaultStorage().type().toUpperCase(Locale.ROOT).replace('-', '_'));
         return new StorageServiceProvider(services, defaultType);
     }
-    /** @param provider 文件策略选择器 @return 默认文件门面 */
+    /**
+     * @param provider 文件策略选择器
+     * @return 默认文件门面
+     */
     @Bean(name = "defaultStorageService")
     public StorageService defaultStorageService(StorageServiceProvider provider) {
         return provider.getDefaultStorageService();

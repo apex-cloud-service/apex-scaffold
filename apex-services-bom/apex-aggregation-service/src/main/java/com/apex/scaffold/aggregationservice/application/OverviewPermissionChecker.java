@@ -64,9 +64,9 @@ public class OverviewPermissionChecker {
     /**
      * 校验当前用户拥有指定平台权限码，未通过时发出 403 业务异常。
      *
+     * <p>完成语义：拥有权限时完成；否则以 {@link ResultCode#FORBIDDEN} 错误终止。
      * @param user 已通过 JWT 验签的认证用户
      * @param permissionCode 权限码
-     * @return 拥有权限时完成；否则以 {@link ResultCode#FORBIDDEN} 错误终止
      */
     public Mono<Void> requirePermission(AuthenticatedUser user, String permissionCode) {
         return allowed(user, permissionCode)

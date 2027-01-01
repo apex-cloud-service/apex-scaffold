@@ -20,6 +20,7 @@ public interface DrainParticipant {
 
     /**
      * 停止接收新任务或消息。
+     * @return 完成信号
      */
     void stopAccepting();
 
@@ -33,6 +34,7 @@ public interface DrainParticipant {
 
     /**
      * 截止时间到达后的强制停止。
+     * @return 完成信号
      */
     void forceStop();
 }

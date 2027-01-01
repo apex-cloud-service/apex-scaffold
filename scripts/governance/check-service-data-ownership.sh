@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：服务数据所有权自检（apex-scaffold）。
+# 作者：Apex Team
 # 服务数据所有权自检（apex-scaffold）
 # 用法：bash scripts/governance/check-service-data-ownership.sh [--strict]
 #

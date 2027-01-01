@@ -78,6 +78,7 @@ public interface OfficeOrganizationService {
     record OrganizationSyncResult<T>(List<T> data, String nextCursor, boolean hasMore) {
         /**
          * 创建空结果
+         * @return 空的组织同步结果
          */
         public static <T> OrganizationSyncResult<T> empty() {
             return new OrganizationSyncResult<>(List.of(), null, false);
@@ -85,6 +86,11 @@ public interface OfficeOrganizationService {
 
         /**
          * 创建完整结果
+         *
+         * @param data 当前页数据
+         * @param nextCursor 下一页游标
+         * @param hasMore 是否还有更多数据
+         * @return 包含当前页数据的组织同步结果
          */
         public static <T> OrganizationSyncResult<T> of(List<T> data, String nextCursor, boolean hasMore) {
             return new OrganizationSyncResult<>(data, nextCursor, hasMore);
@@ -92,6 +98,9 @@ public interface OfficeOrganizationService {
 
         /**
          * 创建最终结果（无更多数据）
+         *
+         * @param data 当前页数据
+         * @return 无更多数据的最终组织同步结果
          */
         public static <T> OrganizationSyncResult<T> ofFinal(List<T> data) {
             return new OrganizationSyncResult<>(data, null, false);

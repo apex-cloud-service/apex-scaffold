@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：K8s 清单真实集群校验（BE-073 S4 配套）。
+# 作者：Apex Team
 # K8s 清单真实集群校验（BE-073 S4 配套）
 # 用法：bash scripts/governance/check-k8s-cluster.sh [--namespace <ns>] [--dry-run-only]
 #

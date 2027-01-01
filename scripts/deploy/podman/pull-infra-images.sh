@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：拉取基础设施镜像，网络失败最多重试四次。
+# 作者：Apex Team
 # 拉取基础设施镜像，网络失败最多重试四次。
 # 容器引擎：podman（默认）| docker，经 CONTAINER_ENGINE 环境变量指定。
 # 用法：CONTAINER_ENGINE=docker bash scripts/deploy/podman/pull-infra-images.sh

@@ -1,4 +1,6 @@
 #!/bin/bash
+# 用法：bash scripts/ops/monitoring/grafana/check-environment.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 ################################################################################
 # Grafana 和 Prometheus 环境检查脚本

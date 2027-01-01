@@ -28,8 +28,8 @@ import reactor.core.publisher.Mono;
  * 同时支持构造 OIDC 登出 URL、基于 Discovery 文档获取元数据及端点连通性测试。
  *
  * @author Apex Team
- * @version 1.TOKEN_PARTS_COUNT.0
- * @since 1.TOKEN_PARTS_COUNT.0
+ * @version 1.0.0
+ * @since 1.0.0
  */
 @Slf4j
 @Component

@@ -60,7 +60,7 @@ class CreditServiceTest {
         account.setTodayLoginBonus(false);
     }
 
-    // ==================== addCredit ====================
+    /* ==================== addCredit ==================== */
     @Test
     @DisplayName("addCredit - 余额 500 增加 100 后余额为 600")
     void addCredit_Normal() {
@@ -121,7 +121,7 @@ class CreditServiceTest {
                 .verifyComplete();
     }
 
-    // ==================== consumeCredit ====================
+    /* ==================== consumeCredit ==================== */
     @Test
     @DisplayName("consumeCredit - 余额 500 消费 100 后余额为 400")
     void consumeCredit_SufficientBalance() {
@@ -169,7 +169,7 @@ class CreditServiceTest {
                 .verifyComplete();
     }
 
-    // ==================== grantDailyLoginBonus ====================
+    /* ==================== grantDailyLoginBonus ==================== */
     @Test
     @DisplayName("grantDailyLoginBonus - 今日已领取返回 false")
     void grantDailyLoginBonus_AlreadyClaimed() {
@@ -206,7 +206,7 @@ class CreditServiceTest {
                 .verifyComplete();
     }
 
-    // ==================== grantVoteReward ====================
+    /* ==================== grantVoteReward ==================== */
     @Test
     @DisplayName("grantVoteReward - CHOICE_2 奖励 1 分")
     void grantVoteReward_ChoiceTwo() {
@@ -295,7 +295,7 @@ class CreditServiceTest {
                 .verifyComplete();
     }
 
-    // ==================== grantFavoriteReward ====================
+    /* ==================== grantFavoriteReward ==================== */
     @Test
     @DisplayName("grantFavoriteReward - 正常增加 5 分")
     void grantFavoriteReward_NormalAdd5() {
@@ -368,7 +368,7 @@ class CreditServiceTest {
                 .verifyComplete();
     }
 
-    // ==================== grantInviteReward ====================
+    /* ==================== grantInviteReward ==================== */
     @Test
     @DisplayName("grantInviteReward - 邀请奖励 100 分")
     void grantInviteReward_Success() {

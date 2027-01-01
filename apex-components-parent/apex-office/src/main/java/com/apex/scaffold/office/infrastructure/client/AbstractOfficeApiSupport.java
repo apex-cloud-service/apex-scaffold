@@ -27,6 +27,11 @@ public abstract class AbstractOfficeApiSupport {
      *
      * <p>基址优先取 {@code apex.office.platforms[<platform>].base-url}（本地联调或私有化网关），
      * 未配置时回落到各客户端内置的官方地址，生产默认行为不变。
+     *
+     * @param builder WebClient 构建器
+     * @param platformProperties 平台配置属性
+     * @param platform 平台标识
+     * @param defaultBaseUrl 平台默认基础 URL
      */
     protected AbstractOfficeApiSupport(
             WebClient.Builder builder,

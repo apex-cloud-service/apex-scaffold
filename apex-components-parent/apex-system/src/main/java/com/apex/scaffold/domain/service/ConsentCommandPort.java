@@ -20,6 +20,7 @@ public interface ConsentCommandPort {
      *
      * @param userAgreement 用户协议记录
      * @param privacyPolicy 隐私政策记录
+     * @return 完成信号
      */
     void saveBoth(UserConsentEntity userAgreement, UserConsentEntity privacyPolicy);
 }

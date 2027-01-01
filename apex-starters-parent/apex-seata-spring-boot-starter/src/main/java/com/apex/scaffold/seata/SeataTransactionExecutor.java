@@ -19,14 +19,25 @@ public final class SeataTransactionExecutor {
     private final Supplier<GlobalTransaction> transactions;
     private final int timeoutMillis;
 
-    /** 无入站事务时拥有全局事务，有受信 XID 时仅参与已有事务。 */
+    /**
+     * 无入站事务时拥有全局事务，有受信 XID 时仅参与已有事务。
+     *
+     * @param name 全局事务名称
+     * @param callback 同步事务回调
+     * @return 事务回调执行结果
+     */
     public <T> Mono<T> execute(String name, Callable<T> callback) {
         return Mono.deferContextual(context -> Mono.fromCallable(
                         () -> invoke(context.getOrDefault(XID_CONTEXT_KEY, null), name, callback, true))
                 .subscribeOn(BlockingIoSchedulers.jdbc()));
     }
 
-    /** 将 Reactor 中受信的 XID 绑定到一个完整同步本地事务回调。 */
+    /**
+     * 将 Reactor 中受信的 XID 绑定到一个完整同步本地事务回调。
+     *
+     * @param callback 同步事务回调
+     * @return 参与已有事务的回调结果
+     */
     public <T> Mono<T> branch(Callable<T> callback) {
         return Mono.deferContextual(context -> Mono.fromCallable(
                         () -> invoke(context.getOrDefault(XID_CONTEXT_KEY, null), null, callback, false))

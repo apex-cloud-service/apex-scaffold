@@ -20,6 +20,7 @@ public abstract class CloudStorage extends BlockingObjectStorage {
      * @param key 对象键
      * @param source 不转移所有权的输入流
      * @param contentType MIME 类型
+     * @return 操作完成信号
      * @throws Exception SDK 上传失败
      */
     protected abstract void put(String bucket, String key, InputStream source, String contentType) throws Exception;
@@ -39,6 +40,7 @@ public abstract class CloudStorage extends BlockingObjectStorage {
      *
      * @param bucket 目标桶
      * @param key 对象键
+     * @return 操作完成信号
      * @throws Exception SDK 删除失败
      */
     protected abstract void remove(String bucket, String key) throws Exception;
@@ -48,6 +50,7 @@ public abstract class CloudStorage extends BlockingObjectStorage {
      *
      * @param bucket 目标桶
      * @param key 对象键
+     * @return 操作完成信号
      * @throws Exception SDK 元数据查询失败
      */
     protected abstract void head(String bucket, String key) throws Exception;

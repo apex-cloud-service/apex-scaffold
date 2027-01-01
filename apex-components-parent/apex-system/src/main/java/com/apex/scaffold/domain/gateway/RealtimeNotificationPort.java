@@ -19,6 +19,7 @@ public interface RealtimeNotificationPort {
      * @param tenantId 可信租户 ID
      * @param recipient 接收账户 ID 的字符串表示
      * @param content 消息内容
+     * @return 完成信号
      */
     void publish(String tenantId, String recipient, String content);
 }

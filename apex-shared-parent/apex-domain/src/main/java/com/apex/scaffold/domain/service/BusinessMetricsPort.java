@@ -20,6 +20,7 @@ public interface BusinessMetricsPort {
      *
      * @param type 积分变动原因或类型
      * @param amount 实际落库的积分增量
+     * @return 完成信号
      */
     void recordCreditChange(String type, long amount);
 }

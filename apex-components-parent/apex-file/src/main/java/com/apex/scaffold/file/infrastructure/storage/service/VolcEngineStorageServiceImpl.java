@@ -10,7 +10,9 @@ import com.volcengine.tos.TOSV2;
  * @since 1.3.1
  */
 public class VolcEngineStorageServiceImpl extends ObjectStorageServiceAdapter {
-    /** @param client TOS 客户端 */
+    /**
+     * @param client TOS 客户端
+     */
     public VolcEngineStorageServiceImpl(TOSV2 client) {
         super(new TosStorage(client));
     }

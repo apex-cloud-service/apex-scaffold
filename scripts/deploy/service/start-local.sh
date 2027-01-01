@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：启动脚本 - 使用 java -jar 方式在本地运行单个微服务。
+# 用法：bash scripts/deploy/service/start-local.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 # 启动脚本 - 使用 java -jar 方式在本地运行单个微服务
 # 微服务模式下每个进程对应一个微服务模块（apex-gateway / apex-auth-service /

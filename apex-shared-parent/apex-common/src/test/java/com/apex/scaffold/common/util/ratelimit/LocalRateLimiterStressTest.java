@@ -189,7 +189,7 @@ class LocalRateLimiterStressTest {
 
         int total = threadCount * callsPerThread; // 500
         assertThat(accepted.get() + rejected.get()).isEqualTo(total);
-        // 2000 permits >> 500 total requests, all should be accepted
+        // 2000 个许可远大于 500 次总请求，应全部通过
         assertThat(accepted.get()).isEqualTo(total);
         assertThat(rejected.get()).isZero();
     }

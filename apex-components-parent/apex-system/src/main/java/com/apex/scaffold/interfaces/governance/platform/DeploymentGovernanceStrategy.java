@@ -17,6 +17,7 @@ public interface DeploymentGovernanceStrategy {
 
     /**
      * 准备接收流量。
+     * @return 完成信号
      */
     void prepareForTraffic();
 

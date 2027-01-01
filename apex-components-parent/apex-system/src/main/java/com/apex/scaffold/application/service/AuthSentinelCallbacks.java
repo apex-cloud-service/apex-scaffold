@@ -35,9 +35,9 @@ public final class AuthSentinelCallbacks {
     /**
      * 返回现有短信限流错误，不请求短信渠道。
      *
+     * <p>完成语义：携带短信限流错误的响应式结果。
      * @param request 原始短信请求
      * @param ex Sentinel 限流异常
-     * @return 携带短信限流错误的响应式结果
      */
     public static Mono<Void> handleSendSmsBlock(SendSmsRequest request, BlockException ex) {
         log.warn("发送短信接口限流, traceId: {}", TraceIdUtil.getTraceId());

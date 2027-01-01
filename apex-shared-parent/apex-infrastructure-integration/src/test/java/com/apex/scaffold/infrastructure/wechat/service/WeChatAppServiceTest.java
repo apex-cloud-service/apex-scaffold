@@ -341,18 +341,18 @@ class WeChatAppServiceTest {
     @Test
     @DisplayName("getPhoneNumber - 应直接返回模拟手机号")
     void getPhoneNumber_ReturnsMockPhone() {
-        // Mock getGlobalAccessToken() internal call
+        // 模拟 getGlobalAccessToken() 内部调用
         when(webClient.get()).thenReturn(requestHeadersUriSpec);
         when(requestHeadersUriSpec.uri(any(Function.class))).thenReturn(requestHeadersSpec);
         when(requestHeadersSpec.accept(MediaType.APPLICATION_JSON)).thenReturn(requestHeadersSpec);
         when(requestHeadersSpec.retrieve()).thenReturn(responseSpec);
-        // First bodyToMono call returns access_token response, second returns phone_info response
+        // 第一次 bodyToMono 返回 access_token 响应，第二次返回 phone_info 响应
         when(responseSpec.bodyToMono(any(org.springframework.core.ParameterizedTypeReference.class)))
                 .thenReturn(
                         Mono.just(Map.of("access_token", "global_token_123", "expires_in", 7200)),
                         Mono.just(Map.of("phone_info", Map.of("purePhoneNumber", "13800138000", "countryCode", "86"))));
 
-        // Mock getPhoneNumber POST request
+        // 模拟 getPhoneNumber POST 请求
         when(webClient.post()).thenReturn(requestBodyUriSpec);
         when(requestBodyUriSpec.uri(any(Function.class))).thenReturn(requestBodySpec);
         when(requestBodySpec.contentType(MediaType.APPLICATION_JSON)).thenReturn(requestBodySpec);

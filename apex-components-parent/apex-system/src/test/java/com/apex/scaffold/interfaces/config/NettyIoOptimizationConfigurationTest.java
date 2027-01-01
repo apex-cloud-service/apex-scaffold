@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  */
 class NettyIoOptimizationConfigurationTest {
 
-    // ==================== P2-2: Async 线程池去冗余验证 ====================
+    /* ==================== P2-2: Async 线程池去冗余验证 ==================== */
 
     private AsyncConfig asyncConfig;
     private ThreadPoolConfig threadPoolConfig;
@@ -106,7 +106,7 @@ class NettyIoOptimizationConfigurationTest {
         assertThat(executor.getMaximumPoolSize()).as("最大线程数应为 CPU").isEqualTo(cpuCores);
     }
 
-    // ==================== P3: JDBC 队列容量验证 ====================
+    /* ==================== P3: JDBC 队列容量验证 ==================== */
 
     /**
      * 验证 JDBC 阻塞 IO 调度器队列容量已提升至 500（P3）。

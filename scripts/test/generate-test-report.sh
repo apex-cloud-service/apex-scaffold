@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# 用途：生成测试报告脚本。
+# 用法：bash scripts/test/generate-test-report.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # 生成测试报告脚本
 #
 # 统计口径：沿 POM <modules> 递归发现模块，分别解析 target/surefire-reports 与

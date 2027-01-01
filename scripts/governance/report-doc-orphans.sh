@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：文档孤岛盘点（BE-002）。
+# 作者：Apex Team
 # 文档孤岛盘点（BE-002）
 #
 # 口径：docs/ 下已入库的 .md，既不是 README，也没有被 docs/README.md 或任一目录

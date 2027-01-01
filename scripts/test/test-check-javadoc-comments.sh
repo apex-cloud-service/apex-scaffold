@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：验证 Javadoc 检查脚本的注释识别行为。
+# 用法：bash scripts/test/test-check-javadoc-comments.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"

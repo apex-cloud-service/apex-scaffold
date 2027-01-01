@@ -16,7 +16,7 @@ public interface OauthAuthorizationPort {
      *
      * @param tenant 租户
      * @param command 授权码记录
-     * @return 写入完成信号
+     * @return 写入完成信号。
      */
     Mono<Void> saveAuthorizationCode(String tenant, OAuth2AuthorizationCodeCommand command);
 
@@ -25,7 +25,7 @@ public interface OauthAuthorizationPort {
      *
      * @param tenant 租户
      * @param command 令牌授权记录
-     * @return 写入完成信号
+     * @return 写入完成信号。
      */
     Mono<Void> saveTokenGrant(String tenant, OAuth2TokenGrantCommand command);
 

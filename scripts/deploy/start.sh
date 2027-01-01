@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：Apex Scaffold - Podman Compose 一键启动。
+# 作者：Apex Team
 # Apex Scaffold - Podman Compose 一键启动
 # 用法: ./scripts/deploy/start.sh [--profile rocketmq] [--no-build] [服务名 ...]
 # 环境变量通过根目录 .env 配置；首次构建需要联网。

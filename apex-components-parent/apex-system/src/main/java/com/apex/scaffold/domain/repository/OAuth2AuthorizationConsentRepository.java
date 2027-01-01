@@ -55,6 +55,7 @@ public interface OAuth2AuthorizationConsentRepository {
      *
      * @param clientId 客户端ID
      * @param userId 用户ID (OpenID)
+     * @return 完成信号
      */
     Mono<Void> deleteByClientIdAndUserId(String clientId, String userId);
 }

@@ -79,15 +79,10 @@ public interface ChartService {
 
     /**
      *
-     *
      * 删除图表。
      *
-     *
-     *
-     *
-     *
      * @param id 图表ID
-     * @return 操作完成信号，失败时传播错误
+     * @return 操作完成信号，失败时传播错误。
      */
     Mono<Void> delete(Long id);
 
@@ -119,18 +114,12 @@ public interface ChartService {
 
     /**
      *
-     *
      * 更新图表状态。
-     *
-     *
-     *
-     *
      *
      * @param id 图表ID
      *
-     *
      * @param status 新状态
-     * @return 操作完成信号，失败时传播错误
+     * @return 操作完成信号，失败时传播错误。
      */
     Mono<Void> updateStatus(Long id, Integer status);
 
@@ -154,15 +143,10 @@ public interface ChartService {
 
     /**
      *
-     *
      * 增加图表查看次数。
      *
-     *
-     *
-     *
-     *
      * @param id 图表ID
-     * @return 操作完成信号，失败时传播错误
+     * @return 操作完成信号，失败时传播错误。
      */
     Mono<Void> incrementViewCount(Long id);
 }

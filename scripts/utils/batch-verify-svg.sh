@@ -1,4 +1,6 @@
 #!/bin/bash
+# 用法：bash scripts/utils/batch-verify-svg.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # SVG图表批量验证脚本
 # 功能：检查所有SVG图表的XML格式、版本号一致性
 

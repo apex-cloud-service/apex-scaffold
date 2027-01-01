@@ -10,7 +10,9 @@ import io.minio.MinioClient;
  * @since 1.3.1
  */
 public class MinioServiceImpl extends ObjectStorageServiceAdapter {
-    /** @param client MinIO 客户端 */
+    /**
+     * @param client MinIO 客户端
+     */
     public MinioServiceImpl(MinioClient client) {
         super(new MinioStorage(client));
     }

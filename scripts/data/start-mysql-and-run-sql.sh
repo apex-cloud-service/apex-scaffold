@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：Podman MySQL 启动与权限 SQL 执行脚本。
+# 用法：bash scripts/data/start-mysql-and-run-sql.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # Podman MySQL 启动与权限 SQL 执行脚本
 # 在项目根目录提供 frontend_button_permission_config.sql 后运行本脚本。
 set -e

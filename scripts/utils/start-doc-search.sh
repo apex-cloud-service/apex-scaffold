@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：文档搜索工具启动脚本。
+# 用法：bash scripts/utils/start-doc-search.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 # 文档搜索工具启动脚本
 # 默认仅监听回环地址；设置 APEX_DOC_SEARCH_HOST=0.0.0.0 可对局域网开放（自担风险）

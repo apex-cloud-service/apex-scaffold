@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：SVG 图表质量验证脚本。
+# 用法：bash scripts/utils/verify-svg-quality.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # SVG 图表质量验证脚本
 # 版本: v2.0
 # 更新时间: 2026-09-05

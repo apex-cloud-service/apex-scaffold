@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：检查 Flyway 迁移脚本中的时间戳用法。
+# 用法：bash scripts/dev/check/check-flyway-timestamp-usage.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 set -euo pipefail
 

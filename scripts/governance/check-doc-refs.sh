@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：活文档指针自检（apex-scaffold）。
+# 作者：Apex Team
 # 活文档指针自检（apex-scaffold）
 # 用法：bash scripts/governance/check-doc-refs.sh [--strict]
 # 检查 1：受控 Markdown 中仍指向 AI 私有目录的引用（正文应在 docs/）

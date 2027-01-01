@@ -67,19 +67,16 @@ public interface OAuth2ClientSecretRotationService {
      *
      * @param clientId 客户端ID
      * @param scheduledTime 调度时间
+     * @return 完成信号
      */
     Mono<Void> scheduleSecretRotation(String clientId, Instant scheduledTime);
 
     /**
      *
-     *
      * 通知客户端密钥即将过期。
      *
-     *
-     *
-     *
-     *
      * @param clientId 客户端ID
+     * @return 完成信号
      */
     Mono<Void> notifyClientSecretExpiring(String clientId);
 }

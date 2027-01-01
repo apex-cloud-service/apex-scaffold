@@ -79,16 +79,16 @@ class KeycloakDependencyTest {
     @Test
     void shouldNotHaveDependencyConflicts() {
         try {
-            // Admin Client
+            // 管理客户端
             Class.forName("org.keycloak.admin.client.Keycloak");
             Class.forName("org.keycloak.admin.client.KeycloakBuilder");
 
-            // Representations
+            // 资源表示
             Class.forName("org.keycloak.representations.idm.UserRepresentation");
             Class.forName("org.keycloak.representations.idm.RoleRepresentation");
             Class.forName("org.keycloak.representations.idm.RealmRepresentation");
 
-            // Resources
+            // 资源
             Class.forName("org.keycloak.admin.client.resource.RealmResource");
             Class.forName("org.keycloak.admin.client.resource.UsersResource");
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：Helm chart 静态校验（apex-scaffold / BE-073 S5）。
+# 作者：Apex Team
 # Helm chart 静态校验（apex-scaffold / BE-073 S5）
 # 用法：bash scripts/governance/check-helm-chart.sh [--strict]
 #

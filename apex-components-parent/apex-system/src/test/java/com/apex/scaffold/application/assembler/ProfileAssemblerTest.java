@@ -127,7 +127,7 @@ class ProfileAssemblerTest {
         assertFalse(meVO.getSocialUser());
     }
 
-    // ========== complianceToTeenMode 方法测试 ==========
+    /* ========== complianceToTeenMode 方法测试 ========== */
 
     /**
      * 验证 {@code testComplianceToTeenMode_Null} 场景。
@@ -170,7 +170,7 @@ class ProfileAssemblerTest {
         assertFalse(assembler.complianceToTeenMode(compliance));
     }
 
-    // ========== profileToSocialUser 方法测试 ==========
+    /* ========== profileToSocialUser 方法测试 ========== */
 
     /**
      * 验证 {@code testProfileToSocialUser_Null} 场景。

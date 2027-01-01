@@ -73,7 +73,7 @@ public interface AuthenticationProtocol {
      * <p>撤销Token，清理会话信息
      *
      * @param token Token字符串
-     * @return 登出完成信号（空完成）
+     * @return 登出完成信号（空完成）。
      */
     Mono<Void> logout(String token);
 }

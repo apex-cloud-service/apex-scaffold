@@ -1,4 +1,6 @@
 #!/bin/bash
+# 用法：bash scripts/ops/monitoring/start-monitoring.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # start-monitoring.sh - 启动独立监控栈
 # macOS: 首次 podman machine init，再 podman machine start。
 set -e

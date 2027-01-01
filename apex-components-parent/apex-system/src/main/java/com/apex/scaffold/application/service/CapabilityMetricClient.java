@@ -45,6 +45,8 @@ public class CapabilityMetricClient {
      *
      * @param properties 计量配置（指标来源映射与超时/缓存）
      * @param overviewProperties 聚合门面数据源配置（复用基址）
+     * @param internalAuthProperties 内部认证配置
+     * @param internalServiceSigner 内部服务签名器
      */
     public CapabilityMetricClient(
             CapabilityUsageProperties properties,

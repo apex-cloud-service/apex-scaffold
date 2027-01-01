@@ -87,6 +87,7 @@ public interface LowCodeDataModelAssembler {
      *
      * @param request 请求
      * @param entity 目标实体
+     * @return 完成信号
      */
     void updateEntity(LowCodeDataModelRequest request, @MappingTarget LowCodeDataModelEntity entity);
 }

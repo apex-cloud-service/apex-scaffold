@@ -33,7 +33,7 @@ public interface ResourcePermissionStore {
      * @param resourceId 资源标识
      * @param ownerId 所有者用户标识
      * @param tenantId 租户标识，{@code null} 表示不带租户隔离维度
-     * @return 写入完成信号
+     * @return 写入完成信号。
      */
     Mono<Void> saveOwner(String resourceType, String resourceId, String ownerId, String tenantId);
 
@@ -56,7 +56,7 @@ public interface ResourcePermissionStore {
      * @param userId 目标用户标识
      * @param permissionValue 原始授权串（逗号分隔）
      * @param tenantId 租户标识，{@code null} 表示不带租户隔离维度
-     * @return 写入完成信号
+     * @return 写入完成信号。
      */
     Mono<Void> saveExplicitPermission(
             String resourceType, String resourceId, String userId, String permissionValue, String tenantId);
@@ -68,7 +68,7 @@ public interface ResourcePermissionStore {
      * @param resourceId 资源标识
      * @param userId 目标用户标识
      * @param tenantId 租户标识，{@code null} 表示不带租户隔离维度
-     * @return 撤销完成信号
+     * @return 撤销完成信号。
      */
     Mono<Void> deleteExplicitPermission(String resourceType, String resourceId, String userId, String tenantId);
 
@@ -91,7 +91,7 @@ public interface ResourcePermissionStore {
      * @param permissionValue 原始授权串（逗号分隔）
      * @param ttl 有效期，到期自动失效
      * @param tenantId 租户标识，{@code null} 表示不带租户隔离维度
-     * @return 写入完成信号
+     * @return 写入完成信号。
      */
     Mono<Void> saveTemporaryPermission(
             String resourceType,

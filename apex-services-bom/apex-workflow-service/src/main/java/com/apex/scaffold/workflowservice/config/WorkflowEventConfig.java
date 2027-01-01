@@ -55,8 +55,9 @@ public class WorkflowEventConfig {
      * "Outbox 启用 且 存在 RocketMQTemplate"判定远程能力；结果为 {@code REMOTE}
      * 且 MQ 模板可用时装配 MQ 实现，否则装配本地实现。
      *
-     * @param properties    事件通道配置（{@code apex.events.channel}）
-     * @param mqTemplate    RocketMQ 模板（可能不存在）
+     * @param properties 事件通道配置（{@code apex.events.channel}）
+     * @param mqTemplate RocketMQ 模板（可能不存在）
+     * @param applicationEventPublisher 应用事件发布器
      * @param outboxEnabled Outbox 开关（远程能力判据之一）
      * @param workflowEventTopic 工作流事件主题名称
      * @return 唯一的事件发布器

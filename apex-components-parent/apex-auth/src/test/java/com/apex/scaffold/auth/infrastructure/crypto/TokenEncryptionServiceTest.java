@@ -27,15 +27,15 @@ class TokenEncryptionServiceTest {
     @Test
     @DisplayName("测试Token加密和解密")
     void testEncryptAndDecrypt() {
-        // Given
+        // 前置条件
         String originalToken =
                 "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";
 
-        // When
+        // 触发操作
         EncryptedToken encryptedToken = encryptionService.encrypt(originalToken);
         String decryptedToken = encryptionService.decrypt(encryptedToken.encryptedData(), encryptedToken.iv());
 
-        // Then
+        // 断言结果
         assertNotNull(encryptedToken, "加密结果不应为空");
         assertNotNull(encryptedToken.encryptedData(), "加密后的Token不应为空");
         assertNotNull(encryptedToken.iv(), "加密IV不应为空");
@@ -46,14 +46,14 @@ class TokenEncryptionServiceTest {
     @Test
     @DisplayName("测试存储格式加密和解密")
     void testEncryptForStorageAndDecrypt() {
-        // Given
+        // 前置条件
         String originalToken = "storage-format-test-token";
 
-        // When
+        // 触发操作
         String storedToken = encryptionService.encryptForStorage(originalToken);
         String decryptedToken = encryptionService.decrypt(storedToken);
 
-        // Then
+        // 断言结果
         assertNotNull(storedToken, "存储格式密文不应为空");
         assertTrue(storedToken.contains(":"), "存储格式应包含IV分隔符");
         assertEquals(originalToken, decryptedToken, "解密后的Token应与原始Token相同");
@@ -62,7 +62,7 @@ class TokenEncryptionServiceTest {
     @Test
     @DisplayName("测试空Token处理")
     void testEncryptNullOrEmpty() {
-        // When & Then
+        // 触发并断言
         assertThrows(RuntimeException.class, () -> encryptionService.encrypt(null), "加密null应抛出异常");
 
         assertThrows(IllegalArgumentException.class, () -> encryptionService.decrypt((String) null), "解密null应抛出异常");
@@ -72,17 +72,17 @@ class TokenEncryptionServiceTest {
     @Test
     @DisplayName("测试加密结果的唯一性（相同明文每次加密结果不同）")
     void testEncryptionUniqueness() {
-        // Given
+        // 前置条件
         String token = "test-token-12345";
 
-        // When
+        // 触发操作
         EncryptedToken encrypted1 = encryptionService.encrypt(token);
         EncryptedToken encrypted2 = encryptionService.encrypt(token);
 
-        // Then
+        // 断言结果
         assertNotEquals(encrypted1.encryptedData(), encrypted2.encryptedData(), "相同明文每次加密应产生不同的密文（因为IV随机）");
 
-        // But both should decrypt to the same value
+        // 但两者应解密得到相同的值
         assertEquals(token, encryptionService.decrypt(encrypted1.encryptedData(), encrypted1.iv()));
         assertEquals(token, encryptionService.decrypt(encrypted2.encryptedData(), encrypted2.iv()));
     }
@@ -90,10 +90,10 @@ class TokenEncryptionServiceTest {
     @Test
     @DisplayName("测试解密失败场景")
     void testDecryptionFailure() {
-        // Given
+        // 前置条件
         String invalidBase64Data = "aXY=:invalid-base64-!@#$%";
 
-        // When & Then
+        // 触发并断言
         assertThrows(RuntimeException.class, () -> encryptionService.decrypt(invalidBase64Data), "解密无效Base64密文应抛出异常");
 
         assertThrows(
@@ -105,14 +105,14 @@ class TokenEncryptionServiceTest {
     @Test
     @DisplayName("测试Token哈希")
     void testHashToken() {
-        // Given
+        // 前置条件
         String token = "hash-test-token";
 
-        // When
+        // 触发操作
         String hash1 = encryptionService.hashToken(token);
         String hash2 = encryptionService.hashToken(token);
 
-        // Then
+        // 断言结果
         assertNotNull(hash1, "哈希值不应为空");
         assertEquals(hash1, hash2, "相同Token的哈希值应相同");
         assertNotEquals(token, hash1, "哈希值应与原始Token不同");
@@ -121,35 +121,35 @@ class TokenEncryptionServiceTest {
     @Test
     @DisplayName("测试长Token加密")
     void testEncryptLongToken() {
-        // Given
+        // 前置条件
         String longToken = "a".repeat(1000); // 1000字符的Token
 
-        // When
+        // 触发操作
         EncryptedToken encrypted = encryptionService.encrypt(longToken);
         String decrypted = encryptionService.decrypt(encrypted.encryptedData(), encrypted.iv());
 
-        // Then
+        // 断言结果
         assertEquals(longToken, decrypted, "长Token加密解密后应保持一致");
     }
 
     @Test
     @DisplayName("测试特殊字符Token")
     void testEncryptSpecialCharacters() {
-        // Given
+        // 前置条件
         String specialToken = "token+with/special=characters&symbols!@#$%^&*()中文字符";
 
-        // When
+        // 触发操作
         EncryptedToken encrypted = encryptionService.encrypt(specialToken);
         String decrypted = encryptionService.decrypt(encrypted.encryptedData(), encrypted.iv());
 
-        // Then
+        // 断言结果
         assertEquals(specialToken, decrypted, "包含特殊字符的Token加密解密后应保持一致");
     }
 
     @Test
     @DisplayName("测试错误的密钥长度")
     void testInvalidKeyLength() {
-        // When & Then
+        // 触发并断言
         assertThrows(IllegalArgumentException.class, () -> new EncryptionKeyProvider("short-key"), "非法Base64密钥应抛出异常");
 
         assertThrows(
@@ -177,11 +177,11 @@ class TokenEncryptionServiceTest {
     @Test
     @DisplayName("测试加密性能")
     void testEncryptionPerformance() {
-        // Given
+        // 前置条件
         String token = "performance-test-token-12345";
         int iterations = 1000;
 
-        // When
+        // 触发操作
         long startTime = System.currentTimeMillis();
         for (int i = 0; i < iterations; i++) {
             String encrypted = encryptionService.encryptForStorage(token);
@@ -190,7 +190,7 @@ class TokenEncryptionServiceTest {
         long endTime = System.currentTimeMillis();
         long duration = endTime - startTime;
 
-        // Then
+        // 断言结果
         System.out.printf("加密解密%d次耗时: %d ms (平均: %.2f ms/次)%n", iterations, duration, (double) duration / iterations);
 
         assertTrue(duration < 5000, String.format("1000次加密解密应在5秒内完成，实际耗时: %d ms", duration));

@@ -30,7 +30,7 @@ public interface KnowledgeVectorIndexPort {
      *
      * @param embeddingEnabled 是否配置用户提供的向量；关闭时提交空 embedder 配置
      * @param dimensions 启用向量时提交的维度，调用方应提供与向量一致的有效值
-     * @return 创建和设置任务确认成功后完成；索引能力禁用由调用方明确降级，不等于实际写成功
+     * @return 创建和设置任务确认成功后完成；索引能力禁用由调用方明确降级，不等于实际写成功。
      */
     Mono<Void> ensureIndex(boolean embeddingEnabled, int dimensions);
 
@@ -38,7 +38,7 @@ public interface KnowledgeVectorIndexPort {
      * 分批提交分块索引文档，写入租户字段；无向量的分块仅含词法检索内容。
      *
      * @param chunks 待写入分块；当前实现对 {@code null} 或空列表不发起写入
-     * @return 每批任务确认成功后完成；提交失败、未知状态与有界轮询超时发出错误信号
+     * @return 每批任务确认成功后完成；提交失败、未知状态与有界轮询超时发出错误信号。
      */
     Mono<Void> upsertChunks(List<IndexedChunk> chunks);
 
@@ -47,7 +47,7 @@ public interface KnowledgeVectorIndexPort {
      *
      * @param tenantId 参与删除过滤的可信租户 ID
      * @param documentId 参与删除过滤的文档 ID
-     * @return task成功确认或明确index_not_found后完成；索引禁用、任务失败/未知或超时发出错误
+     * @return task成功确认或明确index_not_found后完成；索引禁用、任务失败/未知或超时发出错误。
      */
     Mono<Void> deleteDocumentChunks(String tenantId, Long documentId);
 
@@ -58,7 +58,7 @@ public interface KnowledgeVectorIndexPort {
      * @param indexName 原索引名快照
      * @param tenantId 可信租户 ID
      * @param documentId 文档 ID
-     * @return task 成功确认完成；端点不匹配、能力关闭或任务失败/未知时发出错误
+     * @return task 成功确认完成；端点不匹配、能力关闭或任务失败/未知时发出错误。
      */
     default Mono<Void> deleteDocumentChunks(String endpoint, String indexName, String tenantId, Long documentId) {
         return Mono.error(new IllegalStateException("索引目标清理未启用"));

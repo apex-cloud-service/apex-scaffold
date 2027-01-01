@@ -14,7 +14,11 @@ import reactor.core.publisher.Mono;
 @SuppressWarnings("PMD.AbstractClassShouldStartWithAbstractNamingRule")
 public abstract class BlockingObjectStorage implements ObjectStorage {
     private static final int MAX_TTL_SECONDS = 604800;
-    /** @param action 同步操作 @param <T> 结果类型 @return 延迟执行结果 */
+    /**
+     * @param action 同步操作
+     * @param <T> 结果类型
+     * @return 延迟执行结果
+     */
     protected static <T> Mono<T> io(Callable<T> action) {
         return Mono.fromCallable(action).subscribeOn(BlockingIoSchedulers.storage());
     }
@@ -27,7 +31,10 @@ public abstract class BlockingObjectStorage implements ObjectStorage {
                 .then();
     }
 
-    /** @param ttlSeconds 有效秒数 @throws IllegalArgumentException 超出所有后端共同支持范围 */
+    /**
+     * @param ttlSeconds 有效秒数
+     * @throws IllegalArgumentException 超出所有后端共同支持范围
+     */
     protected static void validateTtl(int ttlSeconds) {
         if (ttlSeconds < 1 || ttlSeconds > MAX_TTL_SECONDS) {
             throw new IllegalArgumentException("签名有效期必须在 1 至 604800 秒之间");

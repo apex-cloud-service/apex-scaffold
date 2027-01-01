@@ -33,20 +33,20 @@ class BloomFilterRebuildTaskTest {
     @Test
     @DisplayName("定时重建应成功调用预热器")
     void shouldCallWarmerOnScheduledRebuild() throws Exception {
-        // Given
+        // 前置条件
         doNothing().when(bloomFilterCacheWarmer).run(any());
 
-        // When
+        // 触发操作
         bloomFilterRebuildTask.rebuildBloomFilters();
 
-        // Then
+        // 断言结果
         verify(bloomFilterCacheWarmer, times(1)).run(null);
     }
 
     @Test
     @DisplayName("预热器异常不应导致任务失败")
     void shouldHandleWarmerExceptionGracefully() throws Exception {
-        // Given
+        // 前置条件
         doThrow(new RuntimeException("模拟预热失败")).when(bloomFilterCacheWarmer).run(any());
 
         // When & Then: 不应抛出异常
@@ -58,13 +58,13 @@ class BloomFilterRebuildTaskTest {
     @Test
     @DisplayName("手动重建应返回成功状态")
     void shouldReturnTrueOnManualRebuildSuccess() throws Exception {
-        // Given
+        // 前置条件
         doNothing().when(bloomFilterCacheWarmer).run(any());
 
-        // When
+        // 触发操作
         boolean result = bloomFilterRebuildTask.manualRebuild();
 
-        // Then
+        // 断言结果
         assertThat(result).isTrue();
         verify(bloomFilterCacheWarmer, times(1)).run(null);
     }
@@ -72,13 +72,13 @@ class BloomFilterRebuildTaskTest {
     @Test
     @DisplayName("手动重建失败应返回失败状态")
     void shouldReturnFalseOnManualRebuildFailure() throws Exception {
-        // Given
+        // 前置条件
         doThrow(new RuntimeException("模拟预热失败")).when(bloomFilterCacheWarmer).run(any());
 
-        // When
+        // 触发操作
         boolean result = bloomFilterRebuildTask.manualRebuild();
 
-        // Then
+        // 断言结果
         assertThat(result).isFalse();
     }
 }

@@ -178,19 +178,27 @@ public class MessageSocketRegistry {
             this.queue = queue;
         }
 
-        /** @return 连接标识。 */
+        /**
+         * @return 连接标识。
+         */
         public String id() {
             return id;
         }
-        /** @return 可信身份。 */
+        /**
+         * @return 可信身份。
+         */
         public AuthenticatedUser user() {
             return user;
         }
-        /** @return 有界发送队列。 */
+        /**
+         * @return 有界发送队列。
+         */
         public ArrayBlockingQueue<String> queue() {
             return queue;
         }
-        /** @return 是否发生缓冲溢出。 */
+        /**
+         * @return 是否发生缓冲溢出。
+         */
         public boolean overflow() {
             return overflow;
         }

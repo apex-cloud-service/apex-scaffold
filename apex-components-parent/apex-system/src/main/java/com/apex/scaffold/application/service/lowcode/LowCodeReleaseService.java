@@ -92,10 +92,10 @@ public class LowCodeReleaseService {
     /**
      * 下线当前 ACTIVE 快照。
      *
+     * <p>完成语义：完成信号。
      * @param tenantId 租户 ID
      * @param type Schema 类型
      * @param code Schema 编码
-     * @return 完成信号
      */
     public Mono<Void> deactivate(String tenantId, SchemaType type, String code) {
         return schemaReleaseRepository

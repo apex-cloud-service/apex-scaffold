@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：批量为类添加基础 JavaDoc 框架。
+# 用法：bash scripts/dev/format/batch-add-javadoc.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # batch-add-javadoc.sh
 # 批量为类添加基础 JavaDoc 框架
 

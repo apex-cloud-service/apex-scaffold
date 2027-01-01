@@ -104,8 +104,7 @@ public interface TokenService {
      * 解析失败以 {@code UNAUTHORIZED} 拒绝，令牌记录不存在以 {@code NOT_FOUND} 拒绝。
      *
      * @param token 待撤销的 JWT 字符串
-     * @return 记录撤销及提交后有界审计结束的完成信号；解析、查询或撤销失败时发出错误信号，
-     *     审计失败不恢复已撤销记录
+     * @return 记录撤销及提交后有界审计结束的完成信号；解析、查询或撤销失败时发出错误信号， 审计失败不恢复已撤销记录。
      */
     Mono<Void> revokeToken(String token);
 
@@ -117,7 +116,7 @@ public interface TokenService {
      *
      * @param userId 认证中心用户 ID
      * @param tenantId 用户所属租户 ID
-     * @return 批量撤销结束后的完成信号；仓储失败时发出错误信号
+     * @return 批量撤销结束后的完成信号；仓储失败时发出错误信号。
      */
     Mono<Void> revokeAllUserTokens(Long userId, String tenantId);
 

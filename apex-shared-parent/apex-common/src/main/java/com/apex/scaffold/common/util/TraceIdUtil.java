@@ -96,7 +96,7 @@ public class TraceIdUtil {
         }
     }
 
-    // ──────────────── Reactor Context API ────────────────
+    /* ==================== Reactor Context API ==================== */
 
     /**
      * 创建包含追踪 ID 的 Reactor {@link Context}。

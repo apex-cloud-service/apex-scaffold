@@ -34,6 +34,8 @@ public class JdbcWorkflowTaskTransaction implements WorkflowTaskTransaction {
      * @param tasks 任务仓储
      * @param instances 流程实例仓储
      * @param definitions 流程定义仓储
+     * @param eventOutbox Outbox 事件仓储
+     * @param outboxEnabled 是否启用 Outbox
      */
     public JdbcWorkflowTaskTransaction(
             DataSource dataSource,

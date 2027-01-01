@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：mvnd 包装器：依赖下载类失败自动重试一次（CI 专用）。
+# 作者：Apex Team
 # mvnd 包装器：依赖下载类失败自动重试一次（CI 专用）
 #
 # 背景

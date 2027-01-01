@@ -53,7 +53,11 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 @Configuration
 public class RouterOpenApiConfig {
 
-    /** 认证模块在线接口文档。 */
+    /**
+     * 认证模块在线接口文档。
+     *
+     * @return 认证路由的 OpenAPI 文档路由函数
+     */
     @RouterOperations({
         @RouterOperation(
                 path = "/api/v1/auth/login",
@@ -283,7 +287,11 @@ public class RouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_auth_placeholder");
     }
 
-    /** 授权（角色与权限）模块在线接口文档。 */
+    /**
+     * 授权（角色与权限）模块在线接口文档。
+     *
+     * @return 授权路由的 OpenAPI 文档路由函数
+     */
     @RouterOperations({
         @RouterOperation(
                 path = "/api/v1/auth/roles/my",
@@ -478,7 +486,11 @@ public class RouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_authorization_placeholder");
     }
 
-    /** 用户模块在线接口文档。 */
+    /**
+     * 用户模块在线接口文档。
+     *
+     * @return 用户路由的 OpenAPI 文档路由函数
+     */
     @RouterOperations({
         @RouterOperation(
                 path = "/api/v1/user/info",
@@ -573,7 +585,6 @@ public class RouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_user_placeholder");
     }
 
-    /** 健康检查模块在线接口文档。 */
     @RouterOperations({
         @RouterOperation(
                 path = "/api/v1/health",

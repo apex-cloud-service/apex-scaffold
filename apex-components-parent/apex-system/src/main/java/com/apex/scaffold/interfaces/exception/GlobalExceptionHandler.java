@@ -147,6 +147,10 @@ public class GlobalExceptionHandler {
 
     /**
      * 将 Python 等远程 HTTP 服务异常映射为稳定的网关响应，且不向客户端泄露上游响应体。
+     *
+     * @param ex 远程调用异常
+     * @param exchange 当前请求交换上下文
+     * @return 统一的错误响应实体
      */
     @ExceptionHandler(RemoteApiException.class)
     public Mono<ResponseEntity<Result<Void>>> handleRemoteApiException(

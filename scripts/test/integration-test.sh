@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：前后端对接测试脚本。
+# 用法：bash scripts/test/integration-test.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 # 前后端对接测试脚本
 # 此脚本用于测试前后端接口对接的完整性

@@ -14,7 +14,7 @@ import java.security.Principal;
  * @param deptId 所属部门标识
  * @author Apex Team
  * @version 1.0
- * @since 1.0
+ * @since 1.0.0
  */
 public record AuthenticatedUser(Long userId, String openId, String tenantId, Long deptId) implements Principal {
 

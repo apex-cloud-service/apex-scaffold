@@ -30,14 +30,14 @@ class ConfigEncryptionServiceTest {
     @Test
     @DisplayName("测试配置值加密和解密")
     void testEncryptAndDecrypt() {
-        // Given
+        // 前置条件
         String plainValue = "my-secret-password-123";
 
-        // When
+        // 触发操作
         String encrypted = encryptionService.encrypt(plainValue);
         String decrypted = encryptionService.decrypt(encrypted);
 
-        // Then
+        // 断言结果
         assertNotNull(encrypted);
         assertTrue(encrypted.startsWith("ENC("), "加密值应以ENC(开头");
         assertTrue(encrypted.endsWith(")"), "加密值应以)结尾");
@@ -47,11 +47,11 @@ class ConfigEncryptionServiceTest {
     @Test
     @DisplayName("测试isEncrypted方法")
     void testIsEncrypted() {
-        // Given
+        // 前置条件
         String plainValue = "plain-text";
         String encryptedValue = encryptionService.encrypt(plainValue);
 
-        // Then
+        // 断言结果
         assertFalse(encryptionService.isEncrypted(plainValue), "明文应识别为未加密");
         assertTrue(encryptionService.isEncrypted(encryptedValue), "密文应识别为已加密");
         assertFalse(encryptionService.isEncrypted(null), "null应识别为未加密");
@@ -61,27 +61,27 @@ class ConfigEncryptionServiceTest {
     @Test
     @DisplayName("测试解密明文配置值（幂等性）")
     void testDecryptPlainValue() {
-        // Given
+        // 前置条件
         String plainValue = "not-encrypted-value";
 
-        // When
+        // 触发操作
         String result = encryptionService.decrypt(plainValue);
 
-        // Then
+        // 断言结果
         assertEquals(plainValue, result, "解密明文应返回原值");
     }
 
     @Test
     @DisplayName("测试加密唯一性")
     void testEncryptionUniqueness() {
-        // Given
+        // 前置条件
         String value = "test-value";
 
-        // When
+        // 触发操作
         String encrypted1 = encryptionService.encrypt(value);
         String encrypted2 = encryptionService.encrypt(value);
 
-        // Then
+        // 断言结果
         assertNotEquals(encrypted1, encrypted2, "相同值每次加密应产生不同密文");
         assertEquals(value, encryptionService.decrypt(encrypted1));
         assertEquals(value, encryptionService.decrypt(encrypted2));
@@ -90,7 +90,7 @@ class ConfigEncryptionServiceTest {
     @Test
     @DisplayName("测试批量解密")
     void testDecryptBatch() {
-        // Given
+        // 前置条件
         String plain1 = "password1";
         String plain2 = "password2";
         String plain3 = "password3";
@@ -98,12 +98,12 @@ class ConfigEncryptionServiceTest {
         String encrypted1 = encryptionService.encrypt(plain1);
         String encrypted2 = encryptionService.encrypt(plain2);
 
-        // When
+        // 触发操作
         String[] decrypted = encryptionService.decryptBatch(
                 encrypted1, encrypted2, plain3 // 混合加密和明文
                 );
 
-        // Then
+        // 断言结果
         assertEquals(3, decrypted.length);
         assertEquals(plain1, decrypted[0]);
         assertEquals(plain2, decrypted[1]);
@@ -113,7 +113,7 @@ class ConfigEncryptionServiceTest {
     @Test
     @DisplayName("测试空值和null处理")
     void testNullAndEmpty() {
-        // When & Then
+        // 触发并断言
         assertNull(encryptionService.encrypt(null));
         assertEquals("", encryptionService.encrypt(""));
 
@@ -127,38 +127,38 @@ class ConfigEncryptionServiceTest {
     @Test
     @DisplayName("测试长配置值")
     void testLongValue() {
-        // Given
+        // 前置条件
         String longValue = "very-long-secret-".repeat(100); // 1700+ 字符
 
-        // When
+        // 触发操作
         String encrypted = encryptionService.encrypt(longValue);
         String decrypted = encryptionService.decrypt(encrypted);
 
-        // Then
+        // 断言结果
         assertEquals(longValue, decrypted);
     }
 
     @Test
     @DisplayName("测试特殊字符")
     void testSpecialCharacters() {
-        // Given
+        // 前置条件
         String specialValue = "password!@#$%^&*()_+-=[]{}|;':\",./<>?中文字符";
 
-        // When
+        // 触发操作
         String encrypted = encryptionService.encrypt(specialValue);
         String decrypted = encryptionService.decrypt(encrypted);
 
-        // Then
+        // 断言结果
         assertEquals(specialValue, decrypted);
     }
 
     @Test
     @DisplayName("测试解密无效密文")
     void testDecryptInvalidCiphertext() {
-        // Given
+        // 前置条件
         String invalidEncrypted = "ENC(invalid-base64-data!@#$)";
 
-        // When & Then
+        // 触发并断言
         assertThrows(RuntimeException.class, () -> encryptionService.decrypt(invalidEncrypted));
     }
 
@@ -183,13 +183,13 @@ class ConfigEncryptionServiceTest {
     @Test
     @DisplayName("测试API密钥加密场景")
     void testApiKeyScenario() {
-        // Given
+        // 前置条件
         String apiKey = "sk_live_51H7bKcL2KGCbGwu8YWQK9fXxHzVj3mN";
 
-        // When
+        // 触发操作
         String encrypted = encryptionService.encrypt(apiKey);
 
-        // Then
+        // 断言结果
         assertNotEquals(apiKey, encrypted);
         assertTrue(encryptionService.isEncrypted(encrypted));
         assertEquals(apiKey, encryptionService.decrypt(encrypted));
@@ -198,14 +198,14 @@ class ConfigEncryptionServiceTest {
     @Test
     @DisplayName("测试JWT密钥加密场景")
     void testJwtSecretScenario() {
-        // Given
+        // 前置条件
         String jwtSecret = "super-secret-jwt-signing-key-must-be-kept-secure";
 
-        // When
+        // 触发操作
         String encrypted = encryptionService.encrypt(jwtSecret);
         System.out.println("JWT密钥(加密): " + encrypted);
 
-        // Then
+        // 断言结果
         String decrypted = encryptionService.decrypt(encrypted);
         assertEquals(jwtSecret, decrypted);
     }
@@ -213,11 +213,11 @@ class ConfigEncryptionServiceTest {
     @Test
     @DisplayName("测试加密性能")
     void testPerformance() {
-        // Given
+        // 前置条件
         String value = "performance-test-config-value";
         int iterations = 1000;
 
-        // When
+        // 触发操作
         long startTime = System.currentTimeMillis();
         for (int i = 0; i < iterations; i++) {
             String encrypted = encryptionService.encrypt(value);
@@ -226,7 +226,7 @@ class ConfigEncryptionServiceTest {
         long endTime = System.currentTimeMillis();
         long duration = endTime - startTime;
 
-        // Then
+        // 断言结果
         System.out.printf("配置加密解密%d次耗时: %d ms (平均: %.2f ms/次)%n", iterations, duration, (double) duration / iterations);
 
         assertTrue(duration < 5000, String.format("1000次加密解密应在5秒内完成，实际: %d ms", duration));

@@ -37,7 +37,7 @@ import reactor.netty.http.client.HttpClient;
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 public abstract class BaseLocalIntegrationTest {
 
-    // ==================== JWT 密钥同步（静态初始化，在 Spring 上下文加载前执行） ====================
+    /* ==================== JWT 密钥同步（静态初始化，在 Spring 上下文加载前执行） ==================== */
 
     static {
         // 将 TestTokenHelper 的 JWT 密钥同步到 System Property，确保 JwtUtil.getActualSecret()
@@ -45,13 +45,13 @@ public abstract class BaseLocalIntegrationTest {
         System.setProperty("jwt.secret", TestTokenHelper.TEST_JWT_SECRET);
     }
 
-    // ==================== 测试数据常量（委托至 TestDataFactory） ====================
+    /* ==================== 测试数据常量（委托至 TestDataFactory） ==================== */
 
     protected static final String TEST_OPEN_ID = TestDataFactory.TEST_OPEN_ID;
     protected static final String TEST_NICK_NAME = TestDataFactory.TEST_NICK_NAME;
     protected static final String TEST_AVATAR_URL = TestDataFactory.TEST_AVATAR_URL;
 
-    // ==================== Spring 注入 ====================
+    /* ==================== Spring 注入 ==================== */
 
     @LocalServerPort
     private int port;
@@ -69,11 +69,11 @@ public abstract class BaseLocalIntegrationTest {
         this.dataSource = dataSource;
     }
 
-    // ==================== Mock 辅助（实例化委托） ====================
+    /* ==================== Mock 辅助（实例化委托） ==================== */
 
     protected TestMockHelper mockHelper;
 
-    // ==================== 生命周期回调 ====================
+    /* ==================== 生命周期回调 ==================== */
 
     /**
      * 设置{@code upBase}。
@@ -133,7 +133,7 @@ public abstract class BaseLocalIntegrationTest {
         }
     }
 
-    // ==================== Token 方法（委托至 TestTokenHelper） ====================
+    /* ==================== Token 方法（委托至 TestTokenHelper） ==================== */
 
     /**
      * 生成测试用 JWT accessToken
@@ -167,7 +167,7 @@ public abstract class BaseLocalIntegrationTest {
         return TestTokenHelper.generateExpiredToken(openId);
     }
 
-    // ==================== WebTestClient 辅助方法（委托至 TestMockHelper） ====================
+    /* ==================== WebTestClient 辅助方法（委托至 TestMockHelper） ==================== */
 
     /**
      * 获取带认证头的 WebTestClient 构建器

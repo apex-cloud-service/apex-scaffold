@@ -46,6 +46,8 @@ public abstract class AbstractProductionConfigValidator {
      *
      * <p>Spring 容器初始化后由 {@link #validate()} 自动调用，
      * 子类应在此校验所有生产必填配置项，校验失败时抛出 {@link IllegalStateException}。</p>
+     *
+     * @return 校验完成信号
      */
     protected abstract void doValidate();
 

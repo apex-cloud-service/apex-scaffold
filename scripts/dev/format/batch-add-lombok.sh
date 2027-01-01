@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：批量为 DTO/PO 类添加 Lombok 注解。
+# 用法：bash scripts/dev/format/batch-add-lombok.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # batch-add-lombok.sh
 # 批量为 DTO/PO 类添加 Lombok 注解
 

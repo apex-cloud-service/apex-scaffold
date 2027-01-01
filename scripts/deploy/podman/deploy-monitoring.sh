@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# 用途：验证并启动独立监控栈；macOS 需先 podman machine start。
+# 用法：bash scripts/deploy/podman/deploy-monitoring.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # 验证并启动独立监控栈；macOS 需先 podman machine start。
 set -e
 PROJECT_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"

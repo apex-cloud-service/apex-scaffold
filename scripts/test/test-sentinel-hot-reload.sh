@@ -1,4 +1,6 @@
 #!/bin/bash
+# 用法：bash scripts/test/test-sentinel-hot-reload.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 
 # Sentinel 规则热更新测试脚本
 # 用途：验证 Sentinel 规则文件监听是否正常工作

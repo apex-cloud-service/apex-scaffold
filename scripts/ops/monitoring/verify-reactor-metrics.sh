@@ -1,4 +1,5 @@
 #!/bin/bash
+# 用法：bash scripts/ops/monitoring/verify-reactor-metrics.sh [参数]；退出码：0 成功，非 0 失败。
 
 ###############################################################################
 # verify-reactor-metrics.sh - 验证应用的 Reactor Netty 指标暴露情况

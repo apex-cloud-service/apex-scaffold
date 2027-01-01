@@ -1,4 +1,6 @@
 #!/usr/bin/env zsh
+# 用途：Apex Scaffold 性能压测脚本（wrk）。
+# 作者：Apex Team
 # ============================================================
 # Apex Scaffold 性能压测脚本（wrk）
 #

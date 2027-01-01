@@ -106,7 +106,10 @@ public class ChunkUploadService {
         this.maxTotalChunks = maxTotalChunks;
     }
 
-    /** @param request 初始化参数 @return 带可信归属的上传会话 */
+    /**
+     * @param request 初始化参数
+     * @return 带可信归属的上传会话
+     */
     public Mono<ChunkInitResult> init(ChunkInitRequest request) {
         return FileAccessContext.current().flatMap(identity -> {
             boolean invalidFileSize = request.getFileSize() == null || request.getFileSize() <= 0;
@@ -157,7 +160,11 @@ public class ChunkUploadService {
         });
     }
 
-    /** @param request 分片参数 @param content 分片内容 @return 授权后的上传结果 */
+    /**
+     * @param request 分片参数
+     * @param content 分片内容
+     * @return 授权后的上传结果
+     */
     public Mono<ChunkUploadResult> uploadChunk(ChunkUploadRequest request, byte[] content) {
         if (request == null
                 || content == null
@@ -262,7 +269,10 @@ public class ChunkUploadService {
                 });
     }
 
-    /** @param request 合并参数 @return 完整文件定位，缺失任何对象时失败 */
+    /**
+     * @param request 合并参数
+     * @return 完整文件定位，缺失任何对象时失败
+     */
     public Mono<ChunkMergeResult> merge(ChunkMergeRequest request) {
         return authorized(request.getFileId())
                 .flatMap(file -> chunks.findByFileIdOrderByIndex(file.getId())
@@ -270,7 +280,10 @@ public class ChunkUploadService {
                         .flatMap(parts -> merge(file, parts, request)));
     }
 
-    /** @param fileId 文件记录编号 @return 仅向文件所有者返回上传进度 */
+    /**
+     * @param fileId 文件记录编号
+     * @return 仅向文件所有者返回上传进度
+     */
     public Mono<ChunkInitResult> status(Long fileId) {
         return authorized(fileId)
                 .flatMap(file -> chunks.findByFileIdOrderByIndex(fileId)

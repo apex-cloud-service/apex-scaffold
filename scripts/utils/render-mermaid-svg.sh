@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：渲染 Mermaid 源文件为同名 SVG（BE-001 补导出的可复用脚本）。
+# 作者：Apex Team
 # 渲染 Mermaid 源文件为同名 SVG（BE-001 补导出的可复用脚本）
 #
 # 用法：

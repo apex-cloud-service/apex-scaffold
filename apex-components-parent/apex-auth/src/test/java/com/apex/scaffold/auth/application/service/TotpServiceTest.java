@@ -95,15 +95,15 @@ class TotpServiceTest {
         @Test
         @DisplayName("成功生成 TOTP 密钥、OTP Auth URL 和备份码")
         void testGenerateSecretSuccess() {
-            // Given
+            // 前置条件
             when(totpRepository.save(any(TotpEntity.class)))
                     .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
-            // When
+            // 触发操作
             Mono<TotpService.TotpSetupResult> result =
                     totpService.generateSecret(100L, "test-tenant", "Apex Scaffold", "user@example.com");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .assertNext(setupResult -> {
                         assertThat(setupResult.secret()).isNotNull();
@@ -122,17 +122,17 @@ class TotpServiceTest {
         @Test
         @DisplayName("保存的 TOTP 实体包含正确的字段")
         void testGenerateSecretSavesCorrectEntity() {
-            // Given
+            // 前置条件
             ArgumentCaptor<TotpEntity> entityCaptor = ArgumentCaptor.forClass(TotpEntity.class);
             when(totpRepository.save(entityCaptor.capture()))
                     .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
-            // When
+            // 触发操作
             totpService
                     .generateSecret(100L, "test-tenant", "Apex", "user@test.com")
                     .block();
 
-            // Then
+            // 断言结果
             TotpEntity savedEntity = entityCaptor.getValue();
             assertThat(savedEntity.getUserId()).isEqualTo(100L);
             assertThat(savedEntity.getTenantId()).isEqualTo("test-tenant");
@@ -150,34 +150,34 @@ class TotpServiceTest {
         @Test
         @DisplayName("TOTP 未启用时返回 false")
         void testVerifyCodeWhenNotEnabled() {
-            // Given
+            // 前置条件
             mockTotp.setEnabled(false);
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.just(mockTotp));
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.verifyCode(100L, "123456", "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(false).verifyComplete();
         }
 
         @Test
         @DisplayName("TOTP 不存在时返回 false")
         void testVerifyCodeWhenTotpNotFound() {
-            // Given
+            // 前置条件
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.verifyCode(100L, "123456", "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(false).verifyComplete();
         }
 
         @Test
         @DisplayName("验证码格式错误时返回 false")
         void testVerifyCodeWithInvalidFormat() {
-            // Given
+            // 前置条件
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.just(mockTotp));
 
             // When & Then - 验证码长度不是 6 位
@@ -193,16 +193,16 @@ class TotpServiceTest {
         @Test
         @DisplayName("使用当前时间生成的验证码可以验证成功")
         void testVerifyCodeWithCurrentCode() {
-            // Given
+            // 前置条件
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.just(mockTotp));
 
             // 生成当前时间的验证码
             String currentCode = totpService.generateCurrentCode(mockTotp.getSecret());
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.verifyCode(100L, currentCode, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(true).verifyComplete();
         }
     }
@@ -214,15 +214,15 @@ class TotpServiceTest {
         @Test
         @DisplayName("验证码错误时返回 false 且不更新状态")
         void testVerifyAndEnableWithWrongCode() {
-            // Given
+            // 前置条件
             mockTotp.setVerified(false);
             mockTotp.setEnabled(false);
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.just(mockTotp));
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.verifyAndEnable(100L, "000000", "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(false).verifyComplete();
 
             verify(totpRepository, never()).update(any(TotpEntity.class));
@@ -232,7 +232,7 @@ class TotpServiceTest {
         @Test
         @DisplayName("验证码正确时启用 TOTP 并创建 MFA 配置")
         void testVerifyAndEnableSuccess() {
-            // Given
+            // 前置条件
             mockTotp.setVerified(false);
             mockTotp.setEnabled(false);
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.just(mockTotp));
@@ -244,10 +244,10 @@ class TotpServiceTest {
             // 生成当前时间的正确验证码
             String currentCode = totpService.generateCurrentCode(mockTotp.getSecret());
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.verifyAndEnable(100L, currentCode, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(true).verifyComplete();
 
             verify(totpRepository).update(argThat(entity -> entity.getVerified() && entity.getEnabled()));
@@ -258,13 +258,13 @@ class TotpServiceTest {
         @Test
         @DisplayName("TOTP 不存在时返回 false")
         void testVerifyAndEnableWhenTotpNotFound() {
-            // Given
+            // 前置条件
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.verifyAndEnable(100L, "123456", "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(false).verifyComplete();
         }
 
@@ -294,7 +294,7 @@ class TotpServiceTest {
         @Test
         @DisplayName("成功禁用 TOTP 和 MFA 配置")
         void testDisableSuccess() {
-            // Given
+            // 前置条件
             MfaConfigEntity mfaConfig = MfaConfigEntity.builder()
                     .id(1L)
                     .userId(100L)
@@ -312,10 +312,10 @@ class TotpServiceTest {
             when(mfaConfigRepository.update(any(MfaConfigEntity.class)))
                     .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.disable(100L, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(true).verifyComplete();
 
             verify(totpRepository).update(argThat(entity -> !entity.getEnabled()));
@@ -325,13 +325,13 @@ class TotpServiceTest {
         @Test
         @DisplayName("TOTP 不存在时返回 false")
         void testDisableWhenTotpNotFound() {
-            // Given
+            // 前置条件
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.disable(100L, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(false).verifyComplete();
 
             verify(totpRepository, never()).update(any());
@@ -363,15 +363,15 @@ class TotpServiceTest {
         @Test
         @DisplayName("使用有效的备份码验证成功")
         void testVerifyBackupCodeSuccess() {
-            // Given
+            // 前置条件
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.just(mockTotp));
             when(totpRepository.update(any(TotpEntity.class)))
                     .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.verifyBackupCode(100L, "12345678", "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(true).verifyComplete();
 
             verify(totpRepository).findByUserId(100L, "test-tenant");
@@ -384,13 +384,13 @@ class TotpServiceTest {
         @Test
         @DisplayName("使用无效的备份码验证失败")
         void testVerifyBackupCodeWithInvalidCode() {
-            // Given
+            // 前置条件
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.just(mockTotp));
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.verifyBackupCode(100L, "99999999", "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(false).verifyComplete();
 
             verify(totpRepository, times(1)).findByUserId(100L, "test-tenant");
@@ -400,13 +400,13 @@ class TotpServiceTest {
         @Test
         @DisplayName("TOTP 不存在时返回 false")
         void testVerifyBackupCodeWhenTotpNotFound() {
-            // Given
+            // 前置条件
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.verifyBackupCode(100L, "12345678", "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(false).verifyComplete();
         }
     }
@@ -418,13 +418,13 @@ class TotpServiceTest {
         @Test
         @DisplayName("成功获取 TOTP 配置")
         void testGetTOTPConfigSuccess() {
-            // Given
+            // 前置条件
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.just(mockTotp));
 
-            // When
+            // 触发操作
             Mono<TotpEntity> result = totpService.getTotpConfig(100L, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result)
                     .assertNext(entity -> {
                         assertThat(entity.getUserId()).isEqualTo(100L);
@@ -437,13 +437,13 @@ class TotpServiceTest {
         @Test
         @DisplayName("TOTP 不存在时返回空")
         void testGetTOTPConfigWhenNotFound() {
-            // Given
+            // 前置条件
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<TotpEntity> result = totpService.getTotpConfig(100L, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).verifyComplete();
         }
     }
@@ -455,42 +455,42 @@ class TotpServiceTest {
         @Test
         @DisplayName("TOTP 已启用时返回 true")
         void testIsEnabledWhenEnabled() {
-            // Given
+            // 前置条件
             mockTotp.setEnabled(true);
             mockTotp.setVerified(true);
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.just(mockTotp));
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.isEnabled(100L, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(true).verifyComplete();
         }
 
         @Test
         @DisplayName("TOTP 未启用时返回 false")
         void testIsEnabledWhenNotEnabled() {
-            // Given
+            // 前置条件
             mockTotp.setEnabled(false);
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.just(mockTotp));
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.isEnabled(100L, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(false).verifyComplete();
         }
 
         @Test
         @DisplayName("TOTP 不存在时返回 false")
         void testIsEnabledWhenNotFound() {
-            // Given
+            // 前置条件
             when(totpRepository.findByUserId(100L, "test-tenant")).thenReturn(Mono.empty());
 
-            // When
+            // 触发操作
             Mono<Boolean> result = totpService.isEnabled(100L, "test-tenant");
 
-            // Then
+            // 断言结果
             StepVerifier.create(result).expectNext(false).verifyComplete();
         }
     }
@@ -502,13 +502,13 @@ class TotpServiceTest {
         @Test
         @DisplayName("生成的验证码为 6 位数字")
         void testGenerateCurrentCodeFormat() {
-            // Given
+            // 前置条件
             String secret = "JBSWY3DPEHPK3PXP";
 
-            // When
+            // 触发操作
             String code = totpService.generateCurrentCode(secret);
 
-            // Then
+            // 断言结果
             assertThat(code).hasSize(6);
             assertThat(code).matches("\\d{6}");
         }
@@ -516,29 +516,29 @@ class TotpServiceTest {
         @Test
         @DisplayName("相同密钥在相同时间窗口生成相同验证码")
         void testGenerateCurrentCodeConsistency() {
-            // Given
+            // 前置条件
             String secret = "JBSWY3DPEHPK3PXP";
 
-            // When
+            // 触发操作
             String code1 = totpService.generateCurrentCode(secret);
             String code2 = totpService.generateCurrentCode(secret);
 
-            // Then
+            // 断言结果
             assertThat(code1).isEqualTo(code2);
         }
 
         @Test
         @DisplayName("不同密钥生成不同验证码")
         void testGenerateCurrentCodeDifferentSecrets() {
-            // Given
+            // 前置条件
             String secret1 = "JBSWY3DPEHPK3PXP";
             String secret2 = "KBSWY3DPEHPK3PXQ";
 
-            // When
+            // 触发操作
             String code1 = totpService.generateCurrentCode(secret1);
             String code2 = totpService.generateCurrentCode(secret2);
 
-            // Then
+            // 断言结果
             assertThat(code1).isNotEqualTo(code2);
         }
     }

@@ -19,6 +19,7 @@ public interface WorkflowTaskTransaction {
      *
      * @param tenant 可信租户标识
      * @param operation 事务内执行的仓储操作
+     * @return 完成信号
      */
     void execute(String tenant, Consumer<Operations> operation);
 
@@ -97,6 +98,7 @@ public interface WorkflowTaskTransaction {
          * 事务回滚时事件一并回滚，不会出现"业务失败但事件已发出"。
          *
          * @param event 待投递事件
+         * @return 完成信号
          */
         void appendEvent(com.apex.scaffold.common.event.AbstractDomainEvent event);
     }

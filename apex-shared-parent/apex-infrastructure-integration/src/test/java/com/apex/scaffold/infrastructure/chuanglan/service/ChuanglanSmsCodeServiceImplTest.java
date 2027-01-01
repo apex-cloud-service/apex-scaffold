@@ -68,7 +68,7 @@ class ChuanglanSmsCodeServiceImplTest {
                 .thenReturn(Mono.just(true));
     }
 
-    // ==================== sendAndStore 测试 ====================
+    /* ==================== sendAndStore 测试 ==================== */
 
     @Nested
     @DisplayName("sendAndStore - 生成并发送验证码")
@@ -140,7 +140,7 @@ class ChuanglanSmsCodeServiceImplTest {
         }
     }
 
-    // ==================== validate 测试 ====================
+    /* ==================== validate 测试 ==================== */
 
     @Nested
     @DisplayName("validate - 验证码校验")

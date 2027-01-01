@@ -97,7 +97,7 @@ class ChuanglanGatewayImplTest {
                 .thenAnswer(invocation -> invocation.getArgument(1));
     }
 
-    // ==================== getPhoneNumberByToken 测试（简化版） ====================
+    /* ==================== getPhoneNumberByToken 测试（简化版） ==================== */
 
     /**
      * 一键登录获取手机号测试套件（简化版）
@@ -319,7 +319,7 @@ class ChuanglanGatewayImplTest {
         }
     }
 
-    // ==================== getPhoneNumberByToken 测试（完整版） ====================
+    /* ==================== getPhoneNumberByToken 测试（完整版） ==================== */
 
     /**
      * 一键登录完整版参数测试套件
@@ -378,7 +378,7 @@ class ChuanglanGatewayImplTest {
         }
     }
 
-    // ==================== sendSms 测试 ====================
+    /* ==================== sendSms 测试 ==================== */
 
     /**
      * 发送短信测试套件（v2模板API）
@@ -582,7 +582,7 @@ class ChuanglanGatewayImplTest {
         }
     }
 
-    // ==================== queryBalance 测试 ====================
+    /* ==================== queryBalance 测试 ==================== */
 
     /**
      * 查询余额测试套件
@@ -710,7 +710,7 @@ class ChuanglanGatewayImplTest {
         }
     }
 
-    // ==================== validateMobile 测试 ====================
+    /* ==================== validateMobile 测试 ==================== */
 
     /**
      * 本机号校验测试套件

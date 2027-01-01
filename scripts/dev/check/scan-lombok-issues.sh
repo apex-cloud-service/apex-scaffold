@@ -1,4 +1,7 @@
 #!/bin/bash
+# 用途：扫描项目中 Lombok 使用不规范的文件。
+# 用法：bash scripts/dev/check/scan-lombok-issues.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # scan-lombok-issues.sh
 # 扫描项目中 Lombok 使用不规范的文件
 

@@ -100,6 +100,7 @@ public class AuthHandler extends BaseHandler {
      * @param securityMetricsRecorder 安全指标记录器
      * @param businessMetricsRecorder 核心业务指标记录器
      * @param weChatGateway   微信网关（公众号网页授权）
+     * @param tokenVerifier 令牌校验器
      */
     public AuthHandler(
             AuthService authService,

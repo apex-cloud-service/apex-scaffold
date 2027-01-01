@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# 用途：综合入口复用同一 XML 汇总实现，避免两个脚本统计口径漂移。
+# 用法：bash scripts/test/generate-comprehensive-test-report.sh [参数]；退出码：0 成功，非 0 失败。
+# 作者：Apex Team
 # 综合入口复用同一 XML 汇总实现，避免两个脚本统计口径漂移。
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

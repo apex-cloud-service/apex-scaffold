@@ -75,6 +75,7 @@ public class FileService {
      * @param bucket 服务端存储桶
      * @param maxSize 上传大小限制
      * @param expiry 签名有效秒数
+     * @param storageQuotaPort 存储配额端口
      */
     public FileService(
             StorageService storageService,
@@ -351,7 +352,10 @@ public class FileService {
                         }));
     }
 
-    /** @param fileId 清理记录编号 @return 所有者授权后确认删除对象并移除清理记录 */
+    /**
+     * @param fileId 清理记录编号
+     * @return 所有者授权后确认删除对象并移除清理记录
+     */
     public Mono<Boolean> retryOrphanCleanup(Long fileId) {
         return FileAccessContext.current()
                 .flatMap(identity -> fileRepository

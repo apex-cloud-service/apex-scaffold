@@ -30,17 +30,17 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 @Import(ItProfileMockRedisConfiguration.class)
 public abstract class BaseIntegrationTest {
 
-    // ==================== 测试数据常量（委托至 TestDataFactory） ====================
+    /* ==================== 测试数据常量（委托至 TestDataFactory） ==================== */
 
     protected static final String TEST_OPEN_ID = TestDataFactory.TEST_OPEN_ID;
     protected static final String TEST_NICK_NAME = TestDataFactory.TEST_NICK_NAME;
     protected static final String TEST_AVATAR_URL = TestDataFactory.TEST_AVATAR_URL;
 
-    // ==================== Spring 注入 ====================
+    /* ==================== Spring 注入 ==================== */
 
     protected WebTestClient webTestClient;
 
-    // ==================== Mock 辅助（实例化委托） ====================
+    /* ==================== Mock 辅助（实例化委托） ==================== */
 
     protected TestMockHelper mockHelper;
 
@@ -53,7 +53,7 @@ public abstract class BaseIntegrationTest {
         this.webTestClient = webTestClient;
     }
 
-    // ==================== 生命周期回调 ====================
+    /* ==================== 生命周期回调 ==================== */
 
     /**
      * 设置{@code upBase}。
@@ -65,7 +65,7 @@ public abstract class BaseIntegrationTest {
         mockHelper = new TestMockHelper(webTestClient);
     }
 
-    // ==================== Token 方法（委托至 TestTokenHelper） ====================
+    /* ==================== Token 方法（委托至 TestTokenHelper） ==================== */
 
     /**
      * 生成测试用 JWT accessToken
@@ -99,7 +99,7 @@ public abstract class BaseIntegrationTest {
         return TestTokenHelper.generateExpiredToken(openId);
     }
 
-    // ==================== WebTestClient 辅助方法（委托至 TestMockHelper） ====================
+    /* ==================== WebTestClient 辅助方法（委托至 TestMockHelper） ==================== */
 
     /**
      * 获取带认证头的 WebTestClient 构建器

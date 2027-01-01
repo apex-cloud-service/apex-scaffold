@@ -331,6 +331,7 @@ public class LicenseGenerator {
          * 执行命令处理逻辑。
          *
          * @param args 命令行参数
+         * @return 完成信号
          * @throws Exception 命令执行失败
          */
         void execute(String[] args) throws Exception;

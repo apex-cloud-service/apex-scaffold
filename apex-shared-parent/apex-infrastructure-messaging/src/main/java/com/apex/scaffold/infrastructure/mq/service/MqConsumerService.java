@@ -327,7 +327,7 @@ public class MqConsumerService {
          * 处理消息
          *
          * @param message 待处理的消息
-         * @return 处理结果，true 表示成功，false 表示失败
+         * @return 消息是否处理成功
          */
         boolean handle(T message);
     }

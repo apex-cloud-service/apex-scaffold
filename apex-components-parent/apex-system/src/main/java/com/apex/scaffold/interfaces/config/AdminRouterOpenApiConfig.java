@@ -45,7 +45,11 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 @Configuration
 public class AdminRouterOpenApiConfig {
 
-    /** 后台用户管理模块在线接口文档。 */
+    /**
+     * 后台用户管理模块在线接口文档。
+     *
+     * @return 用户管理路由的 OpenAPI 文档路由函数
+     */
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/users",
@@ -249,7 +253,11 @@ public class AdminRouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_admin_user_placeholder");
     }
 
-    /** 系统管理-菜单模块在线接口文档。 */
+    /**
+     * 系统管理-菜单模块在线接口文档。
+     *
+     * @return 菜单管理路由的 OpenAPI 文档路由函数
+     */
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/menus",
@@ -322,7 +330,11 @@ public class AdminRouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_admin_menu_placeholder");
     }
 
-    /** 系统管理-字典模块在线接口文档。 */
+    /**
+     * 系统管理-字典模块在线接口文档。
+     *
+     * @return 字典管理路由的 OpenAPI 文档路由函数
+     */
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/dict/types",
@@ -455,7 +467,11 @@ public class AdminRouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_admin_dict_placeholder");
     }
 
-    /** 系统管理-参数配置模块在线接口文档。 */
+    /**
+     * 系统管理-参数配置模块在线接口文档。
+     *
+     * @return 参数配置路由的 OpenAPI 文档路由函数
+     */
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/configs",
@@ -528,7 +544,11 @@ public class AdminRouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_admin_config_placeholder");
     }
 
-    /** 系统管理-定时任务模块在线接口文档。 */
+    /**
+     * 系统管理-定时任务模块在线接口文档。
+     *
+     * @return 定时任务路由的 OpenAPI 文档路由函数
+     */
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/jobs",
@@ -631,7 +651,6 @@ public class AdminRouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_admin_job_placeholder");
     }
 
-    /** 系统管理-登录日志模块在线接口文档。 */
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/login-logs",
@@ -654,7 +673,6 @@ public class AdminRouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_admin_login_log_placeholder");
     }
 
-    /** 系统管理-审计日志模块在线接口文档。 */
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/audit-logs",
@@ -677,7 +695,6 @@ public class AdminRouterOpenApiConfig {
         return RouterOpenApiPlaceholder.route("/__openapi_admin_audit_log_placeholder");
     }
 
-    /** 系统管理-API调用日志模块在线接口文档。 */
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/api-call-logs",
@@ -701,7 +718,11 @@ public class AdminRouterOpenApiConfig {
     public RouterFunction<ServerResponse> adminApiCallLogRoutesDocs() {
         return RouterOpenApiPlaceholder.route("/__openapi_admin_api_call_log_placeholder");
     }
-    /** 系统管理-部门管理模块在线接口文档。 */
+    /**
+     * 系统管理-部门管理模块在线接口文档。
+     *
+     * @return 部门管理路由的 OpenAPI 文档路由函数
+     */
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/depts",
@@ -763,7 +784,7 @@ public class AdminRouterOpenApiConfig {
     public RouterFunction<ServerResponse> adminDeptRoutesDocs() {
         return RouterOpenApiPlaceholder.route("/__openapi_admin_dept_placeholder");
     }
-    /** 数据导出-Excel 在线接口文档。 */
+
     @RouterOperations({
         @RouterOperation(
                 path = "/admin-api/v1/export/users",

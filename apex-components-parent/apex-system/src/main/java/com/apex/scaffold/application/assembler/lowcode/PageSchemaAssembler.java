@@ -85,6 +85,7 @@ public interface PageSchemaAssembler {
      *
      * @param request 页面更新请求
      * @param entity 待更新的页面领域实体
+     * @return 完成信号
      */
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "tenantId", ignore = true)

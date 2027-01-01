@@ -22,7 +22,13 @@ abstract class AbstractOfficeClient implements OfficeOAuthClient, OfficePlatform
     protected final WebClient webClient;
     protected final OfficePlatformProperties.Platform properties;
 
-    /** 构造客户端并初始化超时、WebClient 与平台配置。 */
+    /**
+     * 构造客户端并初始化超时、WebClient 与平台配置。
+     *
+     * @param webClient WebClient 实例
+     * @param properties 配置属性
+     * @param platform 平台标识
+     */
     protected AbstractOfficeClient(
             WebClient webClient,
             OfficePlatformProperties properties,

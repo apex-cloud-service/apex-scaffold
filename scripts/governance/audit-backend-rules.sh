@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 用途：后端编码红线扫描（apex-scaffold）。
+# 作者：Apex Team
 # 后端编码红线扫描（apex-scaffold）
 # 用法：bash scripts/governance/audit-backend-rules.sh [--strict]
 # 仅报告，不改代码。--strict 时有命中则退出码 1。

@@ -344,6 +344,7 @@ public class ConfigRouter {
      * 所有端点经 {@code RequirePermissionAspect} 校验 {@code system:config:*} 权限。</p>
      *
      * @param handler 系统参数配置处理器
+     * @param detailErrorMapper 详情错误映射器
      * @return 参数配置管理路由函数
      */
     @RouterOperations({
@@ -483,6 +484,7 @@ public class ConfigRouter {
      * 写操作要求 JSON 请求体。
      *
      * @param handler 系统配置处理器
+     * @param detailErrorMapper 详情错误映射器
      * @return 系统配置管理路由函数
      */
     @Bean
