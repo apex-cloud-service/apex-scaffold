@@ -593,3 +593,6 @@ memory: 07-change-memory.md#335
 
 | 336 | 2026-12-30 | 文档/知识库校准 | **纳入并校准 2026-12-30 知识库基线**：保留其他会话形成的知识卡/知识库更新（12-29 联调记录、日期与文档统计），并校准至 BE-124 R0 集成后现状：`MEMORY-CARD.md`、`01-project-map.md`、`02-apex-scaffold-current-state.md`、`README.md` 基线提交 `930530df`、docs Markdown 939（引号口径 881）、测试类 822（`src/test` Java 856）、补 BE-124 重构与全仓门禁证据 | 工作区未提交（随后以 `docs(governance)` 提交并快进同步 `master`/`test` 推送） | `verify-docs.sh --strict`、`check-doc-refs.sh`、`git diff --check` 通过；知识卡计数与仓库实测一致（`docs_md=939`、`test_class=822`）；其他会话改动未被覆盖或丢失 | 记录：`MEMORY-CARD.md`、`docs/reference/ai-knowledge/01-project-map.md`、`02-apex-scaffold-current-state.md`、`README.md`、本台账 |
 memory: 07-change-memory.md#336
+
+| 337 | 2027-01-01 | 注释治理/脚本 | **BE-125 全仓代码注释规范审计与修复**：按 B7 与开发规范第 4 章新增只读扫描器 `audit-code-comments.py` 与回归测试；主代码修复 `@param`/`@return`/`@throws`、非法 `@since`、英文 Javadoc、叠块/枚举文档与完成语义；接口方法按 p3c PMD 保留 `@return`，类方法 `void/Mono<Void>` 改为正文；测试 TODO/BDD 注释中文化；活跃 Shell 补用途/用法/作者头；SQL 迁移只读未改 | 工作区未提交 | `compile`、`spotless:check`、既有 Javadoc 扫描 0、新扫描器 0、回归测试 PASS；全仓 `clean verify` 与治理脚本结果见记录 | 记录 `docs/records/2027-01-01-code-comment-audit.md`；任务盘 BE-125；脚本/测试 `scripts/dev/check/audit-code-comments.py`、`scripts/test/test-audit-code-comments.sh`；索引 `docs/README.md`、`docs/records/README.md`、`scripts/README.md`、`scripts/dev/README.md` |
+memory: 07-change-memory.md#337

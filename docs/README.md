@@ -1,5 +1,6 @@
 # 📚 Apex Scaffold 文档中心
 
+- [2027-01-01 全仓代码注释规范审计与修复记录（BE-125）](./records/2027-01-01-code-comment-audit.md) — 全仓代码注释审计、只读扫描脚本与回归测试、主代码/测试/Shell 修复与验证证据；SQL 迁移只读未改。
 - [2026-12-30 双仓中台化零风险重构执行记录（BE-124 / FE-045）](./records/2026-12-30-two-repo-middle-platform-refactor.md) — W0–W4/W6 改动清单、验证证据、R5 复验与 R0 集成（全仓 clean verify 45/45 通过）。
 - [2026-12-30 跨域内部契约矩阵（BE-124 W1）](./specs/2026-12-30-cross-domain-contract-matrix.md) — 25 条 `/internal/v1/**` 路径与共享 DTO 字段基线，测试机器守护。
 - [2026-12-30 双仓中台化零风险重构方案（BE-124 / FE-045）](./specs/2026-12-30-two-repo-middle-platform-refactor.md) — 逻辑中台化、零运行契约破坏、W0–W6 分波实施与独立回滚；[执行计划](./plans/2026-12-30-two-repo-middle-platform-refactor-plan.md)。
