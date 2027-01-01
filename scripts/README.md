@@ -114,6 +114,7 @@ cd scripts/dev/codegen
 | `scan-lombok-issues.sh` | 扫描 Lombok 使用问题 | 检查是否有手写样板代码 |
 | `check_javadoc.sh` | JavaDoc 质量检查 | 识别缺少 JavaDoc 的类和方法 |
 | `check-handler-javadoc.sh` | Handler JavaDoc 检查 | 检查接口层注释完整性 |
+| `audit-code-comments.py` | 代码注释规范审计 | 检查主代码/测试/Shell 的 Javadoc 标签、语言、占位符、TODO 与文件头 |
 | `check-springdoc-annotations.sh` | 检查 SpringDoc 注解 | 确保 API 文档注解完整 |
 | `check-flyway-timestamp-usage.sh` | 检查时间戳用法 | 校验迁移脚本时间字段规范 |
 | `check-port-conflicts.sh` | 检查端口冲突 | 启动前检查端口占用 |
@@ -156,6 +157,7 @@ cd scripts/dev/codegen
 | `run-mqtt-integration.sh` | MQTT 集成测试 | 设备接入 MQTT 链路验证 |
 | `test-workflow-api.sh` | 工作流 API 测试 | 工作流接口冒烟验证 |
 | `test-check-javadoc-comments.sh` | 注释检查自测 | 验证 javadoc 检查脚本自身行为 |
+| `test-audit-code-comments.sh` | 注释审计自测 | 验证 audit-code-comments.py 的误报与违规识别 |
 | `new-batch-report.sh` | 批次报告生成 | 生成整改批次报告骨架 |
 | `verify-infrastructure-websocket.sh` | WebSocket 验证 | 基础设施 WebSocket 链路验证 |
 | `verify-middle-platform.sh` | 中台静态契约验证 | 校验模块边界、能力门禁、迁移与文档契约 |

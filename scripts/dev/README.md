@@ -22,6 +22,7 @@
 | `scripts/dev/check/check_javadoc.sh` | JavaDoc 质量检查脚本 | `bash scripts/dev/check/check_javadoc.sh` |
 | `scripts/dev/check/owasp-check.sh` | owasp-check.sh - 运行 OWASP Dependency Check 依赖漏洞扫描 | `bash scripts/dev/check/owasp-check.sh` |
 | `scripts/dev/check/scan-javadoc-issues.sh` | 扫描项目中 JavaDoc 注释缺失或不完整的文件 | `bash scripts/dev/check/scan-javadoc-issues.sh` |
+| `scripts/dev/check/audit-code-comments.py` | 只读审计 Java 主代码/测试代码/活跃 Shell 的注释规范（标签、语言、占位符、TODO、文件头等） | `python3 scripts/dev/check/audit-code-comments.py --scope all` |
 | `scripts/dev/check/scan-lombok-issues.sh` | 扫描项目中 Lombok 使用不规范的文件 | `bash scripts/dev/check/scan-lombok-issues.sh` |
 | `scripts/dev/format/batch-add-javadoc.sh` | 批量为类添加基础 JavaDoc 框架 | `bash scripts/dev/format/batch-add-javadoc.sh` |
 | `scripts/dev/format/batch-add-lombok.sh` | 批量为 DTO/PO 类添加 Lombok 注解 | `bash scripts/dev/format/batch-add-lombok.sh` |
